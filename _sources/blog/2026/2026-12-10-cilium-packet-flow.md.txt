@@ -3,12 +3,12 @@ tags: cilium, ebpf, certification
 date: "2026-12-10"
 category: Kubernetes
 author: Carlos Neto
-title: "How a Packet Travels Between Pods in Cilium"
+title: "Cilium: A Deep Dive into Packet Flow in Kubernetes"
 description: "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."
 myst:
   html_meta:
     description: "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."
-og:title: "How a Packet Travels Between Pods in Cilium"
+og:title: "Cilium: A Deep Dive into Packet Flow in Kubernetes"
 og:description: "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."
 ---
 
@@ -16,7 +16,7 @@ og:description: "What I learned studying for the Cilium CCA exam about how a pac
 
 ---
 
-# How a Packet Travels Between Pods in Cilium
+# Cilium: A Deep Dive into Packet Flow in Kubernetes
 
 This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.
 
@@ -129,7 +129,7 @@ The kernel refuses, because Cilium's tunnel already holds the port. This conflic
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "How a Packet Travels Between Pods in Cilium",
+      "headline": "Cilium: A Deep Dive into Packet Flow in Kubernetes",
       "description": "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack.",
       "datePublished": "2026-12-10",
       "inLanguage": "en",
@@ -151,7 +151,7 @@ The kernel refuses, because Cilium's tunnel already holds the port. This conflic
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "How a Packet Travels Between Pods in Cilium"}
+        {"@type": "ListItem", "position": 3, "name": "Cilium: A Deep Dive into Packet Flow in Kubernetes"}
       ]
     }
   ]
