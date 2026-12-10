@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack." name="description" />
+<meta property="og:title" content="The Life Cycle of a Packet in a Kubernetes Cluster with Cilium" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/" />
+<meta property="og:site_name" content="Carlos Neto" />
+<meta property="og:description" content="What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_previews/summary_blog_2026_2026-12-10-cilium-packet-flow_f9ad3efd.png" />
+<meta property="og:image:alt" content="Publication Date: 2026/12/10 This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, writ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>The Life Cycle of a Packet in a Kubernetes Cluster with Cilium &#8212; Carlos Neto&#39;s Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=284cd8fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=a95f357e85573c9b56d5"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5" />
+
+    <script src="../../../_static/documentation_options.js?v=187304be"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-12-10-cilium-packet-flow';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
+    <link rel="index" title="Index" href="../../../genindex/" />
+    <link rel="search" title="Search" href="../../../search/" /> 
+  
+  
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  <script data-goatcounter="https://c-neto.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var url = new URL(a.href, location.href);
+      if (!/^https?:$/.test(url.protocol)) return;
+      var host = url.hostname.replace(/^www\./, "");
+      var internal = url.origin === location.origin || host === "carlosneto.dev";
+      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
+        && a.closest("article")
+        && !a.closest(".ablog__prev-next")
+        && url.pathname !== location.pathname;
+      var isFeed = /\.xml$/i.test(url.pathname);
+      if (internal && !inPostText && !isFeed) {
+        a.removeAttribute("target");
+        return;
+      }
+      a.target = "_blank";
+      if (!a.relList.contains("noopener")) a.relList.add("noopener");
+    }, true);
+  </script> 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../../blog/atom.xml"
+  title="Carlos Neto"
+/>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this site..."
+         aria-label="Search this site..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Carlos Neto's Blog</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i><span class="visually-hidden">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i><span class="visually-hidden">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i><span class="visually-hidden">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i><span class="visually-hidden">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i><span class="visually-hidden">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i><span class="visually-hidden">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/10</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/10</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-10-cilium-packet-flow.md" target="_blank" rel="noopener" title="View history on GitHub">1</a></span></span><hr class="post-header__divider" />
+<div class="aor-tldr">
+  <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
+  <span class="aor-tldr__copy">
+    <strong>AI TL;DR</strong>
+    <span>Too lazy to read? Summarize this post with:</span>
+  </span>
+  <span class="aor-tldr__buttons">
+    <a class="aor-tldr__btn" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-10-cilium-packet-flow%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a>
+    <a class="aor-tldr__btn" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-10-cilium-packet-flow%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a>
+    <a class="aor-tldr__btn" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-10-cilium-packet-flow%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a>
+  </span>
+</div>
+</blockquote>
+<hr class="docutils post-header__rule" />
+<section id="the-life-cycle-of-a-packet-in-a-kubernetes-cluster-with-cilium">
+<h1>The Life Cycle of a Packet in a Kubernetes Cluster with Cilium<a class="headerlink" href="#the-life-cycle-of-a-packet-in-a-kubernetes-cluster-with-cilium" title="Link to this heading">#</a></h1>
+<p>This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.</p>
+<section id="the-scenario">
+<h2>The Scenario<a class="headerlink" href="#the-scenario" title="Link to this heading">#</a></h2>
+<p>I'm studying for the <a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/">CCA (Cilium Certified Associate)</a>. As with every certification I've taken on the way to <a class="reference external" href="https://www.cncf.io/training/kubestronaut/">Golden Kubestronaut</a>, one of the challenges is understanding what each technology is, what it's for, and what problem it solves.</p>
+<blockquote>
+<div><p><em>I tell how I passed the five Kubernetes certifications on that path in <a class="post-chip reference internal" href="../2026-11-15-kubestronaut-journey/" title="How I became a Kubestronaut: a year of procrastination, six focused months, failing the CKS by one point, and the study routine and exam order I recommend."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Kubestronaut: My Honest Journey (Including Procrastination and Retake)</span></a>.</em></p>
+</div></blockquote>
+<p><a class="reference external" href="https://cilium.io/">Cilium</a> is no different. One of the most delicate parts to understand, and also one of the most important, is the life cycle of a packet between source and destination in a Kubernetes cluster with Cilium installed. In practice, a lot is involved, and at first it looks complex, but broken into parts, it starts to get simpler.</p>
+<p>Let's start with a scenario where I have an application called <strong>Frontend</strong> that wants to send a packet to the <strong>Backend</strong> application. To keep it simple, the two applications run on different nodes. The Frontend is a pod running on Node 1, and the Backend is a pod running on Node 2. In each pod, the application runs in a container. The packet is born in the Frontend.</p>
+<p>In the Frontend's source code, the connection doesn't point to the Backend pod's IP. It points to the <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/">Kubernetes Service</a> (the <code class="docutils literal notranslate"><span class="pre">kind:</span> <span class="pre">Service</span></code>) in front of the Backend. Before any packet leaves, <a class="reference external" href="https://kubernetes.io/docs/tasks/administer-cluster/coredns/">CoreDNS</a> translates that Service's name into its IP, the ClusterIP. So at this point, all I have is the Service IP, not the pod IP. The question is how this Service IP becomes the IP of the pod running the Backend application on Node 2, and that's where we dig deeper to really understand the packet's path between source and destination in a cluster with Cilium.</p>
+<img alt="Animated summary of the whole path, with a blue trail for the outbound path and a teal trail for the return. First, the Cilium agent on each node watches the kube-apiserver and fills the BPF maps services, cilium_ipcache, and cilium_lxc. On the way out, the Frontend packet crosses the veth pair to lxc. There, eBPF swaps the Service IP for the Backend pod IP, records the swap in conntrack, and finds Node 2 in cilium_ipcache. cilium_vxlan wraps it in UDP 8472 and eth0 sends it to Node 2. There, cilium_vxlan unwraps it, eBPF checks the policy and finds the Backend lxc in cilium_lxc, and the lxc works as a cable to the Backend. On the way back, eBPF on the Backend lxc finds the Frontend on Node 1 and cilium_vxlan wraps the reply. Node 1 unwraps it, eBPF on cilium_vxlan reads conntrack and swaps the source back to the Service IP, and the Frontend lxc works as a cable to the Frontend" src="../../../_images/cilium-packet-flow-summary.webp" />
+<blockquote>
+<div><p><em>This is the simplified flow of the encapsulation mode (VXLAN), which is Cilium's default. The details change with the configuration. For example, with <a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/">kube-proxy replacement</a>, Cilium can swap the Service IP as soon as the application opens the connection.</em></p>
+</div></blockquote>
+</section>
+<section id="node-1-the-packet-leaves-the-frontend">
+<h2>Node 1: The Packet Leaves the Frontend<a class="headerlink" href="#node-1-the-packet-leaves-the-frontend" title="Link to this heading">#</a></h2>
+<p>For now, we're only talking about Node 1. The packet leaves the Frontend container's network interface (the pod's <code class="docutils literal notranslate"><span class="pre">eth0</span></code>) and goes to the other end, which is the interface between the container and Node 1. The two ends form a virtual cable, the <a class="reference external" href="https://man7.org/linux/man-pages/man4/veth.4.html">veth pair</a>, and the end on the node is the <a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/"><code class="docutils literal notranslate"><span class="pre">lxc</span></code> interface</a> (its name starts with <code class="docutils literal notranslate"><span class="pre">lxc</span></code>). Cilium manages this interface, which is born with each pod. When a pod is created, Cilium creates its veth pair, and it can do that because it runs with elevated privileges (root) on the node.</p>
+<p>And what does this interface do? An eBPF program is hooked to it. The program on the lxc queries the <a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/maps/">BPF maps</a>, which are areas of kernel memory. The <a class="reference external" href="https://docs.cilium.io/en/stable/overview/component-overview/">Cilium agent</a>, the <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/">DaemonSet</a> that runs on each node, fills these maps. It watches the <a class="reference external" href="https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/">kube-apiserver</a> and knows which Services exist and which pods are behind each one. The eBPF program only reads these maps.</p>
+<p>So when the packet reaches the lxc with the Service IP as its destination, the eBPF program does three things. First, it queries the Services map (what <a class="reference external" href="https://docs.cilium.io/en/stable/cmdref/cilium-dbg_service_list/"><code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">service</span> <span class="pre">list</span></code></a> shows), picks one of the Backend pods, and swaps the Service IP for that pod's IP. That's a DNAT. Then it records this swap in <a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/maps/">conntrack</a>, so the reply can find its way back (more on that at the end). Finally, it queries the <code class="docutils literal notranslate"><span class="pre">cilium_ipcache</span></code> map and asks which cluster node this pod IP is on. The answer is Node 2.</p>
+<p>Keep in mind that the pod IP is internal to the cluster, and the physical network doesn't know it. The node IP, on the other hand, is a real network IP, but it doesn't go into the packet. Inside the kernel, every network packet, whatever protocol the application uses, is represented by a structure called <a class="reference external" href="https://docs.kernel.org/networking/skbuff.html">skb (socket buffer)</a>. It holds the packet bytes plus a metadata sheet the kernel uses internally. The eBPF program only writes the Node 2 IP on that sheet as the tunnel destination. The packet itself still carries the pod IPs.</p>
+<p>Next, the eBPF program forwards the packet to another Cilium-managed interface, <a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/intro/"><code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code></a>. What does it do? It reads the metadata from the sheet and encapsulates the packet. Unlike the eBPF program, which only wrote on the sheet, it really takes the whole original packet and puts it inside another packet, with new addressing headers on the outside. These headers carry the Node 1 IP as the source, the Node 2 IP as the destination, and UDP port 8472, <a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/">the port where Cilium's VXLAN tunnel listens</a> on Node 2.</p>
+<p>So what we have here is an encapsulated packet, with the node addresses on the outside and the original Frontend packet, untouched, on the inside. Then it goes to Node 1's <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, which doesn't do anything special. It just takes the packet and sends it over the physical network until it reaches Node 2.</p>
+<img alt="Animated diagram of the packet leaving Node 1. It crosses the veth pair to the lxc interface, where the eBPF program looks up the Service and swaps the Service IP for the Backend pod IP. The program records the swap in conntrack and learns from cilium_ipcache that the pod is on Node 2. The Node 2 IP goes into the skb metadata, and cilium_vxlan wraps the packet in a UDP 8472 envelope from Node 1 to Node 2. eth0 sends it over the physical network, and the skb metadata stays behind" src="../../../_images/cilium-packet-flow-node1.webp" />
+</section>
+<section id="node-2-the-packet-arrives">
+<h2>Node 2: The Packet Arrives<a class="headerlink" href="#node-2-the-packet-arrives" title="Link to this heading">#</a></h2>
+<p>Node 2 receives the packet on its <code class="docutils literal notranslate"><span class="pre">eth0</span></code> and sees that it carries Node 2's own IP and UDP port 8472. The kernel then thinks, &quot;Cilium's VXLAN tunnel listens on this port,&quot; and sends the packet to Node 2's <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code>, which removes the envelope. Out comes the original Frontend packet, with the destination pod IP. Then the eBPF program attached to cilium_vxlan runs and does two things. First, it checks the policy. The sender's identity <a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/">travels in the VXLAN header</a>, and the eBPF program checks whether that identity is allowed to talk to the Backend on that port. If it isn't, the packet is dropped right there. Then it queries the <code class="docutils literal notranslate"><span class="pre">cilium_lxc</span></code> map and finds which lxc leads to the Backend pod.</p>
+<p>It sends the packet to that lxc, which doesn't run eBPF at this point. The packet is already resolved, so the lxc only acts as a cable. Through the veth pair, the packet reaches the pod's eth0 and, finally, the Backend application. All of this only works because, back at the source, Node 1's eBPF program knew the destination pod IP. It knew because the Cilium agent is always watching the API server and keeps the BPF maps up to date.</p>
+<img alt="Animated diagram of the packet arriving on Node 2. eth0 receives it on UDP port 8472 and hands it to cilium_vxlan, which removes the envelope. The eBPF program checks the policy with the sender identity from the VXLAN header and finds the Backend lxc in cilium_lxc. The Backend lxc runs no eBPF and works as a cable, and the packet reaches the Backend container" src="../../../_images/cilium-packet-flow-node2.webp" />
+</section>
+<section id="the-return-trip-conntrack">
+<h2>The Return Trip: Conntrack<a class="headerlink" href="#the-return-trip-conntrack" title="Link to this heading">#</a></h2>
+<p>Remember that on the way out, the eBPF program only changed the destination, from the Service IP to the Backend pod IP? The source stayed the Frontend's real IP. So the Backend, which knows nothing about the Service, replies straight to the Frontend's IP, with its own IP as the source. But the Frontend sent the packet to the Service IP. If the reply arrived with the Backend pod IP as the source, the Frontend's TCP wouldn't recognize it and would drop it.</p>
+<p>That's where conntrack comes in. On the way out, the eBPF program on the Frontend's lxc swapped the Service IP for the pod IP. At that exact moment, it wrote down in a table that this Frontend connection was meant for the Service and went to this pod.</p>
+<p>On the way back, the path is reversed. The reply leaves the Backend pod and goes through its lxc, and now the eBPF program on that lxc does run, because the packet is leaving a pod. It queries <code class="docutils literal notranslate"><span class="pre">cilium_ipcache</span></code> and finds out the Frontend lives on Node 1. (Node 2 also has its own conntrack, but there it only serves to recognize that the packet is a reply. The IP swap is undone on Node 1.) Node 2's <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> wraps the packet, and Node 2's <code class="docutils literal notranslate"><span class="pre">eth0</span></code> sends it over the network.</p>
+<p>On Node 1, the packet comes in through <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, the kernel sees port 8472 and hands it to <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code>, which removes the envelope. The eBPF program on cilium_vxlan reads conntrack, finds the connection, and swaps the source. Out goes the Backend pod IP, in goes the Service IP. Then it queries <code class="docutils literal notranslate"><span class="pre">cilium_lxc</span></code> to find the Frontend's lxc. On the way back, the Frontend's lxc doesn't run eBPF. It's just a cable. The packet reaches the pod's eth0, and as far as the Frontend knows, the Service answered. So the eBPF program on the lxc creates the conntrack entry at the source, and on the way back the eBPF program on cilium_vxlan reads it. This works because conntrack belongs to the whole node, and any eBPF program on Node 1 can read it.</p>
+<img alt="Animated diagram of the reply. The Backend answers the Frontend pod IP from its own IP. The eBPF program on the Backend lxc finds in cilium_ipcache that the Frontend is on Node 1, and cilium_vxlan wraps the packet. On Node 1, cilium_vxlan removes the envelope. The eBPF program finds the connection in conntrack and swaps the source from the Backend pod IP to the Service IP. The Frontend lxc works as a cable, and the packet reaches the Frontend" src="../../../_images/cilium-packet-flow-return.webp" />
+<p>I also learned a few things about conntrack itself. It isn't only for TCP, since it also tracks UDP (DNS depends on it) and even ICMP. It isn't skb metadata either. The skb metadata only lives while the packet is inside the machine, while conntrack is a separate table, another BPF map on the node, that lasts for the whole connection. Conntrack isn't part of TCP or UDP, and neither protocol knows it exists. And it doesn't keep the connection alive, because that's TCP's job. It only remembers each ongoing connection, so that all its packets go to the same backend pod and the reply comes back with the Service IP.</p>
+</section>
+<section id="questions-i-had-along-the-way">
+<h2>Questions I Had Along the Way<a class="headerlink" href="#questions-i-had-along-the-way" title="Link to this heading">#</a></h2>
+<p><strong>If the Frontend already knows the IP, why is all this happening?</strong></p>
+<p>Because it only knows the Service IP, and that IP belongs to no one. No pod or network card has that address. It's a virtual IP, a nickname for the group of pods. Someone has to swap the nickname for a real pod, and the eBPF program on the lxc does that.</p>
+<p><strong>If the eBPF program on the lxc already finds the pod IP and the node IP, why doesn't it wrap the packet itself?</strong></p>
+<p>Division of labor. The kernel already has a ready and tested VXLAN tunnel engine. The eBPF program fills in the label (the note on the skb's metadata sheet), and <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> does the packing.</p>
+<p><strong>Is this note with the node IP part of TCP?</strong></p>
+<p>No. It lives on the skb's metadata sheet, which is internal to the kernel. When the packet leaves through the network card, only the bytes go. The sheet stays behind.</p>
+<p><strong>Even with the container speaking TCP, is the envelope between nodes UDP? What if something goes wrong with the packet?</strong></p>
+<p>Yes. The container's TCP travels untouched inside the <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7348">UDP envelope</a> and still guarantees delivery end to end. If an envelope gets lost, the Frontend's TCP notices the missing acknowledgment and retransmits. With UDP, each packet arrives whole or not at all, and if it arrives corrupted, the checks (including the inner TCP's own) catch it. If the envelope were TCP too, there would be two TCPs retransmitting the same thing, one inside the other, and the connection would get slow.</p>
+<p><strong>What if another program tries to listen on the same port 8472 on the node?</strong></p>
+<p>The kernel refuses, because Cilium's tunnel already holds the port. This conflict shows up for real when two <a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/">CNIs</a> run tunnels on the same node, as in a migration from <a class="reference external" href="https://github.com/flannel-io/flannel">Flannel</a> to Cilium. Flannel also uses 8472, which is why Cilium lets you <a class="reference external" href="https://docs.cilium.io/en/stable/installation/k8s-install-migration/">change the tunnel port</a> (<code class="docutils literal notranslate"><span class="pre">tunnelPort</span></code>). On the security side, creating a virtual interface requires network admin privileges on the node, and whoever already has root on the node doesn't need any trick, because they already see that node's traffic. The real risk is that the VXLAN envelope travels unencrypted, and that's what Cilium's <a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption/">IPsec or WireGuard encryption</a> is for.</p>
+</section>
+<section id="key-takeaways">
+<h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>A Service IP is virtual. No pod or network card owns it, so the eBPF program on the source pod's <code class="docutils literal notranslate"><span class="pre">lxc</span></code> interface swaps it for a backend pod IP with a DNAT.</p></li>
+<li><p>The Cilium agent writes the BPF maps from what it sees in the kube-apiserver, and the eBPF programs in the datapath only read them.</p></li>
+<li><p>Inside the kernel, every packet is represented by an skb (socket buffer), which holds the packet bytes plus metadata the kernel uses internally and never sends on the wire. The eBPF program on <code class="docutils literal notranslate"><span class="pre">lxc</span></code> writes the destination node IP only in that metadata, so the packet still carries the pod IPs until <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> reads the metadata and builds the outer headers.</p></li>
+<li><p>In VXLAN mode, traffic between nodes is a UDP envelope on port 8472 with the original packet intact inside, and the inner TCP still handles retransmission end to end.</p></li>
+<li><p>The destination node enforces the policy, using the sender identity carried in the VXLAN header.</p></li>
+<li><p>Conntrack is written on the source node on the way out and read on the way back to restore the Service IP as the source, so the reply looks like it came from the Service.</p></li>
+<li><p>Two CNIs that tunnel on the same node conflict on port 8472, which is why Cilium exposes <code class="docutils literal notranslate"><span class="pre">tunnelPort</span></code> for migrations such as Flannel to Cilium.</p></li>
+<li><p>The VXLAN envelope is not encrypted. Turn on Cilium's IPsec or WireGuard encryption when traffic between nodes needs protection.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/Packet-Walk/page">Packet Walk, Cilium Certified Associate (CCA) Prep Course (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/">Routing (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/maps/">eBPF Maps (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/">Kubernetes Without kube-proxy (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/installation/k8s-install-migration/">Migrating a cluster to Cilium (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption/">Transparent Encryption (Cilium)</a></p></li>
+</ul>
+<hr class="docutils" />
+<blockquote>
+<div><p><em>I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on <a class="reference internal" href="../../../"><span class="std std-doc">my home page</span></a>. If you have questions or a different approach, contact me on <a class="reference external" href="https://www.linkedin.com/in/c-neto/">LinkedIn</a>.</em></p>
+</div></blockquote>
+<hr class="docutils" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "The Life Cycle of a Packet in a Kubernetes Cluster with Cilium",
+      "description": "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack.",
+      "datePublished": "2026-12-10",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-10/cilium-packet-flow-summary.webp",
+      "keywords": ["Cilium", "eBPF", "VXLAN", "conntrack", "Kubernetes networking"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "The Life Cycle of a Packet in a Kubernetes Cluster with Cilium"}
+      ]
+    }
+  ]
+}
+</script></section>
+</section>
+</div>
+<!-- Add a comment box underneath the page's content -->
+<div class="giscus"></div>
+<script>
+  (function () {
+    // Follow the PyData theme (html[data-theme]), which defaults to light.
+    function giscusTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+    var s = document.createElement("script");
+    var attrs = {
+      "src": "https://giscus.app/client.js",
+      "data-repo": "c-neto/carlosneto.dev",
+      "data-repo-id": "R_kgDOKgwGNA",
+      "data-category": "General",
+      "data-category-id": "DIC_kwDOKgwGNM4CaKBI",
+      "data-mapping": "pathname",
+      "data-strict": "0",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "bottom",
+      "data-theme": giscusTheme(),
+      "data-lang": "en",
+      "crossorigin": "anonymous"
+    };
+    for (var k in attrs) s.setAttribute(k, attrs[k]);
+    s.async = true;
+    document.currentScript.after(s);
+
+    // Tell the Giscus iframe when the reader toggles light/dark.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme() } } },
+        "https://giscus.app"
+      );
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+</script>
+
+<div class="section ablog__blog_comments">
+     
+<div class="section ablog__prev-next">
+  <span class="ablog__prev">
+     
+    <a href="../2026-11-19-helm-global-values/">
+      
+      <i class="fa fa-arrow-circle-left"></i>
+      
+      <span>Helm Global Values: The Right Way to Share Values in an Umbrella Chart</span>
+    </a>
+    
+  </span>
+  <span class="ablog__spacer">&nbsp;</span>
+  <span class="ablog__next">
+    
+  </span>
+</div>
+  
+</div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2023, Carlos Neto.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

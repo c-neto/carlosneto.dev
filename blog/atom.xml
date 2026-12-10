@@ -2,11 +2,146 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-11-23T15:59:27.806311+00:00</updated>
+  <updated>2026-12-10T04:14:00.547554+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.12">ABlog</generator>
   <subtitle>Kubernetes, CNCF, Cloud Native, DevOps, and Software Engineering</subtitle>
+  <entry>
+    <id>https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/</id>
+    <title>The Life Cycle of a Packet in a Kubernetes Cluster with Cilium</title>
+    <updated>2026-12-10T00:00:00+00:00</updated>
+    <author>
+      <name>Carlos Neto</name>
+    </author>
+    <content type="html">&lt;p&gt;&lt;em&gt;&lt;strong&gt;Publication Date:&lt;/strong&gt; 2026/12/10&lt;/em&gt;&lt;/p&gt;
+&lt;hr class="docutils" /&gt;
+&lt;section id="the-life-cycle-of-a-packet-in-a-kubernetes-cluster-with-cilium"&gt;
+
+&lt;p&gt;This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.&lt;/p&gt;
+&lt;section id="the-scenario"&gt;
+&lt;h2&gt;The Scenario&lt;/h2&gt;
+&lt;p&gt;I'm studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;CCA (Cilium Certified Associate)&lt;/a&gt;. As with every certification I've taken on the way to &lt;a class="reference external" href="https://www.cncf.io/training/kubestronaut/"&gt;Golden Kubestronaut&lt;/a&gt;, one of the challenges is understanding what each technology is, what it's for, and what problem it solves.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;I tell how I passed the five Kubernetes certifications on that path in &lt;a class="reference internal" href="2026/2026-11-15-kubestronaut-journey/"&gt;&lt;span class="std std-doc"&gt;Kubestronaut: My Honest Journey (Including Procrastination and Retake)&lt;/span&gt;&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://cilium.io/"&gt;Cilium&lt;/a&gt; is no different. One of the most delicate parts to understand, and also one of the most important, is the life cycle of a packet between source and destination in a Kubernetes cluster with Cilium installed. In practice, a lot is involved, and at first it looks complex, but broken into parts, it starts to get simpler.&lt;/p&gt;
+&lt;p&gt;Let's start with a scenario where I have an application called &lt;strong&gt;Frontend&lt;/strong&gt; that wants to send a packet to the &lt;strong&gt;Backend&lt;/strong&gt; application. To keep it simple, the two applications run on different nodes. The Frontend is a pod running on Node 1, and the Backend is a pod running on Node 2. In each pod, the application runs in a container. The packet is born in the Frontend.&lt;/p&gt;
+&lt;p&gt;In the Frontend's source code, the connection doesn't point to the Backend pod's IP. It points to the &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/"&gt;Kubernetes Service&lt;/a&gt; (the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kind:&lt;/span&gt; &lt;span class="pre"&gt;Service&lt;/span&gt;&lt;/code&gt;) in front of the Backend. Before any packet leaves, &lt;a class="reference external" href="https://kubernetes.io/docs/tasks/administer-cluster/coredns/"&gt;CoreDNS&lt;/a&gt; translates that Service's name into its IP, the ClusterIP. So at this point, all I have is the Service IP, not the pod IP. The question is how this Service IP becomes the IP of the pod running the Backend application on Node 2, and that's where we dig deeper to really understand the packet's path between source and destination in a cluster with Cilium.&lt;/p&gt;
+&lt;img alt="Animated summary of the whole path, with a blue trail for the outbound path and a teal trail for the return. First, the Cilium agent on each node watches the kube-apiserver and fills the BPF maps services, cilium_ipcache, and cilium_lxc. On the way out, the Frontend packet crosses the veth pair to lxc. There, eBPF swaps the Service IP for the Backend pod IP, records the swap in conntrack, and finds Node 2 in cilium_ipcache. cilium_vxlan wraps it in UDP 8472 and eth0 sends it to Node 2. There, cilium_vxlan unwraps it, eBPF checks the policy and finds the Backend lxc in cilium_lxc, and the lxc works as a cable to the Backend. On the way back, eBPF on the Backend lxc finds the Frontend on Node 1 and cilium_vxlan wraps the reply. Node 1 unwraps it, eBPF on cilium_vxlan reads conntrack and swaps the source back to the Service IP, and the Frontend lxc works as a cable to the Frontend" src="https://carlosneto.dev/_images/cilium-packet-flow-summary.webp" /&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;This is the simplified flow of the encapsulation mode (VXLAN), which is Cilium's default. The details change with the configuration. For example, with &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/"&gt;kube-proxy replacement&lt;/a&gt;, Cilium can swap the Service IP as soon as the application opens the connection.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;/section&gt;
+&lt;section id="node-1-the-packet-leaves-the-frontend"&gt;
+&lt;h2&gt;Node 1: The Packet Leaves the Frontend&lt;/h2&gt;
+&lt;p&gt;For now, we're only talking about Node 1. The packet leaves the Frontend container's network interface (the pod's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt;) and goes to the other end, which is the interface between the container and Node 1. The two ends form a virtual cable, the &lt;a class="reference external" href="https://man7.org/linux/man-pages/man4/veth.4.html"&gt;veth pair&lt;/a&gt;, and the end on the node is the &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lxc&lt;/span&gt;&lt;/code&gt; interface&lt;/a&gt; (its name starts with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lxc&lt;/span&gt;&lt;/code&gt;). Cilium manages this interface, which is born with each pod. When a pod is created, Cilium creates its veth pair, and it can do that because it runs with elevated privileges (root) on the node.&lt;/p&gt;
+&lt;p&gt;And what does this interface do? An eBPF program is hooked to it. The program on the lxc queries the &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/maps/"&gt;BPF maps&lt;/a&gt;, which are areas of kernel memory. The &lt;a class="reference external" href="https://docs.cilium.io/en/stable/overview/component-overview/"&gt;Cilium agent&lt;/a&gt;, the &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/"&gt;DaemonSet&lt;/a&gt; that runs on each node, fills these maps. It watches the &lt;a class="reference external" href="https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/"&gt;kube-apiserver&lt;/a&gt; and knows which Services exist and which pods are behind each one. The eBPF program only reads these maps.&lt;/p&gt;
+&lt;p&gt;So when the packet reaches the lxc with the Service IP as its destination, the eBPF program does three things. First, it queries the Services map (what &lt;a class="reference external" href="https://docs.cilium.io/en/stable/cmdref/cilium-dbg_service_list/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-dbg&lt;/span&gt; &lt;span class="pre"&gt;service&lt;/span&gt; &lt;span class="pre"&gt;list&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; shows), picks one of the Backend pods, and swaps the Service IP for that pod's IP. That's a DNAT. Then it records this swap in &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/maps/"&gt;conntrack&lt;/a&gt;, so the reply can find its way back (more on that at the end). Finally, it queries the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_ipcache&lt;/span&gt;&lt;/code&gt; map and asks which cluster node this pod IP is on. The answer is Node 2.&lt;/p&gt;
+&lt;p&gt;Keep in mind that the pod IP is internal to the cluster, and the physical network doesn't know it. The node IP, on the other hand, is a real network IP, but it doesn't go into the packet. Inside the kernel, every network packet, whatever protocol the application uses, is represented by a structure called &lt;a class="reference external" href="https://docs.kernel.org/networking/skbuff.html"&gt;skb (socket buffer)&lt;/a&gt;. It holds the packet bytes plus a metadata sheet the kernel uses internally. The eBPF program only writes the Node 2 IP on that sheet as the tunnel destination. The packet itself still carries the pod IPs.&lt;/p&gt;
+&lt;p&gt;Next, the eBPF program forwards the packet to another Cilium-managed interface, &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/intro/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;. What does it do? It reads the metadata from the sheet and encapsulates the packet. Unlike the eBPF program, which only wrote on the sheet, it really takes the whole original packet and puts it inside another packet, with new addressing headers on the outside. These headers carry the Node 1 IP as the source, the Node 2 IP as the destination, and UDP port 8472, &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/"&gt;the port where Cilium's VXLAN tunnel listens&lt;/a&gt; on Node 2.&lt;/p&gt;
+&lt;p&gt;So what we have here is an encapsulated packet, with the node addresses on the outside and the original Frontend packet, untouched, on the inside. Then it goes to Node 1's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt;, which doesn't do anything special. It just takes the packet and sends it over the physical network until it reaches Node 2.&lt;/p&gt;
+&lt;img alt="Animated diagram of the packet leaving Node 1. It crosses the veth pair to the lxc interface, where the eBPF program looks up the Service and swaps the Service IP for the Backend pod IP. The program records the swap in conntrack and learns from cilium_ipcache that the pod is on Node 2. The Node 2 IP goes into the skb metadata, and cilium_vxlan wraps the packet in a UDP 8472 envelope from Node 1 to Node 2. eth0 sends it over the physical network, and the skb metadata stays behind" src="https://carlosneto.dev/_images/cilium-packet-flow-node1.webp" /&gt;
+&lt;/section&gt;
+&lt;section id="node-2-the-packet-arrives"&gt;
+&lt;h2&gt;Node 2: The Packet Arrives&lt;/h2&gt;
+&lt;p&gt;Node 2 receives the packet on its &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt; and sees that it carries Node 2's own IP and UDP port 8472. The kernel then thinks, &amp;quot;Cilium's VXLAN tunnel listens on this port,&amp;quot; and sends the packet to Node 2's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt;, which removes the envelope. Out comes the original Frontend packet, with the destination pod IP. Then the eBPF program attached to cilium_vxlan runs and does two things. First, it checks the policy. The sender's identity &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/"&gt;travels in the VXLAN header&lt;/a&gt;, and the eBPF program checks whether that identity is allowed to talk to the Backend on that port. If it isn't, the packet is dropped right there. Then it queries the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_lxc&lt;/span&gt;&lt;/code&gt; map and finds which lxc leads to the Backend pod.&lt;/p&gt;
+&lt;p&gt;It sends the packet to that lxc, which doesn't run eBPF at this point. The packet is already resolved, so the lxc only acts as a cable. Through the veth pair, the packet reaches the pod's eth0 and, finally, the Backend application. All of this only works because, back at the source, Node 1's eBPF program knew the destination pod IP. It knew because the Cilium agent is always watching the API server and keeps the BPF maps up to date.&lt;/p&gt;
+&lt;img alt="Animated diagram of the packet arriving on Node 2. eth0 receives it on UDP port 8472 and hands it to cilium_vxlan, which removes the envelope. The eBPF program checks the policy with the sender identity from the VXLAN header and finds the Backend lxc in cilium_lxc. The Backend lxc runs no eBPF and works as a cable, and the packet reaches the Backend container" src="https://carlosneto.dev/_images/cilium-packet-flow-node2.webp" /&gt;
+&lt;/section&gt;
+&lt;section id="the-return-trip-conntrack"&gt;
+&lt;h2&gt;The Return Trip: Conntrack&lt;/h2&gt;
+&lt;p&gt;Remember that on the way out, the eBPF program only changed the destination, from the Service IP to the Backend pod IP? The source stayed the Frontend's real IP. So the Backend, which knows nothing about the Service, replies straight to the Frontend's IP, with its own IP as the source. But the Frontend sent the packet to the Service IP. If the reply arrived with the Backend pod IP as the source, the Frontend's TCP wouldn't recognize it and would drop it.&lt;/p&gt;
+&lt;p&gt;That's where conntrack comes in. On the way out, the eBPF program on the Frontend's lxc swapped the Service IP for the pod IP. At that exact moment, it wrote down in a table that this Frontend connection was meant for the Service and went to this pod.&lt;/p&gt;
+&lt;p&gt;On the way back, the path is reversed. The reply leaves the Backend pod and goes through its lxc, and now the eBPF program on that lxc does run, because the packet is leaving a pod. It queries &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_ipcache&lt;/span&gt;&lt;/code&gt; and finds out the Frontend lives on Node 1. (Node 2 also has its own conntrack, but there it only serves to recognize that the packet is a reply. The IP swap is undone on Node 1.) Node 2's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt; wraps the packet, and Node 2's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt; sends it over the network.&lt;/p&gt;
+&lt;p&gt;On Node 1, the packet comes in through &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt;, the kernel sees port 8472 and hands it to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt;, which removes the envelope. The eBPF program on cilium_vxlan reads conntrack, finds the connection, and swaps the source. Out goes the Backend pod IP, in goes the Service IP. Then it queries &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_lxc&lt;/span&gt;&lt;/code&gt; to find the Frontend's lxc. On the way back, the Frontend's lxc doesn't run eBPF. It's just a cable. The packet reaches the pod's eth0, and as far as the Frontend knows, the Service answered. So the eBPF program on the lxc creates the conntrack entry at the source, and on the way back the eBPF program on cilium_vxlan reads it. This works because conntrack belongs to the whole node, and any eBPF program on Node 1 can read it.&lt;/p&gt;
+&lt;img alt="Animated diagram of the reply. The Backend answers the Frontend pod IP from its own IP. The eBPF program on the Backend lxc finds in cilium_ipcache that the Frontend is on Node 1, and cilium_vxlan wraps the packet. On Node 1, cilium_vxlan removes the envelope. The eBPF program finds the connection in conntrack and swaps the source from the Backend pod IP to the Service IP. The Frontend lxc works as a cable, and the packet reaches the Frontend" src="https://carlosneto.dev/_images/cilium-packet-flow-return.webp" /&gt;
+&lt;p&gt;I also learned a few things about conntrack itself. It isn't only for TCP, since it also tracks UDP (DNS depends on it) and even ICMP. It isn't skb metadata either. The skb metadata only lives while the packet is inside the machine, while conntrack is a separate table, another BPF map on the node, that lasts for the whole connection. Conntrack isn't part of TCP or UDP, and neither protocol knows it exists. And it doesn't keep the connection alive, because that's TCP's job. It only remembers each ongoing connection, so that all its packets go to the same backend pod and the reply comes back with the Service IP.&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id="questions-i-had-along-the-way"&gt;
+&lt;h2&gt;Questions I Had Along the Way&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;If the Frontend already knows the IP, why is all this happening?&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Because it only knows the Service IP, and that IP belongs to no one. No pod or network card has that address. It's a virtual IP, a nickname for the group of pods. Someone has to swap the nickname for a real pod, and the eBPF program on the lxc does that.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;If the eBPF program on the lxc already finds the pod IP and the node IP, why doesn't it wrap the packet itself?&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Division of labor. The kernel already has a ready and tested VXLAN tunnel engine. The eBPF program fills in the label (the note on the skb's metadata sheet), and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt; does the packing.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Is this note with the node IP part of TCP?&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;No. It lives on the skb's metadata sheet, which is internal to the kernel. When the packet leaves through the network card, only the bytes go. The sheet stays behind.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Even with the container speaking TCP, is the envelope between nodes UDP? What if something goes wrong with the packet?&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Yes. The container's TCP travels untouched inside the &lt;a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7348"&gt;UDP envelope&lt;/a&gt; and still guarantees delivery end to end. If an envelope gets lost, the Frontend's TCP notices the missing acknowledgment and retransmits. With UDP, each packet arrives whole or not at all, and if it arrives corrupted, the checks (including the inner TCP's own) catch it. If the envelope were TCP too, there would be two TCPs retransmitting the same thing, one inside the other, and the connection would get slow.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;What if another program tries to listen on the same port 8472 on the node?&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;The kernel refuses, because Cilium's tunnel already holds the port. This conflict shows up for real when two &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/"&gt;CNIs&lt;/a&gt; run tunnels on the same node, as in a migration from &lt;a class="reference external" href="https://github.com/flannel-io/flannel"&gt;Flannel&lt;/a&gt; to Cilium. Flannel also uses 8472, which is why Cilium lets you &lt;a class="reference external" href="https://docs.cilium.io/en/stable/installation/k8s-install-migration/"&gt;change the tunnel port&lt;/a&gt; (&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;tunnelPort&lt;/span&gt;&lt;/code&gt;). On the security side, creating a virtual interface requires network admin privileges on the node, and whoever already has root on the node doesn't need any trick, because they already see that node's traffic. The real risk is that the VXLAN envelope travels unencrypted, and that's what Cilium's &lt;a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption/"&gt;IPsec or WireGuard encryption&lt;/a&gt; is for.&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id="key-takeaways"&gt;
+&lt;h2&gt;Key Takeaways&lt;/h2&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;A Service IP is virtual. No pod or network card owns it, so the eBPF program on the source pod's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lxc&lt;/span&gt;&lt;/code&gt; interface swaps it for a backend pod IP with a DNAT.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;The Cilium agent writes the BPF maps from what it sees in the kube-apiserver, and the eBPF programs in the datapath only read them.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Inside the kernel, every packet is represented by an skb (socket buffer), which holds the packet bytes plus metadata the kernel uses internally and never sends on the wire. The eBPF program on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lxc&lt;/span&gt;&lt;/code&gt; writes the destination node IP only in that metadata, so the packet still carries the pod IPs until &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt; reads the metadata and builds the outer headers.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;In VXLAN mode, traffic between nodes is a UDP envelope on port 8472 with the original packet intact inside, and the inner TCP still handles retransmission end to end.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;The destination node enforces the policy, using the sender identity carried in the VXLAN header.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Conntrack is written on the source node on the way out and read on the way back to restore the Service IP as the source, so the reply looks like it came from the Service.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Two CNIs that tunnel on the same node conflict on port 8472, which is why Cilium exposes &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;tunnelPort&lt;/span&gt;&lt;/code&gt; for migrations such as Flannel to Cilium.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;The VXLAN envelope is not encrypted. Turn on Cilium's IPsec or WireGuard encryption when traffic between nodes needs protection.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+&lt;section id="references"&gt;
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/Packet-Walk/page"&gt;Packet Walk, Cilium Certified Associate (CCA) Prep Course (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/"&gt;Routing (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/ebpf/maps/"&gt;eBPF Maps (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/"&gt;Kubernetes Without kube-proxy (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/installation/k8s-install-migration/"&gt;Migrating a cluster to Cilium (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption/"&gt;Transparent Encryption (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr class="docutils" /&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on &lt;a class="reference internal" href="../"&gt;&lt;span class="std std-doc"&gt;my home page&lt;/span&gt;&lt;/a&gt;. If you have questions or a different approach, contact me on &lt;a class="reference external" href="https://www.linkedin.com/in/c-neto/"&gt;LinkedIn&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;hr class="docutils" /&gt;
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "The Life Cycle of a Packet in a Kubernetes Cluster with Cilium",
+      "description": "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack.",
+      "datePublished": "2026-12-10",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-10/cilium-packet-flow-summary.webp",
+      "keywords": ["Cilium", "eBPF", "VXLAN", "conntrack", "Kubernetes networking"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "The Life Cycle of a Packet in a Kubernetes Cluster with Cilium"}
+      ]
+    }
+  ]
+}
+&lt;/script&gt;&lt;/section&gt;
+&lt;/section&gt;
+</content>
+    <link href="https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/"/>
+    <summary>Publication Date: 2026/12/10This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.</summary>
+    <category term="certification" label="certification"/>
+    <category term="cilium" label="cilium"/>
+    <category term="ebpf" label="ebpf"/>
+    <published>2026-12-10T00:00:00+00:00</published>
+  </entry>
   <entry>
     <id>https://carlosneto.dev/blog/2026/2026-11-19-helm-global-values/</id>
     <title>Helm Global Values: The Right Way to Share Values in an Umbrella Chart</title>
