@@ -34,6 +34,10 @@ Apart from the `warm` node role used by searchable snapshots, OpenSearch does no
 
 Tiering in OpenSearch rests on node attributes. Each data node carries a custom attribute that you choose, such as `node.attr.temp: hot`, and each index carries an allocation filter that requires a value of that attribute. OpenSearch places the index's shards only on nodes whose attribute matches the filter. To move an index to another tier, you change the filter, and OpenSearch relocates the shards to the nodes that match. The index template and the ISM policy in the rest of this post exist to set that filter and change it at the right time.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-attributes/
+Animated diagram of four OpenSearch data nodes. data-hot-1 and data-hot-2 carry node.attr.temp hot, and data-warm-1 and data-warm-2 carry node.attr.temp warm. The index my-logs-000001 gets the setting index.routing.allocation.require.temp hot, so its primaries and replicas land only on the two hot nodes, and the warm nodes don't match. When the filter changes to warm, OpenSearch relocates every shard to the warm nodes
+```
+
 ## Three Tiers for Log Analytics
 
 | Tier | Hardware profile | Role | Typical retention for log analytics |
