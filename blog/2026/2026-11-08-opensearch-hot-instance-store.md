@@ -58,6 +58,10 @@ OpenSearch splits index data into shards and can keep [replica copies](https://d
 
 This is what makes it possible to treat Instance Store disks as disposable, as long as every shard has another valid copy on a different node. The risk is losing several nodes that hold copies of the same shard before OpenSearch finishes recovering. So Instance Store is viable only when replication, placement, and node replacement are designed together. If you want more detail on how OpenSearch decides where shards go, see [OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks](/blog/2026/2026-11-04-opensearch-watermark.md).
 
+```{animation} /_static/2026/2026-11-08/opensearch-hot-instance-store-replicas/
+Animated diagram of four OpenSearch hot nodes on local NVMe, where every shard has a primary and a replica on different nodes. The EC2 host of opensearch-hot-1 fails, its local data is lost, and the cluster turns yellow. OpenSearch promotes the replica of shard 1 on opensearch-hot-2 to primary and copies new replicas of shards 1 and 0 to the remaining nodes, and the cluster is green again. A replacement opensearch-hot-1 joins and receives shards. Data is lost only if two nodes holding copies of the same shard fail before recovery finishes
+```
+
 ## Running Instance Store Safely on Kubernetes
 
 The following six mechanisms combine OpenSearch, Kubernetes, and Karpenter features to reduce the risk of data loss. They cover three areas: shard redundancy, workload placement, and controlled node replacement.
