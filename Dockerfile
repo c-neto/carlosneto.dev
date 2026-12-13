@@ -2,7 +2,7 @@
 # Rebuilt and pushed to ghcr.io by .github/workflows/docker-image.yml.
 
 # Stage 1: install the dependencies into a venv
-FROM python:3.10-slim AS deps
+FROM python:3.15-slim AS deps
 COPY requirements.txt /tmp/requirements.txt
 RUN python -m venv /venv \
     && /venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt \
@@ -11,7 +11,7 @@ RUN python -m venv /venv \
     && find /venv -name "*.pyc" -delete
 
 # Stage 2: runtime with the venv, make (`make dirhtml`) and git (gh-pages publish)
-FROM python:3.10-slim
+FROM python:3.15-slim
 RUN apt-get update \
     && apt-get install -y --no-install-recommends make git \
     && rm -rf /var/lib/apt/lists/*
