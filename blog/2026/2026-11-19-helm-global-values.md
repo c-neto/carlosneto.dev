@@ -54,11 +54,17 @@ Each key reaches the templates of the two charts in a different way:
 | `billing.replicaCount` | `.Values.billing.replicaCount` (`2`) | `.Values.replicaCount` (`2`) |
 | `global.image.tag` | `.Values.global.image.tag` (`"2.3.1"`) | `.Values.global.image.tag` (`"2.3.1"`) |
 
+```{animation} /_static/2026/2026-11-19/helm-global-values-scope/
+Animated diagram of Helm value scoping in an umbrella chart. The umbrella values.yaml sets replicaCount 1, billing.replicaCount 2, and global.image.tag 2.3.1, and the umbrella templates read all three keys. The billing subchart reads its own block as .Values.replicaCount, with value 2, and has no access to the parent's replicaCount. Both charts read the global tag as .Values.global.image.tag. A billing template that reads only .Values.image.tag renders 1.0.0 and ignores the global, while one that reads the global with a default renders 2.3.1. Globals also reach a nested subchart, and when billing defines its own global tag, the parent value wins
+```
+
 ## One Global Image Tag for Two Modules
 
 `global` clicked for me with an internal application at work. I wrote a chart for it and an umbrella chart that imports that chart twice, once per application module, each with its own values. The umbrella works like a bounded context for the modules. Both run the same container image, and I didn't want to repeat the tag in each module's values.
 
-<img src="/_static/2026/2026-11-19/helm-global-values.gif" alt="Animated diagram of an umbrella chart values.yaml with a global block and two module blocks, billing and orders. Each module block reaches only its own aliased subchart, charts/billing or charts/orders, without the prefix. The global block reaches both subcharts as .Values.global, so both render the image tag 2.3.1. When global.image.tag changes to 2.4.0, both modules render 2.4.0." loading="lazy">
+```{animation} /_static/2026/2026-11-19/helm-global-values-umbrella/
+Animated diagram of an umbrella chart values.yaml with a global block and two module blocks, billing and orders. Each module block reaches only its own aliased subchart, charts/billing or charts/orders, without the prefix. The global block reaches both subcharts as .Values.global, so both render the image tag 2.3.1. When global.image.tag changes to 2.4.0, both modules render 2.4.0.
+```
 
 The umbrella chart imports the application chart once per module with [`alias`](https://helm.sh/docs/topics/charts/#alias-field-in-dependencies), the dependency field for adding the same chart more than once. The module names are examples:
 
@@ -132,6 +138,10 @@ Bumping every module now takes one value, such as `--set global.image.tag=2.4.0`
 
 Before `global`, I shared parameters across module blocks with [YAML anchors](https://yaml.org/spec/1.2.2/#anchors-and-aliases), defining the tag once with `&tag` and referencing it with `*tag`. Anchors only resolve inside the file being parsed. When I split the umbrella values into more than one file, a file passed with `-f` couldn't reference an anchor from another one. `global` doesn't have that limit, because Helm merges all values files before passing the global block to the subcharts.
 
+```{animation} /_static/2026/2026-11-19/helm-global-values-anchors/
+Animated diagram comparing YAML anchors with Helm globals. In a single values.yaml, the anchor &tag holds 2.3.1, and the aliases *tag in billing and orders resolve to it. When the orders block moves to values-orders.yaml, helm template fails with unknown anchor 'tag' referenced, because each file is parsed on its own. With the tag under global, Helm merges both files first, and billing and orders both render 2.3.1 from .Values.global.image.tag
+```
+
 ## Key Takeaways
 
 - `global` is a reserved key that any chart or subchart reads as `.Values.global.<name>`.
@@ -172,7 +182,7 @@ Before `global`, I shared parameters across module blocks with [YAML anchors](ht
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2026/2026-11-19-helm-global-values/",
       "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-11-19-helm-global-values/",
-      "image": "https://carlosneto.dev/_static/2026/2026-11-19/helm-global-values.gif",
+      "image": "https://carlosneto.dev/_static/2026/2026-11-19/helm-global-values-umbrella/step-5.webp",
       "keywords": ["Helm", "global values", "subcharts", "umbrella chart", "Kubernetes"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
