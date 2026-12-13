@@ -56,6 +56,10 @@ To make ingestion easier for third-party tools, the kubelet also creates a symbo
 
 Log shippers must handle that. Fluent Bit, for example, tracks the inode of each file it reads. When a rotated file has the same name but a new inode, Fluent Bit treats it as a new file and reads it from the start. See [the Tail input reference](https://docs.fluentbit.io/manual/pipeline/inputs/tail#keep_state) for the details.
 
+```{animation} /_static/2025/2025-06-22/kubernetes-logs-simplified-files/
+Animated diagram of where Kubernetes keeps pod logs on a node. The runtime writes the stdout and stderr of nginx-container into 0.log under /var/log/pods/default_nginx-7f5c7d4f9b-abcde_12345/nginx-container/. After a crash, the restarted container writes 1.log, and 0.log stays on disk. The kubelet creates a symbolic link in /var/log/containers, named with the pod, namespace, container, and container ID, that points to the current file. kubectl logs nginx-7f5c7d4f9b-abcde -c nginx-container prints the lines of the current run from 1.log, and the same command with --previous prints the lines that run 0 wrote to 0.log before the crash. A Fluent Bit DaemonSet pod doesn't use kubectl and reads the links instead
+```
+
 ## The Kubernetes Log Line Format
 
 The CRI defines the format of each line in the log file:
