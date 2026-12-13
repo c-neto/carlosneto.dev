@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=284cd8fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=53aa982b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -58,6 +58,7 @@
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7600fab"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-10-26-zsh-widgets';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
@@ -438,7 +439,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/10/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/11/22</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-10-26-zsh-widgets.md" target="_blank" rel="noopener" title="View history on GitHub">16</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/10/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-10-26-zsh-widgets.md" target="_blank" rel="noopener" title="View history on GitHub">17</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -503,7 +504,7 @@ bindkey<span class="w"> </span>-L
 <blockquote>
 <div><p><em>In the default emacs keymap, <code class="docutils literal notranslate"><span class="pre">Ctrl+x</span></code> is also the prefix of several built-in bindings, such as <code class="docutils literal notranslate"><span class="pre">Ctrl+x</span> <span class="pre">Ctrl+e</span></code> in many setups. Binding <code class="docutils literal notranslate"><span class="pre">Ctrl+x</span></code> alone replaces that prefix. If you use those bindings, choose another key.</em></p>
 </div></blockquote>
-</section>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-10-26/zsh-widgets-parameters/"><img src="/_static/2026/2026-10-26/zsh-widgets-parameters/step-1.webp" alt="Animated diagram of a Zsh widget. As definitely maybe is typed and the cursor moves back to offset 10, the ZLE special parameters update, with BUFFER holding the whole line, LBUFFER the text left of the cursor, RBUFFER the text right of it, and CURSOR the offset. In ~/.zshrc, zle -N registers debug-hook-variables as a widget and bindkey binds it to Ctrl+x. Pressing Ctrl+x runs the widget, which prints the four values" loading="lazy"></figure></div></section>
 <section id="practical-example-repeated-command-execution">
 <h2>Practical Example: Repeated Command Execution<a class="headerlink" href="#practical-example-repeated-command-execution" title="Link to this heading">#</a></h2>
 <p>Now a useful widget: an alternative to <a class="reference external" href="https://man7.org/linux/man-pages/man1/watch.1.html"><code class="docutils literal notranslate"><span class="pre">watch</span></code></a>. <code class="docutils literal notranslate"><span class="pre">watch</span></code> runs its command in a new <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">-c</span></code>, so your aliases, such as <code class="docutils literal notranslate"><span class="pre">kgp</span></code>, aren't available (see this <a class="reference external" href="https://stackoverflow.com/questions/54814543/bash-how-to-use-an-alias-command-in-combination-with-watch">Stack Overflow thread</a>). This widget runs whatever is on the command line every two seconds when you press <code class="docutils literal notranslate"><span class="pre">Ctrl+x</span></code>, in your current shell, so aliases work.</p>

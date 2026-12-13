@@ -333,6 +333,10 @@ dynaconf -i config.settings inspect
 # }
 ```
 
+```{animation} /_static/2024/2024-07-21/dynaconf-loaders/
+Animated diagram of Dynaconf merging configuration sources. settings.toml and .secrets.toml each add a parameter to config.settings. A custom loader adds PARAMETER_FROM_AWS_PARAMETER_STORE_1 and _2 with the values foo and bar from AWS Parameter Store under /my-application/. When MY_APP_PARAMETER_FROM_AWS_PARAMETER_STORE_2 is exported, the environment variable overrides the value from AWS, and the code reads one settings object with all four parameters
+```
+
 ## Why I Use Dynaconf
 
 I have been using Dynaconf for about 4 years, and I like how it solves common configuration problems in a simple, direct way. Before, I used [PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation), but I kept writing the same code to read configuration and secrets from different files. When a mix of sources was needed, such as YAML and environment variables, the code grew more complex and pulled attention away from the problem the system was supposed to solve.

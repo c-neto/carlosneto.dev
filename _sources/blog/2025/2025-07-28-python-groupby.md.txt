@@ -208,6 +208,10 @@ curl -s https://raw.githubusercontent.com/c-neto/my-code-playground/refs/heads/m
 
 If you like small standard library tricks like this, [Dynaconf](/blog/2024/2024-07-21-dynaconf.md) covers the other side of Python services I write often: configuration. And for instrumenting a Python application, see [OpenTelemetry: A Framework to Decoupling Your Observability](/blog/2026/2026-10-29-otel-foundation.md).
 
+```{animation} /_static/2025/2025-07-28/python-groupby-sort/
+Animated diagram of itertools.groupby with attrgetter. attrgetter reads a key tuple of category, genre, and country from each band. With an unsorted list of The Beatles, Nirvana, Queen, Pearl Jam, and Oasis, groupby starts a new group every time the key changes, so the Rock and Grunge keys each appear twice. After sorted() with the same key places equal keys next to each other, groupby yields one group per key, with Britpop, Grunge, and Rock in alphabetical order
+```
+
 ## Key Takeaways
 
 - A dictionary of lists works for grouping, but the intent gets lost in the bookkeeping.

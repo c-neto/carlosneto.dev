@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=284cd8fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=53aa982b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -58,6 +58,7 @@
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7600fab"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2025/2025-06-22-kubernetes-logs-simplified';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
@@ -438,7 +439,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/06/22</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/11/22</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-06-22-kubernetes-logs-simplified.md" target="_blank" rel="noopener" title="View history on GitHub">27</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/06/22</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-06-22-kubernetes-logs-simplified.md" target="_blank" rel="noopener" title="View history on GitHub">28</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -484,7 +485,7 @@
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">kubectl</span> <span class="pre">logs</span></code> doesn't use these links. They exist for log shippers such as <a class="reference external" href="https://docs.fluentbit.io/manual">Fluent Bit</a>, <a class="reference external" href="https://vector.dev/">Vector</a>, and <a class="reference external" href="https://www.elastic.co/beats/filebeat">Filebeat</a>. A link always points to the log file of the current run and doesn't concatenate older runs. The container ID is part of the link name, so a restarted container gets a new link that points to its new log file. The same happens when the kubelet rotates a file: the path stays the same, but it's a new file.</p>
 <p>Log shippers must handle that. Fluent Bit, for example, tracks the inode of each file it reads. When a rotated file has the same name but a new inode, Fluent Bit treats it as a new file and reads it from the start. See <a class="reference external" href="https://docs.fluentbit.io/manual/pipeline/inputs/tail#keep_state">the Tail input reference</a> for the details.</p>
-</section>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2025/2025-06-22/kubernetes-logs-simplified-files/"><img src="/_static/2025/2025-06-22/kubernetes-logs-simplified-files/step-1.webp" alt="Animated diagram of where Kubernetes keeps pod logs on a node. The runtime writes the stdout and stderr of nginx-container into 0.log under /var/log/pods/default_nginx-7f5c7d4f9b-abcde_12345/nginx-container/. After a crash, the restarted container writes 1.log, and 0.log stays on disk. The kubelet creates a symbolic link in /var/log/containers, named with the pod, namespace, container, and container ID, that points to the current file. kubectl logs nginx-7f5c7d4f9b-abcde -c nginx-container prints the lines of the current run from 1.log, and the same command with --previous prints the lines that run 0 wrote to 0.log before the crash. A Fluent Bit DaemonSet pod doesn&#x27;t use kubectl and reads the links instead" loading="lazy"></figure></div></section>
 <section id="the-kubernetes-log-line-format">
 <h2>The Kubernetes Log Line Format<a class="headerlink" href="#the-kubernetes-log-line-format" title="Link to this heading">#</a></h2>
 <p>The CRI defines the format of each line in the log file:</p>

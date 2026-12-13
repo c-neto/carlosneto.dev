@@ -32,9 +32,13 @@ Let's start with a scenario where I have an application called __Frontend__ that
 
 In the Frontend's source code, the connection doesn't point to the Backend pod's IP. It points to the [Kubernetes Service](https://kubernetes.io/docs/concepts/services-networking/service/) (the `kind: Service`) in front of the Backend. Before any packet leaves, [CoreDNS](https://kubernetes.io/docs/tasks/administer-cluster/coredns/) translates that Service's name into its IP, the ClusterIP. So at this point, all I have is the Service IP, not the pod IP. The question is how this Service IP becomes the IP of the pod running the Backend application on Node 2, and that's where we dig deeper to really understand the packet's path between source and destination in a cluster with Cilium.
 
-<img src="/_static/2026/2026-12-10/cilium-packet-flow-summary.webp" alt="Animated summary of the whole path, with a blue trail for the outbound path and a teal trail for the return. First, the Cilium agent on each node watches the kube-apiserver and fills the BPF maps services, cilium_ipcache, and cilium_lxc. On the way out, the Frontend packet crosses the veth pair to lxc. There, eBPF swaps the Service IP for the Backend pod IP, records the swap in conntrack, and finds Node 2 in cilium_ipcache. cilium_vxlan wraps it in UDP 8472 and eth0 sends it to Node 2. There, cilium_vxlan unwraps it, eBPF checks the policy and finds the Backend lxc in cilium_lxc, and the lxc works as a cable to the Backend. On the way back, eBPF on the Backend lxc finds the Frontend on Node 1 and cilium_vxlan wraps the reply. Node 1 unwraps it, eBPF on cilium_vxlan reads conntrack and swaps the source back to the Service IP, and the Frontend lxc works as a cable to the Frontend" loading="lazy">
+Cilium has two [routing modes](https://docs.cilium.io/en/stable/network/concepts/routing/), and this whole explanation uses the tunnel mode with VXLAN. It's the default and the most common one, since it asks the least of the network between the nodes. In the other one, the native routing mode (`routing-mode: native`), there's no VXLAN. The packet leaves the node with the Backend pod IP as the destination, and it's up to the network to know which node each pod IP is on. When all nodes share the same L2 network, Cilium can add those routes on every node itself (`auto-direct-node-routes`). Otherwise, the routes come from a BGP daemon, or from the cloud provider's network, which already knows how to reach the pod IPs.
 
-> _This is the simplified flow of the encapsulation mode (VXLAN), which is Cilium's default. The details change with the configuration. For example, with [kube-proxy replacement](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/), Cilium can swap the Service IP as soon as the application opens the connection._
+```{animation} /_static/2026/2026-12-10/cilium-packet-flow-summary/
+Animated summary of the whole path, with a blue trail for the outbound path and a teal trail for the return. First, the Cilium agent on each node watches the kube-apiserver and fills the BPF maps services, cilium_ipcache, and cilium_lxc. On the way out, the Frontend packet crosses the veth pair to lxc. There, eBPF swaps the Service IP for the Backend pod IP, records the swap in conntrack, and finds Node 2 in cilium_ipcache. cilium_vxlan wraps it in UDP 8472 and eth0 sends it to Node 2. There, cilium_vxlan unwraps it, eBPF checks the policy and finds the Backend lxc in cilium_lxc, and the lxc works as a cable to the Backend. On the way back, eBPF on the Backend lxc finds the Frontend on Node 1 and cilium_vxlan wraps the reply. Node 1 unwraps it, eBPF on cilium_vxlan reads conntrack and swaps the source back to the Service IP, and the Frontend lxc works as a cable to the Frontend
+```
+
+> _This is a simplified flow, and the details change with the configuration. For example, with [kube-proxy replacement](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/), Cilium can swap the Service IP as soon as the application opens the connection._
 
 ## Node 1: The Packet Leaves the Frontend
 
@@ -50,7 +54,9 @@ Next, the eBPF program forwards the packet to another Cilium-managed interface, 
 
 So what we have here is an encapsulated packet, with the node addresses on the outside and the original Frontend packet, untouched, on the inside. Then it goes to Node 1's `eth0`, which doesn't do anything special. It just takes the packet and sends it over the physical network until it reaches Node 2.
 
-<img src="/_static/2026/2026-12-10/cilium-packet-flow-node1.webp" alt="Animated diagram of the packet leaving Node 1. It crosses the veth pair to the lxc interface, where the eBPF program looks up the Service and swaps the Service IP for the Backend pod IP. The program records the swap in conntrack and learns from cilium_ipcache that the pod is on Node 2. The Node 2 IP goes into the skb metadata, and cilium_vxlan wraps the packet in a UDP 8472 envelope from Node 1 to Node 2. eth0 sends it over the physical network, and the skb metadata stays behind" loading="lazy">
+```{animation} /_static/2026/2026-12-10/cilium-packet-flow-node1/
+Animated diagram of the packet leaving Node 1. It crosses the veth pair to the lxc interface, where the eBPF program looks up the Service and swaps the Service IP for the Backend pod IP. The program records the swap in conntrack and learns from cilium_ipcache that the pod is on Node 2. The Node 2 IP goes into the skb metadata, and cilium_vxlan wraps the packet in a UDP 8472 envelope from Node 1 to Node 2. eth0 sends it over the physical network, and the skb metadata stays behind
+```
 
 ## Node 2: The Packet Arrives
 
@@ -58,7 +64,9 @@ Node 2 receives the packet on its `eth0` and sees that it carries Node 2's own I
 
 It sends the packet to that lxc, which doesn't run eBPF at this point. The packet is already resolved, so the lxc only acts as a cable. Through the veth pair, the packet reaches the pod's eth0 and, finally, the Backend application. All of this only works because, back at the source, Node 1's eBPF program knew the destination pod IP. It knew because the Cilium agent is always watching the API server and keeps the BPF maps up to date.
 
-<img src="/_static/2026/2026-12-10/cilium-packet-flow-node2.webp" alt="Animated diagram of the packet arriving on Node 2. eth0 receives it on UDP port 8472 and hands it to cilium_vxlan, which removes the envelope. The eBPF program checks the policy with the sender identity from the VXLAN header and finds the Backend lxc in cilium_lxc. The Backend lxc runs no eBPF and works as a cable, and the packet reaches the Backend container" loading="lazy">
+```{animation} /_static/2026/2026-12-10/cilium-packet-flow-node2/
+Animated diagram of the packet arriving on Node 2. eth0 receives it on UDP port 8472 and hands it to cilium_vxlan, which removes the envelope. The eBPF program checks the policy with the sender identity from the VXLAN header and finds the Backend lxc in cilium_lxc. The Backend lxc runs no eBPF and works as a cable, and the packet reaches the Backend container
+```
 
 ## The Return Trip: Conntrack
 
@@ -70,7 +78,9 @@ On the way back, the path is reversed. The reply leaves the Backend pod and goes
 
 On Node 1, the packet comes in through `eth0`, the kernel sees port 8472 and hands it to `cilium_vxlan`, which removes the envelope. The eBPF program on cilium_vxlan reads conntrack, finds the connection, and swaps the source. Out goes the Backend pod IP, in goes the Service IP. Then it queries `cilium_lxc` to find the Frontend's lxc. On the way back, the Frontend's lxc doesn't run eBPF. It's just a cable. The packet reaches the pod's eth0, and as far as the Frontend knows, the Service answered. So the eBPF program on the lxc creates the conntrack entry at the source, and on the way back the eBPF program on cilium_vxlan reads it. This works because conntrack belongs to the whole node, and any eBPF program on Node 1 can read it.
 
-<img src="/_static/2026/2026-12-10/cilium-packet-flow-return.webp" alt="Animated diagram of the reply. The Backend answers the Frontend pod IP from its own IP. The eBPF program on the Backend lxc finds in cilium_ipcache that the Frontend is on Node 1, and cilium_vxlan wraps the packet. On Node 1, cilium_vxlan removes the envelope. The eBPF program finds the connection in conntrack and swaps the source from the Backend pod IP to the Service IP. The Frontend lxc works as a cable, and the packet reaches the Frontend" loading="lazy">
+```{animation} /_static/2026/2026-12-10/cilium-packet-flow-return/
+Animated diagram of the reply. The Backend answers the Frontend pod IP from its own IP. The eBPF program on the Backend lxc finds in cilium_ipcache that the Frontend is on Node 1, and cilium_vxlan wraps the packet. On Node 1, cilium_vxlan removes the envelope. The eBPF program finds the connection in conntrack and swaps the source from the Backend pod IP to the Service IP. The Frontend lxc works as a cable, and the packet reaches the Frontend
+```
 
 I also learned a few things about conntrack itself. It isn't only for TCP, since it also tracks UDP (DNS depends on it) and even ICMP. It isn't skb metadata either. The skb metadata only lives while the packet is inside the machine, while conntrack is a separate table, another BPF map on the node, that lasts for the whole connection. Conntrack isn't part of TCP or UDP, and neither protocol knows it exists. And it doesn't keep the connection alive, because that's TCP's job. It only remembers each ongoing connection, so that all its packets go to the same backend pod and the reply comes back with the Service IP.
 
@@ -135,7 +145,7 @@ The kernel refuses, because Cilium's tunnel already holds the port. This conflic
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/",
       "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-10-cilium-packet-flow/",
-      "image": "https://carlosneto.dev/_static/2026/2026-12-10/cilium-packet-flow-summary.webp",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-10/cilium-packet-flow-summary/step-10.webp",
       "keywords": ["Cilium", "eBPF", "VXLAN", "conntrack", "Kubernetes networking"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

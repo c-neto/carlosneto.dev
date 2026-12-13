@@ -84,6 +84,10 @@ kgp
 
 `kgp` runs every two seconds until you press `Ctrl+c`, just like `watch "kubectl get pods"`.
 
+```{animation} /_static/2026/2026-10-25/gnu-readline-widgets-repeat/
+Animated diagram of a Bash widget that replaces watch. Running watch kgp fails with kgp not found, because watch runs the command in a new sh -c that doesn't know the alias from ~/.bashrc. The repeat-command-widget function evals READLINE_LINE in a loop with sleep 2, and bind -x maps it to Ctrl+x. Typing kgp and pressing Ctrl+x clears the screen and lists the pods every two seconds in the current shell, until Ctrl+c stops the loop
+```
+
 ### How to Register the Widget
 
 Bindings to built-in Readline functions go in `~/.inputrc`. A custom Bash widget is shell code, so the function and its `bind -x` go in `~/.bashrc`:

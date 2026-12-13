@@ -50,6 +50,10 @@ The meter creates instruments, and a **counter** is the simplest of them, a tota
 
 If you install only the API (`pip install opentelemetry-api`) and run this file, it works and exports nothing. Without an SDK, every API call does nothing, and that's what keeps the code independent. It describes what to measure and leaves the decision about where the data goes to whoever runs it. The same behavior gives you an easy way to turn telemetry off. If you don't want it in a system, you don't install the SDK, and the instrumented code keeps running as if the calls weren't there. If the SDK is already installed, setting [`OTEL_SDK_DISABLED=true`](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) has the same effect.
 
+```{animation} /_static/2026/2026-11-18/otel-python-instrumentation-api/
+Animated diagram of app.py inside the payment-api process. The code calls only the OpenTelemetry API, adding one to a payments counter for each payment. With only opentelemetry-api installed, each call does nothing and nothing is exported. After installing opentelemetry-distro and the OTLP exporter, the same calls go through the SDK, and the exported counter shows successes and failures. Setting OTEL_SDK_DISABLED=true turns the SDK off again, and the calls do nothing without any change to the code
+```
+
 ## The SDK Comes From the Environment
 
 To send the data out, the process needs the SDK. The `opentelemetry-instrument` launcher loads it before the code runs and configures it from environment variables.
@@ -70,6 +74,10 @@ opentelemetry-instrument python app.py
 The [variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) name the service, send metrics over OTLP to port 4317, and export every five seconds instead of the default minute. The shorter interval makes the demo quicker to check. Traces and logs are off because the example only produces metrics. You can also configure the SDK in code, but I prefer the launcher, because `app.py` stays the same file and all the configuration lives outside it.
 
 The endpoint doesn't name Prometheus or Datadog. It points to a Collector, and that's where the destination is decided. The Collector isn't required, though. Prometheus and Datadog both accept OTLP, so these same variables could send the data straight to either of them, with the endpoint, credentials, and settings each one expects. I use the Collector in this example because it's the most common pattern, and the [OpenTelemetry documentation](https://opentelemetry.io/docs/collector/) recommends it in general, since it takes care of retries, batching, encryption, and filtering of sensitive data. Start the application after the Collector from the next section is running, or the SDK logs connection errors until something answers on that port.
+
+```{animation} /_static/2026/2026-11-18/otel-python-instrumentation-sdk/
+Animated diagram of opentelemetry-instrument starting python app.py. The launcher loads the SDK into the process before app.py runs, and the environment variables set the service name payment-api, the OTLP metrics exporter, the endpoint localhost:4317, a five-second export interval, and traces and logs off. Every five seconds the SDK sends the counter over OTLP to the Collector on localhost:4317. Prometheus and Datadog also accept OTLP, so the endpoint could point to either of them, and app.py stays unchanged
+```
 
 ## The Collector Decides Where the Data Goes
 
@@ -112,6 +120,10 @@ payments_processed_total{job="payment-api",status="failure"} 47
 ```
 
 The Collector adds the `_total` suffix that Prometheus expects for counters, and `service.name` becomes the `job` label.
+
+```{animation} /_static/2026/2026-11-18/otel-python-instrumentation-collector/
+Animated diagram of the Collector pipeline. The otlp receiver accepts the metrics from payment-api on port 4317, and the metrics pipeline passes them to the prometheus exporter on port 8889. Prometheus scrapes that port, and curl shows payments_processed_total with the job label payment-api and a status label. In the last step, a kafka exporter writes the same metrics to a Kafka topic, and a second Collector with the kafka receiver reads them and sends them to a backend
+```
 
 ## Switching to Datadog
 

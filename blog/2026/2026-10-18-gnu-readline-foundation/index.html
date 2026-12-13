@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=284cd8fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=53aa982b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -58,6 +58,7 @@
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7600fab"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-10-18-gnu-readline-foundation';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
@@ -438,7 +439,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/10/18</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/11/22</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-10-18-gnu-readline-foundation.md" target="_blank" rel="noopener" title="View history on GitHub">11</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/10/18</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-10-18-gnu-readline-foundation.md" target="_blank" rel="noopener" title="View history on GitHub">12</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -517,7 +518,7 @@ kubectl
 </pre></div>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">vim</span></code> and <code class="docutils literal notranslate"><span class="pre">tail</span></code> lines are skipped entirely, because they do not start with <code class="docutils literal notranslate"><span class="pre">kubectl</span></code>. On an empty prompt with no prefix, the arrows behave exactly like before and walk the full history. You get the prefix search only when you ask for it.</p>
-</section>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-10-18/gnu-readline-foundation-prefix/"><img src="/_static/2026/2026-10-18/gnu-readline-foundation-prefix/step-1.webp" alt="Animated diagram of history search by prefix in Bash. With the default bindings, typing kubectl and pressing Up walks the whole history in order, from kubectl describe pod foobar to the tail and vim commands. After ~/.inputrc binds Up and Down to history-search-backward and history-search-forward, the same prefix makes Up walk only kubectl describe pod foobar, kubectl get svc, kubectl get nodes, and kubectl get pods, skipping the vim and tail entries" loading="lazy"></figure></div></section>
 <section id="why-it-s-my-favorite-readline-setting">
 <h2>Why It's My Favorite Readline Setting<a class="headerlink" href="#why-it-s-my-favorite-readline-setting" title="Link to this heading">#</a></h2>
 <p>This is one of those tiny configurations that changes how the terminal feels once you get used to it. I have been using prefix search on the arrow keys for years, and going back to a machine without it is genuinely annoying. The best part is that it costs nothing: no package to install, no plugin, just three lines in <code class="docutils literal notranslate"><span class="pre">.inputrc</span></code>.</p>

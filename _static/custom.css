@@ -336,3 +336,186 @@ a.post-chip img.post-chip-avatar {
 .post-header__rule {
   margin: 0.75em 0 1em;
 }
+
+/* Animated diagrams (scripts/animation, _static/anim-stepper.js).
+   The frames have a transparent background drawn for a white page, so the
+   diagram always sits on a white card, in the dark theme too. */
+figure.anim-stepper {
+  margin: 1.5rem 0;
+  border-radius: 10px;
+  outline: none;
+}
+figure.anim-stepper:focus-visible {
+  outline: 2px solid var(--pst-color-primary);
+  outline-offset: 4px;
+}
+figure.anim-stepper img,
+.anim-stepper__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+figure.anim-stepper img[hidden],
+.anim-stepper__canvas[hidden] {
+  display: none;
+}
+/* The card: on the stage when the player runs, on the bare image without JavaScript. */
+.anim-stepper__stage,
+figure.anim-stepper > img {
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+.anim-stepper__stage {
+  position: relative;
+  transition: border-color 0.2s ease;
+}
+/* Playing: blue card border, the blue of the diagrams. Paused: gray border,
+   and the current segment of the progress bar breathes. */
+figure.anim-stepper.is-playing .anim-stepper__stage {
+  border-color: #2563eb;
+}
+figure.anim-stepper.is-paused .anim-stepper__stage {
+  border-color: #c4c9d1;
+}
+figure.anim-stepper.is-paused .anim-stepper__seg.is-current::before,
+figure.anim-stepper.is-paused .anim-stepper__seg.is-current .anim-stepper__fill {
+  animation: anim-stepper-breathe 1.6s ease-in-out infinite;
+}
+@keyframes anim-stepper-breathe {
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  figure.anim-stepper.is-paused .anim-stepper__seg.is-current::before,
+  figure.anim-stepper.is-paused .anim-stepper__seg.is-current .anim-stepper__fill {
+    animation: none;
+  }
+}
+.anim-stepper__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.anim-stepper__zone--prev {
+  left: 0;
+  width: 25%;
+  justify-content: flex-start;
+  padding-left: 1rem;
+}
+.anim-stepper__zone--toggle {
+  left: 25%;
+  width: 50%;
+  justify-content: center;
+}
+.anim-stepper__zone--toggle .anim-stepper__hint {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+/* After a click the middle icon hides until the pointer leaves the zone. */
+figure.anim-stepper .anim-stepper__stage .anim-stepper__zone--toggle.is-dismissed .anim-stepper__hint {
+  opacity: 0;
+}
+.anim-stepper__zone--next {
+  right: 0;
+  width: 25%;
+  justify-content: flex-end;
+  padding-right: 1rem;
+}
+.anim-stepper__zone:focus-visible {
+  outline: none;
+}
+.anim-stepper__hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.72);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+.anim-stepper__hint svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+.anim-stepper__hint svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Hovering the image shows where each side leads; the hovered side stands out. */
+.anim-stepper__stage:hover .anim-stepper__hint {
+  opacity: 0.35;
+}
+.anim-stepper__stage .anim-stepper__zone:hover .anim-stepper__hint,
+.anim-stepper__zone:focus-visible .anim-stepper__hint {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (hover: none) {
+  .anim-stepper__zone--prev .anim-stepper__hint,
+  .anim-stepper__zone--next .anim-stepper__hint {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+}
+.anim-stepper__track {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+.anim-stepper__seg {
+  flex: 1;
+  height: 0.9rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.anim-stepper__seg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pst-color-border);
+}
+.anim-stepper__seg:hover::before {
+  background: color-mix(in srgb, var(--pst-color-primary) 35%, var(--pst-color-border));
+}
+.anim-stepper__fill {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pst-color-primary);
+}
+.anim-stepper__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

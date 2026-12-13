@@ -281,6 +281,10 @@ helm template -s templates/debug.yaml . -f values-prod.yaml | tail -n +3 | jq
 
 This is the fastest way I know to check what a chart actually receives after values files, `--set` flags, and subchart values are merged.
 
+```{animation} /_static/2026/2026-02-25/helm-tips-inspect-context-json/
+Animated diagram of dumping a Helm chart context. templates/debug.yaml in the foobar chart pipes the root object to toPrettyJson. helm template -s renders only that file, tail -n +3 drops the --- separator and the # Source comment, and jq formats the JSON. The output lists the objects a template can read, including Capabilities, Chart, Files, Release, Template, and Values. When debug.yaml pipes only .Values and the command adds -f values-prod.yaml, the output shows the merged values, with replicaCount 3 from values-prod.yaml
+```
+
 ## Remove the Debug Template When You Are Done
 
 `debug.yaml` is a regular template, so `helm install` and `helm upgrade` would render it too, and its JSON is not a valid Kubernetes manifest. Delete it after debugging, or keep it out of the release with a condition such as `{{- if .Values.debug }}`.

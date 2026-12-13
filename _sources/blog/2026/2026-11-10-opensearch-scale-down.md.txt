@@ -238,6 +238,10 @@ PUT /_cluster/settings
 <!-- [UNIQUE INSIGHT] -->
 Do not skip the exclusion cleanup. StatefulSets reuse pod names, so the next time you scale up, a new `opensearch-data-4` would join the cluster still excluded and never receive shards. If you raised the recovery limits, restore them as well.
 
+```{animation} /_static/2026/2026-11-10/opensearch-scale-down-drain/
+Animated diagram of scaling down the opensearch-data StatefulSet from six nodes to four. A persistent cluster setting turns rebalancing off. The exclusion of opensearch-data-4 and opensearch-data-5 makes OpenSearch relocate their primary and replica shards to the four remaining nodes, never putting two copies of the same shard on one node. Once the excluded nodes hold zero shards and the cluster is green, the StatefulSet scales to four replicas and Kubernetes removes the two empty pods with the highest ordinals. Last, both settings are set back to null
+```
+
 ## Pattern 2: Resize with Blue/Green Node Sets
 
 Use this when you need to replace the nodes themselves, not just remove some of them. The typical case is changing the instance type of nodes whose disks do not survive replacement, such as NVMe SSDs on EC2 Instance Store. You cannot resize these nodes in place, because the new instance starts with an empty disk. The data has to move to the new node set before the old one goes away.

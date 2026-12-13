@@ -54,6 +54,10 @@ You already use the Cloud every day. For example, watching a movie on Netflix, l
 | Large team to maintain hardware | Focus on the product |
 | Downtime if your only server fails | Capacity spread across data centers |
 
+```{animation} /_static/2023/2023-10-21/cloud-concepts-capacity/
+Animated chart of buying versus renting capacity over time. An owned server has fixed capacity that sits idle most of the time, and during a big sale the demand passes that capacity and the store goes down. In the Cloud, rented capacity follows demand up for the sale and back down after it, and the bill covers only what was used. For a steady 24/7 workload, renting adds a monthly premium for flexibility that is never used, while owned servers sized for that load can cost less
+```
+
 ## Companies that don't use the Cloud
 
 **On-premises infrastructure** (or "on-prem") is the alternative: a company keeps its own physical servers, either in a rented data center or in its own building.

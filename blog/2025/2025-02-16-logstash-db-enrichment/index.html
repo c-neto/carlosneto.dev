@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=284cd8fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=53aa982b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -58,6 +58,7 @@
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7600fab"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2025/2025-02-16-logstash-db-enrichment';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
@@ -438,7 +439,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/02/16</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/11/22</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-02-16-logstash-db-enrichment.md" target="_blank" rel="noopener" title="View history on GitHub">11</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/02/16</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-02-16-logstash-db-enrichment.md" target="_blank" rel="noopener" title="View history on GitHub">12</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -504,7 +505,7 @@
 </pre></div>
 </div>
 <p>After that, I reviewed every JDBC connection parameter that defaults to infinite and could cause a similar freeze. The next sections cover them.</p>
-</section>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2025/2025-02-16/logstash-db-enrichment-lock/"><img src="/_static/2025/2025-02-16/logstash-db-enrichment-lock/step-1.webp" alt="Animated diagram of a table lock freezing a Logstash pipeline. Logs pass from the input through jdbc_streaming, which queries PostgreSQL for each one, to the output. When table_used_by_logstash gets an ACCESS EXCLUSIVE lock, the enrichment query waits with no limit, eight logs queue behind it, and nothing appears in the Logstash logs. After lock_timeout=1000 is added to the JDBC connection string, the query fails after 1 second with a lock timeout error, that log reaches the output without the enrichment, and the queued logs flow again" loading="lazy"></figure></div></section>
 <section id="slow-query-slow-log-ingestion">
 <h2>Slow Query = Slow Log Ingestion<a class="headerlink" href="#slow-query-slow-log-ingestion" title="Link to this heading">#</a></h2>
 <p>The query execution timeout also defaults to infinite in PostgreSQL. If the database is overloaded or throttled and an enrichment query takes a long time, every log in the pipeline queues behind it, just like with a lock.</p>

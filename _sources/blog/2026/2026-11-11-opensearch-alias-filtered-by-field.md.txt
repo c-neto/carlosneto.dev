@@ -40,6 +40,10 @@ Splitting the data also makes it harder to query. To look at all environments, o
 
 The data has the same shape in every environment: the same application's logs, coming from a different cluster. That makes the environment an attribute of each record, so I model it as a field. It looks like a minor decision, but it saves a lot of operational work later.
 
+```{animation} /_static/2026/2026-11-11/opensearch-alias-filtered-by-field-shards/
+Animated diagram comparing per-environment indexes with one index series. The indexes my-app-logs-dev, stage, sandbox, and prod each get four shards, and only prod fills them, so the cluster carries 16 primary shards, most of them almost empty, each one a Lucene index that uses heap, file handles, and cluster state. With the environment as a field, the dev, stage, sandbox, and prod clusters write through the my-app-logs alias into my-app-logs-000001, whose four shards hold documents from every environment. Read-only filtered aliases then show one environment each, first my-app-logs-dev and then my-app-logs-prod
+```
+
 ## How Filtered Aliases Split One Index by Environment
 
 A **filtered alias** is an alias with a query filter attached. According to the [OpenSearch documentation](https://docs.opensearch.org/latest/im-plugin/index-alias/), the filter applies to every search, count, and delete-by-query call that goes through the alias. For example, `my-app-logs-prod` points at the `my-app-logs` indexes with a filter of `environment: prod`. A query on `my-app-logs-prod` returns only production documents, even though all environments share the same indexes.

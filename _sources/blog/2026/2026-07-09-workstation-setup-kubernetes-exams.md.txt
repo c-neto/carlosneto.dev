@@ -162,6 +162,10 @@ scp ~/.inputrc ~/.vimrc ~/.bashrc cks1234:~/
 ssh cks1234
 ```
 
+```{animation} /_static/2026/2026-07-09/workstation-setup-kubernetes-exams-copy/
+Animated diagram of preparing a question node in a Kubernetes exam. scp copies ~/.bashrc from the question node cks1234 to the main workstation, and the kubectl aliases kgp, kaf, and kns and the x shorthand for --dry-run=client -oyaml are appended to it. Before each task, scp copies ~/.inputrc, ~/.vimrc, and ~/.bashrc to cks1234. After ssh cks1234, kgp lists the pods and k run with the x shorthand writes a manifest on the question node
+```
+
 ## Key Takeaways
 
 - On a MacBook, use only the `U.S.` keyboard layout, disable Mission Control shortcuts, and close window tiling apps before the exam.

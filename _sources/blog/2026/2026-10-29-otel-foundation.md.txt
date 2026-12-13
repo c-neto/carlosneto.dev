@@ -38,19 +38,27 @@ The third is how the data travels. [OTLP](https://opentelemetry.io/docs/specs/ot
 
 The [KodeKloud OTCA course](https://notes.kodekloud.com/docs/Prep-Course-OpenTelemetry-Certified-Associate-OTCA-Certification/OpenTelemetry-Core-Concepts/Standards-and-Specification/page) compares this to USB. Before a common connector, every device needed its own cable, and OpenTelemetry is that common connector for observability data.
 
+```{animation} /_static/2026/2026-10-29/otel-foundation-standards/
+Animated diagram of the three standards in OpenTelemetry. The checkout service in Python, payments in Java, and shipping in Go all produce data through the same OTel API. Semantic conventions give their data the same attribute names, such as service.name and http.request.method. OTLP carries the data from all three, and each tool receives the signals it handles, with metrics going to Prometheus, traces to Jaeger, and both to Datadog
+```
+
 ## Change the Destination, Not the Code
 
 Without OpenTelemetry, each service carries the library of a specific vendor. If fifty services are instrumented with the Datadog library and the company decides to move to another tool, all fifty have to be changed, tested, and deployed again. That's vendor lock-in, and that cost alone can keep a team on a tool it no longer wants.
 
 With OpenTelemetry, the code only speaks the standard, and where the data goes is configuration. Pointing to another tool means changing the address, the credentials, and sometimes a few settings the new tool expects, all in environment variables or a configuration file, and the application code stays the same.
 
-<img src="/_static/2026/2026-10-29/opentelemetry-pieces.svg" alt="Diagram of OpenTelemetry removing vendor lock-in. The application code calls the OTel API and SDK, with no vendor library, and the SDK sends OTLP directly to one metrics backend among competing options such as Prometheus, Datadog, Grafana Mimir, and New Relic. Switching between them changes the SDK configuration, such as the endpoint and credentials, not the code" loading="lazy">
+```{animation} /_static/2026/2026-10-29/otel-foundation-destination/
+Animated diagram of OpenTelemetry removing vendor lock-in. The application code calls the OTel API, with no vendor library, and the OTel SDK sends OTLP to the backend its configuration points to, starting with Prometheus. Moving to Datadog changes only the endpoint and credentials in the SDK configuration, and the code stays unchanged. Grafana Mimir and New Relic work the same way, because each of them receives OTLP
+```
 
 In larger setups, that configuration usually lives in the [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), an optional service that sits between the applications and the tools. Every application sends its data to the Collector, and the Collector decides what to filter, what to change, and where to forward it. Changing tools, or sending the same data to two of them during a migration, becomes a change in one file.
 
 The Collector is also highly customizable, and it doesn't fix the direction the data takes on the way to a backend. It can [export telemetry to a Kafka topic](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/kafkaexporter/README.md), and another Collector can [consume it from that topic](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kafkareceiver/README.md) and forward it. There's also an [exporter for RabbitMQ](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/rabbitmqexporter/README.md), still in alpha, although the contrib distribution has no receiver that reads telemetry back from a RabbitMQ queue. The service only speaks OTLP, so whether the data goes straight to a backend, through a queue, or through a chain of Collectors is a pipeline decision that the service never sees.
 
-<img src="/_static/2026/2026-10-29/opentelemetry-collector.svg" alt="Diagram of the optional OpenTelemetry Collector. Three services in Python, Java, and Go use the OTel SDK and send OTLP to the same Collector, which filters by metadata, changes attributes, samples traces, and routes the data to a backend such as Prometheus, with Datadog and Grafana Mimir as alternatives. The pipeline logic and the destinations live in the Collector, not in each service" loading="lazy">
+```{animation} /_static/2026/2026-10-29/otel-foundation-collector/
+Animated diagram of the optional OpenTelemetry Collector. The Payments service in Python, Orders in Java, and Gateway in Go send OTLP to the same Collector, which filters by metadata, changes attributes, samples traces, and routes the data to Prometheus as set in collector.yaml. During a migration, adding Datadog to the exporters sends the same data to both backends while the services stay unchanged. The Collector can also export to a Kafka topic, from which a second Collector forwards the data, and the services never see that path
+```
 
 I show this in practice in [Vendor Lock-Out: A Hands-On OpenTelemetry Example](/blog/2026/2026-11-18-otel-python-instrumentation.md). A Python service sends its metrics to Prometheus and then to Datadog, and the only thing that changes between the two is the Collector configuration.
 
@@ -106,7 +114,7 @@ That comes at a cost. There are new concepts to learn, each service needs its SD
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2026/2026-10-29-otel-foundation/",
       "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-10-29-otel-foundation/",
-      "image": "https://carlosneto.dev/_static/2026/2026-10-29/opentelemetry-pieces.svg",
+      "image": "https://carlosneto.dev/_static/2026/2026-10-29/otel-foundation-destination/step-4.webp",
       "keywords": ["OpenTelemetry", "OTLP", "vendor lock-in", "semantic conventions", "OpenTelemetry Collector"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

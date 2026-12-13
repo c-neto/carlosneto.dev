@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit." name="description" />
+<meta property="og:title" content="eBPF: Superpowers for the Linux Kernel" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/" />
+<meta property="og:site_name" content="Carlos Neto" />
+<meta property="og:description" content="What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_previews/summary_blog_2026_2026-12-13-ebpf-basics_45d9e739.png" />
+<meta property="og:image:alt" content="Publication Date: 2026/12/13 This blog post covers what eBPF is and what it is used for, from the Verifier to the network hooks Cilium builds on, ending with why it won&#x27;t retire iptables and w..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>eBPF: Superpowers for the Linux Kernel &#8212; Carlos Neto&#39;s Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=53aa982b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=a95f357e85573c9b56d5"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5" />
+
+    <script src="../../../_static/documentation_options.js?v=187304be"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7600fab"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-12-13-ebpf-basics';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
+    <link rel="index" title="Index" href="../../../genindex/" />
+    <link rel="search" title="Search" href="../../../search/" /> 
+  
+  
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  <script data-goatcounter="https://c-neto.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var url = new URL(a.href, location.href);
+      if (!/^https?:$/.test(url.protocol)) return;
+      var host = url.hostname.replace(/^www\./, "");
+      var internal = url.origin === location.origin || host === "carlosneto.dev";
+      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
+        && a.closest("article")
+        && !a.closest(".ablog__prev-next")
+        && url.pathname !== location.pathname;
+      var isFeed = /\.xml$/i.test(url.pathname);
+      if (internal && !inPostText && !isFeed) {
+        a.removeAttribute("target");
+        return;
+      }
+      a.target = "_blank";
+      if (!a.relList.contains("noopener")) a.relList.add("noopener");
+    }, true);
+  </script> 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../../blog/atom.xml"
+  title="Carlos Neto"
+/>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this site..."
+         aria-label="Search this site..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Carlos Neto's Blog</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i><span class="visually-hidden">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i><span class="visually-hidden">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i><span class="visually-hidden">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i><span class="visually-hidden">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i><span class="visually-hidden">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i><span class="visually-hidden">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-13-ebpf-basics.md" target="_blank" rel="noopener" title="View history on GitHub">1</a></span></span><hr class="post-header__divider" />
+<div class="aor-tldr">
+  <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
+  <span class="aor-tldr__copy">
+    <strong>AI TL;DR</strong>
+    <span>Too lazy to read? Summarize this post with:</span>
+  </span>
+  <span class="aor-tldr__buttons">
+    <a class="aor-tldr__btn" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-13-ebpf-basics%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a>
+    <a class="aor-tldr__btn" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-13-ebpf-basics%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a>
+    <a class="aor-tldr__btn" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-13-ebpf-basics%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a>
+  </span>
+</div>
+</blockquote>
+<hr class="docutils post-header__rule" />
+<section id="ebpf-superpowers-for-the-linux-kernel">
+<h1>eBPF: Superpowers for the Linux Kernel<a class="headerlink" href="#ebpf-superpowers-for-the-linux-kernel" title="Link to this heading">#</a></h1>
+<p>This blog post covers what eBPF is and what it is used for, from the Verifier to the network hooks Cilium builds on, ending with why it won't retire iptables and where it doesn't fit.</p>
+<blockquote>
+<div><p>I wrote this post studying for the <a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/">Cilium Certified Associate (CCA)</a>, where I got stuck on eBPF. Every Cilium page mentions it, so I kept asking questions, one doubt pulling the next, until it made sense.</p>
+</div></blockquote>
+<section id="ebpf-runs-small-programs-inside-the-kernel-when-events-happen">
+<h2>eBPF Runs Small Programs Inside the Kernel When Events Happen<a class="headerlink" href="#ebpf-runs-small-programs-inside-the-kernel-when-events-happen" title="Link to this heading">#</a></h2>
+<p>eBPF lets you run your own small programs inside the Linux kernel, without changing the kernel's source code or loading a kernel module (<a class="reference external" href="https://ebpf.io/what-is-ebpf/">ebpf.io</a>). It is used to see and control what happens on a machine. Cilium filters and redirects network traffic with it, bpftrace traces what processes do, Tetragon enforces security rules, and Parca finds where the CPU spends its time. It is not a network protocol and sends nothing over the network. The &quot;Packet Filter&quot; in its name comes from where it started, and networking is just one of its uses.</p>
+<p>Each program waits for an event on the point where it is attached, called a hook, such as a packet arriving, an <code class="docutils literal notranslate"><span class="pre">open</span></code> system call, or a new TCP connection. When the event happens, the program runs for a moment, makes a decision, and finishes. In the animation below, three programs wait on their hooks and react when a packet arrives, a process calls <code class="docutils literal notranslate"><span class="pre">open</span></code>, and a process opens a TCP connection.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-hooks/"><img src="/_static/2026/2026-12-13/ebpf-basics-hooks/step-1.webp" alt="Animated diagram of eBPF programs in the Linux kernel, attached to a network hook, a syscall hook for open, and a connect hook, below the Cilium, bpftrace, and Tetragon tools in user space. A packet from the network card reaches the network hook, and the program redirects it to a pod and finishes. A process calls open, the tracing program records the call in a BPF map, and bpftrace reads it. A process opens a TCP connection, and Tetragon&#x27;s program checks it against the policy." loading="lazy"></figure></div><p>You write the program in a restricted subset of C, in Rust with <a class="reference external" href="https://aya-rs.dev/">Aya</a>, or with a higher-level tool such as <a class="reference external" href="https://bpftrace.org/">bpftrace</a>. A compiler such as clang turns it into bytecode, and a loader sends it to the kernel through the <a class="reference external" href="https://man7.org/linux/man-pages/man2/bpf.2.html"><code class="docutils literal notranslate"><span class="pre">bpf()</span></code> system call</a>. The kernel checks it with the <a class="reference external" href="https://docs.kernel.org/bpf/verifier.html">Verifier</a>, the JIT compiler turns it into native machine code, and the program is attached to its hook. BPF maps let it share data with applications in user space. None of this needs a reboot.</p>
+</section>
+<section id="the-verifier-makes-ebpf-safer-than-a-kernel-module">
+<h2>The Verifier Makes eBPF Safer Than a Kernel Module<a class="headerlink" href="#the-verifier-makes-ebpf-safer-than-a-kernel-module" title="Link to this heading">#</a></h2>
+<p>The Verifier makes sure a program always finishes, can't crash the system, and only touches the memory and kernel functions it is allowed to (more details: <a class="reference external" href="https://ebpf.io/what-is-ebpf/">ebpf.io</a>). I first thought it was a command I would run to test my program, but it runs on its own inside the <code class="docutils literal notranslate"><span class="pre">bpf()</span></code> call, and not even root can skip it. It rejects an infinite loop and accepts a bounded one, because it has to prove the program ends. It checks safety, not correctness, so a program can pass and still do the wrong thing.</p>
+<p>A kernel module could do the same work, but it runs with full privileges and no verification, so a bug can take down the machine, and it often needs a rebuild for each kernel version. eBPF trades that freedom for safety. My own definition is that eBPF is an alternative to kernel modules for extending the kernel with small, safe programs, approved by the Verifier and triggered by kernel events. The next animation follows a program from the compiler to its hook, first with an infinite loop that the Verifier rejects and then with a bounded loop that it accepts, and then shows a kernel module skipping all of it.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-verifier/"><img src="/_static/2026/2026-12-13/ebpf-basics-verifier/step-1.webp" alt="Animated diagram of loading an eBPF program. In user space, clang turns the program into bytecode and a loader sends it to the kernel with bpf(). The Verifier rejects a program with an infinite loop. A program with a bounded loop passes the three checks, always finishes, memory in bounds, and allowed functions only, then the JIT compiles it and it attaches to its hook. A kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine." loading="lazy"></figure></div></section>
+<section id="ebpf-outgrew-packet-filtering">
+<h2>eBPF Outgrew Packet Filtering<a class="headerlink" href="#ebpf-outgrew-packet-filtering" title="Link to this heading">#</a></h2>
+<p>BPF, the Berkeley Packet Filter, comes from a <a class="reference external" href="https://www.tcpdump.org/papers/bpf-usenix93.pdf">1992 paper</a> by Steven McCanne and Van Jacobson and was made to filter packets for capture tools like tcpdump. That is why <a class="reference external" href="https://ebpf.io/what-is-ebpf/">ebpf.io</a> says the name &quot;no longer makes sense&quot; today. According to the <a class="reference external" href="https://github.com/iovisor/bcc/blob/master/docs/kernel-versions.md">bcc table of BPF features by kernel version</a>, Linux 3.18 added the <code class="docutils literal notranslate"><span class="pre">bpf()</span></code> system call and maps at the end of 2014, and programs started dropping, modifying, and redirecting packets. Linux 4.1, in 2015, added kprobes, which can trace almost any kernel function, and tracepoints, cgroup hooks, and security hooks followed.</p>
+<p>Today <a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/">Hubble</a> uses eBPF to show network flows, bpftrace traces what processes do, <a class="reference external" href="https://tetragon.io/">Tetragon</a> and <a class="reference external" href="https://falco.org/">Falco</a> alert on suspicious system calls (Tetragon can also kill the process), and <a class="reference external" href="https://www.parca.dev/">Parca</a> profiles CPU usage across a server. Below, the same timeline plays out, from the 1992 packet filter to the tools that run on eBPF today.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-history/"><img src="/_static/2026/2026-12-13/ebpf-basics-history/step-1.webp" alt="Animated timeline of BPF. In 1992, BPF filters packets in the kernel, so tcpdump only receives the port 80 packets it asked for and a port 443 packet is dropped. In 2014, Linux 3.18 adds the bpf() system call and maps, and programs drop, modify, and redirect packets. In 2015, Linux 4.1 adds kprobes to trace almost any kernel function, followed by tracepoints, cgroup hooks, and security hooks. Today the same engine runs Hubble for network flows, bpftrace for tracing, Tetragon and Falco for security, and Parca for profiling." loading="lazy"></figure></div></section>
+<section id="ebpf-hooks-the-network-path-from-the-network-card-to-the-socket">
+<h2>eBPF Hooks the Network Path from the Network Card to the Socket<a class="headerlink" href="#ebpf-hooks-the-network-path-from-the-network-card-to-the-socket" title="Link to this heading">#</a></h2>
+<p>In networking, a packet passes several eBPF hooks on its way from the network card to the application. Each one fits a different job, from dropping traffic before the kernel spends any work on it to changing where a connection goes before it leaves the socket. The animation follows an incoming packet through each hook, then a pod connecting to a Service while the socket hook swaps the destination.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-network-hooks/"><img src="/_static/2026/2026-12-13/ebpf-basics-network-hooks/step-1.webp" alt="Animated diagram of a packet path from the network card to the driver, the stack entry, IP and TCP, the socket, and the application. An incoming packet meets offloaded XDP on the network card, native XDP in the driver, and tc and generic XDP at the stack entry. Then a pod calls connect to the Service IP 10.96.0.10 port 80, and the socket hook rewrites the destination to the backend pod IP 10.0.2.15 port 8080, with no intermediate hop." loading="lazy"></figure></div><p>XDP runs first, in the network card driver, before the kernel network stack. I didn't know a driver could have a hook, but that is what &quot;the driver supports XDP&quot; means. Without that support, generic XDP runs later in the kernel, and some SmartNICs run it on the card itself (<a class="reference external" href="https://docs.cilium.io/en/stable/reference-guides/bpf/progtypes/">Cilium BPF and XDP reference guide</a>). At the other end, Cilium uses a socket hook on <code class="docutils literal notranslate"><span class="pre">connect()</span></code> to swap a Service IP for a backend pod IP, assigning sockets to backends &quot;without any intermediate hop&quot; (<a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/">Cilium kube-proxy replacement docs</a>). I traced the full path of a packet through Cilium in <a class="post-chip reference internal" href="../2026-12-10-cilium-packet-flow/" title="What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Cilium: A Deep Dive into Packet Flow in Kubernetes</span></a>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>Where it runs</p></th>
+<th class="head"><p>Typical use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>XDP, native</p></td>
+<td><p>In the network driver, before the kernel network stack, ingress only</p></td>
+<td><p>Dropping or redirecting packets fast, such as in DDoS mitigation</p></td>
+</tr>
+<tr class="row-odd"><td><p>XDP, generic</p></td>
+<td><p>In the kernel, later in the path, for drivers without native XDP</p></td>
+<td><p>The same XDP programs, with lower performance</p></td>
+</tr>
+<tr class="row-even"><td><p>XDP, offload</p></td>
+<td><p>On the network card itself, instead of the host CPU</p></td>
+<td><p>Packet processing on SmartNICs</p></td>
+</tr>
+<tr class="row-odd"><td><p>tc</p></td>
+<td><p>In the kernel, after it builds the packet, on ingress and egress</p></td>
+<td><p>Filtering, modifying, and redirecting traffic in both directions</p></td>
+</tr>
+<tr class="row-even"><td><p>Socket hooks</p></td>
+<td><p>At the socket layer, close to the application, such as on <code class="docutils literal notranslate"><span class="pre">connect()</span></code></p></td>
+<td><p>Cilium's translation of a Service IP to a backend pod at connect time</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>This also scales better than iptables. The time to check a packet against kube-proxy's iptables rules grows with the number of Services (<a class="reference external" href="https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/">Kubernetes blog</a>), while eBPF looks the state up in hash maps in near-constant time. I haven't measured this myself, so this part comes from the documentation. If kube-proxy and Services are new to you, <a class="post-chip reference internal" href="../2026-12-13-kubernetes-services/" title="How ClusterIP, NodePort, and LoadBalancer Services stack on top of each other in Kubernetes, from kube-proxy rules to the cloud load balancer that never reads the selector."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Back to Basics: How Kubernetes Services Work</span></a> covers them.</p>
+</section>
+<section id="ebpf-wins-when-small-logic-has-to-run-in-the-kernel">
+<h2>eBPF Wins When Small Logic Has to Run in the Kernel<a class="headerlink" href="#ebpf-wins-when-small-logic-has-to-run-in-the-kernel" title="Link to this heading">#</a></h2>
+<p>The &quot;superpowers&quot; in the title comes from Brendan Gregg's 2016 talk <a class="reference external" href="https://www.brendangregg.com/blog/2016-03-05/linux-bpf-superpowers.html">Linux BPF Superpowers</a>. <a class="reference external" href="https://ebpf.io/what-is-ebpf/">ebpf.io</a> compares eBPF to JavaScript, which made the browser programmable without waiting for new browser versions. eBPF does that for the kernel. The animation below compares eBPF with the other ways to change what the kernel does and ends with where eBPF doesn't fit.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-alternatives/"><img src="/_static/2026/2026-12-13/ebpf-basics-alternatives/step-1.webp" alt="Animated comparison of four ways to change kernel behavior. Changing the kernel source goes through a patch, upstream review, and a new kernel version, and takes years to reach most machines. A kernel module loads your code with full privileges and no verification and may break on each release. iptables checks a packet against rule after rule, so the check time grows with the rules. eBPF passes the Verifier and attaches to a hook in the running kernel, with no new kernel, module, or reboot. The last step lists where eBPF does not fit: small programs only with heavy logic in user space, loading needs CAP_BPF or CAP_SYS_ADMIN, and kprobe programs can break on newer kernels." loading="lazy"></figure></div><p>eBPF is the only one of these that adds your own logic to a running kernel and checks it before it runs. It doesn't fit everything, though. The Verifier only accepts programs of limited size and complexity, and they can only call the helpers and kfuncs their program type allows (<a class="reference external" href="https://docs.kernel.org/bpf/bpf_design_QA.html">BPF design Q&amp;A</a>). Heavy logic stays in user space and reads what eBPF collects in maps. Loading a program needs <code class="docutils literal notranslate"><span class="pre">CAP_BPF</span></code> or <code class="docutils literal notranslate"><span class="pre">CAP_SYS_ADMIN</span></code> when unprivileged eBPF is disabled (<a class="reference external" href="https://docs.kernel.org/admin-guide/sysctl/kernel.html">kernel sysctl docs</a>). Programs attached to kprobes can break on newer kernels, which CO-RE (compile once, run everywhere) helps with. And the Verifier is a safety tool, not a security tool, so who can load programs still needs to be controlled.</p>
+</section>
+<section id="ebpf-won-t-retire-iptables-and-it-doesn-t-belong-everywhere">
+<h2>eBPF Won't Retire iptables, and It Doesn't Belong Everywhere<a class="headerlink" href="#ebpf-won-t-retire-iptables-and-it-doesn-t-belong-everywhere" title="Link to this heading">#</a></h2>
+<p>eBPF won't retire iptables. In Kubernetes 1.37, kube-proxy still uses iptables by default, and the next default planned for it is nftables, the netfilter project's <a class="reference external" href="https://www.netfilter.org/projects/nftables/index.html">replacement for iptables</a> (<a class="reference external" href="https://kubernetes.io/docs/reference/networking/virtual-ips/">Kubernetes docs</a>). eBPF only takes Service routing away from iptables when a CNI such as Cilium replaces kube-proxy.</p>
+<p>Whether eBPF is better depends on the job. For Service lookups in a large cluster, an eBPF hash map lookup doesn't slow down as Services grow, while iptables checks one rule per Service. nftables solves the same problem with a verdict map, a single rule that looks the destination up in a map (<a class="reference external" href="https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/">Kubernetes blog</a>), so a faster lookup alone isn't a reason to leave netfilter. For a host firewall with a handful of rules, iptables or nftables is simpler to write and to read.</p>
+<p>It shouldn't go everywhere it can, either. eBPF pays off when small logic has to run in the kernel the moment an event happens. Anything heavier stays in user space, and even Cilium hands HTTP-level policy to an Envoy proxy instead of doing it in eBPF (<a class="reference external" href="https://docs.cilium.io/en/stable/security/network/proxy/envoy/">Cilium docs</a>). The same per-node Envoy handles Gateway API traffic, which I follow in <a class="post-chip reference internal" href="../2026-12-13-cilium-gateway-api/" title="How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Cilium Gateway API: How an External Request Reaches a Pod</span></a>.</p>
+<p>Besides the Verifier's limits, the privileges, and kprobe programs breaking on newer kernels, eBPF depends on the kernel version. Cilium requires Linux 5.10 or later (4.18 on RHEL 8.10), and some of its features need newer kernels (<a class="reference external" href="https://docs.cilium.io/en/stable/operations/system_requirements/">Cilium system requirements</a>). Debugging changes too. When Cilium replaces kube-proxy, Services live in BPF maps instead of iptables rules, so <code class="docutils literal notranslate"><span class="pre">iptables-save</span></code> no longer shows them and you check them with <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">service</span> <span class="pre">list</span></code> (<a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/">Cilium docs</a>).</p>
+</section>
+<section id="key-takeaways">
+<h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>eBPF runs small programs in the Linux kernel when an event happens on a hook, without changing the kernel source or loading a kernel module.</p></li>
+<li><p>The Verifier runs on every load, and not even root can skip it. It checks that a program is safe, not that it is correct.</p></li>
+<li><p>Compared with a kernel module, eBPF trades freedom for safety, with no reboots.</p></li>
+<li><p>BPF started in 1992 as a packet filter. Maps in Linux 3.18 and kprobes in Linux 4.1 turned it into an engine for networking, tracing, security, and profiling.</p></li>
+<li><p>In the network path, XDP runs in the driver, tc runs on ingress and egress, and socket hooks act at <code class="docutils literal notranslate"><span class="pre">connect()</span></code> time. Hash map lookups keep eBPF fast as the number of Services grows.</p></li>
+<li><p>eBPF fits small, event-driven logic that has to run in the kernel. Heavy logic belongs in user space, and loading programs needs privileges.</p></li>
+<li><p>eBPF won't retire iptables. kube-proxy still defaults to iptables, with nftables planned as its next default, and eBPF only takes over Service routing when a CNI such as Cilium replaces kube-proxy.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://ebpf.io/what-is-ebpf/">What is eBPF? (eBPF.io)</a></p></li>
+<li><p><a class="reference external" href="https://docs.kernel.org/bpf/verifier.html">eBPF Verifier (Linux Kernel documentation)</a></p></li>
+<li><p><a class="reference external" href="https://man7.org/linux/man-pages/man2/bpf.2.html">bpf(2) (Linux manual page)</a></p></li>
+<li><p><a class="reference external" href="https://docs.kernel.org/bpf/bpf_design_QA.html">BPF Design Q&amp;A (Linux Kernel documentation)</a></p></li>
+<li><p><a class="reference external" href="https://docs.kernel.org/admin-guide/sysctl/kernel.html">unprivileged_bpf_disabled, sysctl kernel parameters (Linux Kernel documentation)</a></p></li>
+<li><p><a class="reference external" href="https://www.brendangregg.com/blog/2016-03-05/linux-bpf-superpowers.html">Linux BPF Superpowers (Brendan Gregg)</a></p></li>
+<li><p><a class="reference external" href="https://github.com/iovisor/bcc/blob/master/docs/kernel-versions.md">BPF Features by Linux Kernel Version (bcc)</a></p></li>
+<li><p><a class="reference external" href="https://www.tcpdump.org/papers/bpf-usenix93.pdf">The BSD Packet Filter: A New Architecture for User-level Packet Capture (tcpdump.org)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/reference-guides/bpf/progtypes/">Program Types: BPF and XDP Reference Guide (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/">Kubernetes Without kube-proxy (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/">Network Observability with Hubble (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/">NFTables mode for kube-proxy (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/reference/networking/virtual-ips/">Virtual IPs and Service Proxies (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://www.netfilter.org/projects/nftables/index.html">What is nftables? (netfilter.org)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/operations/system_requirements/">System Requirements (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/network/proxy/envoy/">Envoy (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/">Cilium Certified Associate (CCA) (Linux Foundation)</a></p></li>
+</ul>
+<hr class="docutils" />
+<blockquote>
+<div><p><em>I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on <a class="reference internal" href="../../../"><span class="std std-doc">my home page</span></a>. If you have questions or a different approach, contact me on <a class="reference external" href="https://www.linkedin.com/in/c-neto/">LinkedIn</a>.</em></p>
+</div></blockquote>
+<hr class="docutils" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "eBPF: Superpowers for the Linux Kernel",
+      "description": "What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit.",
+      "datePublished": "2026-12-13",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-13/ebpf-basics-hooks/step-2.webp",
+      "keywords": ["eBPF", "Cilium", "Verifier", "XDP", "Linux kernel"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "eBPF: Superpowers for the Linux Kernel"}
+      ]
+    }
+  ]
+}
+</script></section>
+</section>
+</div>
+<!-- Add a comment box underneath the page's content -->
+<div class="giscus"></div>
+<script>
+  (function () {
+    // Follow the PyData theme (html[data-theme]), which defaults to light.
+    function giscusTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+    var s = document.createElement("script");
+    var attrs = {
+      "src": "https://giscus.app/client.js",
+      "data-repo": "c-neto/carlosneto.dev",
+      "data-repo-id": "R_kgDOKgwGNA",
+      "data-category": "General",
+      "data-category-id": "DIC_kwDOKgwGNM4CaKBI",
+      "data-mapping": "pathname",
+      "data-strict": "0",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "bottom",
+      "data-theme": giscusTheme(),
+      "data-lang": "en",
+      "crossorigin": "anonymous"
+    };
+    for (var k in attrs) s.setAttribute(k, attrs[k]);
+    s.async = true;
+    document.currentScript.after(s);
+
+    // Tell the Giscus iframe when the reader toggles light/dark.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme() } } },
+        "https://giscus.app"
+      );
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+</script>
+
+<div class="section ablog__blog_comments">
+     
+<div class="section ablog__prev-next">
+  <span class="ablog__prev">
+     
+    <a href="../2026-12-13-cilium-gateway-api/">
+      
+      <i class="fa fa-arrow-circle-left"></i>
+      
+      <span>Cilium Gateway API: How an External Request Reaches a Pod</span>
+    </a>
+    
+  </span>
+  <span class="ablog__spacer">&nbsp;</span>
+  <span class="ablog__next">
+    
+  </span>
+</div>
+  
+</div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2023, Carlos Neto.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

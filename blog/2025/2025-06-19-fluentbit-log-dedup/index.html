@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=284cd8fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=53aa982b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
   
@@ -58,6 +58,7 @@
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7600fab"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2025/2025-06-19-fluentbit-log-dedup';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
@@ -438,7 +439,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/06/19</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/11/22</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-06-19-fluentbit-log-dedup.md" target="_blank" rel="noopener" title="View history on GitHub">24</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/06/19</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-06-19-fluentbit-log-dedup.md" target="_blank" rel="noopener" title="View history on GitHub">25</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -560,8 +561,7 @@
 <h2>Using the Hash as the Document ID<a class="headerlink" href="#using-the-hash-as-the-document-id" title="Link to this heading">#</a></h2>
 <p>Identical log lines always produce the same hash, so the destination can detect the duplicate. Because the raw container log line includes a nanosecond timestamp, two different events almost never share the same content.</p>
 <p>To use the hash as the document ID in OpenSearch, point the OpenSearch output's <a class="reference external" href="https://docs.fluentbit.io/manual/pipeline/outputs/opensearch"><code class="docutils literal notranslate"><span class="pre">Id_Key</span></code></a> option at the hashed field. A retried or re-read log then overwrites the existing document instead of creating a new one. OpenSearch treats <code class="docutils literal notranslate"><span class="pre">_id</span></code> as a metadata field and rejects it inside the document body, so in a real pipeline give the hashed field another name, such as <code class="docutils literal notranslate"><span class="pre">log_id</span></code>, and set <code class="docutils literal notranslate"><span class="pre">Id_Key</span> <span class="pre">log_id</span></code>.</p>
-<img alt="Animated diagram of a Fluent Bit record and an OpenSearch index. The modify processor copies the log line to log_id, and the content_modifier processor replaces log_id with its SHA-256 hash. With Id_Key log_id, OpenSearch looks up that ID in the shard, finds nothing, and stores the document. After a restart, the same line produces the same hash, the lookup finds the ID, and the index keeps one copy. The last frame points out that this lookup runs on every write with a client-side ID." src="../../../_images/fluentbit-log-dedup.gif" />
-<blockquote>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2025/2025-06-19/fluentbit-log-dedup-hash-id/"><img src="/_static/2025/2025-06-19/fluentbit-log-dedup-hash-id/step-1.webp" alt="Animated diagram of a Fluent Bit record and an OpenSearch index. The modify processor copies the log line to log_id, and the content_modifier processor replaces log_id with its SHA-256 hash. With Id_Key log_id, OpenSearch looks up that ID in the shard, finds nothing, and stores the document. After a restart, the same line produces the same hash, the lookup finds the ID, and the index keeps one copy. The last frame points out that this lookup runs on every write with a client-side ID." loading="lazy"></figure></div><blockquote>
 <div><p><em>A complete, working example of this configuration is in my Docker Compose lab: <i class="fab fa-github"></i> <a class="reference external" href="https://github.com/c-neto/my-devops-labs/blob/main/blog/2025-06-19/">github.com/c-neto/my-devops-labs/blog/2025-06-19</a></em></p>
 </div></blockquote>
 <p>The Tail input in these examples reads the container log files that Kubernetes writes under <code class="docutils literal notranslate"><span class="pre">/var/log/containers/</span></code>. I explain how those files are created and rotated in <a class="post-chip reference internal" href="../2025-06-22-kubernetes-logs-simplified/" title="Where Kubernetes stores container logs, how kubectl logs and log shippers read them, the CRI log line format, how the kubelet rotates log files, and how to ship pod logs with a Fluent Bit DaemonSet."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Kubernetes Logs Simplified</span></a>. Processors can also turn logs into metrics during ingestion, as I show in <a class="post-chip reference internal" href="../../2026/2026-11-03-stop-extracting-metrics-from-opensearch-logs/" title="Why counting log lines in OpenSearch is an expensive way to get a metric, how a Prometheus counter answers the same question for almost nothing, and how Fluent Bit can extract the metric at ingestion when you cannot change the code."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Stop Extracting Metrics from OpenSearch Logs</span></a>.</p>
@@ -612,7 +612,7 @@
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2025/2025-06-19-fluentbit-log-dedup/",
       "mainEntityOfPage": "https://carlosneto.dev/blog/2025/2025-06-19-fluentbit-log-dedup/",
-      "image": "https://carlosneto.dev/_static/2025/2025-06-19/fluentbit-log-dedup.gif",
+      "image": "https://carlosneto.dev/_static/2025/2025-06-19/fluentbit-log-dedup-hash-id/step-7.webp",
       "keywords": ["Fluent Bit", "log deduplication", "SHA-256", "OpenSearch", "at-least-once delivery"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

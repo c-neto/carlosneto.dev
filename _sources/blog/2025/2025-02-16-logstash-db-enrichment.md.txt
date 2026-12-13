@@ -82,6 +82,10 @@ LOCK TABLE table_used_by_logstash IN ACCESS EXCLUSIVE MODE;
 
 After that, I reviewed every JDBC connection parameter that defaults to infinite and could cause a similar freeze. The next sections cover them.
 
+```{animation} /_static/2025/2025-02-16/logstash-db-enrichment-lock/
+Animated diagram of a table lock freezing a Logstash pipeline. Logs pass from the input through jdbc_streaming, which queries PostgreSQL for each one, to the output. When table_used_by_logstash gets an ACCESS EXCLUSIVE lock, the enrichment query waits with no limit, eight logs queue behind it, and nothing appears in the Logstash logs. After lock_timeout=1000 is added to the JDBC connection string, the query fails after 1 second with a lock timeout error, that log reaches the output without the enrichment, and the queued logs flow again
+```
+
 ## Slow Query = Slow Log Ingestion
 
 The query execution timeout also defaults to infinite in PostgreSQL. If the database is overloaded or throttled and an enrichment query takes a long time, every log in the pipeline queues behind it, just like with a lock.

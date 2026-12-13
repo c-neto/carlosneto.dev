@@ -92,6 +92,10 @@ Simplicity is elegance. My Starship prompt shows only the information I care abo
 
 > *My full `~/.config/starship.toml`: <i class="fab fa-github"></i> [c-neto/ansible-configure-fedora/files/dotfiles/starship.toml](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/starship.toml)*
 
+```{animation} /_static/2024/2024-02-08/starship-zsh-prompt/
+Animated diagram of a minimal Starship prompt in ZSH. The prompt starts with only the AWS profile name. After cd into a Git repository, a git segment shows only the branch, main. Activating a virtualenv adds a python segment with its name. Switching the Kubernetes context from study to production changes the kubernetes segment style, so the production cluster stands out
+```
+
 ## My Favorite ZSH Options (_setopt_)
 
 Some features that Bash or Fish have by default, such as comments in the prompt or sharing history, must be enabled explicitly in ZSH. You enable them with `setopt` in `~/.zshrc`. Running `set -o` lists every option and whether it's on, and the [ZSH Options Reference](https://zsh.sourceforge.io/Doc/Release/Options.html) describes each one.

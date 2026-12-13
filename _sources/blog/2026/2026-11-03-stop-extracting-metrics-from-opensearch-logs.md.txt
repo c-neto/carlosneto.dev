@@ -132,6 +132,10 @@ Here is what each system does for the same question:
 
 OpenSearch pays for a full-volume scan to see that failures are spiking. Prometheus pays almost nothing, because it reads the number instead of rebuilding it. If you instrument with [OpenTelemetry](/blog/2026/2026-10-29-otel-foundation.md) instead of the Prometheus client, the idea is the same: the application emits the measurement.
 
+```{animation} /_static/2026/2026-11-03/stop-extracting-metrics-from-opensearch-logs-counter/
+Animated diagram comparing two ways to chart failed payments per minute. A dashboard sends a log query to OpenSearch, which scans the matching log documents on the hot nodes and rebuilds the count on every refresh, so the hot node load climbs while it competes with ingestion. Then the payments service increments the payment_failures_total counter on each failure, and Prometheus scrapes it into stored samples. The dashboard runs rate() on Prometheus, reads a few samples, and the hot node load stays low
+```
+
 ## Workaround: Extract the Metric at Ingestion With Fluent Bit
 
 The counter in the application is the right answer, but sometimes you cannot touch the code. It may be a legacy service nobody wants to rebuild, a closed-source component, or a third-party app that only writes logs and will never expose `/metrics`. You still need the number.

@@ -46,7 +46,9 @@ output {
 
 When Logstash starts, it calls `/_nodes/ingest:true` to get the addresses of all ingest nodes, and adds them to its host list. Every `30` seconds, it calls the API again, adding new nodes and removing the ones that are gone. The load balancer address is only used to reach that API.
 
-<img src="/_static/2024/2024-06-08/logstash-sniffing.gif" alt="Animated diagram of a Logstash output, a load balancer, and OpenSearch ingest nodes scaled by the HPA. Without sniffing, Logstash keeps one persistent connection through the load balancer, so all logs reach ingest-0 while ingest-1 and ingest-2 stay idle. With sniffing enabled, Logstash calls GET /_nodes/ingest:true through the load balancer, fills its connection list with the address of each ingest node, and sends logs straight to all of them. When the HPA adds ingest-3, the next sniff adds its address, and the load spreads across the four nodes." loading="lazy">
+```{animation} /_static/2024/2024-06-08/logstash-sniffing-ingest-nodes/
+Animated diagram of a Logstash output, a load balancer, and OpenSearch ingest nodes scaled by the HPA. Without sniffing, Logstash keeps one persistent connection through the load balancer, so all logs reach ingest-0 while ingest-1 and ingest-2 stay idle. With sniffing enabled, Logstash calls GET /_nodes/ingest:true through the load balancer, fills its connection list with the address of each ingest node, and sends logs straight to all of them. When the HPA adds ingest-3, the next sniff adds its address, and the load spreads across the four nodes.
+```
 
 > <i class="fa-solid fa-circle-info"></i> The [`sniffing_path`](https://www.elastic.co/guide/en/logstash/current/plugins-outputs-elasticsearch.html#plugins-outputs-elasticsearch-sniffing_path) parameter selects which nodes to use. For example, `/_nodes/data:true` sends logs straight to the [data nodes](https://opensearch.org/docs/2.14/tuning-your-cluster/).
 
@@ -56,7 +58,7 @@ Two things are worth checking before you enable it. Logstash connects to the add
 
 With sniffing enabled, the traffic spreads evenly across the ingest nodes. It also takes the load balancer out of the data path, removes an extra network hop, and makes better use of resources. The HPA also gets a realistic view of the load, so scaling works the way it should.
 
-It's simple and effective enough that I miss it in other log shippers, such as Fluent Bit. I have been using this approach, and the results are really nice!
+It's simple and effective enough that I miss it in other log shippers, such as Fluent Bit. I opened [an issue asking for the same behavior in Fluent Bit](https://github.com/fluent/fluent-bit/issues/10394), but it was never implemented. I have been using this approach, and the results are really nice!
 
 For more on how OpenSearch places the data once it arrives, see [OpenSearch Concepts: Index and Shards](/blog/2025/2025-01-05-opensearch-concepts-index-and-shards.md). If your Logstash configuration is growing across many applications, [Logstash Modular Pipelines](/blog/2023/2023-11-02-logstash-modular-pipelines.md) shows how I keep it organized.
 
@@ -95,7 +97,7 @@ For more on how OpenSearch places the data once it arrives, see [OpenSearch Conc
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2024/2024-06-08-logstash-sniffing/",
       "mainEntityOfPage": "https://carlosneto.dev/blog/2024/2024-06-08-logstash-sniffing/",
-      "image": "https://carlosneto.dev/_static/2024/2024-06-08/logstash-sniffing.gif",
+      "image": "https://carlosneto.dev/_static/2024/2024-06-08/logstash-sniffing-ingest-nodes/step-8.webp",
       "keywords": ["Logstash", "OpenSearch", "sniffing", "ingest nodes", "load balancing"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

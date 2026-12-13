@@ -97,6 +97,10 @@ kubectl
 
 The `vim` and `tail` lines are skipped entirely, because they do not start with `kubectl`. On an empty prompt with no prefix, the arrows behave exactly like before and walk the full history. You get the prefix search only when you ask for it.
 
+```{animation} /_static/2026/2026-10-18/gnu-readline-foundation-prefix/
+Animated diagram of history search by prefix in Bash. With the default bindings, typing kubectl and pressing Up walks the whole history in order, from kubectl describe pod foobar to the tail and vim commands. After ~/.inputrc binds Up and Down to history-search-backward and history-search-forward, the same prefix makes Up walk only kubectl describe pod foobar, kubectl get svc, kubectl get nodes, and kubectl get pods, skipping the vim and tail entries
+```
+
 ## Why It's My Favorite Readline Setting
 
 This is one of those tiny configurations that changes how the terminal feels once you get used to it. I have been using prefix search on the arrow keys for years, and going back to a machine without it is genuinely annoying. The best part is that it costs nothing: no package to install, no plugin, just three lines in `.inputrc`.

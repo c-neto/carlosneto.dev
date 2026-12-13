@@ -1,0 +1,744 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node." name="description" />
+<meta property="og:title" content="Cilium Gateway API: How an External Request Reaches a Pod" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/" />
+<meta property="og:site_name" content="Carlos Neto" />
+<meta property="og:description" content="How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_previews/summary_blog_2026_2026-12-13-cilium-gateway-api_0073da98.png" />
+<meta property="og:image:alt" content="Publication Date: 2026/12/13 This blog post covers how Cilium implements the Gateway API without dedicated proxy pods, ending with the path of a request from the internet to a pod through the Envoy..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Cilium Gateway API: How an External Request Reaches a Pod &#8212; Carlos Neto&#39;s Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=53aa982b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=a95f357e85573c9b56d5"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5" />
+
+    <script src="../../../_static/documentation_options.js?v=187304be"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7600fab"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-12-13-cilium-gateway-api';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
+    <link rel="index" title="Index" href="../../../genindex/" />
+    <link rel="search" title="Search" href="../../../search/" /> 
+  
+  
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  <script data-goatcounter="https://c-neto.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var url = new URL(a.href, location.href);
+      if (!/^https?:$/.test(url.protocol)) return;
+      var host = url.hostname.replace(/^www\./, "");
+      var internal = url.origin === location.origin || host === "carlosneto.dev";
+      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
+        && a.closest("article")
+        && !a.closest(".ablog__prev-next")
+        && url.pathname !== location.pathname;
+      var isFeed = /\.xml$/i.test(url.pathname);
+      if (internal && !inPostText && !isFeed) {
+        a.removeAttribute("target");
+        return;
+      }
+      a.target = "_blank";
+      if (!a.relList.contains("noopener")) a.relList.add("noopener");
+    }, true);
+  </script> 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../../blog/atom.xml"
+  title="Carlos Neto"
+/>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this site..."
+         aria-label="Search this site..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Carlos Neto's Blog</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i><span class="visually-hidden">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i><span class="visually-hidden">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i><span class="visually-hidden">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i><span class="visually-hidden">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i><span class="visually-hidden">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i><span class="visually-hidden">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-13-cilium-gateway-api.md" target="_blank" rel="noopener" title="View history on GitHub">1</a></span></span><hr class="post-header__divider" />
+<div class="aor-tldr">
+  <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
+  <span class="aor-tldr__copy">
+    <strong>AI TL;DR</strong>
+    <span>Too lazy to read? Summarize this post with:</span>
+  </span>
+  <span class="aor-tldr__buttons">
+    <a class="aor-tldr__btn" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-13-cilium-gateway-api%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a>
+    <a class="aor-tldr__btn" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-13-cilium-gateway-api%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a>
+    <a class="aor-tldr__btn" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-13-cilium-gateway-api%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a>
+  </span>
+</div>
+</blockquote>
+<hr class="docutils post-header__rule" />
+<section id="cilium-gateway-api-how-an-external-request-reaches-a-pod">
+<h1>Cilium Gateway API: How an External Request Reaches a Pod<a class="headerlink" href="#cilium-gateway-api-how-an-external-request-reaches-a-pod" title="Link to this heading">#</a></h1>
+<p>This blog post covers how Cilium implements the Gateway API without dedicated proxy pods, ending with the path of a request from the internet to a pod through the Envoy on each node.</p>
+<section id="cilium-handles-external-requests-without-dedicated-proxy-pods">
+<h2>Cilium Handles External Requests Without Dedicated Proxy Pods<a class="headerlink" href="#cilium-handles-external-requests-without-dedicated-proxy-pods" title="Link to this heading">#</a></h2>
+<p>I wrote this post as part of my studies for the <a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/">CCA (Cilium Certified Associate)</a> exam. In <a class="post-chip reference internal" href="../2026-12-10-cilium-packet-flow/" title="What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">my latest blog post</span></a>, I followed the packet path inside a Kubernetes cluster. Now, I explore how Cilium tracks connections that come from outside the cluster. The post explains how Cilium implements the Gateway API, but the same logic remains true for the Ingress implementation.</p>
+<p>Cilium manages external requests with some unconventional strategies that confused me. For example, there are no dedicated pods behind the load balancer to receive incoming connections and apply the route rules that forward them to the application pods, as there are in <a class="reference external" href="https://istio.io/latest/docs/tasks/traffic-management/ingress/ingress-control/">Istio Ingress</a>. In Cilium, every cluster node can be responsible for forwarding the connection to the application, based on the eBPF rules written from watching the API server.</p>
+<p>Another disruptive approach, for me, is that the <code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">LoadBalancer</span></code> Service is created automatically by the Cilium operator when a Gateway is created. So far, so good, but there is a fundamental difference. The LoadBalancer Service created by the Cilium operator has no application label selector. The ones responsible for forwarding the connection are the eBPF rules on each node. The Host header of the request is used to find the HTTPRoute that matches the correct destination, the ClusterIP of the application Service, whose EndpointSlices list the pod IPs. So the LoadBalancer Service exists only to create a load balancer from the outside world to the Kubernetes nodes.</p>
+<p>The Cilium Gateway API requires an installation that fully replaces kube-proxy, with the <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code> configuration. I believe this is the origin of its unconventional mechanisms, while alternatives like Istio Ingress are not so intrusive as to require replacing kube-proxy. The kube-proxy replacement is necessary because traffic arrives at the Gateway's selector-less Service, and only Cilium's eBPF datapath, not kube-proxy, knows how to redirect it to the node's Envoy proxy. Strictly, Cilium only needs to handle NodePorts, and <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code> is the usual way to ensure that.</p>
+<p>I created this post just to clarify these points, which burned my brain and cost me an entire Saturday of studying. To follow it, a solid understanding of how Kubernetes Services work is important, and I covered that in <a class="post-chip reference internal" href="../2026-12-13-kubernetes-services/" title="How ClusterIP, NodePort, and LoadBalancer Services stack on top of each other in Kubernetes, from kube-proxy rules to the cloud load balancer that never reads the selector."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Back to Basics: How Kubernetes Services Work</span></a>. Here, I focus on Cilium itself and explain the practical actions that each Gateway API configuration triggers. The following animation summarizes the entire blog post:</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/cilium-gateway-summary/"><img src="/_static/2026/2026-12-13/cilium-gateway-summary/step-1.webp" alt="Animated end-to-end diagram of Cilium&#x27;s Gateway API. After you apply a Gateway, the Cilium operator creates a LoadBalancer Service with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. After you apply an HTTPRoute, the operator generates a CiliumEnvoyConfig. The agent on every node reads it, points the NodePort to the local Envoy in the eBPF services map, and loads the routes and endpoints into Envoy. The client resolves example.com in public DNS and connects to the NLB, which sends the request to Node X on port 32152. eBPF on eth0 diverts it to Envoy, which matches Host example.com and opens a second connection to an app1-service pod IP, with the client IP in X-Forwarded-For. eBPF finds the pod&#x27;s node in cilium_ipcache, and VXLAN carries the packet to the pod on Node Y. The pod replies to Envoy, and Envoy replies to the client" loading="lazy"></figure></div><blockquote>
+<div><p><em>The content assumes Cilium's routing mode <code class="docutils literal notranslate"><span class="pre">routingMode:</span> <span class="pre">tunnel</span></code> and Cilium's Ingress mode <code class="docutils literal notranslate"><span class="pre">ingressController.loadbalancerMode:</span> <span class="pre">dedicated</span></code>. There are other options that can change the flow, but the same logic remains true.</em></p>
+</div></blockquote>
+</section>
+<section id="a-gateway-becomes-a-selector-less-service-and-an-envoy-config-on-every-node">
+<h2>A Gateway Becomes a Selector-Less Service and an Envoy Config on Every Node<a class="headerlink" href="#a-gateway-becomes-a-selector-less-service-and-an-envoy-config-on-every-node" title="Link to this heading">#</a></h2>
+<p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/">Cilium's Gateway API</a> is an implementation of the Kubernetes Gateway API that manages external requests to the cluster. In the example below, a client on the internet opens <code class="docutils literal notranslate"><span class="pre">example.com</span></code>, and the application runs as pods behind a ClusterIP Service called <code class="docutils literal notranslate"><span class="pre">app1-service</span></code>, in a cluster on AWS, the cloud I work with.</p>
+<blockquote>
+<div><p><em>It requires the kube-proxy replacement (<code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement=true</span></code>), the L7 proxy (<code class="docutils literal notranslate"><span class="pre">l7Proxy=true</span></code>, on by default), and the Gateway API CRDs installed in the cluster.</em></p>
+</div></blockquote>
+<p>First, in the values of the Cilium Helm chart, you need to enable the kube-proxy replacement, so the Cilium agent handles the NodePorts, and the Gateway API support, which creates the <code class="docutils literal notranslate"><span class="pre">cilium</span></code> GatewayClass.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">kubeProxyReplacement</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">  </span><span class="c1"># Cilium handles Services and NodePorts instead of kube-proxy</span>
+<span class="nt">gatewayAPI</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">             </span><span class="c1"># creates the GatewayClass "cilium"</span>
+</pre></div>
+</div>
+<p>This part was the hardest for me to understand. Cilium creates no proxy pods for the Gateway. The usual model, used by Istio, Envoy Gateway, NGINX, and Contour, runs dedicated proxy pods (usually a Deployment) and a LoadBalancer Service with a selector pointing to them. Cilium has no such middle layer. To understand it better, look at what happens when the following Gateway is created.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gateway.networking.k8s.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Gateway</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-gateway</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">gatewayClassName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cilium</span><span class="w">  </span><span class="c1"># who implements it: Cilium</span>
+<span class="w">  </span><span class="nt">listeners</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web-gw</span>
+<span class="w">    </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HTTP</span>
+<span class="w">    </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+</pre></div>
+</div>
+<p>The Cilium operator sees a Gateway with the <code class="docutils literal notranslate"><span class="pre">cilium</span></code> class and creates a LoadBalancer Service, <code class="docutils literal notranslate"><span class="pre">cilium-gateway-my-gateway</span></code>. The cloud controller sees that <code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">LoadBalancer</span></code> and provisions the load balancer. On AWS, the <a class="reference external" href="https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-ingress.html">EKS documentation</a> has you set the <code class="docutils literal notranslate"><span class="pre">service.beta.kubernetes.io/aws-load-balancer-type:</span> <span class="pre">&quot;external&quot;</span></code> annotation on the Gateway. Without it, the legacy cloud provider creates a Classic Load Balancer, and the AWS Load Balancer Controller doesn't create a Network Load Balancer. Unlike the usual model, this Service <em>has no selector</em>. It looks roughly like this.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span><span class="w">  </span><span class="c1"># created automatically by the Cilium operator</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Service</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cilium-gateway-my-gateway</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LoadBalancer</span><span class="w">        </span><span class="c1"># this is what makes AWS create the load balancer</span>
+<span class="w">  </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+<span class="w">    </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TCP</span>
+<span class="w">  </span><span class="c1"># no selector, it points to no pod</span>
+</pre></div>
+</div>
+<p>The Service exists only to get an entry point, the external load balancer and the NodePort on every node. Since a cloud controller with <code class="docutils literal notranslate"><span class="pre">instance</span></code> targets doesn't look at the selector, that's enough. With <code class="docutils literal notranslate"><span class="pre">ip</span></code> targets, the load balancer would register the Service's endpoints, and this Service has no pods behind it.</p>
+<p>The destination lives in another object. When the Gateway and its routes are created, the operator also generates a Cilium CRD called <a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/l7-traffic-management/">CiliumEnvoyConfig</a>. It carries Envoy configuration plus the Services whose traffic Envoy should handle. Here it defines which traffic to divert (the traffic of the <code class="docutils literal notranslate"><span class="pre">cilium-gateway-my-gateway</span></code> Service goes to Envoy) and how to route it (the hosts and paths of the routes, already in Envoy's format).</p>
+<p>The CiliumEnvoyConfig is just an object stored in the API server, and it does nothing on its own. The Cilium agent on each node does the work ahead of time. As soon as the object appears, the agent reads it and programs two things. In the node's eBPF, it writes &quot;whatever arrives at this Service's NodePort, send to the local Envoy&quot;. In the node's Envoy, it loads the routes, such as Host <code class="docutils literal notranslate"><span class="pre">example.com</span></code> goes to <code class="docutils literal notranslate"><span class="pre">app1-service</span></code>. At request time, nobody reads any config, because eBPF and Envoy are already programmed.</p>
+<p>The operator keeps the object in sync, so when a route changes, the object changes and the agents reprogram the node. The <code class="docutils literal notranslate"><span class="pre">app1-service</span></code> pods can come and go without touching it, because it only names the Service, and the agent passes the current pod IPs to Envoy.</p>
+<p>The route itself is written by the application team, as an <a class="reference external" href="https://gateway-api.sigs.k8s.io/api-types/httproute/">HTTPRoute</a> attached to the Gateway through <code class="docutils literal notranslate"><span class="pre">parentRefs</span></code>.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gateway.networking.k8s.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HTTPRoute</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http-app-1</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">parentRefs</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-gateway</span><span class="w">          </span><span class="c1"># attaches the route to the Gateway</span>
+<span class="w">  </span><span class="nt">hostnames</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"example.com"</span>
+<span class="w">  </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">backendRefs</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app1-service</span><span class="w">      </span><span class="c1"># this one is a normal Service, WITH a selector</span>
+<span class="w">      </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+</pre></div>
+</div>
+<p>So there are two Services in the path. <code class="docutils literal notranslate"><span class="pre">cilium-gateway-my-gateway</span></code> has no selector and is only the entry point. <code class="docutils literal notranslate"><span class="pre">app1-service</span></code> is a normal ClusterIP with a selector, pointing to the application pods, and it's where the information about the pods has always been.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/cilium-gateway-api-objects/"><img src="/_static/2026/2026-12-13/cilium-gateway-api-objects/step-1.webp" alt="Animated diagram of the objects behind Cilium&#x27;s Gateway API. The Helm values turn on the kube-proxy replacement and the Gateway API, which creates the cilium GatewayClass. Applying the Gateway makes the cilium-operator create the Service cilium-gateway-my-gateway, of type LoadBalancer and with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. Applying the HTTPRoute makes the operator generate a CiliumEnvoyConfig. The cilium-agent on every node reads it, writes the NodePort to local Envoy entry in the services map, and loads the example.com route into Envoy. When pods come and go, the agent updates the Envoy endpoints from the EndpointSlice without changing the CiliumEnvoyConfig" loading="lazy"></figure></div></section>
+<section id="an-external-request-takes-two-connections-client-to-envoy-and-envoy-to-pod">
+<h2>An External Request Takes Two Connections, Client to Envoy and Envoy to Pod<a class="headerlink" href="#an-external-request-takes-two-connections-client-to-envoy-and-envoy-to-pod" title="Link to this heading">#</a></h2>
+<p>Putting it together, the path of a request to <code class="docutils literal notranslate"><span class="pre">example.com</span></code> looks like this.</p>
+<p><strong>1. Public DNS</strong>: The client asks public DNS for the IP of <code class="docutils literal notranslate"><span class="pre">example.com</span></code> and gets the address of the AWS load balancer. The cluster hasn't taken part yet.</p>
+<p><strong>2. Load balancer</strong>: The load balancer picks a node and sends the request to that node's IP, on the NodePort of the Gateway Service (say, 32152). It knows nothing about pods. It only sees nodes and a port.</p>
+<p><strong>3. eBPF on the node</strong>: The packet comes in through <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. The eBPF program attached there sees that the destination is the Gateway's NodePort. That Service's entry in the Services map lists no pods, because the agent wrote &quot;send to this node's Envoy&quot; in it. So eBPF doesn't look for any pod and diverts the packet to the local Envoy, using the kernel's TPROXY facility.</p>
+<p><strong>4. Envoy matches the route</strong>: Envoy receives the HTTP request and reads the <code class="docutils literal notranslate"><span class="pre">Host</span></code> header. DNS was only used outside, to find the load balancer. Inside the cluster, what matters is the <code class="docutils literal notranslate"><span class="pre">Host:</span> <span class="pre">example.com</span></code> that came with the request. With it and the path, Envoy matches the HTTPRoute rule and knows the destination is <code class="docutils literal notranslate"><span class="pre">app1-service</span></code>.</p>
+<p><strong>5. Envoy picks the pod</strong>: Envoy picks one of the <code class="docutils literal notranslate"><span class="pre">app1-service</span></code> pods and opens a new connection to its IP. It knows which pod, but not which node the pod is on. The client address goes along in the <code class="docutils literal notranslate"><span class="pre">X-Forwarded-For</span></code> header, which Envoy appends <a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/">by default</a>.</p>
+<p><strong>6. eBPF takes it to the pod</strong>: eBPF finds the node when that new connection leaves, by querying <code class="docutils literal notranslate"><span class="pre">cilium_ipcache</span></code>. From here, it's the same path I described in <a class="post-chip reference internal" href="../2026-12-10-cilium-packet-flow/" title="What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Cilium: A Deep Dive into Packet Flow in Kubernetes</span></a>, except there's no Service translation, because Envoy already connects to the pod IP. If the pod is on the same node, delivery goes through its <code class="docutils literal notranslate"><span class="pre">lxc</span></code>. If it's on another node, the packet travels in the VXLAN envelope to the right node.</p>
+<p><strong>7. The way back</strong>: The pod replies to Envoy, and Envoy replies to the client. There are two connections, client to Envoy and Envoy to pod. The client never talks to the pod directly.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/cilium-gateway-packet-flow/"><img src="/_static/2026/2026-12-13/cilium-gateway-packet-flow/step-1.webp" alt="Animated diagram of the packet path. The agent programs the BPF maps and Envoy from the CiliumEnvoyConfig. The client resolves example.com to the NLB, which sends the request to NodePort 32152 on Node X. eBPF on eth0 finds the NodePort in the services map and redirects the packet to the local Envoy, which matches the Host header with the HTTPRoute and opens a second connection to an app1-service pod, with the client IP in X-Forwarded-For. eBPF finds the pod&#x27;s node in cilium_ipcache, cilium_vxlan wraps the packet for Node Y, and Node Y unwraps it and delivers it through the lxc. The pod replies to Envoy over connection 2, and Envoy replies to the client over connection 1, so the client never talks to the pod" loading="lazy"></figure></div><blockquote>
+<div><p><em>This is the simplified flow in encapsulation mode (VXLAN), Cilium's default. Generated object names and details change between versions, so check the documentation for yours.</em></p>
+</div></blockquote>
+</section>
+<section id="key-takeaways">
+<h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>ClusterIP, NodePort, and LoadBalancer stack on top of each other. With <code class="docutils literal notranslate"><span class="pre">instance</span></code> targets, the cloud controller that creates the load balancer looks at the Service type, the NodePort, and the nodes, never at the selector.</p></li>
+<li><p>Cilium's Gateway API runs no dedicated proxy pods. The operator creates a LoadBalancer Service without a selector as the entry point, and eBPF diverts its traffic to the Envoy already running on each node.</p></li>
+<li><p>The routing lives in a CiliumEnvoyConfig that the agent turns into eBPF and Envoy configuration before any request arrives, while the backend Service in the HTTPRoute keeps a normal selector.</p></li>
+<li><p>An external request uses two connections, client to Envoy and Envoy to pod, and from Envoy onward it follows the same pod-to-pod path as traffic inside the cluster.</p></li>
+<li><p>A NodePort answering on every node is not the same as every node being exposed. Private subnets, security groups, and Cilium's host firewall decide who can reach it.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/">Gateway API Support (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/l7-traffic-management/">L7-Aware Traffic Management (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/host-firewall/">Host Firewall (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/">Service (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/">EndpointSlices (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/reference/networking/virtual-ips/">Virtual IPs and Service Proxies (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/service/nlb/">Network Load Balancer (AWS Load Balancer Controller)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-ingress.html">Configure Kubernetes Ingress for hybrid nodes (Amazon EKS)</a></p></li>
+<li><p><a class="reference external" href="https://gateway-api.sigs.k8s.io/api-types/httproute/">HTTPRoute (Gateway API)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Cilium-Gateway-API/page">Cilium Gateway API, Cilium Certified Associate (CCA) Prep Course (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Demo-Cilium-Gateway-API/page">Demo Cilium Gateway API, Cilium Certified Associate (CCA) Prep Course (KodeKloud)</a></p></li>
+</ul>
+<hr class="docutils" />
+<blockquote>
+<div><p><em>I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on <a class="reference internal" href="../../../"><span class="std std-doc">my home page</span></a>. If you have questions or a different approach, contact me on <a class="reference external" href="https://www.linkedin.com/in/c-neto/">LinkedIn</a>.</em></p>
+</div></blockquote>
+<hr class="docutils" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Cilium Gateway API: How an External Request Reaches a Pod",
+      "description": "How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node.",
+      "datePublished": "2026-12-13",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-13/cilium-gateway-packet-flow/step-8.webp",
+      "keywords": ["Cilium", "Gateway API", "Envoy", "Kubernetes Services", "AWS load balancer"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "Cilium Gateway API: How an External Request Reaches a Pod"}
+      ]
+    }
+  ]
+}
+</script></section>
+</section>
+</div>
+<!-- Add a comment box underneath the page's content -->
+<div class="giscus"></div>
+<script>
+  (function () {
+    // Follow the PyData theme (html[data-theme]), which defaults to light.
+    function giscusTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+    var s = document.createElement("script");
+    var attrs = {
+      "src": "https://giscus.app/client.js",
+      "data-repo": "c-neto/carlosneto.dev",
+      "data-repo-id": "R_kgDOKgwGNA",
+      "data-category": "General",
+      "data-category-id": "DIC_kwDOKgwGNM4CaKBI",
+      "data-mapping": "pathname",
+      "data-strict": "0",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "bottom",
+      "data-theme": giscusTheme(),
+      "data-lang": "en",
+      "crossorigin": "anonymous"
+    };
+    for (var k in attrs) s.setAttribute(k, attrs[k]);
+    s.async = true;
+    document.currentScript.after(s);
+
+    // Tell the Giscus iframe when the reader toggles light/dark.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme() } } },
+        "https://giscus.app"
+      );
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+</script>
+
+<div class="section ablog__blog_comments">
+     
+<div class="section ablog__prev-next">
+  <span class="ablog__prev">
+     
+    <a href="../2026-12-13-kubernetes-services/">
+      
+      <i class="fa fa-arrow-circle-left"></i>
+      
+      <span>Back to Basics: How Kubernetes Services Work</span>
+    </a>
+    
+  </span>
+  <span class="ablog__spacer">&nbsp;</span>
+  <span class="ablog__next">
+     
+    <a href="../2026-12-13-ebpf-basics/">
+      <span>eBPF: Superpowers for the Linux Kernel</span>
+      
+      <i class="fa fa-arrow-circle-right"></i>
+      
+    </a>
+    
+  </span>
+</div>
+  
+</div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2023, Carlos Neto.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
