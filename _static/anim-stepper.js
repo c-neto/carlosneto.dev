@@ -11,7 +11,7 @@
  * one WebP per step. Without JavaScript the first step shows.
  *
  * Interaction: click the left or right side of the image to go back or
- * forward, the middle to pause or play. Space plays or pauses the animation
+ * forward, the middle to pause or play. The click zones show no icons. Space plays or pauses the animation
  * most visible on screen, and the left and right arrows change its step. The diagram sits on a white card in both themes,
  * with a blue border while playing and a gray one while paused. The segmented
  * bar under the image fills while each step plays, and each segment jumps to
@@ -25,19 +25,11 @@
 (function () {
   "use strict";
 
-  var ICONS = {
-    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>',
-    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8.5 5.5v13l10.5-6.5z" /></svg>',
-    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>',
-    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>',
-  };
-
-  function zone(cls, label, icon) {
+  function zone(cls, label) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "anim-stepper__zone " + cls;
     b.setAttribute("aria-label", label);
-    if (icon) b.innerHTML = '<span class="anim-stepper__hint">' + icon + "</span>";
     return b;
   }
 
@@ -102,13 +94,10 @@
       stage.insertBefore(canvas, img);
       ctx = canvas.getContext("2d");
     }
-    var prev = zone("anim-stepper__zone--prev", "Previous step", ICONS.prev);
-    // The middle icon shows on hover and hides once clicked, so it never
-    // stays on top of the diagram; the card border keeps the state.
-    var toggle = zone("anim-stepper__zone--toggle", "Pause", ICONS.pause);
-    var toggleHint = toggle.firstChild;
-    toggle.addEventListener("mouseleave", function () { toggle.classList.remove("is-dismissed"); });
-    var next = zone("anim-stepper__zone--next", "Next step", ICONS.next);
+    // The card border shows whether the animation plays or is paused.
+    var prev = zone("anim-stepper__zone--prev", "Previous step");
+    var toggle = zone("anim-stepper__zone--toggle", "Pause");
+    var next = zone("anim-stepper__zone--next", "Next step");
     stage.append(prev, toggle, next);
 
     // Track: one segment per step, filled while the step plays.
@@ -183,7 +172,6 @@
     function render() {
       var pause = showsPause();
       toggle.setAttribute("aria-label", pause ? "Pause" : "Play");
-      toggleHint.innerHTML = pause ? ICONS.pause : ICONS.play;
       fig.classList.toggle("is-playing", pause);
       fig.classList.toggle("is-paused", !pause);
       status.textContent = "Step " + (idx + 1) + " of " + n;
@@ -313,10 +301,7 @@
 
     prev.addEventListener("click", function () { manual(idx - 1); });
     next.addEventListener("click", function () { manual(idx + 1); });
-    toggle.addEventListener("click", function () {
-      togglePlay();
-      toggle.classList.add("is-dismissed");
-    });
+    toggle.addEventListener("click", togglePlay);
     fig.tabIndex = 0;
     fig.setAttribute("aria-label", "Animated diagram. Left and right arrows change the step, space plays or pauses.");
     fig.addEventListener("keydown", function (e) {
