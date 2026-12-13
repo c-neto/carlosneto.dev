@@ -4,9 +4,9 @@ Each post starts with ``*__Publication Date:__ YYYY/MM/DD*`` and a
 ``---`` rule above its H1. This extension removes both from the body and puts
 a single block at the top of the body, above the H1, with the publish date, the
 date of the last commit, the revision count (git commits that touched the
-post's source file) linked to the file's history on GitHub, and the AI TL;DR
-buttons that the
-``tldr_ai`` extension leaves in ``context["aor_tldr"]``.
+post's source file) linked to the file's history on GitHub, the AI TL;DR
+buttons that the ``tldr_ai`` extension leaves in ``context["aor_tldr"]``, and
+the share buttons that the ``share`` extension leaves in ``context["aor_share"]``.
 
 The revision count follows renames (``git log --follow``), so posts moved from
 ``draft/`` keep their earlier history. The build needs the full git history
@@ -55,6 +55,7 @@ def _git_dates(srcdir: Path, relpath: str) -> list:
 def add_post_header(app: Sphinx, pagename, templatename, context, doctree):
     body = context.get("body")
     tldr = context.pop("aor_tldr", "")
+    share = context.pop("aor_share", "")
     if body is None or not _POST_RE.match(pagename):
         return
 
@@ -78,12 +79,15 @@ def add_post_header(app: Sphinx, pagename, templatename, context, doctree):
             f'target="_blank" rel="noopener" title="View history on GitHub">{len(dates)}</a></span>'
         )
 
-    divider = '<hr class="post-header__divider" />' if meta and tldr else ""
+    divider = '<hr class="post-header__divider" />' if meta and (tldr or share) else ""
+    share_divider = '<hr class="post-header__divider" />' if tldr and share else ""
     header = (
         '<blockquote class="post-header">'
         f'<span class="post-header__meta">{SEP.join(meta)}</span>'
         f"{divider}"
         f"{tldr}"
+        f"{share_divider}"
+        f"{share}"
         "</blockquote>"
     )
 
