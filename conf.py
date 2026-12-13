@@ -10,6 +10,7 @@ from social_media import add_social_media_js, SocialPost
 from tldr_ai import add_tldr_ai
 from giscus import add_giscus
 from opensearch_lexer import OpenSearchLexer
+from animation import Animation, add_animation_js
 
 
 project = "Carlos Neto"
@@ -192,6 +193,8 @@ def drop_docutils_viewport(app, pagename, templatename, context, doctree):
 def setup(app):
     app.connect("html-page-context", drop_docutils_viewport)
     app.add_directive("socialpost", SocialPost)
+    app.add_directive("animation", Animation)
+    app.connect("html-page-context", add_animation_js)
     app.add_lexer("opensearch", OpenSearchLexer)
     app.connect("html-page-context", add_social_media_js)
     app.connect("html-page-context", add_tldr_ai)
