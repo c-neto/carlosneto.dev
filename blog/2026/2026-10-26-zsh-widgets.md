@@ -73,6 +73,10 @@ $ definitely| maybe  # press `Ctrl+x`
 
 > _In the default emacs keymap, `Ctrl+x` is also the prefix of several built-in bindings, such as `Ctrl+x Ctrl+e` in many setups. Binding `Ctrl+x` alone replaces that prefix. If you use those bindings, choose another key._
 
+```{animation} /_static/2026/2026-10-26/zsh-widgets-parameters/
+Animated diagram of a Zsh widget. As definitely maybe is typed and the cursor moves back to offset 10, the ZLE special parameters update, with BUFFER holding the whole line, LBUFFER the text left of the cursor, RBUFFER the text right of it, and CURSOR the offset. In ~/.zshrc, zle -N registers debug-hook-variables as a widget and bindkey binds it to Ctrl+x. Pressing Ctrl+x runs the widget, which prints the four values
+```
+
 ## Practical Example: Repeated Command Execution
 
 Now a useful widget: an alternative to [`watch`](https://man7.org/linux/man-pages/man1/watch.1.html). `watch` runs its command in a new `sh -c`, so your aliases, such as `kgp`, aren't available (see this [Stack Overflow thread](https://stackoverflow.com/questions/54814543/bash-how-to-use-an-alias-command-in-combination-with-watch)). This widget runs whatever is on the command line every two seconds when you press `Ctrl+x`, in your current shell, so aliases work.
