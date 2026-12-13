@@ -58,6 +58,10 @@ Here is what each exam covers:
 
 > _From February 15, 2027, Kubestronaut will also require the [CKNE](https://training.linuxfoundation.org/resources/kubestronaut-program/), and two AI certifications, [KAIA and CKIE](https://www.cncf.io/announcements/2026/11/10/cncf-launches-certified-kubernetes-network-engineer-certification-ckne-to-advance-production-ready-networking-skills-for-ai-era/), are planned for 2027._
 
+```{animation} /_static/2026/2026-11-15/kubestronaut-journey-exams/
+Animated diagram of the five Kubestronaut exams. Every exam runs remotely on PSI Bridge, with the webcam on, a room scan at check-in, and one free retake. KCNA and KCSA have 60 multiple-choice questions in 90 minutes, need 75% to pass, allow no references, and send the result by email right away. CKAD, CKA, and CKS have 15 to 20 hands-on tasks in a terminal on a remote Linux desktop in 2 hours, with the official docs open, need 66% or 67% to pass, and send the result within 24 hours. Each of them includes two Killer Shell simulator sessions, which run faster than the exam terminal
+```
+
 ## Kubestronaut Benefits
 
 When you become a Kubestronaut, you get an exclusive jacket, a Credly badge ([here is mine](https://www.credly.com/badges/d5a820cc-d6b5-4d0f-96e2-2e1d4713ac99)), and access to a private Slack channel. That channel is a good place to network with other qualified professionals, and maybe get a contact that leads to a better job. Your photo also goes on the [Kubestronaut page](https://www.cncf.io/training/kubestronaut/), which lists everyone who holds the title ([here is mine](https://www.cncf.io/training/kubestronaut/?_sf_s=carlos%20neto)). Every year, you also get five 50%-off certification coupons, which you can use yourself or share, and 20% off three [CNCF events](https://www.cncf.io/events/), such as [KubeCon](https://www.cncf.io/kubecon-cloudnativecon-events/) or [KubeDays](https://www.cncf.io/blog/2022/08/17/introducing-kubeday-event-series-kicking-off-with-kubeday-japan-this-december/). The full list is on the [Kubestronaut Program page](https://training.linuxfoundation.org/resources/kubestronaut-program/).
