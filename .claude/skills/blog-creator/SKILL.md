@@ -53,7 +53,7 @@ The answers are the source of every first-person statement in the post. Never in
 
 - Get today's date with `date +%F`. The post uses the date it was created.
 - Create the file at `blog/<YEAR>/<YYYY-MM-DD>-<slug>.md`, with a short kebab-case slug.
-- Diagrams, if any, go in `_static/<YEAR>/<YYYY-MM-DD>/`.
+- Diagrams, if any, go in `_static/<YEAR>/<YYYY-MM-DD>/`. Every animation follows the scheme in the "Animated diagrams" section of `blog-layout.md`: a folder of step WebPs with `steps.json`, embedded with the `animation` directive.
 
 ## Step 4: Write with /blog write
 
@@ -90,13 +90,7 @@ Constraints for every round:
 - Some analyzer points are not worth chasing on this site: a frontmatter `slug` or `canonical`, hero images, and links added only to reach tier-1 domains. Skip those and say so.
 - If a round lowers the score, revert that round's changes and try a different fix.
 
-## Step 7: Humanize
-
-Run the `humanizer` skill on the final post as the last step. Give it a voice sample: one or two recent posts by the author from `blog/<YEAR>/`. Keep code blocks, commands, configuration values, frontmatter, and the JSON-LD block unchanged.
-
-If the `humanizer` skill is not available in the session, stop and tell the author instead of skipping the step.
-
-## Step 8: Report
+## Step 7: Report
 
 Show the author:
 
@@ -104,14 +98,6 @@ Show the author:
 - A table with the scores from the first analysis and after each refactor round.
 - The main changes of each round, and the analyzer suggestions that were skipped and why.
 - Any claim that still needs a source or the author's confirmation.
-
-## Post Rules
-
-- Write every post, and all content created for the site, in English, regardless of the language the author uses in the chat or in the draft.
-- The introduction is a single paragraph with a single sentence, between the H1 and the first H2. It starts with "This blog post covers" and says what the post covers and what the reader ends up with (the final result, example, or conclusion). It is the preview shown in link-sharing thumbnails, search results, and social media. Do not add a second introductory paragraph. Background and context belong in the first section. Example: "This blog post covers how Helm's `global` key passes values from a parent chart to its subcharts, ending with an umbrella chart that sets one image tag for two modules in a single place."
-- Write in first person where the author's experience is involved. The post should read as someone who did this work, not as documentation.
-- The last section before References is `## Key Takeaways`, with bullet points summarizing the main points, not a generic conclusion.
-- Read [blog-layout.md](./blog-layout.md) for the frontmatter template, the end-of-post order, the author footer, the JSON-LD block, and the code block rules. They are required for every post.
 
 ## Commits
 
