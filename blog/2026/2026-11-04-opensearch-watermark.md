@@ -99,6 +99,10 @@ Shard balancing and disk watermarks complement each other. The default allocator
 
 Disk usage is not a continuous weight in the default allocator. It only starts to influence placement when a node crosses a watermark: `low` stops new shards from landing there, and `high` starts moving shards away. Together, the two mechanisms keep shards balanced while protecting disk capacity.
 
+```{animation} /_static/2026/2026-11-04/opensearch-watermark-thresholds/
+Animated diagram of three OpenSearch data nodes with 1 TB disks and 8 shards each. node-1 holds small shards at 18% disk, node-2 medium shards at 52%, and node-3 large shards at 80%, so the count is balanced but the disk is not. When node-3 passes the low watermark at 85%, a new shard is rejected there and lands on node-1. When node-3 passes the high watermark at 90%, OpenSearch relocates one large shard to node-2. When node-3 reaches the flood stage at 95%, the indices with a shard on it get a read-only block
+```
+
 ## Watermark Limitation: One Setting For All Storage Tiers
 
 There is one limitation in the watermark design that I find particularly frustrating: __watermarks are global cluster settings__. You configure them once, and the same thresholds apply to every node, regardless of its storage tier. That's a problem in tiered clusters with hot, warm, and searchable nodes, such as the [hot tier on EC2 Instance Store](/blog/2026/2026-11-08-opensearch-hot-instance-store.md) I run. Each tier has a different storage profile and a different cost per gigabyte. For example, a watermark that works well for warm nodes, where you want to use disk capacity efficiently before relocating shards, might be too aggressive for hot nodes. Hot nodes need more free space to handle indexing and query workloads. Yet OpenSearch gives you no way to configure different watermark thresholds for each tier.
