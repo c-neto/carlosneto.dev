@@ -26,6 +26,10 @@ The exam workstation includes *[VSCodium](https://vscodium.com/)* (*the free and
 
 **Vim** is a modal text editor: you switch between modes, such as Normal mode for moving and editing with short commands and Insert mode for typing text. That is what makes it fast without a mouse. Practice the commands below in the simulation labs, such as Killer Shell, until they become muscle memory.
 
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-modes/
+Animated diagram of Vim modes on an exam node. Each task runs on node01 over SSH, where VSCodium isn't available, so pod.yaml opens in Vim. In Normal mode, j, 5j, and W move the cursor without typing anything. i switches to Insert mode, where the image tag changes from nginx:1.25 to nginx:1.27, and ESC returns to Normal mode
+```
+
 ## Vim Configuration
 
 This configuration is intentionally minimal and tuned for Kubernetes YAML. Two-space indentation prevents invalid YAML, line numbers make it easy to jump to a line, syntax highlighting helps reading, and the cursor column highlight shows the indentation level.
@@ -49,6 +53,10 @@ Each exam task is performed on a different remote node. Before starting a task, 
 
 ```bash
 scp ~/.vimrc node01:~/.vimrc
+```
+
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-vimrc/
+Animated diagram of the effect of a minimal ~/.vimrc on pod.yaml. Without it, Vim shows plain text with no line numbers. set nu adds line numbers and syntax on colors keys and values. With et, ts=2, sw=2, and sts=2, pressing Tab twice on a new line inserts four spaces. set cuc highlights the cursor column, which makes the indentation level easy to follow
 ```
 
 ## Essential Editing Commands
@@ -85,6 +93,10 @@ Ctrl+v      # Enter Visual Block mode (for commenting lines)
 :wq         # Save and quit (or ZZ)
 ```
 
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-editing/
+Animated diagram of essential Vim editing commands in pod.yaml. cW replaces the image tag nginx:1.25 with nginx:1.27, and ESC returns to Normal mode. 2dd cuts the two ports lines, and p pastes them below the metadata line. u undoes the paste, Ctrl+r redoes it, and u undoes it again
+```
+
 ## Cursor Movement
 
 I strongly recommend **not** using `set mouse=a` in the exam. The remote exam workstations have higher latency than the Killer Shell simulator, so mouse interactions in Vim are slow and unreliable. Use the mouse only to scroll, and navigate with these commands:
@@ -100,6 +112,10 @@ gg          # Jump to the beginning of the file
 G           # Jump to the end of the file
 W           # Jump to the next word
 B           # Jump to the previous word
+```
+
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-movement/
+Animated diagram of cursor movement in Vim. /web highlights the three matches in pod.yaml, n jumps to the next match, and N to the previous one. 12gg jumps to line 12 and 0 to the start of the line. gg and G jump to the first and last line, and W and B move forward and back one word at a time
 ```
 
 ## YAML Indentation
@@ -124,6 +140,10 @@ ESC     # 3. Apply the change
 .       # 4. Repeat the operation
 ```
 
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-indent/
+Animated diagram of fixing YAML indentation in Vim. In pod.yaml, containers and its list sit at the root instead of under spec. Shift+v selects the three lines in Visual Line mode, > shifts them two spaces right because ~/.vimrc sets sw=2, and ESC leaves Visual mode. The dot repeats the shift, and the cursor column highlight shows the new level. gv reselects the same lines, < shifts them back two spaces, and ESC applies the change
+```
+
 ## Commenting Multiple Lines
 
 **Visual Block mode** selects a rectangle of text across several lines, so you can insert the same text on all of them at once. It's the quickest way to comment or uncomment a YAML block.
@@ -136,6 +156,10 @@ ESC       # 4. Apply the change to all selected lines
 ```
 
 The same technique can also be used to insert identical text across multiple lines, such as prefixes, labels, or environment variables.
+
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-comment/
+Animated diagram of commenting a YAML block with Visual Block mode. Ctrl+v starts a block on the ports line, and j extends it one column wide to the containerPort line. Shift+i enters Insert mode before the block, and the typed # appears only on the first line. ESC applies it to every selected line, so both lines become comments
+```
 
 ## Search and Replace
 
@@ -164,6 +188,10 @@ Shift+n   # Go back to the previous match
 
 This approach lets you review each occurrence before replacing it, making it safer than a global search-and-replace.
 
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-replace/
+Animated diagram of search and replace in Vim. :%s/web/api/g replaces all three occurrences of web in pod.yaml at once. To review each one instead, * searches for the word under the cursor, cW replaces the first match with api, n jumps to the next match, and . repeats the change. Pressing n again skips the container name, which keeps the value web
+```
+
 ## Working with YAML Blocks
 
 Many operations work directly on a range of line numbers, without Visual mode. That's especially useful to move, copy, delete, or reindent large YAML blocks.
@@ -177,6 +205,10 @@ Many operations work directly on a range of line numbers, without Visual mode. T
 :30,50d     # Cut lines 30-50
 :10,15y     # Copy lines 10-15
 :50put      # Paste lines below line 50
+```
+
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-ranges/
+Animated diagram of editing YAML blocks by line number in Vim. :10,12> indents lines 10 to 12 without a Visual selection, and :10,12< shifts them back. :11,12t12 copies the ports lines and pastes them below line 12, and :13,14d cuts the copy again
 ```
 
 ## Working with Numbers
@@ -203,6 +235,10 @@ replicas: 4
 ```
 
 Likewise, `10 » Ctrl+a` changes it from `3` to `13`.
+
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-numbers/
+Animated diagram of changing numbers in place in a Deployment manifest. With the cursor on the replicas line, Ctrl+a changes 3 to 4. After an undo, 10 Ctrl+a changes 3 to 13. On the containerPort line, 40 Ctrl+x changes 8080 to 8040
+```
 
 ## Running Shell Commands in Vim
 
@@ -232,6 +268,10 @@ Another useful trick is saving a protected file you opened without `sudo`. When 
 ```
 
 `:w` normally writes the buffer to a file. Followed by `!`, it sends the buffer's content to a command's standard input instead. Here, `tee` runs as root and writes it to `%`, the current file name.
+
+```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-shell/
+Animated diagram of running shell commands from Vim. Lines selected with Shift+v go through :!sort | uniq, and the output replaces them sorted and without the duplicate entries. Without a range, :!kubectl get pods,ns --show-labels -n foobar only shows the output and leaves the buffer unchanged. In /etc/hosts opened without sudo, :w fails with E45 because the file is read-only, and :w !sudo tee % saves the buffer through tee running as root
+```
 
 ## Learn More
 
