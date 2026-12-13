@@ -32,6 +32,10 @@ Charts can be stored as OCI artifacts in registries such as AWS Elastic Containe
 
 Helm is most useful for reusable infrastructure components deployed to several clusters with environment-specific configuration. It reduces duplicated manifests in Git and makes them easier to maintain.
 
+```{animation} /_static/2025/2025-02-25/helm-best-practices-package/
+Animated diagram of a Helm chart as a versioned package. The my-app chart holds templates for a Deployment, a Service, and an Ingress, plus a values.yaml with the defaults. Its Chart.yaml sets version 1.2.0 and declares the common chart as a dependency. The chart is pushed as an OCI artifact to a registry such as AWS ECR, and Argo CD deploys the same 1.2.0 package to the dev and prod clusters, each with its own values file
+```
+
 ## Simple Made Easy: Is Helm Overengineering?
 
 > "_Complexity has to pay for itself. It has to buy you something._"  
@@ -40,6 +44,10 @@ Helm is most useful for reusable infrastructure components deployed to several c
 My first reaction to Helm was: "_Oh my God, this is so complex. Am I just adding complexity?_" Like any new tool, Helm has a learning curve. The way past it is to understand the problem Helm solves. If you think Helm is complex, try maintaining several nearly identical Kubernetes manifests that differ by a few parameters per cluster. That is a recipe for chaos.
 
 Helm is overengineering only if it solves a problem you don't have. Its complexity pays for itself when it removes a bigger problem, such as the same manifests duplicated across environments. When you manage workloads across several clusters, Helm isn't overhead, it's the trade-off that keeps them maintainable.
+
+```{animation} /_static/2025/2025-02-25/helm-best-practices-complexity/
+Animated chart of maintenance effort as environments and clusters grow. Plain manifests start simple, but the effort rises with every near-identical copy. Helm starts higher because of its learning curve and then grows slowly, since each environment only adds a values file. Before the lines cross, Helm is overengineering. After that point, its complexity pays for itself
+```
 
 ## DRY: Removing Duplicated Kubernetes Manifests
 
@@ -99,6 +107,10 @@ $ helm upgrade --install my-app ./my-app -f values-prod.yaml
 
 One chart renders the manifests for every environment from its values file. That keeps environments consistent, makes fixes a one-place change, and reduces errors.
 
+```{animation} /_static/2025/2025-02-25/helm-best-practices-dry/
+Animated diagram of DRY with Helm. Separate dev and prod deployment.yaml files repeat the same structure with different replicas and CPU requests, so adding a livenessProbe means editing both copies. A Helm chart keeps the structure in templates/deployment.yaml, which reads replicaCount and resources from values. values-dev.yaml sets 1 replica and 100m CPU, and values-prod.yaml sets 3 replicas and 1 CPU. helm upgrade --install with -f renders each environment from its values file, and a livenessProbe added to the template reaches both
+```
+
 ## YAGNI: Avoid Over-Templating
 
 > _"Always implement things when you actually need them, never when you just foresee that you need them."_  
@@ -110,6 +122,10 @@ If you're writing many template functions to handle every possible variation in 
 
 Worse than having no template is maintaining template functions that are never used. Every extra function, conditional, or parameter adds cognitive load. A team that inherits a chart full of unused logic has to understand and maintain complexity that adds nothing. Solve the problems you have now, not hypothetical future ones.
 
+```{animation} /_static/2025/2025-02-25/helm-best-practices-yagni/
+Animated diagram of over-templating in a Helm chart. The deployment template starts with replicaCount, the image, and resources, which values-dev.yaml and values-prod.yaml both set. Five parameters are then added just in case, for a sidecar, custom probes, extra init containers, DNS config, and a legacy mode. No values file sets them, so they are template logic the team maintains for nothing. Removing them brings the template back to the three parameters in use
+```
+
 ## Library Charts: Reusable Patterns
 
 Helm has two [chart types](https://helm.sh/docs/topics/library_charts/): __application__ and __library__. An application chart is a complete package that you deploy, with all the Kubernetes resources an application needs. A library chart holds reusable templates and functions that other charts use, and it is never deployed on its own. It works as an abstraction layer for components that many charts share.
@@ -119,11 +135,19 @@ A good example is the Bitnami Common library chart. Its functions and patterns a
 - [Bitnami Common library chart](https://github.com/bitnami/charts/tree/main/bitnami/common)
 - [How the Bitnami Fluent Bit chart uses it](https://github.com/bitnami/charts/blob/main/bitnami/fluent-bit/templates/configmap.yaml#L11)
 
+```{animation} /_static/2025/2025-02-25/helm-best-practices-library/
+Animated diagram of a Helm library chart. The common chart, of type library, defines the named templates common.labels.standard and common.names.fullname, and helm install on it fails because library charts are not installable. The fluent-bit and my-app application charts declare it as a dependency and include those templates in their ConfigMaps, so both charts render the same labels and names
+```
+
 ## Helm as a Way to Think About Infrastructure
 
 Programming principles such as DRY, YAGNI, and modular design make Helm charts much better. Helm is more than a templating tool for Kubernetes manifests: it's a way to think about infrastructure as modular, reusable components, something any developer can appreciate. Applied with care, these practices let teams scale their deployments with less overhead and keep them easy to maintain.
 
 When a chart grows, debugging what the templates receive becomes the hard part. I wrote about a trick for that in [Helm Tips: Inspect Your Chart Context with JSON](/blog/2026/2026-02-25-helm-tips-inspect-context.md). I also use Helm to template Logstash pipelines, as I describe in [Logstash DB Enrichment](/blog/2025/2025-02-16-logstash-db-enrichment.md).
+
+```{animation} /_static/2025/2025-02-25/helm-best-practices-components/
+Animated diagram of infrastructure built from reusable Helm components. A common library chart holds the shared labels and names. The my-app and fluent-bit charts build on it with one template per resource. values-dev.yaml and values-prod.yaml set only the parameters each environment changes, and the same charts deploy to the dev and prod clusters
+```
 
 ## Key Takeaways
 
