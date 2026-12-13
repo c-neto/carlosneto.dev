@@ -144,6 +144,45 @@ Close every post in this order. Use `blog/2026/2026-11-10-opensearch-scale-down.
 - Use ` ```opensearch ` for every OpenSearch API call (request line plus optional JSON body). Write the request line inside the block, not in a `:caption:`. The lexer lives in `scripts/opensearch_lexer/`.
 - Use only lexer names that Pygments knows. For log lines and Prometheus exposition output, use ` ```text `. For PromQL, use ` ```promql `.
 
+### Animated diagrams
+
+Every animation in a post follows this scheme, with no exceptions: diagrams, packet flows, and any other animated image. Never embed an animation as a GIF, a full-length looping WebP, or a bare `<img>`, and never add per-post JavaScript or CSS for it.
+
+Embed it with the `animation` directive (`scripts/animation/`). The argument is the site path of the animation's folder, and the content is the alt text, which describes the whole animation:
+
+````markdown
+```{animation} /_static/2026/2026-12-13/kubernetes-services-clusterip/
+Animated diagram of a ClusterIP Service. ...
+```
+````
+
+The folder lives in `_static/<YEAR>/<YYYY-MM-DD>/`, is named `<post-slug>-<animation-name>/`, and holds only these files:
+
+- `step-1.webp`, `step-2.webp`, ...: one animated WebP per step, one step per progress dot drawn in the diagram's header. Each file plays once (`img2webp -loop 1`) and ends on the frame that closes the step. A step with a single frame is a still WebP.
+- `steps.json`: `{"steps": [{"src": "step-1.webp", "ms": 4400}, ...]}`, in playing order, with `ms` as the total duration of that step's frames.
+
+There is no separate full-length WebP. For the JSON-LD `image`, use the step file that best represents the post.
+
+Draw the frames for a white page with a transparent background: the player always shows them on a white card, in the dark theme too. Keep the header of the existing animations: a short uppercase kicker, a caption that says what happens in the step, and the progress dots.
+
+The player is `_static/anim-stepper.js`, loaded only on pages that use the directive, with its styles in `_static/custom.css`. Reuse it as it is. The animation starts at step 1 when it scrolls into view and plays the steps in a loop. The reader controls it like this:
+
+- Clicking the left or right side of the image, or pressing the left or right arrow, changes the step. The chosen step plays once and holds.
+- Clicking the middle of the image, or pressing space, pauses or plays. The pause freezes the exact frame where the browser supports `ImageDecoder`, and lets the current step finish elsewhere.
+- Space and the arrows act on the animation most visible on screen. With no animation on screen, they scroll the page as usual.
+- The card border is blue while playing and gray while paused, and the segmented bar under the image shows the progress. Each segment jumps to its step.
+- Without JavaScript, in feeds, and in link previews, the first step shows.
+
+Before finishing, build the site with `make live` and check every animation in the browser, in the light and dark themes.
+
 ### Links to the author's own posts
 
 When a post mentions another post from this blog, write a regular inline Markdown link with the target's absolute source path and `.md` extension, for example `[Helm Tips: Inspect Your Chart Context with JSON](/blog/2026/2026-02-25-helm-tips-inspect-context.md)`. Use the target post's title as the link text. The build turns every such link into a small inline chip with the author's photo, styled like inline code, with the target's `description` as the hover text (`scripts/post_card/`). Do not add any extra markup, and apply this when creating, editing, or refactoring a post. Links to external sites and to pages that are not posts stay as plain links.
+
+### Post Rules
+
+- Write every post, and all content created for the site, in English, regardless of the language the author uses in the chat or in the draft.
+- The introduction is a single paragraph with a single sentence, between the H1 and the first H2. It starts with "This blog post covers" and says what the post covers and what the reader ends up with (the final result, example, or conclusion). It is the preview shown in link-sharing thumbnails, search results, and social media. Do not add a second introductory paragraph. Background and context belong in the first section. Example: "This blog post covers how Helm's `global` key passes values from a parent chart to its subcharts, ending with an umbrella chart that sets one image tag for two modules in a single place."
+- Write in first person where the author's experience is involved. The post should read as someone who did this work, not as documentation.
+- The last section before References is `## Key Takeaways`, with bullet points summarizing the main points, not a generic conclusion.
+- Read [blog-layout.md](./blog-layout.md) for the frontmatter template, the end-of-post order, the author footer, the JSON-LD block, and the code block rules. They are required for every post.
