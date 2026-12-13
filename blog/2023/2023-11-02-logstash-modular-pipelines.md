@@ -83,6 +83,10 @@ LOGSTASH_PIPELINE_APPLICATION_B="{input-http,filter-app-b,output-opensearch}"
 
 With these values, `application-a-pipeline` receives logs from HTTP and RabbitMQ, parses them with `filter-app-a.cfg`, and sends them to both OpenSearch and an HTTP server. `application-b-pipeline` receives logs only from HTTP, parses them with `filter-app-b.cfg`, and sends them only to OpenSearch.
 
+```{animation} /_static/2023/2023-11-02/logstash-modular-pipelines-glob/
+Animated diagram of modular Logstash pipelines. The pipeline directory holds one file per module, with input-http, input-rabbitmq, filter-app-a, filter-app-b, output-opensearch, and output-http. An environment variable for each pipeline lists its modules as a glob pattern. application-a-pipeline loads both inputs, filter-app-a, and both outputs, while application-b-pipeline loads input-http, filter-app-b, and output-opensearch, reusing the same input and output files without duplicating code
+```
+
 ## Advantages of the Modular Structure
 
 - __No duplicated code__. The same module can be used by many pipelines, for example one `input` and one `output` shared by all of them.
