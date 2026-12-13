@@ -2,23 +2,14 @@
 
 Best practices for writing and editing content for carlosneto.dev. Part of the `blog-creator` skill.
 
-## When these directives apply
+## Skills
 
-Always. They apply to every request in this repository that writes or edits text, from a single sentence to a whole post: edits to a passage, new posts, rewrites, drafts in `draft/`, refactor rounds, analyzer fixes, `humanizer` passes, site pages such as `index.md` and `blog.md`, and copy produced by `scripts/social_media/`. They also apply when the request does not mention them, and when the work runs through another skill (`blog-write`, `blog-rewrite`, `blog-analyze`, `humanizer`, or any `/blog` subcommand).
+Use following skills to avoid AI Slop:
 
-When another skill, template, or analyzer suggestion conflicts with these directives, the directives win. Mention the skipped suggestion and the directive that blocked it in the report to the author.
+- [/.agents/skills/kill-ai-slop/SKILL.md](/.agents/skills/kill-ai-slop/SKILL.md)
+- [/.agents/skills/humanizer/SKILL.md](/.agents/skills/humanizer/SKILL.md)
 
-Before delivering any written content, check it against the hard rules at the end of this file.
-
-The goal is to make the article clear, concise, easy to read, and useful to its intended audience, improving the article as a whole rather than individual sentences.
-
-Preserve the author's ideas, technical knowledge, opinions, personal experience, and writing style. Remove unnecessary complexity without removing meaningful substance.
-
-The result should read like a well-written article by an experienced engineer, not like generic AI-generated content or academic writing.
-
-## Core principles
-
-### 1. Preserve the author's intent and voice
+## Preserve the author's intent and voice
 
 - Understand the main argument before making changes.
 - Preserve the author's opinions, conclusions, personal experiences, and technical observations.
@@ -31,7 +22,7 @@ The result should read like a well-written article by an experienced engineer, n
 
 The author's original material is the source of truth. Editing must not change what they are trying to communicate.
 
-### 2. Reduce unnecessary content
+## Reduce unnecessary content
 
 Be aggressive about removing content that does not help the reader understand the subject.
 
@@ -53,7 +44,7 @@ If two paragraphs communicate the same idea, combine them.
 
 If a sentence does not add meaningful information, remove it.
 
-### 3. Prefer concise writing
+## Prefer concise writing
 
 Use fewer words whenever the meaning remains intact.
 
@@ -67,7 +58,7 @@ Use fewer words whenever the meaning remains intact.
 
 Do not confuse conciseness with oversimplification. Technical details that are necessary to understand the argument must remain.
 
-### 4. Avoid excessive subsections
+## Avoid excessive subsections
 
 Do not organize the article into a large number of small sections.
 
@@ -86,7 +77,22 @@ A section should represent a meaningful part of the argument, not an individual 
 
 There is no mandatory article structure. Choose the structure that best fits the content.
 
-### 5. Prefer explanatory prose over excessive lists
+## Name sections by their conclusion
+
+Each H2 states the conclusion of its section, not only its topic. A reader who skims the headings should already get the main point of every section, and the section then explains and supports it.
+
+Write the heading as a short declarative statement about the subject, in Title Case. Read the finished section first and name it after what it concludes, not after the question it started from.
+
+| Topic only | Conclusion |
+| --- | --- |
+| What eBPF Is | eBPF Runs Small Programs Inside the Kernel When Events Happen |
+| How the Kernel Keeps It Safe | The Verifier Makes eBPF Safer Than a Kernel Module |
+| What eBPF Is Used For | eBPF Outgrew Packet Filtering |
+| Where eBPF Hooks into the Network Path | eBPF Hooks the Network Path from the Network Card to the Socket |
+
+The heading must not claim more than the section supports. `## Key Takeaways` and `## References` keep their fixed names, since the layout requires them.
+
+## Prefer explanatory prose over excessive lists
 
 Technical articles should generally read as connected explanations rather than collections of disconnected statements.
 
@@ -102,7 +108,7 @@ Do not use bullet points in the body of a post. Write connected prose, even for 
 
 Do not use lists as a substitute for explaining relationships between ideas.
 
-### 6. Make examples practical
+## Make examples practical
 
 Examples should help readers understand how a concept applies in a real situation.
 
@@ -122,7 +128,7 @@ Do not invent production experiences, measurements, benchmark results, or numeri
 
 ## Technical accuracy and references
 
-### 7. Validate technical claims
+## Validate technical claims
 
 Treat technical accuracy as a priority.
 
@@ -146,7 +152,7 @@ Avoid adding references merely to make the article look more authoritative.
 
 A reference must support the specific claim associated with it.
 
-### 8. Preserve important limitations and trade-offs
+## Preserve important limitations and trade-offs
 
 Do not make the article more persuasive by hiding disadvantages.
 
@@ -166,7 +172,7 @@ Avoid absolute statements when the actual behavior depends on configuration or e
 
 ## Article structure
 
-### 9. Improve the narrative flow
+## Improve the narrative flow
 
 The article should have a clear progression.
 
@@ -187,7 +193,7 @@ Avoid introducing technical details before readers understand why they matter.
 
 Each section should naturally lead to the next one.
 
-### 10. Write stronger introductions
+## Write stronger introductions
 
 The introduction is a single paragraph with a single sentence, placed between the H1 and the first H2. It starts with "This blog post covers" and says what the post covers and what the reader ends up with (the final result, example, or conclusion). It is the preview in link-sharing thumbnails, so it only tells the reader what the post contains. Do not add a second introductory paragraph. Background, context, and motivation belong in the first section.
 
@@ -195,7 +201,7 @@ Example: "This blog post covers how Helm's `global` key passes values from a par
 
 Avoid generic openings such as "In today's fast-paced technological landscape."
 
-### 11. Write useful conclusions
+## Write useful conclusions
 
 The conclusion should reinforce the article's main takeaways without repeating every section.
 
@@ -211,7 +217,7 @@ Do not impose a conclusion format without considering the author's preference.
 
 ## Language and style
 
-### 12. Avoid generic AI writing patterns
+## Avoid generic AI writing patterns
 
 The final article must sound natural and specific to its subject.
 
@@ -233,7 +239,7 @@ Avoid:
 
 Do not replace these expressions mechanically. Rewrite the surrounding sentences when necessary.
 
-### 13. Keep the writing accessible
+## Keep the writing accessible
 
 Assume the reader has technical knowledge but may not be familiar with the specific subject.
 
@@ -252,6 +258,7 @@ Always:
 - Write all site content in English, whatever language the author uses in the chat or the draft.
 - Keep the author's first-person experience in the body.
 - Open every post with a single one-sentence paragraph that starts with "This blog post covers" and states what the post covers and its final result, followed directly by the first H2 (see directive 10).
+- Name each H2 after the conclusion of its section, except `## Key Takeaways` and `## References` (see "Name sections by their conclusion").
 
 Never:
 
