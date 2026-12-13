@@ -47,6 +47,10 @@ More shards are not always better, though. Every shard costs heap, file handles,
 A primary shard and its replica are never allocated to the same node. If that node fails, the other copy is still available.
 :::
 
+```{animation} /_static/2025/2025-01-05/opensearch-concepts-index-and-shards-replicas/
+Animated diagram of an OpenSearch index with two primary shards and one replica. The index logs-app places primary P0 on node-1 and primary P1 on node-2, and writes go to both primaries. Replicas copy each primary to a different node, R1 on node-1 and R0 on node-2, so a copy never shares a node with its primary. When node-2 fails, the replica of shard 1 on node-1 becomes the primary, and the index keeps every document
+```
+
 ## Useful API Calls for Indices and Shards
 
 These calls help with troubleshooting and monitoring indices and shards. You can run them in _OpenSearch Dashboards » Dev Tools_ or with an HTTP client such as _cURL_ or _Postman_.
