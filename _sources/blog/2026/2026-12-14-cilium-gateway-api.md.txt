@@ -22,11 +22,11 @@ This blog post covers how Cilium's Gateway API implementation handles internet-f
 
 ## Cilium Handles External Requests Without Dedicated Proxy Pods
 
-I wrote this post as part of my studies for the [CCA (Cilium Certified Associate)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/) exam. In [my latest blog post](/blog/2026/2026-12-10-cilium-packet-flow.md), I followed the packet path inside a Kubernetes cluster. Now, I explore how Cilium tracks connections that come from outside the cluster. The post explains how Cilium implements the Gateway API, but the same logic remains true for the Ingress implementation.
+I wrote this post as part of my studies for the [CCA (Cilium Certified Associate)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/) exam. In [Cilium: A Deep Dive into Packet Flow in Kubernetes](/blog/2026/2026-12-10-cilium-packet-flow.md), I followed the packet path inside a Kubernetes cluster. Now, I explore how Cilium tracks connections that come from outside the cluster. The post explains how Cilium implements the [Gateway API](https://gateway-api.sigs.k8s.io/docs/introduction/) (_the same logic applies to [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)_).
 
-Cilium manages external requests with some unconventional strategies that confused me. For example, there are no dedicated pods behind the load balancer to receive incoming connections and apply the route rules that forward them to the application pods, as there are in [Istio Ingress](https://istio.io/latest/docs/tasks/traffic-management/ingress/ingress-control/). In Cilium, every cluster node can be responsible for forwarding the connection to the application, based on the eBPF rules written from watching the API server.
+Cilium manages external requests with some unconventional strategies that confused me. For example, there are no dedicated pods behind the load balancer to receive incoming connections and apply the route rules that forward them to the application pods, as there are in [Istio Ingress](https://istio.io/latest/docs/tasks/traffic-management/ingress/ingress-control/). In Cilium, every cluster node can be responsible for forwarding the connection to the application, based on the eBPF rules that the Cilium agent on each node writes from watching the API server.
 
-Another disruptive approach, for me, is that the `type: LoadBalancer` Service is created automatically by the Cilium operator when a Gateway is created. So far, so good, but there is a fundamental difference. The LoadBalancer Service created by the Cilium operator has no application label selector. The ones responsible for forwarding the connection are the eBPF rules on each node. The Host header of the request is used to find the HTTPRoute that matches the correct destination, the ClusterIP of the application Service, whose EndpointSlices list the pod IPs. So the LoadBalancer Service exists only to create a load balancer from the outside world to the Kubernetes nodes.
+Another disruptive approach, for me, is that the `type: LoadBalancer` Service is created automatically by the Cilium operator when a [Gateway](https://kubernetes.io/docs/concepts/services-networking/gateway/#api-kind-gateway) is created. So far, so good, but there is a fundamental difference. The LoadBalancer Service created by the Cilium operator has no application label selector. The ones responsible for forwarding the connection are the eBPF rules on each node. The Host header of the request is used to find the [HTTPRoute](https://kubernetes.io/docs/concepts/services-networking/gateway/#api-kind-httproute) that matches the correct destination, the ClusterIP of the application Service, whose EndpointSlices list the pod IPs. So the LoadBalancer Service exists only to create a load balancer from the outside world to the Kubernetes nodes.
 
 The Cilium Gateway API requires an installation that fully replaces kube-proxy, with the `kubeProxyReplacement: true` configuration. I believe this is the origin of its unconventional mechanisms, while alternatives like Istio Ingress are not so intrusive as to require replacing kube-proxy. The kube-proxy replacement is necessary because traffic arrives at the Gateway's selector-less Service, and only Cilium's eBPF datapath, not kube-proxy, knows how to redirect it to the node's Envoy proxy. Strictly, Cilium only needs to handle NodePorts, and `kubeProxyReplacement: true` is the usual way to ensure that.
 
@@ -37,20 +37,19 @@ Animated end-to-end diagram of Cilium's Gateway API. After you apply a Gateway, 
 ```
 
 
-> _The content assumes Cilium's routing mode `routingMode: tunnel` and Cilium's Ingress mode `ingressController.loadbalancerMode: dedicated`. There are other options that can change the flow, but the same logic remains true._
+> _The content assumes a Cilium installation with [`routingMode: tunnel`](https://docs.cilium.io/en/stable/network/concepts/routing/) and [`ingressController.loadbalancerMode: dedicated`](https://docs.cilium.io/en/stable/network/servicemesh/ingress/). There are other options that can change the flow. However, the rationale remains the same._
 
 ## A Gateway Becomes a Selector-Less Service and an Envoy Config on Every Node
 
-[Cilium's Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is an implementation of the Kubernetes Gateway API that manages external requests to the cluster. In the example below, a client on the internet opens `example.com`, and the application runs as pods behind a ClusterIP Service called `app1-service`, in a cluster on AWS, the cloud I work with.
-
-> _It requires the kube-proxy replacement (`kubeProxyReplacement=true`), the L7 proxy (`l7Proxy=true`, on by default), and the Gateway API CRDs installed in the cluster._
+[Cilium's Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is an implementation of the Kubernetes Gateway API that manages external requests to the cluster. In the example below, a client on the internet opens `example.com`, and the application runs as pods behind a ClusterIP Service called `app1-service`, in a Kubernetes cluster running on AWS.
 
 First, in the values of the Cilium Helm chart, you need to enable the kube-proxy replacement, so the Cilium agent handles the NodePorts, and the Gateway API support, which creates the `cilium` GatewayClass.
 
 ```yaml
 kubeProxyReplacement: true  # Cilium handles Services and NodePorts instead of kube-proxy
+l7Proxy: true               # Cilium can send traffic to the node's Envoy (on by default)
 gatewayAPI:
-  enabled: true             # creates the GatewayClass "cilium"
+  enabled: true             # Creates the GatewayClass "cilium"
 ```
 
 This part was the hardest for me to understand. Cilium creates no proxy pods for the Gateway. The usual model, used by Istio, Envoy Gateway, NGINX, and Contour, runs dedicated proxy pods (usually a Deployment) and a LoadBalancer Service with a selector pointing to them. Cilium has no such middle layer. To understand it better, look at what happens when the following Gateway is created.
@@ -68,19 +67,61 @@ spec:
     port: 80
 ```
 
-The Cilium operator sees a Gateway with the `cilium` class and creates a LoadBalancer Service, `cilium-gateway-my-gateway`. The cloud controller sees that `type: LoadBalancer` and provisions the load balancer. On AWS, the [EKS documentation](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-ingress.html) has you set the `service.beta.kubernetes.io/aws-load-balancer-type: "external"` annotation on the Gateway. Without it, the legacy cloud provider creates a Classic Load Balancer, and the AWS Load Balancer Controller doesn't create a Network Load Balancer. Unlike the usual model, this Service *has no selector*. It looks roughly like this.
+The Cilium operator sees a Gateway with the `cilium` class and creates a LoadBalancer Service, `cilium-gateway-my-gateway`. The cloud controller sees that `type: LoadBalancer` and provisions the load balancer. You don't edit this Service directly. Its annotations come from the Gateway, under `spec.infrastructure.annotations`, and that's where an annotation such as [`service.beta.kubernetes.io/aws-load-balancer-type: "external"`](https://kubernetes-sigs.github.io/aws-load-balancer-controller/v3.7/guide/service/annotations/) goes.
+
+The other point to watch is that the Service the Cilium operator creates *has no selector*. Its only role is to expose the NodePort to the outside world. When a connection reaches a node, eBPF diverts it to the node's local Envoy, and Envoy opens a new connection to an application pod, which can run on another node. The operator also creates an EndpointSlice with a dummy endpoint, because the Cilium agent [doesn't program a Service with no backends](https://github.com/cilium/cilium/issues/19262) into its eBPF maps.
 
 ```yaml
-apiVersion: v1  # created automatically by the Cilium operator
+# >>> this Service is created by the Cilium operator!
+
+apiVersion: v1
 kind: Service
 metadata:
-  name: cilium-gateway-my-gateway
+  name: cilium-gateway-my-gateway   # cilium-gateway-<gateway-name>
+  namespace: demo
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "external"   # copied from the Gateway (spec.infrastructure.annotations)
+  labels:
+    io.cilium.gateway/owning-gateway: my-gateway
+  ownerReferences:
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: Gateway
+      name: my-gateway
+      uid: 3f1c2a9e-0000-0000-0000-000000000000
+      controller: true
 spec:
-  type: LoadBalancer        # this is what makes AWS create the load balancer
+  type: LoadBalancer
+  # >>> no selector defined!!!
   ports:
-  - port: 80
+  - name: port-80
+    port: 80
     protocol: TCP
-  # no selector, it points to no pod
+    nodePort: 31234
+
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: cilium-gateway-my-gateway
+  namespace: demo
+  labels:
+    kubernetes.io/service-name: cilium-gateway-my-gateway
+    io.cilium.gateway/owning-gateway: my-gateway
+  ownerReferences:
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: Gateway
+      name: my-gateway
+      uid: 3f1c2a9e-0000-0000-0000-000000000000
+      controller: true
+addressType: IPv4
+endpoints:
+- addresses:
+  - 192.192.192.192   # dummy IP
+  conditions:
+    ready: true
+ports:
+- port: 9999          # dummy port
+  protocol: TCP
 ```
 
 The Service exists only to get an entry point, the external load balancer and the NodePort on every node. Since a cloud controller with `instance` targets doesn't look at the selector, that's enough. With `ip` targets, the load balancer would register the Service's endpoints, and this Service has no pods behind it.
