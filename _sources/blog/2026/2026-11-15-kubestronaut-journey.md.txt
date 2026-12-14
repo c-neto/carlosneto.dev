@@ -58,10 +58,6 @@ Here is what each exam covers:
 
 > _From February 15, 2027, Kubestronaut will also require the [CKNE](https://training.linuxfoundation.org/resources/kubestronaut-program/), and two AI certifications, [KAIA and CKIE](https://www.cncf.io/announcements/2026/11/10/cncf-launches-certified-kubernetes-network-engineer-certification-ckne-to-advance-production-ready-networking-skills-for-ai-era/), are planned for 2027._
 
-```{animation} /_static/2026/2026-11-15/kubestronaut-journey-exams/
-Animated diagram of the five Kubestronaut exams. Every exam runs remotely on PSI Bridge, with the webcam on, a room scan at check-in, and one free retake. KCNA and KCSA have 60 multiple-choice questions in 90 minutes, need 75% to pass, allow no references, and send the result by email right away. CKAD, CKA, and CKS have 15 to 20 hands-on tasks in a terminal on a remote Linux desktop in 2 hours, with the official docs open, need 66% or 67% to pass, and send the result within 24 hours. Each of them includes two Killer Shell simulator sessions, which run faster than the exam terminal
-```
-
 ## Kubestronaut Benefits
 
 When you become a Kubestronaut, you get an exclusive jacket, a Credly badge ([here is mine](https://www.credly.com/badges/d5a820cc-d6b5-4d0f-96e2-2e1d4713ac99)), and access to a private Slack channel. That channel is a good place to network with other qualified professionals, and maybe get a contact that leads to a better job. Your photo also goes on the [Kubestronaut page](https://www.cncf.io/training/kubestronaut/), which lists everyone who holds the title ([here is mine](https://www.cncf.io/training/kubestronaut/?_sf_s=carlos%20neto)). Every year, you also get five 50%-off certification coupons, which you can use yourself or share, and 20% off three [CNCF events](https://www.cncf.io/events/), such as [KubeCon](https://www.cncf.io/kubecon-cloudnativecon-events/) or [KubeDays](https://www.cncf.io/blog/2022/08/17/introducing-kubeday-event-series-kicking-off-with-kubeday-japan-this-december/). The full list is on the [Kubestronaut Program page](https://training.linuxfoundation.org/resources/kubestronaut-program/).
@@ -76,7 +72,9 @@ The Kubestronaut title isn't permanent, though. Each certification is valid for 
 
 I took the CKA first, then the KCNA, KCSA, CKAD, and CKS. There was no logic behind that order, and that is one of the reasons I wrote this post. If I were starting again, I'd pick a path based on my role:
 
-<img src="/_static/2026/2026-11-15/kubestronaut-exam-paths.svg" alt="Diagram of the Kubernetes certification order I recommend for junior DevOps, senior DevOps, SecOps, and Kubestronaut candidates" loading="lazy" width="960" height="330" style="max-width: 100%; height: auto;">
+```{animation} /_static/2026/2026-11-15/kubestronaut-journey-paths/
+Animated diagram of the Kubernetes certification order I recommend by role. A junior DevOps engineer goes from the KCNA to the CKAD and then the CKA. A mid-level or senior DevOps engineer who wants a single certification takes only the CKA. SecOps goes from the KCSA to the CKA, which the CKS requires, and then the CKS. For the Kubestronaut title, the path covers all five exams from the easiest to the hardest, KCNA, KCSA, CKAD, CKA, and CKS
+```
 
 A junior DevOps engineer gets a solid foundation going from the KCNA to the CKAD and then the CKA. If you're a mid-level or senior DevOps engineer and want only one, take the CKA. I don't recommend taking only the CKAD. The CKA covers everything in the CKAD, so preparing for the CKA also prepares you to pass the CKAD with little extra study, and taking the CKAD later becomes easy if you want it. If you're in SecOps, start with the KCSA, then the CKA (unfortunately, because of the CKS prerequisite), then the CKS. And for the Kubestronaut title, go from the easiest to the hardest, starting with the KCNA, then the KCSA, CKAD, CKA, and CKS.
 
@@ -204,7 +202,7 @@ I really enjoyed the Kubestronaut journey. It cost me a lot of energy and some s
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2026/2026-11-15-kubestronaut-journey/",
       "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-11-15-kubestronaut-journey/",
-      "image": "https://carlosneto.dev/_static/2026/2026-11-15/kubestronaut-exam-paths.svg",
+      "image": "https://carlosneto.dev/_static/2026/2026-11-15/kubestronaut-journey-paths/step-4.webp",
       "keywords": ["Kubernetes", "Kubestronaut", "CKA", "CKAD", "CKS", "KCNA", "KCSA", "Kubernetes certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
