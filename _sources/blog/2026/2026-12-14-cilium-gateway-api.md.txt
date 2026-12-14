@@ -59,8 +59,12 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: my-gateway
+  namespace: demo
 spec:
   gatewayClassName: cilium  # who implements it: Cilium
+  infrastructure:
+    annotations:            # copied to the Service the operator creates
+      service.beta.kubernetes.io/aws-load-balancer-type: "external"
   listeners:
   - name: web-gw
     protocol: HTTP
