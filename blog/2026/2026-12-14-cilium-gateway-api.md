@@ -1,6 +1,6 @@
 ---
 tags: cilium, aws, certification
-date: "2026-12-13"
+date: "2026-12-14"
 category: Kubernetes
 author: Carlos Neto
 title: "Cilium Gateway API: How an External Request Reaches a Pod"
@@ -12,7 +12,7 @@ og:title: "Cilium Gateway API: How an External Request Reaches a Pod"
 og:description: "How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node."
 ---
 
-*__Publication Date:__ 2026/12/13*
+*__Publication Date:__ 2026/12/14*
 
 ---
 
@@ -32,7 +32,7 @@ The Cilium Gateway API requires an installation that fully replaces kube-proxy, 
 
 I created this post just to clarify these points, which burned my brain and cost me an entire Saturday of studying. To follow it, a solid understanding of how Kubernetes Services work is important, and I covered that in [Back to Basics: How Kubernetes Services Work](/blog/2026/2026-12-13-kubernetes-services.md). Here, I focus on Cilium itself and explain the practical actions that each Gateway API configuration triggers. The following animation summarizes the entire blog post:
 
-```{animation} /_static/2026/2026-12-13/cilium-gateway-summary/
+```{animation} /_static/2026/2026-12-14/cilium-gateway-summary/
 Animated end-to-end diagram of Cilium's Gateway API. After you apply a Gateway, the Cilium operator creates a LoadBalancer Service with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. After you apply an HTTPRoute, the operator generates a CiliumEnvoyConfig. The agent on every node reads it, points the NodePort to the local Envoy in the eBPF services map, and loads the routes and endpoints into Envoy. The client resolves example.com in public DNS and connects to the NLB, which sends the request to Node X on port 32152. eBPF on eth0 diverts it to Envoy, which matches Host example.com and opens a second connection to an app1-service pod IP, with the client IP in X-Forwarded-For. eBPF finds the pod's node in cilium_ipcache, and VXLAN carries the packet to the pod on Node Y. The pod replies to Envoy, and Envoy replies to the client
 ```
 
@@ -111,7 +111,7 @@ spec:
 
 So there are two Services in the path. `cilium-gateway-my-gateway` has no selector and is only the entry point. `app1-service` is a normal ClusterIP with a selector, pointing to the application pods, and it's where the information about the pods has always been.
 
-```{animation} /_static/2026/2026-12-13/cilium-gateway-api-objects/
+```{animation} /_static/2026/2026-12-14/cilium-gateway-api-objects/
 Animated diagram of the objects behind Cilium's Gateway API. The Helm values turn on the kube-proxy replacement and the Gateway API, which creates the cilium GatewayClass. Applying the Gateway makes the cilium-operator create the Service cilium-gateway-my-gateway, of type LoadBalancer and with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. Applying the HTTPRoute makes the operator generate a CiliumEnvoyConfig. The cilium-agent on every node reads it, writes the NodePort to local Envoy entry in the services map, and loads the example.com route into Envoy. When pods come and go, the agent updates the Envoy endpoints from the EndpointSlice without changing the CiliumEnvoyConfig
 ```
 
@@ -133,7 +133,7 @@ __6. eBPF takes it to the pod__: eBPF finds the node when that new connection le
 
 __7. The way back__: The pod replies to Envoy, and Envoy replies to the client. There are two connections, client to Envoy and Envoy to pod. The client never talks to the pod directly.
 
-```{animation} /_static/2026/2026-12-13/cilium-gateway-packet-flow/
+```{animation} /_static/2026/2026-12-14/cilium-gateway-packet-flow/
 Animated diagram of the packet path. The agent programs the BPF maps and Envoy from the CiliumEnvoyConfig. The client resolves example.com to the NLB, which sends the request to NodePort 32152 on Node X. eBPF on eth0 finds the NodePort in the services map and redirects the packet to the local Envoy, which matches the Host header with the HTTPRoute and opens a second connection to an app1-service pod, with the client IP in X-Forwarded-For. eBPF finds the pod's node in cilium_ipcache, cilium_vxlan wraps the packet for Node Y, and Node Y unwraps it and delivers it through the lxc. The pod replies to Envoy over connection 2, and Envoy replies to the client over connection 1, so the client never talks to the pod
 ```
 
@@ -176,11 +176,11 @@ Animated diagram of the packet path. The agent programs the BPF maps and Envoy f
       "@type": "BlogPosting",
       "headline": "Cilium Gateway API: How an External Request Reaches a Pod",
       "description": "How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node.",
-      "datePublished": "2026-12-13",
+      "datePublished": "2026-12-14",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/",
-      "image": "https://carlosneto.dev/_static/2026/2026-12-13/cilium-gateway-packet-flow/step-8.webp",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-14-cilium-gateway-api/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-14-cilium-gateway-api/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-14/cilium-gateway-packet-flow/step-8.webp",
       "keywords": ["Cilium", "Gateway API", "Envoy", "Kubernetes Services", "AWS load balancer"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
