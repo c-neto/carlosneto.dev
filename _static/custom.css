@@ -257,22 +257,90 @@ a.post-chip img.post-chip-avatar {
   vertical-align: -0.2em;
 }
 
-/* Post header: publish date, revisions, AI TL;DR and Share in a blockquote above the H1 */
+/* Post header: publish date, revisions, AI TL;DR and Share above the H1, as
+   three cards on one line, styled like the sphinx-design cards (sd-card with
+   sd-shadow-sm). Below 960px the cards still sit side by side and their
+   content wraps; on narrow phones the cards stack. */
 .bd-content blockquote.post-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15em;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: space-between;
+  gap: 0.5em;
   margin: 0;
-  padding: 0.25em 0.6em;
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: 0.6rem;
   font-style: italic;
   color: var(--pst-color-text-muted);
 }
 
 .post-header__divider {
-  align-self: stretch;
-  margin: 0.05em 0;
+  display: none;
+}
+
+.post-header__meta,
+.post-header .aor-tldr {
+  padding: 0.5em 0.6em;
+  border: 1px solid var(--sd-color-card-border, var(--pst-color-border, #e5e7eb));
+  border-radius: 0.25rem;
+  background: var(--sd-color-card-background, var(--pst-color-background, #fff));
+  box-shadow: 0 0.125rem 0.25rem var(--sd-color-shadow, rgba(0, 0, 0, 0.15));
+}
+
+.post-header__meta {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.post-header .aor-tldr {
+  align-items: center;
+  align-content: center;
+  flex-wrap: nowrap;
+  row-gap: 0.3em;
+  white-space: nowrap;
+}
+
+@media (max-width: 959px) {
+  .bd-content blockquote.post-header {
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .post-header__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.15em;
+  }
+
+  .post-header__meta .post-header__sep {
+    display: none;
+  }
+
+  .post-header .aor-tldr {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 560px) {
+  .bd-content blockquote.post-header {
+    grid-template-columns: 1fr;
+    gap: 0.5em;
+  }
+
+  .post-header__meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    white-space: normal;
+  }
+
+  .post-header__meta .post-header__sep {
+    display: inline;
+  }
 }
 
 .post-header__meta a {
@@ -290,13 +358,9 @@ a.post-chip img.post-chip-avatar {
 }
 
 .post-header .aor-tldr {
-  display: inline-flex;
+  display: flex;
   gap: 0.5em;
   margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
 }
 
 .post-header .aor-tldr__marvin {
