@@ -39,7 +39,7 @@ Animated end-to-end diagram of Cilium's Gateway API. After you apply a Gateway, 
 
 > _The content assumes a Cilium installation with [`routingMode: tunnel`](https://docs.cilium.io/en/stable/network/concepts/routing/) and [`ingressController.loadbalancerMode: dedicated`](https://docs.cilium.io/en/stable/network/servicemesh/ingress/). Other options can change the flow, but the rationale stays the same._
 
-## A Gateway Becomes a Selector-Less Service and an Envoy Config on Every Node
+## A Gateway Becomes a Selector-Less Service
 
 The example uses [Cilium's Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) in a Kubernetes cluster on AWS. A client on the internet opens `example.com`, and the application runs as pods behind a ClusterIP Service called `app1-service`. The Cilium Helm values turn on the kube-proxy replacement and the Gateway API support.
 
@@ -130,9 +130,9 @@ ports:
 
 The destination lives in another object. From the Gateway and its routes, the operator generates a [CiliumEnvoyConfig](https://docs.cilium.io/en/stable/network/servicemesh/l7-traffic-management/), a Cilium CRD that defines which traffic to divert (the traffic of the `cilium-gateway-my-gateway` Service goes to Envoy) and how to route it (the hosts and paths of the routes, already in Envoy's format).
 
-The object does nothing on its own. As soon as it appears, the Cilium agent on each node reads it and programs two things ahead of time. In the node's eBPF, it writes "whatever arrives at this Service's NodePort, send to the local Envoy". In the node's Envoy, it loads the routes, such as Host `example.com` goes to `app1-service`. When a route changes, the operator updates the object and the agents reprogram the node. When `app1-service` pods come and go, the object stays the same, because it only names the Service, and the agent passes the current pod IPs to Envoy.
+The CiliumEnvoyConfig does nothing on its own. As soon as it appears, the Cilium agent on each node reads it and programs two things ahead of time. In the node's eBPF, it writes "whatever arrives at this Service's NodePort, send to the local Envoy". In the node's Envoy, it loads the routes, such as Host `example.com` goes to `app1-service`. When a route changes, the operator updates the object and the agents reprogram the node. When `app1-service` pods come and go, the object stays the same, because it only names the Service, and the agent passes the current pod IPs to Envoy.
 
-The application team writes the route itself, an [HTTPRoute](https://gateway-api.sigs.k8s.io/api-types/httproute/) attached to the Gateway through `parentRefs`.
+The [HTTPRoute](https://gateway-api.sigs.k8s.io/api-types/httproute/) define the link to Gateway through `parentRefs`.
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
