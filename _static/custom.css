@@ -257,26 +257,26 @@ a.post-chip img.post-chip-avatar {
   vertical-align: -0.2em;
 }
 
-/* Post header: publish date, revisions and AI TL;DR in a blockquote above the H1 */
+/* Post header: publish date, revisions, AI TL;DR and Share in a blockquote above the H1 */
 .bd-content blockquote.post-header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35em;
+  gap: 0.15em;
   margin: 0;
-  padding: 0.5em 0.8em;
-  font-size: 0.75rem;
+  padding: 0.25em 0.6em;
+  font-size: 0.66rem;
   font-style: italic;
   color: var(--pst-color-text-muted);
 }
 
 .post-header__meta {
-  font-size: 0.65rem;
+  font-size: 0.6rem;
 }
 
 .post-header__divider {
   align-self: stretch;
-  margin: 0.2em 0;
+  margin: 0.05em 0;
 }
 
 .post-header__meta a {
@@ -295,7 +295,7 @@ a.post-chip img.post-chip-avatar {
 
 .post-header .aor-tldr {
   display: inline-flex;
-  gap: 0.6em;
+  gap: 0.5em;
   margin: 0;
   padding: 0;
   border: 0;
@@ -323,18 +323,100 @@ a.post-chip img.post-chip-avatar {
 }
 
 .post-header .aor-tldr__btn {
-  gap: 0.25rem;
-  padding: 0.1rem 0.45rem;
-  font-size: 0.62rem;
+  gap: 0.2rem;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.58rem;
+  font-style: normal;
 }
 
 .post-header .aor-tldr__logo {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
 }
 
 .post-header__rule {
   margin: 0.75em 0 1em;
+}
+
+/* Share row of the post header (scripts/share, _static/share.js). It reuses
+   the AI TL;DR row styles; these rules cover the pill's menu. */
+.post-header .aor-share__icon {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+}
+
+.aor-share__anchor {
+  position: relative;
+  display: inline-block;
+}
+
+.aor-share button.aor-tldr__btn {
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.aor-share__btn[aria-expanded="true"] {
+  border-color: var(--pst-color-primary, #4078c0);
+  color: var(--pst-color-primary, #4078c0);
+}
+
+.aor-share__menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 7.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--pst-color-border, #e5e7eb);
+  border-radius: 10px;
+  background: var(--pst-color-background, #fff);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  font-style: normal;
+}
+
+.aor-share__menu[hidden] {
+  display: none;
+}
+
+.aor-share__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--pst-color-text-base, #374151);
+  font-family: inherit;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.aor-share__item:hover,
+.aor-share__item:focus-visible {
+  background: var(--pst-color-surface, #f3f4f6);
+  color: var(--pst-color-primary, #4078c0);
+  text-decoration: none;
+}
+
+.aor-share__copy .aor-share__icon + .aor-share__icon,
+.aor-share__copy.is-copied .aor-share__icon:first-child {
+  display: none;
+}
+
+.aor-share__copy.is-copied .aor-share__icon + .aor-share__icon {
+  display: block;
+}
+
+.aor-share__copy.is-copied {
+  color: #16a34a;
 }
 
 /* Animated diagrams (scripts/animation, _static/anim-stepper.js).
