@@ -57,7 +57,7 @@ TLDR_TEMPLATE = """
   <img class="aor-tldr__marvin" src="{marvin_src}" alt="">
   <span class="aor-tldr__copy">
     <strong>AI TL;DR</strong>
-    <span>Summarize this post with:</span>
+    <span>Summarize with:</span>
   </span>
   <span class="aor-tldr__buttons">
     <a class="aor-tldr__btn" href="{chatgpt_url}" target="_blank" rel="noopener">{logo_openai}<span>ChatGPT</span></a>
