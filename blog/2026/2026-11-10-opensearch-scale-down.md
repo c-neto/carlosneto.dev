@@ -41,6 +41,10 @@ The safe path is always the same: control shard allocation explicitly, verify th
 
 All the examples below use `persistent` cluster settings. [Transient settings are cleared after a full cluster restart](https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-settings/). If the cluster restarts in the middle of a migration, a transient allocation exclusion silently disappears and OpenSearch starts placing shards on the nodes you were draining. Persistent settings stay until you remove them, which also means you must remember to clear them at the end.
 
+```{animation} /_static/2026/2026-11-10/opensearch-scale-down-risk/
+Animated diagram of why removing OpenSearch nodes is risky. Scaling up only adds capacity, and the new node joins with no shards, so no data moves out of any node. Removing two nodes abruptly can take every copy of a shard with them, and the last copy is lost. The safe path excludes a node, drains its shards to the others, and removes it only when it is empty. The cluster settings show that persistent settings survive a full cluster restart, while transient settings are cleared
+```
+
 ## What to Watch During a Migration
 
 Monitoring is essential during shard migrations, especially when increasing recovery concurrency or bandwidth limits. I use the following APIs to track shard relocation progress, identify allocation issues, and watch resource consumption across the cluster:
@@ -111,6 +115,10 @@ Pay particular attention to filesystem utilization and JVM memory pressure. When
 
 Keep these commands at hand throughout the migration and check them before removing each node. A migration is only complete when the intended nodes are empty, shard recoveries have finished, and the cluster is healthy again.
 
+```{animation} /_static/2026/2026-11-10/opensearch-scale-down-monitoring/
+Animated diagram of what to watch while shards migrate. GET /_cat/shards sorted by state shows which shards of logs-2026.11 are still relocating, and between which opensearch-data nodes. GET /_cat/recovery with active_only shows how far each active recovery has copied. GET /_nodes/stats/fs,jvm shows filesystem and JVM heap use, and network throughput comes from infrastructure metrics. The migration is done when GET /_cluster/health, waiting for no relocating and no initializing shards, returns with the cluster green
+```
+
 ## Speeding Up Shard Relocation
 
 OpenSearch applies conservative limits to shard recovery and relocation so these operations do not consume too many cluster resources. By default, a node allows [two concurrent incoming and two concurrent outgoing shard recoveries](https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/cluster-settings/), and the recovery transfer rate is limited to `40mb` per second per node. These limits keep the cluster stable during shard movements, but they can also make large migrations take much longer than necessary.
@@ -144,6 +152,10 @@ PUT /_cluster/settings
 }
 ```
 
+```{animation} /_static/2026/2026-11-10/opensearch-scale-down-recovery-limits/
+Animated diagram of the shard recovery limits while opensearch-data-4 drains. By default, a node runs two incoming and two outgoing recoveries at 40mb per second, so 2 shards are in flight. Raising cluster.routing.allocation.node_concurrent_recoveries to 10 and indices.recovery.max_bytes_per_sec to 200mb puts up to 10 shards in flight, which only works if opensearch-data-1 has spare CPU, disk I/O, and network. When the node can't absorb the extra work, it overloads and stops responding properly. Setting both values back to null restores the defaults of 2 recoveries and 40mb
+```
+
 ## Which Downsize Pattern to Use
 
 The right approach depends on the operation and on whether the disk survives the node:
@@ -153,7 +165,9 @@ The right approach depends on the operation and on whether the disk survives the
 | Remove nodes (scale down) | Pattern 1: drain, then remove | Pattern 1: drain, then remove |
 | Change the instance type (resize) | Rolling replacement that reattaches the volume, or Pattern 2 | Pattern 2: Blue/Green |
 ---
-<img src="/_static/2026/2026-11-10/opensearch-scale-down-patterns.svg" alt="Diagram of the two OpenSearch patterns: draining and scaling down a StatefulSet, and migrating shards from a blue node set to a green node set" loading="lazy" width="960" height="300" style="max-width: 100%; height: auto;">
+```{animation} /_static/2026/2026-11-10/opensearch-scale-down-patterns/
+Animated diagram of the downsize patterns. Removing nodes works the same on EBS, EFS, or Instance Store, with Pattern 1, which drains the nodes and then removes them. Changing the instance type on EBS can use a rolling replacement, where the new instance reattaches the same EBS volume in the same AZ and recovers only the writes made while the pod was down. On Instance Store, new instances start with empty local disks, so a resize takes Pattern 2, Blue/Green
+```
 
 ## Pattern 1: Scale Down by Draining
 
@@ -333,6 +347,10 @@ PUT /_cluster/settings
     "indices.recovery.max_bytes_per_sec": null
   }
 }
+```
+
+```{animation} /_static/2026/2026-11-10/opensearch-scale-down-blue-green/
+Animated diagram of a Blue/Green resize. With rebalancing off, the nodes of the blue StatefulSet hold every shard. The green StatefulSet joins already excluded, so its nodes become Ready without receiving shards, and they carry the same node attributes as blue, such as temp hot. Moving the exclusion to the blue nodes relocates every shard to green. Once GET _cat/shards and GET _cluster/health show blue empty and the cluster green, the blue StatefulSet is deleted and the settings are cleared, along with the recovery limits if they were raised
 ```
 
 ## Key Takeaways
