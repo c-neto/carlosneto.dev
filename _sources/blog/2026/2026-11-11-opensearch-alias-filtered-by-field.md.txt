@@ -48,7 +48,9 @@ Animated diagram comparing per-environment indexes with one index series. The in
 
 A **filtered alias** is an alias with a query filter attached. According to the [OpenSearch documentation](https://docs.opensearch.org/latest/im-plugin/index-alias/), the filter applies to every search, count, and delete-by-query call that goes through the alias. For example, `my-app-logs-prod` points at the `my-app-logs` indexes with a filter of `environment: prod`. A query on `my-app-logs-prod` returns only production documents, even though all environments share the same indexes.
 
-<img src="/_static/2026/2026-11-11/opensearch-filtered-aliases.svg" alt="Diagram of four source clusters (dev, stage, sandbox, prod) writing through the my-app-logs rollover alias into one OpenSearch index series, with four filtered aliases reading the same indexes by environment field" loading="lazy">
+```{animation} /_static/2026/2026-11-11/opensearch-alias-filtered-by-field-filter/
+Animated diagram of one index split by filtered aliases. Every environment writes to my-app-logs-000001, whose four shards hold documents from dev, stage, sandbox, and prod, each with an environment field. A search on my-app-logs-prod runs with the term filter for environment prod that the alias adds, and returns only production documents from all four shards. A search on my-app-logs-dev reads the same shards with its own filter, with no extra shards and no copy of the data. The filter applies to search, count, and delete-by-query through the alias
+```
 
 An alias doesn't copy data or add shards. The cluster holds one index series and a handful of alias definitions.
 
@@ -115,11 +117,19 @@ PUT my-app-logs-000001
 
 The log shipper in each environment's cluster writes to `my-app-logs` and sets the `environment` field from the cluster it runs in. ISM rolls the series over by size or age (`my-app-logs-000001`, `my-app-logs-000002`, ...). Because the environment aliases live in the template, each new index starts with all of them attached.
 
+```{animation} /_static/2026/2026-11-11/opensearch-alias-filtered-by-field-template/
+Animated diagram of aliases in an index template. POST _aliases adds my-app-logs-prod to the indexes that exist at that moment, my-app-logs-000001 and my-app-logs-000002, and my-app-logs-000003, created later by a rollover, doesn't get it. With the dev, stage, sandbox, and prod aliases in the my-app-logs index template, each with is_write_index false and a term filter, every new index starts with all four. Writes go through the my-app-logs rollover alias, which ISM moves to my-app-logs-000004 as the new write index
+```
+
 ## Per-Environment Views in OpenSearch Dashboards
 
 The people reading the logs benefit the most from this pattern. In Dashboards, create one index pattern per environment alias. `my-app-logs-prod` shows only production logs, and `my-app-logs-stage` shows only staging. An index pattern of `my-app-logs*` shows every environment in one place.
 
 To an analyst, `my-app-logs-prod` looks and behaves like a dedicated production index, with the same fields and search experience, scoped to production. They don't need to know it is a filtered view. Cross-environment questions such as "show me this error in stage and production" are easy to answer because the data was never split up.
+
+```{animation} /_static/2026/2026-11-11/opensearch-alias-filtered-by-field-dashboards/
+Animated diagram of OpenSearch Dashboards Discover with one index pattern per alias. The my-app-logs-prod pattern lists only production logs, and my-app-logs-stage only staging logs, with the same fields. The my-app-logs* pattern covers every environment, so a search for payment declined by provider returns two hits, one from stage and one from prod, in one search over one index series
+```
 
 ## Per-Environment Indexes vs. Filtered Aliases
 
@@ -132,6 +142,10 @@ To an analyst, `my-app-logs-prod` looks and behaves like a dedicated production 
 | Mapping consistency | Can drift between environments | One shared mapping |
 | Rollover and ISM | One rollover series per environment | One rollover series |
 
+```{animation} /_static/2026/2026-11-11/opensearch-alias-filtered-by-field-comparison/
+Animated comparison of per-environment indexes and one index series with filtered aliases. Searching stage and prod together takes a comma list such as my-app-logs-stage,my-app-logs-prod or a wildcard, while one series needs only my-app-logs*. Separate indexes let mappings drift, as when dev maps code as long and the others as keyword, while one shared mapping keeps every environment the same and maps environment as keyword so term filters match exactly. Four rollover series with four ISM policies become one series, one policy, and four aliases
+```
+
 ## When to Use Separate Indexes Anyway
 
 A filtered alias is a read convenience over shared storage. When environments need real physical separation, use separate indexes:
@@ -141,6 +155,10 @@ A filtered alias is a read convenience over shared storage. When environments ne
 - __Very different volume__. If one environment produces far more data than the others and needs a different shard layout, splitting it out can be justified.
 
 The common case is the same log type coming from several environments with similar retention and mappings. For that, I use this pattern almost by default: one index series, one mapping, one rollover alias, and as many per-environment views as you need.
+
+```{animation} /_static/2026/2026-11-11/opensearch-alias-filtered-by-field-separate/
+Animated diagram of when separate indexes still make sense. An alias filter isn't a security boundary. An analyst who can read my-app-logs-* gets only dev documents through my-app-logs-dev, but every environment by searching my-app-logs-000001 directly, and document-level security is what restricts which documents a role can read. Very different retention, such as 180 days for prod and 2 days for dev, fits two series with their own ISM policies. An environment with far more volume may need more shards per index. For the same logs with similar retention and the same mappings, one series with filtered aliases fits
+```
 
 ## Key Takeaways
 

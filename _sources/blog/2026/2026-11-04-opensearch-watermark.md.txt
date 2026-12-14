@@ -28,6 +28,10 @@ If most of the free space is concentrated on a few nodes, the cluster can strugg
 
 When allocation fails, the cluster goes yellow or red. In a red state, at least one primary shard is unavailable, which can mean data loss if no recoverable copy exists. The [`GET /_cluster/allocation/explain`](https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-allocation/) endpoint shows why a shard was allocated to a node, or why an allocation or rebalance was rejected.
 
+```{animation} /_static/2026/2026-11-04/opensearch-watermark-allocation/
+Animated diagram of shard allocation across data nodes. The shards of the new index logs-2026.11.20 are spread over the nodes. When most of the free disk sits on one node and the others are almost full, the shards of logs-2026.11.21 have few places to go, and a replica that fits nowhere stays UNASSIGNED, so the cluster turns yellow. An unassigned primary would turn it red. GET /_cluster/allocation/explain then shows why each node rejected the replica
+```
+
 ## How OpenSearch Balances Shards Across Data Nodes
 
 OpenSearch's default shard allocator, [`BalancedShardsAllocator.java`](https://github.com/opensearch-project/OpenSearch/blob/main/server/src/main/java/org/opensearch/cluster/routing/allocation/allocator/BalancedShardsAllocator.java), uses a weighted balancing model. It considers both the total number of shards per node and how shards from each index are distributed across the nodes. The default weights are controlled by [`cluster.routing.allocation.balance.shard`](https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/cluster-settings/) and [`cluster.routing.allocation.balance.index`](https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/cluster-settings/). Their default values are `0.45` and `0.55`, respectively.
@@ -35,6 +39,10 @@ OpenSearch's default shard allocator, [`BalancedShardsAllocator.java`](https://g
 Shard size is not a factor in this balancing model. As a result, two nodes can have a similar number of shards while consuming very different amounts of disk space. That leads to surprises in production, especially in clusters with many small, granular indices. A node might hold dozens of tiny shards and use very little disk space, while another holds only a few large shards and is almost full. The shard distribution may look balanced, but disk usage tells a different story.
 
 Allocation also respects other constraints, called **allocation deciders**: disk availability, allocation filters, awareness across availability zones or racks, and limits on shards per node. A decider can block an allocation even when it would improve the balance. The [common allocators](https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-allocation/#common-allocators) section of the documentation lists them.
+
+```{animation} /_static/2026/2026-11-04/opensearch-watermark-balance-weights/
+Animated diagram of the default shard allocator. Its balance weights even out the number of shards per node and spread each index across the nodes, but shard size isn't part of the model, so nodes with similar counts can use very different amounts of disk. For shard 0 of logs-c, node-3 has the fewest shards and would be the best placement for balance. The disk threshold decider rejects it because node-3 is above the low watermark, and the shard goes to node-1
+```
 
 ## Shard Allocation Mechanisms
 
@@ -83,6 +91,10 @@ POST /_cluster/reroute
 
 The move still goes through the allocation deciders, so OpenSearch rejects it if the destination doesn't have enough disk or breaks another constraint. The API is useful for one-off operations, but it doesn't change the default strategy or add automatic size-based balancing. To move every shard off a node, an allocation exclusion is a better tool, as I show in [Scaling Down and Resizing OpenSearch Data Nodes](/blog/2026/2026-11-10-opensearch-scale-down.md).
 
+```{animation} /_static/2026/2026-11-04/opensearch-watermark-load-awareness/
+Animated diagram of load-aware and manual allocation. A cluster of 10 data nodes holds 100 shards, 10 per node. When 5 nodes fail, the 5 survivors would take about 20 shards each, twice the planned load. Load-aware allocation caps each node at 10 × 1.5 + 2 = 17 shards, so 85 shards are allocated and 15 stay unassigned until capacity returns. The reroute API then moves shard 0 of logs-2026.11 by hand, and the move goes through only because the disk, filter, and awareness deciders accept it
+```
+
 ## Balancing by Size: Disk Watermarks
 
 **Disk watermarks** are thresholds of disk usage that change how OpenSearch allocates shards. There are three, `low`, `high`, and `flood_stage`, and each triggers a different action. They accept a percentage of each node's disk or an absolute amount of free space. For example, consider a node with 1 TB of storage and this [configuration](https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/cluster-settings/):
@@ -110,6 +122,10 @@ There is one limitation in the watermark design that I find particularly frustra
 Another scenario worth considering is OpenSearch Dashboards [multi-tenancy](https://docs.opensearch.org/latest/security/multi-tenancy/multi-tenancy-config/). When [multi-tenancy](https://docs.opensearch.org/latest/security/multi-tenancy/multi-tenancy-config/) is enabled, each user has a private tenant with a dedicated index to store saved objects, such as visualizations, dashboards, and index patterns. Custom tenants also have their own indexes, while the global tenant is shared among users. In environments with many Dashboards users, this can result in a large number of small, granular indexes. Although each index may consume very little disk space, its shards still contribute to the total shard count considered by the default allocation strategy. That makes the shard distribution even less representative of real disk usage. The same happens when you create one small index per environment, which is why I [replace per-environment indexes with filtered aliases](/blog/2026/2026-11-11-opensearch-alias-filtered-by-field.md).
 
 I'd like to see per-tier watermark configuration in OpenSearch. Until that happens, we're stuck with a single set of thresholds for the entire cluster. Keep this in mind when designing tiered clusters, because whatever values you choose will be a compromise across all storage tiers.
+
+```{animation} /_static/2026/2026-11-04/opensearch-watermark-one-setting/
+Animated diagram of one watermark setting for every storage tier. The cluster settings low 85, high 90, and flood 95 apply to every node, hot and warm. Hot nodes need free space for indexing, while warm nodes should fill more of their disk, and with no per-tier watermark setting any value is a compromise. With OpenSearch Dashboards multi-tenancy, each private tenant stores its saved objects in its own small index, and those shards add to the count each node balances
+```
 
 ## Key Takeaways
 

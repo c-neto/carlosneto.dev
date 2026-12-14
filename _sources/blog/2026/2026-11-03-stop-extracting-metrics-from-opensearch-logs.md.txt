@@ -28,6 +28,10 @@ In one case, the logs were not only stored for troubleshooting. Teams also queri
 
 It usually starts small. Someone needs a number, such as _"how many payments failed in the last hour?"_. The logs are already there, so they write a query that counts the matching log lines and pin it to a dashboard. It works. Then the dashboard gets slow, the log cluster runs hot, and the query that counts errors per minute starts timing out during an incident, when you need it most. The cause is rarely a bad query or an undersized cluster. Logs are being asked to do a metric's job.
 
+```{animation} /_static/2026/2026-11-03/stop-extracting-metrics-from-opensearch-logs-log-store/
+Animated diagram of a log store turning into a metrics database. The payments service sends its logs to OpenSearch, one document per log line on the hot nodes, and a search for one transaction ID finds the one matching event. Then a dashboard panel for failed payments in the last hour counts the matching log lines on every refresh. As log volume grows, the hot node load climbs and the count times out while an incident is in progress
+```
+
 ## Logs and Metrics Are Different Shapes of Data
 
 A **log** is a record of one event, written for a human (or an AI agent) to read. It is detailed, high-cardinality text:
@@ -52,6 +56,10 @@ This metric does not describe one payment. It counts all of them, so it can be s
 | Metrics | Numeric samples over time | "How many / how fast / how much?" | Small numeric time series |
 
 When you ask a log store to answer the metric question, you force one shape of data to behave like the other. That is where the cost comes from.
+
+```{animation} /_static/2026/2026-11-03/stop-extracting-metrics-from-opensearch-logs-shapes/
+Animated diagram comparing a log and a metric. A log line records one failed payment with its transaction ID, the provider acme, and the message payment authorization failed, which is the context that explains the event. The metric payment_failures_total, with the labels provider acme and code INSUFFICIENT_FUNDS, counts every failed payment as one running total. Sampled once per scrape, that number becomes a small time series that is cheap to sum and rate
+```
 
 ## Why Counting Log Lines Doesn't Scale
 
@@ -91,6 +99,10 @@ The query works, but look at what the cluster does to return one small time seri
 - __It competes with the real workload__. These aggregations run on the same hot nodes that handle ingestion and incident searches, so the dashboard slows down the logging the cluster exists to serve.
 
 OpenSearch has date histograms, aggregations, and dashboards, so it can do this. It is just not built for it. Counting term matches to produce a long-lived counter is a query-time reconstruction of data that was never stored as a measurement, and it gets worse as volume and retention grow.
+
+```{animation} /_static/2026/2026-11-03/stop-extracting-metrics-from-opensearch-logs-query-cost/
+Animated diagram of why counting log lines doesn't scale. A failures per minute panel over the last 24 hours scans every matching log document and rebuilds 1,440 buckets, because OpenSearch stores only the raw events and no count. The next refresh repeats the same scan. A breakdown by provider and code over the last 90 days multiplies the documents to scan, and the aggregation runs on the same hot nodes as ingestion and incident searches, so both slow down
+```
 
 ## The Same Number as a Prometheus Counter
 
@@ -207,6 +219,10 @@ The number is computed once, as the log passes through, instead of on every dash
 
 This is still a workaround. You are parsing text to decide what counts, so a change in the log format can silently break the counter, and the event has to be logged in the first place. A counter in the code carries business meaning that a regex on a log line can only approximate, so instrument the application whenever you can. When the source is out of reach, extracting the metric at ingestion is far better than hammering the log store with query-time aggregations.
 
+```{animation} /_static/2026/2026-11-03/stop-extracting-metrics-from-opensearch-logs-fluent-bit/
+Animated diagram of a Fluent Bit pipeline reading /var/log/payments/*.log. Without a parser, each line is one string under the log key, and the logfmt parser turns it into fields such as provider and code. The log_to_metrics filter, in counter mode, matches failed payments and counts them by provider and code. The log still goes to OpenSearch for investigation, and the prometheus_exporter output exposes the counter on port 9999, where curl shows it and Prometheus scrapes it
+```
+
 ## Right Tool for Each Signal
 
 None of this makes OpenSearch the wrong choice. For logs, it is a great tool, and the inverted index makes event search and investigation fast. The mistake is using it for a signal it was not built to carry.
@@ -219,6 +235,10 @@ None of this makes OpenSearch the wrong choice. For logs, it is a great tool, an
 You can force every signal into one system, but you end up with slow dashboards, bloated retention, and query-time hacks that approximate what a purpose-built engine does natively. There is no silver bullet in a telemetry architecture. The best architecture is the one where each signal lands in the tool shaped for it.
 
 Part of getting there is organizational. Good observability is a partnership between teams. The application team instruments the code, because only the people who know the business logic know which events matter and which labels make a metric meaningful. The infrastructure team provides the pipelines that ingest, store, and expose each signal where it belongs. A `payment_failures_total{code=...}` counter carries business meaning that infrastructure cannot invent from the outside.
+
+```{animation} /_static/2026/2026-11-03/stop-extracting-metrics-from-opensearch-logs-right-tool/
+Animated diagram of each signal going to its own store. The application sends log lines to OpenSearch or Elasticsearch, built for text search over events, and counters to a time-series store such as VictoriaMetrics, built for cheap aggregation and rate math. The application team instruments the code and picks the events and labels, and the infrastructure team runs the pipelines that ingest, store, and expose each signal
+```
 
 ## Key Takeaways
 
