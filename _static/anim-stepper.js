@@ -13,7 +13,7 @@
  * Interaction: click the left or right side of the image to go back or
  * forward, the middle to pause or play. The click zones show no icons. Space plays or pauses the animation
  * most visible on screen, and the left and right arrows change its step. The diagram sits on a white card in both themes,
- * with a blue border while playing and a gray one while paused. The segmented
+ * with a gray border while playing and a blue one while paused. The segmented
  * bar under the image fills while each step plays, and each segment jumps to
  * its step.
  *
