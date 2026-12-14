@@ -49,7 +49,7 @@ def add_share(app: Sphinx, pagename, templatename, context, doctree):
     context["aor_share"] = (
         f'<div class="aor-tldr aor-share" data-url="{html.escape(url)}">'
         '<span class="aor-tldr__copy"><strong>Share</strong>'
-        "<span>Found it useful? Send this post to someone:</span></span>"
+        "<span>Send this post to someone:</span></span>"
         '<span class="aor-share__anchor">'
         '<button type="button" class="aor-tldr__btn aor-share__btn" aria-haspopup="menu" aria-expanded="false">'
         f'{ICONS["share-nodes"]}<span>Share</span></button>'
