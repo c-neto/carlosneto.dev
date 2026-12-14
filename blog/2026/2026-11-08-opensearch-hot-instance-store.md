@@ -34,6 +34,10 @@ For more on performance, see these public benchmarks and case studies:
 - [Postgres Isn't Slow. Your Storage Is (by ClickHouse)](https://clickhouse.com/blog/posette-talk-recap-postgres-isnt-slow-your-storage-is): Benchmark comparing EBS gp3 and local NVMe Instance Store using PostgreSQL workloads. Reports significant improvements in transaction throughput and latency with local NVMe.
 - [Amazon EC2 i3.metal Review (by StorageReview)](https://www.storagereview.com/review/amazon-ec2-i3-metal-review): Storage benchmark comparing EBS and local NVMe on EC2 i3.metal instances, including random read/write IOPS and sequential throughput.
 
+```{animation} /_static/2026/2026-11-08/opensearch-hot-instance-store-bottleneck/
+Animated diagram of the hot tier bottleneck. Ingestion of 70K to 100K documents per second saturates storage I/O on the hot data nodes. More CPU cores and more memory don't help, and the metrics keep pointing to storage. Storage optimized instances with local NVMe remove the bottleneck. The trade-off shows when an EC2 host fails and its local NVMe data is lost, while replicas on other nodes keep a copy of shard 0 and shard 1
+```
+
 ## EC2 Instance Store vs. EBS
 
 The difference comes down to where the disk is. An EBS volume is a network-attached block device that exists independently of any EC2 instance, so every I/O makes a network round trip. **EC2 Instance Store** is an NVMe SSD attached to the host's PCIe bus, with no network in the path.
@@ -51,6 +55,10 @@ Local NVMe is not faster for every workload. For large sequential reads and writ
 Small random reads are where local NVMe clearly wins, because removing the network hop removes latency from every single I/O. This is the access pattern that matters for a search engine. When an OpenSearch hot tier serves queries against indices larger than the available RAM, [Lucene](https://lucene.apache.org/core/9_12_0/core/org/apache/lucene/search/package-summary.html) has to read many small blocks from disk, and local storage answers those reads faster.
 
 For most stateful applications, EBS remains the sensible default. In a distributed search system where shard replication already handles node failure, the durability EBS adds matters less, and local NVMe removes storage latency as the bottleneck.
+
+```{animation} /_static/2026/2026-11-08/opensearch-hot-instance-store-io-path/
+Animated diagram comparing the I/O path of EBS gp3 and Instance Store. On EBS, every I/O from opensearch-hot-1 makes a network round trip to a volume that exists apart from the instance. With Instance Store, the NVMe SSD sits on the host's PCIe bus with no network in the path, which cuts latency from each of the many small random reads Lucene makes, while gp3 with enough EBS bandwidth can keep up on large sequential I/O. When the instance stops or is terminated, the EBS volume survives and can be reattached, and the local NVMe data is lost with the host
+```
 
 ## Why Instance Store Works for OpenSearch
 
@@ -203,6 +211,10 @@ spec:
 When a node needs to be updated, adjust the budget to allow a controlled replacement, one node at a time. To replace or resize the whole hot tier, drain the shards off the old nodes first, as I describe in [Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data](/blog/2026/2026-11-10-opensearch-scale-down.md).
 
 Each of these mechanisms covers a different kind of disruption. The readiness probe and the StatefulSet rolling update control the order of pod replacements during an update. The PDB limits voluntary evictions, such as Karpenter draining a node, but not StatefulSet-initiated replacements. The `do-not-disrupt` annotation and the NodePool budget stop Karpenter from replacing nodes on its own. None of them protects against unexpected infrastructure failures, such as an EC2 instance interruption.
+
+```{animation} /_static/2026/2026-11-08/opensearch-hot-instance-store-safeguards/
+Animated diagram of the safeguards for Instance Store, with the opensearch-hot StatefulSet on Kubernetes workers. An index template gives every new index a replica on another node, which covers new indices only. Pod anti-affinity stops a second hot pod from landing on worker-c, so each EC2 instance fails alone. The rolling update replaces one pod at a time and marks it Ready only when the whole cluster is green. A PodDisruptionBudget blocks the eviction of opensearch-hot-1 during a drain, and Karpenter's do-not-disrupt annotation stops node replacements, but none of them stop an involuntary failure such as an EC2 interruption
+```
 
 ## Key Takeaways
 
