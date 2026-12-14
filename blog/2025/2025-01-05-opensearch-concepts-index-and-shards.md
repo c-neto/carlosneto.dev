@@ -43,9 +43,7 @@ The number of primary shards is set when the index is created. Changing it later
 
 More shards are not always better, though. Every shard costs heap, file handles, and cluster state, so many small shards hurt more than they help. I wrote about one way to avoid that in [Avoiding Over-Sharding in OpenSearch with Filtered Aliases](/blog/2026/2026-11-11-opensearch-alias-filtered-by-field.md).
 
-:::{note}
-A primary shard and its replica are never allocated to the same node. If that node fails, the other copy is still available.
-:::
+> A primary shard and its replica are never allocated to the same node. If that node fails, the other copy is still available.
 
 ```{animation} /_static/2025/2025-01-05/opensearch-concepts-index-and-shards-replicas/
 Animated diagram of an OpenSearch index with two primary shards and one replica. The index logs-app places primary P0 on node-1 and primary P1 on node-2, and writes go to both primaries. Replicas copy each primary to a different node, R1 on node-1 and R0 on node-2, so a copy never shares a node with its primary. When node-2 fails, the replica of shard 1 on node-1 becomes the primary, and the index keeps every document
@@ -116,6 +114,10 @@ GET _cat/indices?v&h=index,store.size&s=store.size:desc
 ```
 
 These calls answer most of my day-to-day questions about a cluster. When the allocation output shows nodes with very different disk usage, [OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks](/blog/2026/2026-11-04-opensearch-watermark.md) explains why. When you need to remove nodes, [Scaling Down and Resizing OpenSearch Data Nodes](/blog/2026/2026-11-10-opensearch-scale-down.md) shows how to move their shards safely first.
+
+```{animation} /_static/2025/2025-01-05/opensearch-concepts-index-and-shards-api-calls/
+Animated diagram of four API calls in Dev Tools. GET _cat/indices lists each index with its health, primary and replica counts, document count, and size, and logs-app-000002 is yellow. GET _cat/shards with unassigned.reason shows why, since the replica of its shard 1 is UNASSIGNED with the reason NODE_LEFT. GET _cat/allocation shows the shards and disk use of node-1, node-2, and node-3, at 61%, 34%, and 78%. GET _cat/recovery follows that replica as it copies from node-1 to node-3, until the recovery reaches 100% and its stage changes to done
+```
 
 ## Key Takeaways
 
