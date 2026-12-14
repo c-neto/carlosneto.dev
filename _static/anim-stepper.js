@@ -21,6 +21,8 @@
  * frames itself and draws them on a canvas, so pause freezes the exact frame.
  * Elsewhere it shows each step's WebP in the <img>, which the browser cannot
  * freeze, so pause lets the current step finish and holds on its last frame.
+ * If decoding fails or the first frame comes out blank on the canvas (seen on
+ * Chrome for Android), the player switches to the <img> for good.
  */
 (function () {
   "use strict";
@@ -200,6 +202,31 @@
       syncBar();
     }
 
+    // A 16x16 copy of the canvas with no visible pixel means the browser
+    // drew the frame blank.
+    function canvasIsBlank() {
+      try {
+        var probe = document.createElement("canvas");
+        probe.width = probe.height = 16;
+        var p = probe.getContext("2d");
+        p.drawImage(canvas, 0, 0, 16, 16);
+        var px = p.getImageData(0, 0, 16, 16).data;
+        for (var a = 3; a < px.length; a += 4) if (px[a] !== 0) return false;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Leave the canvas for the <img> and replay the current step there.
+    function useImg() {
+      if (!canFreeze) return;
+      canFreeze = false;
+      canvas.hidden = true;
+      img.hidden = false;
+      playStep(idx, running || auto);
+    }
+
     function drawFrame(d, k, count, my) {
       d.decode({ frameIndex: k }).then(function (r) {
         var frame = r.image;
@@ -217,6 +244,10 @@
         var dur = (frame.duration || 0) / 1000;
         frame.close();
         if (canvas.hidden) {
+          if (canvasIsBlank()) {
+            useImg();
+            return;
+          }
           canvas.hidden = false;
           img.hidden = true;
         }
@@ -226,7 +257,9 @@
         } else {
           after(Math.max(dur, steps[idx].ms - elapsed()), stepEnd);
         }
-      }).catch(function () {});
+      }).catch(function () {
+        if (my === token) useImg();
+      });
     }
 
     // Plays step i from its first frame.
@@ -246,8 +279,10 @@
         decoder(i).then(function (d) {
           if (my !== token) return;
           drawFrame(d, 0, d.tracks.selectedTrack.frameCount, my);
-        }).catch(function () {});
-        decoder((i + 1) % n);
+        }).catch(function () {
+          if (my === token) useImg();
+        });
+        decoder((i + 1) % n).catch(function () {});
       } else {
         load(i).then(function (blob) {
           if (my !== token) return;
