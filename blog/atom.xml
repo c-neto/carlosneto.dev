@@ -2,180 +2,19 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-14T01:52:54.675033+00:00</updated>
+  <updated>2026-12-14T01:59:53.433633+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
   <subtitle>Kubernetes, CNCF, Cloud Native, DevOps, and Software Engineering</subtitle>
   <entry>
-    <id>https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/</id>
-    <title>eBPF: Superpowers for the Linux Kernel</title>
-    <updated>2026-12-13T00:00:00+00:00</updated>
-    <author>
-      <name>Carlos Neto</name>
-    </author>
-    <content type="html">&lt;p&gt;&lt;em&gt;&lt;strong&gt;Publication Date:&lt;/strong&gt; 2026/12/13&lt;/em&gt;&lt;/p&gt;
-&lt;hr class="docutils" /&gt;
-&lt;section id="ebpf-superpowers-for-the-linux-kernel"&gt;
-
-&lt;p&gt;This blog post covers what eBPF is and what it's for, with animated diagrams of how a program gets loaded into the kernel and how an event on its hook triggers it, and shows that its uses go beyond networking.&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;div&gt;&lt;p&gt;I wrote this post studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;Cilium Certified Associate (CCA)&lt;/a&gt;, where I got stuck on eBPF. Every Cilium page mentions it, so I kept asking questions, one doubt pulling the next, until it made sense.&lt;/p&gt;
-&lt;/div&gt;&lt;/blockquote&gt;
-&lt;section id="ebpf-runs-small-programs-inside-the-kernel-when-events-happen"&gt;
-&lt;h2&gt;eBPF Runs Small Programs Inside the Kernel When Events Happen&lt;/h2&gt;
-&lt;p&gt;eBPF lets you run your own small programs inside the Linux kernel, without changing the kernel's source code or loading a kernel module (&lt;a class="reference external" href="https://ebpf.io/what-is-ebpf/"&gt;ebpf.io&lt;/a&gt;). It is used to see and control what happens on a machine. &lt;a class="reference external" href="https://cilium.io/"&gt;Cilium&lt;/a&gt; filters and redirects network traffic with it, &lt;a class="reference external" href="https://bpftrace.org/"&gt;bpftrace&lt;/a&gt; traces what processes do, &lt;a class="reference external" href="https://tetragon.io/"&gt;Tetragon&lt;/a&gt; enforces security rules, and &lt;a class="reference external" href="https://www.parca.dev/"&gt;Parca&lt;/a&gt; finds where the CPU spends its time. It is not a network protocol and sends nothing over the network. The &amp;quot;Packet Filter&amp;quot; in its name comes from where it started, and networking is just one of its uses.&lt;/p&gt;
-&lt;p&gt;Each program waits for an event on the point where it is attached, called a hook, such as a packet arriving, an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;open&lt;/span&gt;&lt;/code&gt; system call, or a new TCP connection. When the event happens, the program runs for a moment, makes a decision, and finishes. In the animation below, three programs wait on their hooks and react when a packet arrives, a process calls &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;open&lt;/span&gt;&lt;/code&gt;, and a process opens a TCP connection.&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-hooks/"&gt;&lt;img src="/_static/2026/2026-12-13/ebpf-basics-hooks/step-1.webp" alt="Animated diagram of eBPF programs in the Linux kernel, attached to a network hook, a syscall hook for open, and a connect hook, below the Cilium, bpftrace, and Tetragon tools in user space. A packet from the network card reaches the network hook, and the program redirects it to a pod and finishes. A process calls open, the tracing program records the call in a BPF map, and bpftrace reads it. A process opens a TCP connection, and Tetragon&amp;#x27;s program checks it against the policy." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;p&gt;You write the program in a restricted subset of C, in Rust with &lt;a class="reference external" href="https://aya-rs.dev/"&gt;Aya&lt;/a&gt;, or with a higher-level tool such as &lt;a class="reference external" href="https://bpftrace.org/"&gt;bpftrace&lt;/a&gt;. A compiler such as clang turns it into bytecode, and a loader sends it to the kernel through the &lt;a class="reference external" href="https://man7.org/linux/man-pages/man2/bpf.2.html"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf()&lt;/span&gt;&lt;/code&gt; system call&lt;/a&gt;. The kernel checks it with the &lt;a class="reference external" href="https://docs.kernel.org/bpf/verifier.html"&gt;Verifier&lt;/a&gt;, the JIT compiler turns it into native machine code, and the program is attached to its hook. BPF maps let it share data with applications in user space. None of this needs a reboot.&lt;/p&gt;
-&lt;/section&gt;
-&lt;section id="the-verifier-makes-ebpf-safer-than-a-kernel-module"&gt;
-&lt;h2&gt;The Verifier Makes eBPF Safer Than a Kernel Module&lt;/h2&gt;
-&lt;p&gt;The Verifier makes sure a program always finishes, can't crash the system, and only touches the memory and kernel functions it is allowed to (more details: &lt;a class="reference external" href="https://ebpf.io/what-is-ebpf/"&gt;ebpf.io&lt;/a&gt;). I first thought it was a command I would run to test my program, but it runs on its own inside the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf()&lt;/span&gt;&lt;/code&gt; call, and not even root can skip it. It rejects an infinite loop and accepts a bounded one, because it has to prove the program ends. It checks safety, not correctness, so a program can pass and still do the wrong thing.&lt;/p&gt;
-&lt;p&gt;A kernel module could do the same work, but it runs with full privileges and no verification, so a bug can take down the machine, and it often needs a rebuild for each kernel version. eBPF trades that freedom for safety. My own definition is that eBPF is an alternative to kernel modules for extending the kernel with small, safe programs, approved by the Verifier and triggered by kernel events. The next animation follows a program from the compiler to its hook, first with an infinite loop that the Verifier rejects and then with a bounded loop that it accepts, and then shows a kernel module skipping all of it.&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-verifier/"&gt;&lt;img src="/_static/2026/2026-12-13/ebpf-basics-verifier/step-1.webp" alt="Animated diagram of loading an eBPF program. In user space, clang turns the program into bytecode and a loader sends it to the kernel with bpf(). The Verifier rejects a program with an infinite loop. A program with a bounded loop passes the three checks, always finishes, memory in bounds, and allowed functions only, then the JIT compiles it and it attaches to its hook. A kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;section id="ebpf-outgrew-packet-filtering"&gt;
-&lt;h2&gt;eBPF Outgrew Packet Filtering&lt;/h2&gt;
-&lt;p&gt;BPF, the Berkeley Packet Filter, comes from a &lt;a class="reference external" href="https://www.tcpdump.org/papers/bpf-usenix93.pdf"&gt;1992 paper&lt;/a&gt; by Steven McCanne and Van Jacobson and was made to filter packets for capture tools like &lt;a class="reference external" href="https://www.tcpdump.org/"&gt;tcpdump&lt;/a&gt;. That is why &lt;a class="reference external" href="https://ebpf.io/what-is-ebpf/"&gt;ebpf.io&lt;/a&gt; says the name &amp;quot;no longer makes sense&amp;quot; today. According to the &lt;a class="reference external" href="https://github.com/iovisor/bcc/blob/master/docs/kernel-versions.md"&gt;bcc table of BPF features by kernel version&lt;/a&gt;, Linux 3.18 added the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf()&lt;/span&gt;&lt;/code&gt; system call and maps at the end of 2014, and programs started dropping, modifying, and redirecting packets. Linux 4.1, in 2015, added kprobes, which can trace almost any kernel function, and tracepoints, cgroup hooks, and security hooks followed.&lt;/p&gt;
-&lt;p&gt;Today &lt;a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/"&gt;Hubble&lt;/a&gt; uses eBPF to show network flows, &lt;a class="reference external" href="https://bpftrace.org/"&gt;bpftrace&lt;/a&gt; traces what processes do, &lt;a class="reference external" href="https://tetragon.io/"&gt;Tetragon&lt;/a&gt; and &lt;a class="reference external" href="https://falco.org/"&gt;Falco&lt;/a&gt; alert on suspicious system calls (Tetragon can also kill the process), and &lt;a class="reference external" href="https://www.parca.dev/"&gt;Parca&lt;/a&gt; profiles CPU usage across a server. Below, the same timeline plays out, from the 1992 packet filter to the tools that run on eBPF today.&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-history/"&gt;&lt;img src="/_static/2026/2026-12-13/ebpf-basics-history/step-1.webp" alt="Animated timeline of BPF. In 1992, BPF filters packets in the kernel, so tcpdump only receives the port 80 packets it asked for and a port 443 packet is dropped. In 2014, Linux 3.18 adds the bpf() system call and maps, and programs drop, modify, and redirect packets. In 2015, Linux 4.1 adds kprobes to trace almost any kernel function, followed by tracepoints, cgroup hooks, and security hooks. Today the same engine runs Hubble for network flows, bpftrace for tracing, Tetragon and Falco for security, and Parca for profiling." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;section id="ebpf-hooks-the-network-path-from-the-network-card-to-the-socket"&gt;
-&lt;h2&gt;eBPF Hooks the Network Path from the Network Card to the Socket&lt;/h2&gt;
-&lt;p&gt;In networking, a packet passes several eBPF hooks on its way from the network card to the application. Each one fits a different job, from dropping traffic before the kernel spends any work on it to changing where a connection goes before it leaves the socket. The animation follows an incoming packet through each hook, then a pod connecting to a Service while the socket hook swaps the destination.&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-network-hooks/"&gt;&lt;img src="/_static/2026/2026-12-13/ebpf-basics-network-hooks/step-1.webp" alt="Animated diagram of a packet path from the network card to the driver, the stack entry, IP and TCP, the socket, and the application. An incoming packet meets offloaded XDP on the network card, native XDP in the driver, and tc and generic XDP at the stack entry. Then a pod calls connect to the Service IP 10.96.0.10 port 80, and the socket hook rewrites the destination to the backend pod IP 10.0.2.15 port 8080, with no intermediate hop." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;p&gt;XDP runs first, in the network card driver, before the kernel network stack. I didn't know a driver could have a hook, but that is what &amp;quot;the driver supports XDP&amp;quot; means. Without that support, generic XDP runs later in the kernel, and some SmartNICs run it on the card itself (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/reference-guides/bpf/progtypes/"&gt;Cilium BPF and XDP reference guide&lt;/a&gt;). At the other end, Cilium uses a socket hook on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connect()&lt;/span&gt;&lt;/code&gt; to swap a Service IP for a backend pod IP, assigning sockets to backends &amp;quot;without any intermediate hop&amp;quot; (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/"&gt;Cilium kube-proxy replacement docs&lt;/a&gt;). I traced the full path of a packet through Cilium in &lt;a class="reference internal" href="2026/2026-12-10-cilium-packet-flow/"&gt;&lt;span class="std std-doc"&gt;Cilium: A Deep Dive into Packet Flow in Kubernetes&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;
-&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
-&lt;thead&gt;
-&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Hook&lt;/p&gt;&lt;/th&gt;
-&lt;th class="head"&gt;&lt;p&gt;Where it runs&lt;/p&gt;&lt;/th&gt;
-&lt;th class="head"&gt;&lt;p&gt;Typical use&lt;/p&gt;&lt;/th&gt;
-&lt;/tr&gt;
-&lt;/thead&gt;
-&lt;tbody&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;XDP, native&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;In the network driver, before the kernel network stack, ingress only&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Dropping or redirecting packets fast, such as in DDoS mitigation&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;XDP, generic&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;In the kernel, later in the path, for drivers without native XDP&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;The same XDP programs, with lower performance&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;XDP, offload&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;On the network card itself, instead of the host CPU&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Packet processing on SmartNICs&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;tc&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;In the kernel, after it builds the packet, on ingress and egress&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Filtering, modifying, and redirecting traffic in both directions&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Socket hooks&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;At the socket layer, close to the application, such as on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connect()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Cilium's translation of a Service IP to a backend pod at connect time&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;/tbody&gt;
-&lt;/table&gt;
-&lt;/div&gt;
-&lt;p&gt;This also scales better than iptables. The time to check a packet against kube-proxy's iptables rules grows with the number of Services (&lt;a class="reference external" href="https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/"&gt;Kubernetes blog&lt;/a&gt;), while eBPF looks the state up in hash maps in near-constant time. I haven't measured this myself, so this part comes from the documentation. If kube-proxy and Services are new to you, &lt;a class="reference internal" href="2026/2026-12-13-kubernetes-services/"&gt;&lt;span class="std std-doc"&gt;Back to Basics: How Kubernetes Services Work&lt;/span&gt;&lt;/a&gt; covers them.&lt;/p&gt;
-&lt;/section&gt;
-&lt;section id="ebpf-wins-when-small-logic-has-to-run-in-the-kernel"&gt;
-&lt;h2&gt;eBPF Wins When Small Logic Has to Run in the Kernel&lt;/h2&gt;
-&lt;p&gt;The &amp;quot;superpowers&amp;quot; in the title comes from Brendan Gregg's 2016 talk &lt;a class="reference external" href="https://www.brendangregg.com/blog/2016-03-05/linux-bpf-superpowers.html"&gt;Linux BPF Superpowers&lt;/a&gt;. &lt;a class="reference external" href="https://ebpf.io/what-is-ebpf/"&gt;ebpf.io&lt;/a&gt; compares eBPF to JavaScript, which made the browser programmable without waiting for new browser versions. eBPF does that for the kernel. The animation below compares eBPF with the other ways to change what the kernel does and ends with where eBPF doesn't fit.&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/ebpf-basics-alternatives/"&gt;&lt;img src="/_static/2026/2026-12-13/ebpf-basics-alternatives/step-1.webp" alt="Animated comparison of four ways to change kernel behavior. Changing the kernel source goes through a patch, upstream review, and a new kernel version, and takes years to reach most machines. A kernel module loads your code with full privileges and no verification and may break on each release. iptables checks a packet against rule after rule, so the check time grows with the rules. eBPF passes the Verifier and attaches to a hook in the running kernel, with no new kernel, module, or reboot. The last step lists where eBPF does not fit: small programs only with heavy logic in user space, loading needs CAP_BPF or CAP_SYS_ADMIN, and kprobe programs can break on newer kernels." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;p&gt;eBPF is the only one of these that adds your own logic to a running kernel and checks it before it runs. It doesn't fit everything, though. The Verifier only accepts programs of limited size and complexity, and they can only call the helpers and kfuncs their program type allows (&lt;a class="reference external" href="https://docs.kernel.org/bpf/bpf_design_QA.html"&gt;BPF design Q&amp;amp;A&lt;/a&gt;). Heavy logic stays in user space and reads what eBPF collects in maps. Loading a program needs &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;CAP_BPF&lt;/span&gt;&lt;/code&gt; or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;CAP_SYS_ADMIN&lt;/span&gt;&lt;/code&gt; when unprivileged eBPF is disabled (&lt;a class="reference external" href="https://docs.kernel.org/admin-guide/sysctl/kernel.html"&gt;kernel sysctl docs&lt;/a&gt;). Programs attached to kprobes can break on newer kernels, which CO-RE (compile once, run everywhere) helps with. And the Verifier is a safety tool, not a security tool, so who can load programs still needs to be controlled.&lt;/p&gt;
-&lt;/section&gt;
-&lt;section id="ebpf-is-not-a-silver-bullet"&gt;
-&lt;h2&gt;eBPF Is Not a Silver Bullet&lt;/h2&gt;
-&lt;p&gt;Whether eBPF is better depends on the job. For Service lookups in a large cluster, an eBPF hash map lookup doesn't slow down as Services grow, while iptables checks one rule per Service. nftables solves the same problem with a verdict map, a single rule that looks the destination up in a map (&lt;a class="reference external" href="https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/"&gt;Kubernetes blog&lt;/a&gt;), so a faster lookup alone isn't a reason to leave netfilter. For a host firewall with a handful of rules, iptables or nftables is simpler to write and to read.&lt;/p&gt;
-&lt;p&gt;It shouldn't go everywhere it can, either. eBPF pays off when small logic has to run in the kernel the moment an event happens. Anything heavier stays in user space, and even Cilium hands HTTP-level policy to an Envoy proxy instead of doing it in eBPF (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/security/network/proxy/envoy/"&gt;Cilium docs&lt;/a&gt;). The same per-node Envoy handles Gateway API traffic, which I follow in &lt;a class="reference internal" href="2026/2026-12-13-cilium-gateway-api/"&gt;&lt;span class="std std-doc"&gt;Cilium Gateway API: How an External Request Reaches a Pod&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;Besides the Verifier's limits, the privileges, and kprobe programs breaking on newer kernels, eBPF depends on the kernel version. Cilium requires Linux 5.10 or later (4.18 on RHEL 8.10), and some of its features need newer kernels (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/operations/system_requirements/"&gt;Cilium system requirements&lt;/a&gt;). Debugging changes too. When Cilium replaces kube-proxy, Services live in BPF maps instead of iptables rules, so &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;iptables-save&lt;/span&gt;&lt;/code&gt; no longer shows them and you check them with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-dbg&lt;/span&gt; &lt;span class="pre"&gt;service&lt;/span&gt; &lt;span class="pre"&gt;list&lt;/span&gt;&lt;/code&gt; (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/"&gt;Cilium docs&lt;/a&gt;).&lt;/p&gt;
-&lt;/section&gt;
-&lt;section id="key-takeaways"&gt;
-&lt;h2&gt;Key Takeaways&lt;/h2&gt;
-&lt;ul class="simple"&gt;
-&lt;li&gt;&lt;p&gt;eBPF runs small programs in the Linux kernel when an event happens on a hook, without changing the kernel source or loading a kernel module.&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;The Verifier runs on every load, and not even root can skip it. It checks that a program is safe, not that it is correct.&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;Compared with a kernel module, eBPF trades freedom for safety, with no reboots.&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;BPF started in 1992 as a packet filter. Maps in Linux 3.18 and kprobes in Linux 4.1 turned it into an engine for networking, tracing, security, and profiling.&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;In the network path, XDP runs in the driver, tc runs on ingress and egress, and socket hooks act at &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connect()&lt;/span&gt;&lt;/code&gt; time. Hash map lookups keep eBPF fast as the number of Services grows.&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;eBPF fits small, event-driven logic that has to run in the kernel. Heavy logic belongs in user space, and loading programs needs privileges.&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;eBPF won't retire iptables. kube-proxy still defaults to iptables, with nftables planned as its next default, and eBPF only takes over Service routing when a CNI such as Cilium replaces kube-proxy.&lt;/p&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/section&gt;
-&lt;section id="references"&gt;
-&lt;h2&gt;References&lt;/h2&gt;
-&lt;ul class="simple"&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://ebpf.io/what-is-ebpf/"&gt;What is eBPF? (eBPF.io)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.kernel.org/bpf/verifier.html"&gt;eBPF Verifier (Linux Kernel documentation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man2/bpf.2.html"&gt;bpf(2) (Linux manual page)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.kernel.org/bpf/bpf_design_QA.html"&gt;BPF Design Q&amp;amp;A (Linux Kernel documentation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.kernel.org/admin-guide/sysctl/kernel.html"&gt;unprivileged_bpf_disabled, sysctl kernel parameters (Linux Kernel documentation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://www.brendangregg.com/blog/2016-03-05/linux-bpf-superpowers.html"&gt;Linux BPF Superpowers (Brendan Gregg)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://github.com/iovisor/bcc/blob/master/docs/kernel-versions.md"&gt;BPF Features by Linux Kernel Version (bcc)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://www.tcpdump.org/papers/bpf-usenix93.pdf"&gt;The BSD Packet Filter: A New Architecture for User-level Packet Capture (tcpdump.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/reference-guides/bpf/progtypes/"&gt;Program Types: BPF and XDP Reference Guide (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/"&gt;Kubernetes Without kube-proxy (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/"&gt;Network Observability with Hubble (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/"&gt;NFTables mode for kube-proxy (Kubernetes)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://kubernetes.io/docs/reference/networking/virtual-ips/"&gt;Virtual IPs and Service Proxies (Kubernetes)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://www.netfilter.org/projects/nftables/index.html"&gt;What is nftables? (netfilter.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/operations/system_requirements/"&gt;System Requirements (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/security/network/proxy/envoy/"&gt;Envoy (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;Cilium Certified Associate (CCA) (Linux Foundation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;hr class="docutils" /&gt;
-&lt;blockquote&gt;
-&lt;div&gt;&lt;p&gt;&lt;em&gt;I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on &lt;a class="reference internal" href="../"&gt;&lt;span class="std std-doc"&gt;my home page&lt;/span&gt;&lt;/a&gt;. If you have questions or a different approach, contact me on &lt;a class="reference external" href="https://www.linkedin.com/in/c-neto/"&gt;LinkedIn&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
-&lt;/div&gt;&lt;/blockquote&gt;
-&lt;hr class="docutils" /&gt;
-&lt;script type="application/ld+json"&gt;
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "BlogPosting",
-      "headline": "eBPF: Superpowers for the Linux Kernel",
-      "description": "What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit.",
-      "datePublished": "2026-12-13",
-      "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/",
-      "image": "https://carlosneto.dev/_static/2026/2026-12-13/ebpf-basics-hooks/step-2.webp",
-      "keywords": ["eBPF", "Cilium", "Verifier", "XDP", "Linux kernel"],
-      "author": {"@id": "https://carlosneto.dev/#person"}
-    },
-    {
-      "@type": "Person",
-      "@id": "https://carlosneto.dev/#person",
-      "name": "Carlos Neto",
-      "url": "https://carlosneto.dev/",
-      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
-        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "eBPF: Superpowers for the Linux Kernel"}
-      ]
-    }
-  ]
-}
-&lt;/script&gt;&lt;/section&gt;
-&lt;/section&gt;
-</content>
-    <link href="https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/"/>
-    <summary>Publication Date: 2026/12/13This blog post covers what eBPF is and what it's for, with animated diagrams of how a program gets loaded into the kernel and how an event on its hook triggers it, and shows that its uses go beyond networking.</summary>
-    <category term="certification" label="certification"/>
-    <category term="cilium" label="cilium"/>
-    <category term="ebpf" label="ebpf"/>
-    <category term="kubernetes" label="kubernetes"/>
-    <published>2026-12-13T00:00:00+00:00</published>
-  </entry>
-  <entry>
-    <id>https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/</id>
+    <id>https://carlosneto.dev/blog/2026/2026-12-14-cilium-gateway-api/</id>
     <title>Cilium Gateway API: How an External Request Reaches a Pod</title>
-    <updated>2026-12-13T00:00:00+00:00</updated>
+    <updated>2026-12-14T00:00:00+00:00</updated>
     <author>
       <name>Carlos Neto</name>
     </author>
-    <content type="html">&lt;p&gt;&lt;em&gt;&lt;strong&gt;Publication Date:&lt;/strong&gt; 2026/12/13&lt;/em&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;em&gt;&lt;strong&gt;Publication Date:&lt;/strong&gt; 2026/12/14&lt;/em&gt;&lt;/p&gt;
 &lt;hr class="docutils" /&gt;
 &lt;section id="cilium-gateway-api-how-an-external-request-reaches-a-pod"&gt;
 
@@ -187,7 +26,7 @@
 &lt;p&gt;Another disruptive approach, for me, is that the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;type:&lt;/span&gt; &lt;span class="pre"&gt;LoadBalancer&lt;/span&gt;&lt;/code&gt; Service is created automatically by the Cilium operator when a Gateway is created. So far, so good, but there is a fundamental difference. The LoadBalancer Service created by the Cilium operator has no application label selector. The ones responsible for forwarding the connection are the eBPF rules on each node. The Host header of the request is used to find the HTTPRoute that matches the correct destination, the ClusterIP of the application Service, whose EndpointSlices list the pod IPs. So the LoadBalancer Service exists only to create a load balancer from the outside world to the Kubernetes nodes.&lt;/p&gt;
 &lt;p&gt;The Cilium Gateway API requires an installation that fully replaces kube-proxy, with the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kubeProxyReplacement:&lt;/span&gt; &lt;span class="pre"&gt;true&lt;/span&gt;&lt;/code&gt; configuration. I believe this is the origin of its unconventional mechanisms, while alternatives like Istio Ingress are not so intrusive as to require replacing kube-proxy. The kube-proxy replacement is necessary because traffic arrives at the Gateway's selector-less Service, and only Cilium's eBPF datapath, not kube-proxy, knows how to redirect it to the node's Envoy proxy. Strictly, Cilium only needs to handle NodePorts, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kubeProxyReplacement:&lt;/span&gt; &lt;span class="pre"&gt;true&lt;/span&gt;&lt;/code&gt; is the usual way to ensure that.&lt;/p&gt;
 &lt;p&gt;I created this post just to clarify these points, which burned my brain and cost me an entire Saturday of studying. To follow it, a solid understanding of how Kubernetes Services work is important, and I covered that in &lt;a class="reference internal" href="2026/2026-12-13-kubernetes-services/"&gt;&lt;span class="std std-doc"&gt;Back to Basics: How Kubernetes Services Work&lt;/span&gt;&lt;/a&gt;. Here, I focus on Cilium itself and explain the practical actions that each Gateway API configuration triggers. The following animation summarizes the entire blog post:&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/cilium-gateway-summary/"&gt;&lt;img src="/_static/2026/2026-12-13/cilium-gateway-summary/step-1.webp" alt="Animated end-to-end diagram of Cilium&amp;#x27;s Gateway API. After you apply a Gateway, the Cilium operator creates a LoadBalancer Service with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. After you apply an HTTPRoute, the operator generates a CiliumEnvoyConfig. The agent on every node reads it, points the NodePort to the local Envoy in the eBPF services map, and loads the routes and endpoints into Envoy. The client resolves example.com in public DNS and connects to the NLB, which sends the request to Node X on port 32152. eBPF on eth0 diverts it to Envoy, which matches Host example.com and opens a second connection to an app1-service pod IP, with the client IP in X-Forwarded-For. eBPF finds the pod&amp;#x27;s node in cilium_ipcache, and VXLAN carries the packet to the pod on Node Y. The pod replies to Envoy, and Envoy replies to the client" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;blockquote&gt;
+&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-14/cilium-gateway-summary/"&gt;&lt;img src="/_static/2026/2026-12-14/cilium-gateway-summary/step-1.webp" alt="Animated end-to-end diagram of Cilium&amp;#x27;s Gateway API. After you apply a Gateway, the Cilium operator creates a LoadBalancer Service with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. After you apply an HTTPRoute, the operator generates a CiliumEnvoyConfig. The agent on every node reads it, points the NodePort to the local Envoy in the eBPF services map, and loads the routes and endpoints into Envoy. The client resolves example.com in public DNS and connects to the NLB, which sends the request to Node X on port 32152. eBPF on eth0 diverts it to Envoy, which matches Host example.com and opens a second connection to an app1-service pod IP, with the client IP in X-Forwarded-For. eBPF finds the pod&amp;#x27;s node in cilium_ipcache, and VXLAN carries the packet to the pod on Node Y. The pod replies to Envoy, and Envoy replies to the client" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;em&gt;The content assumes Cilium's routing mode &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;routingMode:&lt;/span&gt; &lt;span class="pre"&gt;tunnel&lt;/span&gt;&lt;/code&gt; and Cilium's Ingress mode &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ingressController.loadbalancerMode:&lt;/span&gt; &lt;span class="pre"&gt;dedicated&lt;/span&gt;&lt;/code&gt;. There are other options that can change the flow, but the same logic remains true.&lt;/em&gt;&lt;/p&gt;
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
@@ -250,7 +89,7 @@
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;So there are two Services in the path. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-gateway-my-gateway&lt;/span&gt;&lt;/code&gt; has no selector and is only the entry point. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;app1-service&lt;/span&gt;&lt;/code&gt; is a normal ClusterIP with a selector, pointing to the application pods, and it's where the information about the pods has always been.&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/cilium-gateway-api-objects/"&gt;&lt;img src="/_static/2026/2026-12-13/cilium-gateway-api-objects/step-1.webp" alt="Animated diagram of the objects behind Cilium&amp;#x27;s Gateway API. The Helm values turn on the kube-proxy replacement and the Gateway API, which creates the cilium GatewayClass. Applying the Gateway makes the cilium-operator create the Service cilium-gateway-my-gateway, of type LoadBalancer and with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. Applying the HTTPRoute makes the operator generate a CiliumEnvoyConfig. The cilium-agent on every node reads it, writes the NodePort to local Envoy entry in the services map, and loads the example.com route into Envoy. When pods come and go, the agent updates the Envoy endpoints from the EndpointSlice without changing the CiliumEnvoyConfig" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-14/cilium-gateway-api-objects/"&gt;&lt;img src="/_static/2026/2026-12-14/cilium-gateway-api-objects/step-1.webp" alt="Animated diagram of the objects behind Cilium&amp;#x27;s Gateway API. The Helm values turn on the kube-proxy replacement and the Gateway API, which creates the cilium GatewayClass. Applying the Gateway makes the cilium-operator create the Service cilium-gateway-my-gateway, of type LoadBalancer and with no selector, and the cloud controller creates an AWS NLB that targets every node on the NodePort. Applying the HTTPRoute makes the operator generate a CiliumEnvoyConfig. The cilium-agent on every node reads it, writes the NodePort to local Envoy entry in the services map, and loads the example.com route into Envoy. When pods come and go, the agent updates the Envoy endpoints from the EndpointSlice without changing the CiliumEnvoyConfig" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;section id="an-external-request-takes-two-connections-client-to-envoy-and-envoy-to-pod"&gt;
 &lt;h2&gt;An External Request Takes Two Connections, Client to Envoy and Envoy to Pod&lt;/h2&gt;
 &lt;p&gt;Putting it together, the path of a request to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;example.com&lt;/span&gt;&lt;/code&gt; looks like this.&lt;/p&gt;
@@ -261,7 +100,7 @@
 &lt;p&gt;&lt;strong&gt;5. Envoy picks the pod&lt;/strong&gt;: Envoy picks one of the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;app1-service&lt;/span&gt;&lt;/code&gt; pods and opens a new connection to its IP. It knows which pod, but not which node the pod is on. The client address goes along in the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;X-Forwarded-For&lt;/span&gt;&lt;/code&gt; header, which Envoy appends &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/"&gt;by default&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;6. eBPF takes it to the pod&lt;/strong&gt;: eBPF finds the node when that new connection leaves, by querying &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_ipcache&lt;/span&gt;&lt;/code&gt;. From here, it's the same path I described in &lt;a class="reference internal" href="2026/2026-12-10-cilium-packet-flow/"&gt;&lt;span class="std std-doc"&gt;Cilium: A Deep Dive into Packet Flow in Kubernetes&lt;/span&gt;&lt;/a&gt;, except there's no Service translation, because Envoy already connects to the pod IP. If the pod is on the same node, delivery goes through its &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lxc&lt;/span&gt;&lt;/code&gt;. If it's on another node, the packet travels in the VXLAN envelope to the right node.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;7. The way back&lt;/strong&gt;: The pod replies to Envoy, and Envoy replies to the client. There are two connections, client to Envoy and Envoy to pod. The client never talks to the pod directly.&lt;/p&gt;
-&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/cilium-gateway-packet-flow/"&gt;&lt;img src="/_static/2026/2026-12-13/cilium-gateway-packet-flow/step-1.webp" alt="Animated diagram of the packet path. The agent programs the BPF maps and Envoy from the CiliumEnvoyConfig. The client resolves example.com to the NLB, which sends the request to NodePort 32152 on Node X. eBPF on eth0 finds the NodePort in the services map and redirects the packet to the local Envoy, which matches the Host header with the HTTPRoute and opens a second connection to an app1-service pod, with the client IP in X-Forwarded-For. eBPF finds the pod&amp;#x27;s node in cilium_ipcache, cilium_vxlan wraps the packet for Node Y, and Node Y unwraps it and delivers it through the lxc. The pod replies to Envoy over connection 2, and Envoy replies to the client over connection 1, so the client never talks to the pod" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;blockquote&gt;
+&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-14/cilium-gateway-packet-flow/"&gt;&lt;img src="/_static/2026/2026-12-14/cilium-gateway-packet-flow/step-1.webp" alt="Animated diagram of the packet path. The agent programs the BPF maps and Envoy from the CiliumEnvoyConfig. The client resolves example.com to the NLB, which sends the request to NodePort 32152 on Node X. eBPF on eth0 finds the NodePort in the services map and redirects the packet to the local Envoy, which matches the Host header with the HTTPRoute and opens a second connection to an app1-service pod, with the client IP in X-Forwarded-For. eBPF finds the pod&amp;#x27;s node in cilium_ipcache, cilium_vxlan wraps the packet for Node Y, and Node Y unwraps it and delivers it through the lxc. The pod replies to Envoy over connection 2, and Envoy replies to the client over connection 1, so the client never talks to the pod" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;em&gt;This is the simplified flow in encapsulation mode (VXLAN), Cilium's default. Generated object names and details change between versions, so check the documentation for yours.&lt;/em&gt;&lt;/p&gt;
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
@@ -303,11 +142,11 @@
       "@type": "BlogPosting",
       "headline": "Cilium Gateway API: How an External Request Reaches a Pod",
       "description": "How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node.",
-      "datePublished": "2026-12-13",
+      "datePublished": "2026-12-14",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/",
-      "image": "https://carlosneto.dev/_static/2026/2026-12-13/cilium-gateway-packet-flow/step-8.webp",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-14-cilium-gateway-api/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-14-cilium-gateway-api/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-14/cilium-gateway-packet-flow/step-8.webp",
       "keywords": ["Cilium", "Gateway API", "Envoy", "Kubernetes Services", "AWS load balancer"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
@@ -331,12 +170,12 @@
 &lt;/script&gt;&lt;/section&gt;
 &lt;/section&gt;
 </content>
-    <link href="https://carlosneto.dev/blog/2026/2026-12-13-cilium-gateway-api/"/>
-    <summary>Publication Date: 2026/12/13This blog post covers how Cilium's Gateway API implementation handles internet-facing connections to a Kubernetes cluster, with configuration files and animated diagrams that follow the request from the client through each cluster component until it reaches the application pod.</summary>
+    <link href="https://carlosneto.dev/blog/2026/2026-12-14-cilium-gateway-api/"/>
+    <summary>Publication Date: 2026/12/14This blog post covers how Cilium's Gateway API implementation handles internet-facing connections to a Kubernetes cluster, with configuration files and animated diagrams that follow the request from the client through each cluster component until it reaches the application pod.</summary>
     <category term="aws" label="aws"/>
     <category term="certification" label="certification"/>
     <category term="cilium" label="cilium"/>
-    <published>2026-12-13T00:00:00+00:00</published>
+    <published>2026-12-14T00:00:00+00:00</published>
   </entry>
   <entry>
     <id>https://carlosneto.dev/blog/2026/2026-12-13-kubernetes-services/</id>
@@ -351,13 +190,13 @@
 
 &lt;p&gt;This blog post covers what a Kubernetes Service is and what it's for, explained directly and with animated diagrams that show how ClusterIP, NodePort, and LoadBalancer each work.&lt;/p&gt;
 &lt;blockquote&gt;
-&lt;div&gt;&lt;p&gt;I wrote this review while studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;CCA (Cilium Certified Associate)&lt;/a&gt; exam, as the base for &lt;a class="reference internal" href="2026/2026-12-13-cilium-gateway-api/"&gt;&lt;span class="std std-doc"&gt;Cilium Gateway API: How an External Request Reaches a Pod&lt;/span&gt;&lt;/a&gt;, which needs a solid understanding of how Services work.&lt;/p&gt;
+&lt;div&gt;&lt;p&gt;I wrote this review while studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;CCA (Cilium Certified Associate)&lt;/a&gt; exam, as the base for &lt;a class="reference internal" href="2026/2026-12-14-cilium-gateway-api/"&gt;&lt;span class="std std-doc"&gt;Cilium Gateway API: How an External Request Reaches a Pod&lt;/span&gt;&lt;/a&gt;, which needs a solid understanding of how Services work.&lt;/p&gt;
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;section id="a-service-gives-pods-that-come-and-go-one-stable-address"&gt;
 &lt;h2&gt;A Service Gives Pods That Come and Go One Stable Address&lt;/h2&gt;
 &lt;p&gt;A &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/"&gt;Service&lt;/a&gt; is a Kubernetes object that puts an application running in one or more pods behind a single, stable address. Other workloads in the cluster, and clients outside it, use that address to reach the application without knowing which pods are running or on which nodes.&lt;/p&gt;
 &lt;p&gt;Pods come and go. A &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"&gt;Deployment&lt;/a&gt; replaces them during a rollout or after a failure, and each new pod gets a new IP, so a client can't rely on pod IPs. The Service solves this by grouping the pods with a label selector, giving them a stable virtual IP and a DNS name, and spreading the traffic sent to that address across those pods. Kubernetes keeps track of which pods are behind it at each moment, and the Service type decides where it can be reached from, only inside the cluster or also from outside.&lt;/p&gt;
-&lt;p&gt;Kubernetes has three main &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types"&gt;Service types&lt;/a&gt;, ClusterIP, NodePort, and LoadBalancer, and they are compositions, each one built on top of the previous. A NodePort Service does everything a ClusterIP Service does and adds a port on every node. A LoadBalancer Service does everything a NodePort Service does and adds an external load balancer in front of those ports, so by default it also gets a NodePort and a ClusterIP. With Cilium's kube-proxy replacement, which its Gateway API requires, eBPF programs do the work of &lt;a class="reference external" href="https://kubernetes.io/docs/reference/networking/virtual-ips/"&gt;kube-proxy's iptables rules&lt;/a&gt;, and the Service types behave the same way. I covered eBPF itself in &lt;a class="reference internal" href="2026/2026-12-13-ebpf-basics/"&gt;&lt;span class="std std-doc"&gt;eBPF: Superpowers for the Linux Kernel&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Kubernetes has three main &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types"&gt;Service types&lt;/a&gt;, ClusterIP, NodePort, and LoadBalancer, and they are compositions, each one built on top of the previous. A NodePort Service does everything a ClusterIP Service does and adds a port on every node. A LoadBalancer Service does everything a NodePort Service does and adds an external load balancer in front of those ports, so by default it also gets a NodePort and a ClusterIP. With Cilium's kube-proxy replacement, which its Gateway API requires, eBPF programs do the work of &lt;a class="reference external" href="https://kubernetes.io/docs/reference/networking/virtual-ips/"&gt;kube-proxy's iptables rules&lt;/a&gt;, and the Service types behave the same way. I covered eBPF itself in &lt;a class="reference internal" href="2026/2026-12-15-ebpf/"&gt;&lt;span class="std std-doc"&gt;eBPF: Superpowers for the Linux Kernel&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;
 &lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-13/kubernetes-services-intro/"&gt;&lt;img src="/_static/2026/2026-12-13/kubernetes-services-intro/step-1.webp" alt="Animated diagram of a Kubernetes Service. A client pod connects to a pod IP, and when a rollout replaces that pod with a new IP, the connection fails. A Service named app1-service selects the pods labeled app=app1 and gives them the stable IP 10.96.0.10. The client sends to app1-service, and the traffic spreads across the three pods. When another pod is replaced, the Service follows the new pod and keeps its address. The last step shows ClusterIP, NodePort, and LoadBalancer as nested layers, each built on the previous one" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;section id="clusterip-turns-a-service-name-into-pod-ips-inside-the-cluster"&gt;
 &lt;h2&gt;ClusterIP Turns a Service Name into Pod IPs Inside the Cluster&lt;/h2&gt;

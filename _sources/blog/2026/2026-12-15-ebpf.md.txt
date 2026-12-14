@@ -1,6 +1,6 @@
 ---
 tags: ebpf, cilium, kubernetes, certification
-date: "2026-12-13"
+date: "2026-12-15"
 category: Linux
 author: Carlos Neto
 title: "eBPF: Superpowers for the Linux Kernel"
@@ -12,7 +12,7 @@ og:title: "eBPF: Superpowers for the Linux Kernel"
 og:description: "What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit."
 ---
 
-*__Publication Date:__ 2026/12/13*
+*__Publication Date:__ 2026/12/15*
 
 ---
 
@@ -28,7 +28,7 @@ eBPF lets you run your own small programs inside the Linux kernel, without chang
 
 Each program waits for an event on the point where it is attached, called a hook, such as a packet arriving, an `open` system call, or a new TCP connection. When the event happens, the program runs for a moment, makes a decision, and finishes. In the animation below, three programs wait on their hooks and react when a packet arrives, a process calls `open`, and a process opens a TCP connection.
 
-```{animation} /_static/2026/2026-12-13/ebpf-basics-hooks/
+```{animation} /_static/2026/2026-12-15/ebpf-basics-hooks/
 Animated diagram of eBPF programs in the Linux kernel, attached to a network hook, a syscall hook for open, and a connect hook, below the Cilium, bpftrace, and Tetragon tools in user space. A packet from the network card reaches the network hook, and the program redirects it to a pod and finishes. A process calls open, the tracing program records the call in a BPF map, and bpftrace reads it. A process opens a TCP connection, and Tetragon's program checks it against the policy.
 ```
 
@@ -40,7 +40,7 @@ The Verifier makes sure a program always finishes, can't crash the system, and o
 
 A kernel module could do the same work, but it runs with full privileges and no verification, so a bug can take down the machine, and it often needs a rebuild for each kernel version. eBPF trades that freedom for safety. My own definition is that eBPF is an alternative to kernel modules for extending the kernel with small, safe programs, approved by the Verifier and triggered by kernel events. The next animation follows a program from the compiler to its hook, first with an infinite loop that the Verifier rejects and then with a bounded loop that it accepts, and then shows a kernel module skipping all of it.
 
-```{animation} /_static/2026/2026-12-13/ebpf-basics-verifier/
+```{animation} /_static/2026/2026-12-15/ebpf-basics-verifier/
 Animated diagram of loading an eBPF program. In user space, clang turns the program into bytecode and a loader sends it to the kernel with bpf(). The Verifier rejects a program with an infinite loop. A program with a bounded loop passes the three checks, always finishes, memory in bounds, and allowed functions only, then the JIT compiles it and it attaches to its hook. A kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine.
 ```
 
@@ -50,7 +50,7 @@ BPF, the Berkeley Packet Filter, comes from a [1992 paper](https://www.tcpdump.o
 
 Today [Hubble](https://docs.cilium.io/en/stable/observability/hubble/) uses eBPF to show network flows, [bpftrace](https://bpftrace.org/) traces what processes do, [Tetragon](https://tetragon.io/) and [Falco](https://falco.org/) alert on suspicious system calls (Tetragon can also kill the process), and [Parca](https://www.parca.dev/) profiles CPU usage across a server. Below, the same timeline plays out, from the 1992 packet filter to the tools that run on eBPF today.
 
-```{animation} /_static/2026/2026-12-13/ebpf-basics-history/
+```{animation} /_static/2026/2026-12-15/ebpf-basics-history/
 Animated timeline of BPF. In 1992, BPF filters packets in the kernel, so tcpdump only receives the port 80 packets it asked for and a port 443 packet is dropped. In 2014, Linux 3.18 adds the bpf() system call and maps, and programs drop, modify, and redirect packets. In 2015, Linux 4.1 adds kprobes to trace almost any kernel function, followed by tracepoints, cgroup hooks, and security hooks. Today the same engine runs Hubble for network flows, bpftrace for tracing, Tetragon and Falco for security, and Parca for profiling.
 ```
 
@@ -58,7 +58,7 @@ Animated timeline of BPF. In 1992, BPF filters packets in the kernel, so tcpdump
 
 In networking, a packet passes several eBPF hooks on its way from the network card to the application. Each one fits a different job, from dropping traffic before the kernel spends any work on it to changing where a connection goes before it leaves the socket. The animation follows an incoming packet through each hook, then a pod connecting to a Service while the socket hook swaps the destination.
 
-```{animation} /_static/2026/2026-12-13/ebpf-basics-network-hooks/
+```{animation} /_static/2026/2026-12-15/ebpf-basics-network-hooks/
 Animated diagram of a packet path from the network card to the driver, the stack entry, IP and TCP, the socket, and the application. An incoming packet meets offloaded XDP on the network card, native XDP in the driver, and tc and generic XDP at the stack entry. Then a pod calls connect to the Service IP 10.96.0.10 port 80, and the socket hook rewrites the destination to the backend pod IP 10.0.2.15 port 8080, with no intermediate hop.
 ```
 
@@ -78,7 +78,7 @@ This also scales better than iptables. The time to check a packet against kube-p
 
 The "superpowers" in the title comes from Brendan Gregg's 2016 talk [Linux BPF Superpowers](https://www.brendangregg.com/blog/2016-03-05/linux-bpf-superpowers.html). [ebpf.io](https://ebpf.io/what-is-ebpf/) compares eBPF to JavaScript, which made the browser programmable without waiting for new browser versions. eBPF does that for the kernel. The animation below compares eBPF with the other ways to change what the kernel does and ends with where eBPF doesn't fit.
 
-```{animation} /_static/2026/2026-12-13/ebpf-basics-alternatives/
+```{animation} /_static/2026/2026-12-15/ebpf-basics-alternatives/
 Animated comparison of four ways to change kernel behavior. Changing the kernel source goes through a patch, upstream review, and a new kernel version, and takes years to reach most machines. A kernel module loads your code with full privileges and no verification and may break on each release. iptables checks a packet against rule after rule, so the check time grows with the rules. eBPF passes the Verifier and attaches to a hook in the running kernel, with no new kernel, module, or reboot. The last step lists where eBPF does not fit: small programs only with heavy logic in user space, loading needs CAP_BPF or CAP_SYS_ADMIN, and kprobe programs can break on newer kernels.
 ```
 
@@ -88,7 +88,7 @@ eBPF is the only one of these that adds your own logic to a running kernel and c
 
 Whether eBPF is better depends on the job. For Service lookups in a large cluster, an eBPF hash map lookup doesn't slow down as Services grow, while iptables checks one rule per Service. nftables solves the same problem with a verdict map, a single rule that looks the destination up in a map ([Kubernetes blog](https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/)), so a faster lookup alone isn't a reason to leave netfilter. For a host firewall with a handful of rules, iptables or nftables is simpler to write and to read.
 
-It shouldn't go everywhere it can, either. eBPF pays off when small logic has to run in the kernel the moment an event happens. Anything heavier stays in user space, and even Cilium hands HTTP-level policy to an Envoy proxy instead of doing it in eBPF ([Cilium docs](https://docs.cilium.io/en/stable/security/network/proxy/envoy/)). The same per-node Envoy handles Gateway API traffic, which I follow in [Cilium Gateway API: How an External Request Reaches a Pod](/blog/2026/2026-12-13-cilium-gateway-api.md).
+It shouldn't go everywhere it can, either. eBPF pays off when small logic has to run in the kernel the moment an event happens. Anything heavier stays in user space, and even Cilium hands HTTP-level policy to an Envoy proxy instead of doing it in eBPF ([Cilium docs](https://docs.cilium.io/en/stable/security/network/proxy/envoy/)). The same per-node Envoy handles Gateway API traffic, which I follow in [Cilium Gateway API: How an External Request Reaches a Pod](/blog/2026/2026-12-14-cilium-gateway-api.md).
 
 Besides the Verifier's limits, the privileges, and kprobe programs breaking on newer kernels, eBPF depends on the kernel version. Cilium requires Linux 5.10 or later (4.18 on RHEL 8.10), and some of its features need newer kernels ([Cilium system requirements](https://docs.cilium.io/en/stable/operations/system_requirements/)). Debugging changes too. When Cilium replaces kube-proxy, Services live in BPF maps instead of iptables rules, so `iptables-save` no longer shows them and you check them with `cilium-dbg service list` ([Cilium docs](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)).
 
@@ -137,11 +137,11 @@ Besides the Verifier's limits, the privileges, and kprobe programs breaking on n
       "@type": "BlogPosting",
       "headline": "eBPF: Superpowers for the Linux Kernel",
       "description": "What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit.",
-      "datePublished": "2026-12-13",
+      "datePublished": "2026-12-15",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-13-ebpf-basics/",
-      "image": "https://carlosneto.dev/_static/2026/2026-12-13/ebpf-basics-hooks/step-2.webp",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-15-ebpf/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-15-ebpf/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-15/ebpf-basics-hooks/step-2.webp",
       "keywords": ["eBPF", "Cilium", "Verifier", "XDP", "Linux kernel"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
