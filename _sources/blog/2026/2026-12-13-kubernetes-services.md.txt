@@ -18,7 +18,7 @@ og:description: "How ClusterIP, NodePort, and LoadBalancer Services stack on top
 
 # Back to Basics: How Kubernetes Services Work
 
-This blog post covers what a Kubernetes Service is and how ClusterIP, NodePort, and LoadBalancer each build on the previous type, ending with a cloud load balancer that reaches the pods through the NodePort without reading the selector.
+This blog post covers what a Kubernetes Service is and what it's for, explained directly and with animated diagrams that show how ClusterIP, NodePort, and LoadBalancer each work.
 
 > I wrote this review while studying for the [CCA (Cilium Certified Associate)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/) exam, as the base for [Cilium Gateway API: How an External Request Reaches a Pod](/blog/2026/2026-12-13-cilium-gateway-api.md), which needs a solid understanding of how Services work.
 

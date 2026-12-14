@@ -18,13 +18,13 @@ og:description: "What eBPF is and what it is used for, as I learned it while stu
 
 # eBPF: Superpowers for the Linux Kernel
 
-This blog post covers what eBPF is and what it is used for, from the Verifier to the network hooks Cilium builds on, ending with why it won't retire iptables and where it doesn't fit.
+This blog post covers what eBPF is and what it's for, with animated diagrams of how a program gets loaded into the kernel and how an event on its hook triggers it, and shows that its uses go beyond networking.
 
 > I wrote this post studying for the [Cilium Certified Associate (CCA)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/), where I got stuck on eBPF. Every Cilium page mentions it, so I kept asking questions, one doubt pulling the next, until it made sense.
 
 ## eBPF Runs Small Programs Inside the Kernel When Events Happen
 
-eBPF lets you run your own small programs inside the Linux kernel, without changing the kernel's source code or loading a kernel module ([ebpf.io](https://ebpf.io/what-is-ebpf/)). It is used to see and control what happens on a machine. Cilium filters and redirects network traffic with it, bpftrace traces what processes do, Tetragon enforces security rules, and Parca finds where the CPU spends its time. It is not a network protocol and sends nothing over the network. The "Packet Filter" in its name comes from where it started, and networking is just one of its uses.
+eBPF lets you run your own small programs inside the Linux kernel, without changing the kernel's source code or loading a kernel module ([ebpf.io](https://ebpf.io/what-is-ebpf/)). It is used to see and control what happens on a machine. [Cilium](https://cilium.io/) filters and redirects network traffic with it, [bpftrace](https://bpftrace.org/) traces what processes do, [Tetragon](https://tetragon.io/) enforces security rules, and [Parca](https://www.parca.dev/) finds where the CPU spends its time. It is not a network protocol and sends nothing over the network. The "Packet Filter" in its name comes from where it started, and networking is just one of its uses.
 
 Each program waits for an event on the point where it is attached, called a hook, such as a packet arriving, an `open` system call, or a new TCP connection. When the event happens, the program runs for a moment, makes a decision, and finishes. In the animation below, three programs wait on their hooks and react when a packet arrives, a process calls `open`, and a process opens a TCP connection.
 
@@ -46,9 +46,9 @@ Animated diagram of loading an eBPF program. In user space, clang turns the prog
 
 ## eBPF Outgrew Packet Filtering
 
-BPF, the Berkeley Packet Filter, comes from a [1992 paper](https://www.tcpdump.org/papers/bpf-usenix93.pdf) by Steven McCanne and Van Jacobson and was made to filter packets for capture tools like tcpdump. That is why [ebpf.io](https://ebpf.io/what-is-ebpf/) says the name "no longer makes sense" today. According to the [bcc table of BPF features by kernel version](https://github.com/iovisor/bcc/blob/master/docs/kernel-versions.md), Linux 3.18 added the `bpf()` system call and maps at the end of 2014, and programs started dropping, modifying, and redirecting packets. Linux 4.1, in 2015, added kprobes, which can trace almost any kernel function, and tracepoints, cgroup hooks, and security hooks followed.
+BPF, the Berkeley Packet Filter, comes from a [1992 paper](https://www.tcpdump.org/papers/bpf-usenix93.pdf) by Steven McCanne and Van Jacobson and was made to filter packets for capture tools like [tcpdump](https://www.tcpdump.org/). That is why [ebpf.io](https://ebpf.io/what-is-ebpf/) says the name "no longer makes sense" today. According to the [bcc table of BPF features by kernel version](https://github.com/iovisor/bcc/blob/master/docs/kernel-versions.md), Linux 3.18 added the `bpf()` system call and maps at the end of 2014, and programs started dropping, modifying, and redirecting packets. Linux 4.1, in 2015, added kprobes, which can trace almost any kernel function, and tracepoints, cgroup hooks, and security hooks followed.
 
-Today [Hubble](https://docs.cilium.io/en/stable/observability/hubble/) uses eBPF to show network flows, bpftrace traces what processes do, [Tetragon](https://tetragon.io/) and [Falco](https://falco.org/) alert on suspicious system calls (Tetragon can also kill the process), and [Parca](https://www.parca.dev/) profiles CPU usage across a server. Below, the same timeline plays out, from the 1992 packet filter to the tools that run on eBPF today.
+Today [Hubble](https://docs.cilium.io/en/stable/observability/hubble/) uses eBPF to show network flows, [bpftrace](https://bpftrace.org/) traces what processes do, [Tetragon](https://tetragon.io/) and [Falco](https://falco.org/) alert on suspicious system calls (Tetragon can also kill the process), and [Parca](https://www.parca.dev/) profiles CPU usage across a server. Below, the same timeline plays out, from the 1992 packet filter to the tools that run on eBPF today.
 
 ```{animation} /_static/2026/2026-12-13/ebpf-basics-history/
 Animated timeline of BPF. In 1992, BPF filters packets in the kernel, so tcpdump only receives the port 80 packets it asked for and a port 443 packet is dropped. In 2014, Linux 3.18 adds the bpf() system call and maps, and programs drop, modify, and redirect packets. In 2015, Linux 4.1 adds kprobes to trace almost any kernel function, followed by tracepoints, cgroup hooks, and security hooks. Today the same engine runs Hubble for network flows, bpftrace for tracing, Tetragon and Falco for security, and Parca for profiling.
@@ -84,9 +84,7 @@ Animated comparison of four ways to change kernel behavior. Changing the kernel 
 
 eBPF is the only one of these that adds your own logic to a running kernel and checks it before it runs. It doesn't fit everything, though. The Verifier only accepts programs of limited size and complexity, and they can only call the helpers and kfuncs their program type allows ([BPF design Q&A](https://docs.kernel.org/bpf/bpf_design_QA.html)). Heavy logic stays in user space and reads what eBPF collects in maps. Loading a program needs `CAP_BPF` or `CAP_SYS_ADMIN` when unprivileged eBPF is disabled ([kernel sysctl docs](https://docs.kernel.org/admin-guide/sysctl/kernel.html)). Programs attached to kprobes can break on newer kernels, which CO-RE (compile once, run everywhere) helps with. And the Verifier is a safety tool, not a security tool, so who can load programs still needs to be controlled.
 
-## eBPF Won't Retire iptables, and It Doesn't Belong Everywhere
-
-eBPF won't retire iptables. In Kubernetes 1.37, kube-proxy still uses iptables by default, and the next default planned for it is nftables, the netfilter project's [replacement for iptables](https://www.netfilter.org/projects/nftables/index.html) ([Kubernetes docs](https://kubernetes.io/docs/reference/networking/virtual-ips/)). eBPF only takes Service routing away from iptables when a CNI such as Cilium replaces kube-proxy.
+## eBPF Is Not a Silver Bullet 
 
 Whether eBPF is better depends on the job. For Service lookups in a large cluster, an eBPF hash map lookup doesn't slow down as Services grow, while iptables checks one rule per Service. nftables solves the same problem with a verdict map, a single rule that looks the destination up in a map ([Kubernetes blog](https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/)), so a faster lookup alone isn't a reason to leave netfilter. For a host firewall with a handful of rules, iptables or nftables is simpler to write and to read.
 
