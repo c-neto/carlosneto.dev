@@ -28,6 +28,10 @@ Long-term retention was harder, because for years OpenSearch had no good answer 
 
 Searchable snapshots shipped as experimental in OpenSearch 2.4 and became [generally available in 2.7](https://opensearch.org/blog/searchable-snapshots/), in May 2023. I was possibly one of the first to run them in production, and that is where I learned how they work in practice. Some of what I learned was missing from the documentation, so I contributed it: [PR #4597](https://github.com/opensearch-project/documentation-website/pull/4597) documented the `search` node role on the cluster setup page and fixed the searchable snapshot example, and [PR #12892](https://github.com/opensearch-project/documentation-website/pull/12892) documented that `node.search.cache.size` accepts a percentage.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-why-tiers/
+Animated diagram of why the cluster is split into tiers. Bars for log indexes from day 0 to day 365 show that new logs are queried all the time and old logs almost never, although they still have to be kept. The first 3 days sit on the hot tier with local NVMe on Instance Store, data up to day 90 on the warm tier with EBS, and older data in S3, searchable on demand. Before, in-house Python and shell scripts wrote every log to OpenSearch and to S3 as a raw copy and were horrible to maintain. After, every index has a snapshot in S3 that comes back as a searchable snapshot, generally available since OpenSearch 2.7
+```
+
 ## Tiers Are Node Attributes You Define
 
 Apart from the `warm` node role used by searchable snapshots, OpenSearch does not know what a hot or warm tier is. Hot, warm, and cold are a naming convention for a setup with three storage layers. Whoever runs the cluster decides how many layers it has, what hardware each one uses, and what to call them. Two layers is a valid design, and so is five.
@@ -50,7 +54,9 @@ The table describes a common OpenSearch scenario, log analytics, which is the on
 
 Data flows in one direction. Fresh logs land on hot nodes, roll over and move to warm nodes after a few days, get snapshotted to S3, and are eventually deleted from the cluster. The snapshot stays in S3, and when someone needs that data again it comes back as a searchable snapshot, pulled into compute only while it is being queried.
 
-<img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold.svg" alt="Diagram of log analytics storage tiering in OpenSearch: indexes stay on hot nodes with local NVMe and node.attr.temp hot for days 0 to 3, ISM rolls them over at 3 days or 50 GB and changes the allocation to temp warm so they move to warm EBS nodes with one replica until day 90, ISM snapshots each index to an S3 repository and deletes it from the cluster at day 90, and the snapshot is restored on demand with storage_type remote_snapshot onto searchable snapshot nodes with the warm role on a Karpenter NodePool" loading="lazy">
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-flow/
+Animated diagram of the three tiers for log analytics. The write index my-logs-000001 starts on the hot nodes, which have local NVMe and temp hot. ISM rolls it over at 3 days or 50 GB, my-logs-000002 becomes the new write index, and an allocation change to temp warm moves the old index to the warm EBS nodes, with 1 replica, until day 90. In the warm state ISM snapshots the index to logs-s3-repository, and at day 90 it deletes the index from the cluster. When someone needs the data again, a restore with storage_type remote_snapshot brings it back as a searchable snapshot on searchable-1, a node with the warm role from a Karpenter NodePool that runs on demand
+```
 
 ## Prerequisites: Label Your Nodes
 
@@ -81,6 +87,10 @@ node.search.cache.size: 80%
 >
 > The `warm` node role is the OpenSearch feature behind searchable snapshots. In OpenSearch 2.x it was called `search`, and the rename was a [breaking change in 3.0](https://docs.opensearch.org/3.0/breaking-changes/): the `search` role now means something else (nodes for search-only shards), so update node roles before upgrading. None of this is related to the custom `node.attr.temp: warm` attribute used for the EBS warm tier. In most deployments these are separate node groups.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-labels/
+Animated diagram of node labels in opensearch.yml. data-hot-1 and data-hot-2 get node.attr.temp hot, and data-warm-1 and data-warm-2 get node.attr.temp warm. A second attribute, node.attr.zone, records each node's availability zone, us-east-1a or us-east-1b. searchable-1 gets the warm node role and keeps part of its disk as a cache for data read from S3, set by node.search.cache.size, which defaults to 80% on a node with only the warm role. That role is unrelated to the custom node.attr.temp warm attribute on the EBS nodes, and OpenSearch 2.x called it search until 3.0 renamed it
+```
+
 ## Step 1: Set Up Shard Allocation Awareness
 
 Before moving data around, make sure a shard's copies are spread across availability zones. This is independent of tiering, but you do not want a primary and its replica in the same zone. Once every node has `node.attr.zone` set, tell OpenSearch to use it:
@@ -95,6 +105,10 @@ PUT _cluster/settings
 ```
 
 With this in place, OpenSearch places the copies of each shard in different zones, so losing one zone does not lose data, as long as the index has at least one replica.
+
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-awareness/
+Animated diagram of shard allocation awareness across us-east-1a and us-east-1b, with two hot nodes in each zone. Without awareness, both copies of shard 0 land in us-east-1a and both copies of shard 1 in us-east-1b. With cluster.routing.allocation.awareness.attributes set to zone, OpenSearch moves the replicas so every shard has a copy in each zone. When us-east-1a goes down, the cluster turns yellow, the replica of shard 0 in us-east-1b becomes the primary, and a copy of both shards survives. An index with zero replicas would have no copy outside the failed zone
+```
 
 ## Step 2: Pin New Indexes to the Hot Tier
 
@@ -115,6 +129,10 @@ PUT _index_template/my-logs-template
 
 The `require` filter means shards can only be placed on nodes whose `temp` attribute equals `hot`. It is one of several allocation deciders that OpenSearch checks before placing a shard, alongside disk watermarks, which I covered in [OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks](/blog/2026/2026-11-04-opensearch-watermark.md). That post also explains why global watermarks are a problem in a tiered cluster like this one. The `rollover_alias` setting tells ISM which alias to roll over, which Step 6 uses.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-template/
+Animated diagram of pinning new indexes to the hot tier. The index template my-logs-template matches my-logs-* and sets index.routing.allocation.require.temp to hot and the rollover alias to my-logs. The new index my-logs-000001 matches the pattern and inherits both settings. Its primaries and replicas land on data-hot-1 and data-hot-2, which pass the filter and the disk watermarks, and the allocation filter rejects data-warm-1 and data-warm-2 because their temp is warm
+```
+
 ## Step 3: Understand the ISM State Machine
 
 **Index State Management (ISM)** is the OpenSearch plugin that automates operations on indexes as they age, and it is the engine behind automatic tiering. An ISM policy is a small state machine with three building blocks:
@@ -124,6 +142,10 @@ The `require` filter means shards can only be placed on nodes whose `temp` attri
 - __Transition__: the condition that moves the index to the next state, for example reaching a minimum age.
 
 Once a policy is attached, ISM runs a background job for each managed index, every 5 minutes by default ([ISM settings](https://docs.opensearch.org/latest/im-plugin/ism/settings/)). The job runs the current state's actions, evaluates the transition conditions, and moves the index forward when they are met.
+
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-ism/
+Animated diagram of an ISM policy with the states hot, warm, and delete. my-logs-000001 is in exactly one state at a time, and in hot the rollover action runs. The transition to warm has no condition, and entering warm runs replica_count, allocation, and snapshot in the order they are declared. A job checks the transition every 5 minutes by default, set by plugins.index_state_management.job_interval. When min_index_age 90d is met, the index moves to the delete state
+```
 
 ## Step 4: Register the S3 Snapshot Repository
 
@@ -138,6 +160,10 @@ PUT _snapshot/logs-s3-repository
     "base_path": "logs"
   }
 }
+```
+
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-repository/
+Animated diagram of the S3 snapshot repository. PUT _snapshot/logs-s3-repository registers the S3 bucket my-opensearch-snapshots with the base path logs, once, before the policy runs. In the warm state, the snapshot action copies my-logs-000001 into the repository as my-logs-000001-2026.11.15-14:05:12.345. At day 90 the policy deletes the index from the cluster, and the snapshot stays untouched in S3, ready to restore
 ```
 
 ## Step 5: Write the Tiering Policy
@@ -219,6 +245,10 @@ In the `warm` state, three actions run in order. `replica_count` sets the replic
 
 The `ism_template` block attaches the policy to every new index that matches `my-logs-*`, so you never attach it by hand. It only applies to indexes created after the policy exists, which is why the policy comes before the first index.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-policy/
+Animated diagram of logs_tiering_policy, with each part marked in yellow as it runs. In hot, rollover with min_index_age 3d and min_primary_shard_size 50gb fires when the index reaches 3 days first, and my-logs-000002 becomes the write index. In warm, replica_count sets 1 replica, allocation requires temp warm and moves the primary and the replica to data-warm-1 and data-warm-2, and snapshot copies the index to logs-s3-repository. At min_index_age 90d the delete state removes the shards from the cluster, and the snapshot in S3 isn't touched. The ism_template for my-logs-* attaches the policy only to indexes created after it, so an index created earlier stays unmanaged
+```
+
 ## Step 6: Bootstrap the First Index and the Write Alias
 
 The `rollover` action needs a write alias that it can move from the current index to the next one. Create the first index with that alias:
@@ -241,6 +271,10 @@ Confirm that the shards landed on hot nodes and that the policy is attached:
 ```opensearch
 GET _cat/shards/my-logs-000001?v
 GET _plugins/_ism/explain/my-logs-000001
+```
+
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-bootstrap/
+Animated diagram of bootstrapping the first index. PUT my-logs-000001 creates the index with my-logs as its write alias, and the index inherits the hot allocation filter and the rollover alias from my-logs-template, and logs_tiering_policy from the ism_template. GET _cat/shards shows its primary on data-hot-1 and its replica on data-hot-2, and the ISM explain API shows the attached policy. The application writes to the my-logs alias, never to a specific index. At rollover, OpenSearch creates my-logs-000002 with the same template and policy and moves the write alias to it, and ISM starts moving my-logs-000001 to warm
 ```
 
 ## Step 7: Restore Old Data as a Searchable Snapshot
@@ -270,17 +304,29 @@ POST _snapshot/logs-s3-repository/<snapshot-name>/_restore
 
 I restore searchable snapshots with zero replicas. The snapshot was taken in the `warm` state with 1 replica, and without `index_settings` the restored index keeps that value. A replica would only duplicate a cache, because the data is already safe in S3. The trade-off is availability: if the node holding the shard goes down, the index is unavailable and the cluster turns red until the node comes back. When it rejoins, OpenSearch allocates the shard again from the snapshot in S3. For an index that someone queries during an occasional investigation, I accept that.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-searchable/
+Animated diagram of restoring a searchable snapshot. GET _cat/snapshots/logs-s3-repository lists the snapshot names, which carry a timestamp added by ISM, such as my-logs-000001-2026.11.15-14:05:12.345. A restore with storage_type remote_snapshot and 0 replicas loads my-logs-000001 on searchable-1, a node with the warm role, while the data stays in S3, unlike a normal restore that copies the whole index to local disk first. A search downloads only the segments it touches into the local cache. When the node goes down, the cluster turns red and the index is unavailable. When the node rejoins, OpenSearch allocates the shard again from S3 and the cluster is green
+```
+
 ## How I Run the Searchable Tier on Kubernetes
 
 I don't keep `warm`-role nodes running all the time. When a process needed logs that had already been rotated to S3, I created a Karpenter NodePool only for searchable snapshots, brought up an OpenSearch node with the `warm` role on it, restored the snapshots, and removed the NodePool once the work was done. I paid for that compute only while someone was looking at old data.
 
 That node used Instance Store, not EBS. The local disk on a `warm` node only holds the cache of data read from S3, and S3 is what guarantees durability. Paying for EBS durability on a disk that only holds a cache made no sense to me. If the node disappears, the cache goes with it, and the data is still in S3.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-kubernetes/
+Animated diagram of the searchable tier on Kubernetes. The hot nodes and the warm EBS nodes run all the time. When a process needs logs that are already in S3, a Karpenter NodePool only for searchable snapshots launches an EC2 instance, an OpenSearch node with the warm role starts on it, and a restore with storage_type remote_snapshot brings back my-logs-000001 and my-logs-000002. The node uses Instance Store, because its disk only holds a cache and S3 keeps the durable copy. Removing the NodePool makes Karpenter terminate the instance, so the compute for the searchable tier costs money only while the work runs
+```
+
 ## Test Searchable Snapshots on Every Upgrade
 
 The worst problem I had with this setup came from an OpenSearch upgrade. After one version bump, the restore behavior of searchable snapshots changed and restores started failing with errors. It turned out to be a bug in that version, and a later release fixed it.
 
 Searchable snapshots are the tier you touch least, which makes them easy to forget in an upgrade checklist. If they matter to you, add a test to every OpenSearch upgrade: restore a known snapshot with `storage_type: remote_snapshot` and run a query against it before you call the upgrade done.
+
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-upgrade-test/
+Animated diagram of an OpenSearch upgrade that broke searchable snapshots. On version N, a restore with remote_snapshot works. After the bump to version N+1, the restore fails with errors because of a bug in that version, and a later release fixes it. The upgrade checklist then includes restoring a known snapshot with storage_type remote_snapshot and running a query against it before calling the upgrade done, because the tier touched least is the easiest to forget
+```
 
 ## Operational Tips
 
@@ -290,11 +336,19 @@ Searchable snapshots are the tier you touch least, which makes them easy to forg
 - __Keep at least one replica on hot.__ The hot tier is where you can least afford data loss, especially on ephemeral local NVMe. If replicas are new to you, start with [OpenSearch Concepts: Index and Shards](/blog/2025/2025-01-05-opensearch-concepts-index-and-shards.md). Drop to zero replicas only on tiers where you can restore from a snapshot.
 - __ISM pauses on red.__ ISM does not run jobs while the cluster health is red. If transitions seem stuck, check cluster health first.
 
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-tips/
+Animated diagram of five operational tips. GET _plugins/_ism/explain/my-logs-000001 shows the policy, the current state warm, the current action, and an info message that explains why the index is still waiting. GET _cat/shards sorted by state shows the shards of my-logs-000001 relocating from the hot to the warm nodes, so big retention changes belong off-peak. A busy index reaches the 50gb primary shard size first and a quiet one reaches the 3d age first, so rollover needs both conditions. On hot, when an instance disappears with its local disk, the replica on data-hot-2 is promoted and no data is lost. While the cluster is red the ISM job pauses, and it runs again once GET _cluster/health shows green
+```
+
 ## What I Would Do Differently
 
 If I built this again, I would start by trying to simplify as much as possible and asking whether I really need several storage layers. Each tier adds complexity, and each one consumes CPU, memory, and above all network. Every index that moves from hot to warm is copied across the network, replicas are copied again, and snapshots are uploaded to S3. On AWS that traffic shows up on the bill. In my experience, replication and data migration between tiers can increase AWS costs considerably, enough that a three-tier design is worth justifying with your own access patterns before you build it.
 
 When the access pattern does justify it, as it did for me, tiering works well. New data stays fast on NVMe, older data gets cheap on EBS, and the oldest data costs only S3 storage until someone needs it. The searchable tier also replaced the in-house scripts I used to maintain with a restore call.
+
+```{animation} /_static/2026/2026-11-12/opensearch-hot-warm-cold-network-cost/
+Animated diagram of the network cost of tiering. Moving an index from hot to warm copies its primary across the network and its replica again, and the snapshot to S3 is a third copy. On AWS, the network traffic for replication, migration between tiers, and snapshot uploads shows up on the bill. One tier means the least network and operations, two tiers is a valid design, and three tiers are worth it only when access patterns justify them
+```
 
 ## Key Takeaways
 
