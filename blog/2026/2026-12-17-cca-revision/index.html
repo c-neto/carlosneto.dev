@@ -1,0 +1,1568 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from architecture and policy to Cluster Mesh and BGP, with exam cues and the questions I asked." name="description" />
+<meta property="og:title" content="CCA Revision: The Cilium Certified Associate Exam, Domain by Domain" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-17-cca-revision/" />
+<meta property="og:site_name" content="Carlos Neto" />
+<meta property="og:description" content="My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from architecture and policy to Cluster Mesh and BGP, with exam cues and the questions I asked." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_previews/summary_blog_2026_2026-12-17-cca-revision_e34b1c7a.png" />
+<meta property="og:image:alt" content="Publication Date: 2026/12/17 This blog post covers my revision of the eight Cilium Certified Associate (CCA) exam domains, each with an animated summary, a table of the exam cues worth memorizing, ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>CCA Revision: The Cilium Certified Associate Exam, Domain by Domain &#8212; Carlos Neto&#39;s Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a8b2ff9e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=187304be"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script defer="defer" src="../../../_static/share.js?v=7ad2fd06"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=a3aefb8b"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-12-17-cca-revision';</script>
+    <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
+    <link rel="index" title="Index" href="../../../genindex/" />
+    <link rel="search" title="Search" href="../../../search/" /> 
+  
+  
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  <script data-goatcounter="https://c-neto.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var url = new URL(a.href, location.href);
+      if (!/^https?:$/.test(url.protocol)) return;
+      var host = url.hostname.replace(/^www\./, "");
+      var internal = url.origin === location.origin || host === "carlosneto.dev";
+      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
+        && a.closest("article")
+        && !a.closest(".ablog__prev-next")
+        && url.pathname !== location.pathname;
+      var isFeed = /\.xml$/i.test(url.pathname);
+      if (internal && !inPostText && !isFeed) {
+        a.removeAttribute("target");
+        return;
+      }
+      a.target = "_blank";
+      if (!a.relList.contains("noopener")) a.relList.add("noopener");
+    }, true);
+  </script> 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../../blog/atom.xml"
+  title="Carlos Neto"
+/>
+  
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this site..."
+         aria-label="Search this site..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Carlos Neto's Blog</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/16</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-17-cca-revision.md" target="_blank" rel="noopener" title="View history on GitHub">1</a></span></span><hr class="post-header__divider" />
+<div class="aor-tldr">
+  <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
+  <span class="aor-tldr__copy">
+    <strong>AI TL;DR</strong>
+    <span>Summarize with:</span>
+  </span>
+  <span class="aor-tldr__buttons">
+    <a class="aor-tldr__btn" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-17-cca-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a>
+    <a class="aor-tldr__btn" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-17-cca-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a>
+    <a class="aor-tldr__btn" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-17-cca-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a>
+  </span>
+</div>
+<hr class="post-header__divider" /><div class="aor-tldr aor-share" data-url="https://carlosneto.dev/blog/2026/2026-12-17-cca-revision/"><span class="aor-tldr__copy"><strong>Share</strong><span>Send this post to someone:</span></span><span class="aor-share__anchor"><button type="button" class="aor-tldr__btn aor-share__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></svg><span>Share</span></button><span class="aor-share__menu" role="menu" hidden><a class="aor-share__item" role="menuitem" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-17-cca-revision%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg><span>LinkedIn</span></a><a class="aor-share__item" role="menuitem" href="https://wa.me/?text=CCA%20Revision%3A%20The%20Cilium%20Certified%20Associate%20Exam%2C%20Domain%20by%20Domain%20https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-17-cca-revision%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>WhatsApp</span></a><a class="aor-share__item" role="menuitem" href="https://t.me/share/url?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-17-cca-revision%2F&amp;text=CCA%20Revision%3A%20The%20Cilium%20Certified%20Associate%20Exam%2C%20Domain%20by%20Domain" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 496 512" fill="currentColor" aria-hidden="true"><path d="M248,8C111.033,8,0,119.033,0,256S111.033,504,248,504,496,392.967,496,256,384.967,8,248,8ZM362.952,176.66c-3.732,39.215-19.881,134.378-28.1,178.3-3.476,18.584-10.322,24.816-16.948,25.425-14.4,1.326-25.338-9.517-39.287-18.661-21.827-14.308-34.158-23.215-55.346-37.177-24.485-16.135-8.612-25,5.342-39.5,3.652-3.793,67.107-61.51,68.335-66.746.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608,69.142-14.845,10.194-26.894,9.934c-8.855-.191-25.888-5.006-38.551-9.123-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7,18.45-13.7,108.446-47.248,144.628-62.3c68.872-28.647,83.183-33.623,92.511-33.789,2.052-.034,6.639.474,9.61,2.885a10.452,10.452,0,0,1,3.53,6.716A43.765,43.765,0,0,1,362.952,176.66Z"/></svg><span>Telegram</span></a><button type="button" class="aor-share__item aor-share__copy" role="menuitem"><svg class="aor-share__icon" viewBox="0 0 640 512" fill="currentColor" aria-hidden="true"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg><span>Copy link</span></button></span></span></div></blockquote>
+<hr class="docutils post-header__rule" />
+<section id="cca-revision-the-cilium-certified-associate-exam-domain-by-domain">
+<h1>CCA Revision: The Cilium Certified Associate Exam, Domain by Domain<a class="headerlink" href="#cca-revision-the-cilium-certified-associate-exam-domain-by-domain" title="Link to this heading">#</a></h1>
+<p>This blog post covers my revision of the eight Cilium Certified Associate (CCA) exam domains, each with an animated summary, a table of the exam cues worth memorizing, and the questions I asked myself while studying.</p>
+<section id="architecture-network-policy-and-service-mesh-make-up-more-than-half-of-the-cca">
+<h2>Architecture, Network Policy, and Service Mesh Make Up More Than Half of the CCA<a class="headerlink" href="#architecture-network-policy-and-service-mesh-make-up-more-than-half-of-the-cca" title="Link to this heading">#</a></h2>
+<p>I'm preparing for the <a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/">CCA (Cilium Certified Associate)</a>, and I haven't taken the exam yet. I've never run Cilium in production either, so everything here comes from reading, mainly the <a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cilium-Overview/Cilium-Overview/page">KodeKloud CCA prep course</a>. While studying, I kept one page of notes per exam domain, with a summary, the details that looked like exam material, and the questions that came up as I read. This post puts those pages together.</p>
+<p>The exam is online, proctored, and multiple choice, with 90 minutes to answer, and each domain has a weight.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Domain</p></th>
+<th class="head"><p>Weight</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#cca-architecture">Architecture</a></p></td>
+<td><p>20%</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cca-network-policy">Network Policy</a></p></td>
+<td><p>18%</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cca-service-mesh">Service Mesh</a></p></td>
+<td><p>16%</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cca-network-observability">Network Observability</a></p></td>
+<td><p>10%</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cca-installation">Installation and Configuration</a></p></td>
+<td><p>10%</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cca-cluster-mesh">Cluster Mesh</a></p></td>
+<td><p>10%</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cca-ebpf">eBPF</a></p></td>
+<td><p>10%</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cca-bgp">BGP and External Networking</a></p></td>
+<td><p>6%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/">The Linux Foundation's CCA page</a> publishes these weights. The first three domains add up to more than half of the exam, so they get the longest sections here. Each section has an animation that walks through the whole domain. Click the sides of the image or use the arrow keys to move between steps.</p>
+</section>
+<section id="cca-architecture">
+<span id="architecture-the-agent-programs-the-kernel-and-identity-replaces-the-ip"></span><h2>Architecture: The Agent Programs the Kernel, and Identity Replaces the IP<a class="headerlink" href="#cca-architecture" title="Link to this heading">#</a></h2>
+<p>Kubernetes defines the API and the model of what should happen, implements a minimal core, and leaves the rest to plugins and controllers. Several of these plugins follow standard interfaces, such as the CRI for the container runtime, the CSI for storage, and the CNI for networking. Cilium is a CNI plugin. It implements the Kubernetes <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/#the-kubernetes-network-model">network model</a> with eBPF, giving each pod an IP, routing traffic between pods, and enforcing NetworkPolicy.</p>
+<p>The agent is a DaemonSet with one pod per node. It watches the kube-apiserver, loads the eBPF programs, writes the BPF maps, creates identities, sends L7 config to Envoy over xDS, and hosts the Hubble server. The operator is a Deployment (two replicas by default) for cluster-wide work such as IPAM, identity cleanup, CRDs, and Cluster Mesh, and it stays out of the traffic path. eBPF handles L3/L4 in the kernel, and Envoy handles only L7. Envoy runs as the <code class="docutils literal notranslate"><span class="pre">cilium-envoy</span></code> DaemonSet, the <a class="reference external" href="https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml">default for new installations</a>, or inside the agent, never one per pod.</p>
+<p>Each node gets a slice of the Pod CIDR and assigns IPs to its own pods. In the default cluster-pool mode, the operator splits the slices and records them in <code class="docutils literal notranslate"><span class="pre">CiliumNode</span></code>. In kubernetes (host-scope) mode, kube-controller-manager does it (<code class="docutils literal notranslate"><span class="pre">--allocate-node-cidrs</span></code>) and writes <code class="docutils literal notranslate"><span class="pre">Node.spec.podCIDR</span></code>. Other modes include multi-pool, CRD-backed, AWS ENI, and Azure. The IPAM mode shouldn't change on a running cluster.</p>
+<p>The <a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/">routing mode</a> decides how a packet crosses nodes. The default tunnel mode wraps the pod's packet in another one between node IPs, so the network only needs to know the nodes. VXLAN uses UDP 8472 and Geneve uses UDP 6081, and the roughly 50 bytes of overhead lower the MTU. Native routing (<code class="docutils literal notranslate"><span class="pre">routingMode:</span> <span class="pre">native</span></code> plus <code class="docutils literal notranslate"><span class="pre">ipv4NativeRoutingCIDR</span></code>) skips the envelope and <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code>, though eBPF still does DNAT, conntrack, and policy. The network then needs routes to the pod ranges, from static routes, BGP, or <code class="docutils literal notranslate"><span class="pre">autoDirectNodeRoutes</span></code> on a shared L2 network.</p>
+<p>Cilium runs alongside kube-proxy by default (<code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">false</span></code>). <a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/">Replacing kube-proxy</a> takes <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">k8sServiceHost</span></code> and <code class="docutils literal notranslate"><span class="pre">k8sServicePort</span></code> (without kube-proxy, Cilium has no other way to find the kube-apiserver), and deleting the kube-proxy DaemonSet and ConfigMap. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">status</span></code> then shows <code class="docutils literal notranslate"><span class="pre">KubeProxyReplacement:</span> <span class="pre">True</span></code>, and Services become eBPF hash lookups instead of iptables' sequential rules. For more on how Services and kube-proxy work, see <a class="post-chip reference internal" href="../2026-12-13-kubernetes-services/" title="How ClusterIP, NodePort, and LoadBalancer Services stack on top of each other in Kubernetes, from kube-proxy rules to the cloud load balancer that never reads the selector."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Back to Basics: How Kubernetes Services Work</span></a>.</p>
+<p>An <strong>endpoint</strong> is a pod, with its own IP and ID (<code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">endpoint</span> <span class="pre">list</span></code>). An <strong>identity</strong> is a number per set of labels that also takes the namespace, service account, and cluster into account (<code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">identity</span> <span class="pre">list</span></code>). Pods with the same labels share an identity, so a new pod brings a new IP but an existing identity. No policy changes, and only a new ipcache entry appears.</p>
+<p>In the packet walk, the pod's packet leaves through the veth pair (<code class="docutils literal notranslate"><span class="pre">eth0</span></code> in the pod, <code class="docutils literal notranslate"><span class="pre">lxc...</span></code> on the node), with the default route pointing to <code class="docutils literal notranslate"><span class="pre">cilium_host</span></code>. eBPF on the lxc DNATs the Service IP to a pod IP, records it in conntrack, and finds that pod's node and identity in <code class="docutils literal notranslate"><span class="pre">cilium_ipcache</span></code>. For another node, the packet goes out through <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> and <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, and on arrival eBPF unwraps it, checks policy, and finds the pod's lxc in <code class="docutils literal notranslate"><span class="pre">cilium_lxc</span></code>. On the way back, conntrack on the source node reverses the NAT. I needed a whole post to follow this path. For more details, see <a class="post-chip reference internal" href="../2026-12-10-cilium-packet-flow/" title="What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Cilium: A Deep Dive into Packet Flow in Kubernetes</span></a>.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-architecture/"><img src="/_static/2026/2026-12-17/cca-revision-architecture/step-1.webp" alt="Animated revision of the Architecture domain across two nodes. The cilium-agent DaemonSet watches the kube-apiserver and loads eBPF on each node, with one cilium-envoy per node for L7. The operator splits the Pod CIDR and records each node&#x27;s slice in CiliumNode. The agent gives each pod an IP and an identity from its labels, and a second pod with the same labels gets the same identity. A packet from the frontend pod reaches lxc, where eBPF swaps the Service IP for the backend pod IP, notes it in conntrack, and finds Node 2 in cilium_ipcache. In tunnel mode, cilium_vxlan wraps it in UDP 8472 and Node 2 unwraps it, checks policy by identity, and finds the pod in cilium_lxc. In native routing, the packet crosses without an envelope and the network needs routes to the Pod CIDRs. Finally, kubeProxyReplacement true lets eBPF replace kube-proxy with hash lookups" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>The agent, a DaemonSet, loads eBPF on every node. The operator, a Deployment, splits the Pod CIDR into <code class="docutils literal notranslate"><span class="pre">CiliumNode</span></code> slices, and one <code class="docutils literal notranslate"><span class="pre">cilium-envoy</span></code> per node handles L7.</p></li>
+<li><p>Pods with the same labels share an identity, so policy follows labels instead of IPs.</p></li>
+<li><p>On the way out, eBPF on the lxc does the Service DNAT, records it in conntrack, and finds the destination node and identity in <code class="docutils literal notranslate"><span class="pre">cilium_ipcache</span></code>.</p></li>
+<li><p>Tunnel mode wraps the packet in VXLAN on UDP 8472, while native routing sends it as is and needs routes to the Pod CIDRs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code> moves Services from iptables to eBPF hash lookups.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Who loads the eBPF programs</p></td>
+<td><p>The agent, a DaemonSet. The operator is a Deployment</p></td>
+</tr>
+<tr class="row-odd"><td><p>L3/L4 versus L7</p></td>
+<td><p>eBPF handles L3/L4, Envoy handles L7, with one Envoy per node</p></td>
+</tr>
+<tr class="row-even"><td><p>Default IPAM</p></td>
+<td><p>cluster-pool, run by the operator, recorded in <code class="docutils literal notranslate"><span class="pre">CiliumNode</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Default routing</p></td>
+<td><p>VXLAN tunnel on UDP 8472. Geneve uses 6081. Native routing needs routes in the network</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement</span></code> default</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>. Replacing kube-proxy requires <code class="docutils literal notranslate"><span class="pre">k8sServiceHost</span></code> and <code class="docutils literal notranslate"><span class="pre">k8sServicePort</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Where identity comes from</p></td>
+<td><p>Labels, not the IP</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cilium_lxc</span></code> versus <code class="docutils literal notranslate"><span class="pre">cilium_ipcache</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium_lxc</span></code> says how to reach a local pod. <code class="docutils literal notranslate"><span class="pre">cilium_ipcache</span></code> says which node an IP lives on and its identity</p></td>
+</tr>
+<tr class="row-odd"><td><p>No CNI installed</p></td>
+<td><p>Pods get no IP and nodes stay <code class="docutils literal notranslate"><span class="pre">NotReady</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Where Envoy runs</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">cilium-envoy</span></code> DaemonSet by default, or embedded in the agent. Never one per pod</p></td>
+</tr>
+<tr class="row-odd"><td><p>Who talks to etcd</p></td>
+<td><p>Only the kube-apiserver. The agent watches the kube-apiserver</p></td>
+</tr>
+<tr class="row-even"><td><p>Endpoint versus identity</p></td>
+<td><p>An endpoint is a pod (<code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">endpoint</span> <span class="pre">list</span></code>). An identity is a number per label set (<code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">identity</span> <span class="pre">list</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tunnel overhead</p></td>
+<td><p>About 50 bytes per packet, which lowers the MTU</p></td>
+</tr>
+<tr class="row-even"><td><p>Native routing settings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">routingMode:</span> <span class="pre">native</span></code> and <code class="docutils literal notranslate"><span class="pre">ipv4NativeRoutingCIDR</span></code>. <code class="docutils literal notranslate"><span class="pre">autoDirectNodeRoutes</span></code> on a shared L2 network</p></td>
+</tr>
+<tr class="row-odd"><td><p>BPF maps after a restart</p></td>
+<td><p>Pinned under <code class="docutils literal notranslate"><span class="pre">/sys/fs/bpf</span></code>. They survive an agent restart, not a node reboot</p></td>
+</tr>
+<tr class="row-even"><td><p>Agent down</p></td>
+<td><p>Existing traffic keeps flowing. New pods get no network and policy changes aren't applied</p></td>
+</tr>
+<tr class="row-odd"><td><p>Operator down</p></td>
+<td><p>Networking keeps working, but a new node gets no Pod CIDR range</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Does Cilium compete with Istio?</strong></p>
+<p><em>Only at the service mesh layer. Istio isn't a CNI, so it can run on top of Cilium.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does kube-proxy resolve DNS?</strong></p>
+<p><em>No. kube-proxy only makes a ClusterIP reach a pod. CoreDNS resolves names, and the kubelet points the pod's <code class="docutils literal notranslate"><span class="pre">/etc/resolv.conf</span></code> at CoreDNS.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does the agent read etcd?</strong></p>
+<p><em>No. It watches the kube-apiserver, and only the kube-apiserver talks to etcd.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Do BPF maps live on disk, and do they survive a reboot?</strong></p>
+<p><em>They live in kernel memory, pinned under <code class="docutils literal notranslate"><span class="pre">/sys/fs/bpf</span></code>, a pseudo filesystem like <code class="docutils literal notranslate"><span class="pre">/proc</span></code>. They survive an agent restart but not a reboot, and the agent rebuilds them from the kube-apiserver when it starts.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>If the agent goes down, does networking stop?</strong></p>
+<p><em>Existing traffic keeps flowing, because programs and maps stay in the kernel. New pods get no network, and policy changes aren't applied. The operator keeps a taint on a node until its agent is ready, so pods don't land there without networking.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Do I need the operator if the agent already runs everywhere?</strong></p>
+<p><em>Yes, for what no single node should decide alone, such as splitting IP ranges, cleaning up identities, and Cluster Mesh. The operator gives each node a range, and the agent gives each pod its IP. If the operator goes down, networking continues, but a new node gets no range.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is an endpoint the same as an EndpointSlice?</strong></p>
+<p><em>No. An EndpointSlice lists the pods behind a Service. A CiliumEndpoint exists for every pod and holds its identity and policy state.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does the identity decide where the packet goes?</strong></p>
+<p><em>No. Routing uses the IP to decide where it goes, and policy uses the identity to decide whether it may pass. eBPF does both.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>In tunnel mode, why doesn't the lxc wrap the packet itself?</strong></p>
+<p><em>eBPF on the lxc picks the destination and writes the node IP in the skb metadata, which never leaves the node. <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> then builds the envelope with the kernel's tunnel code.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Why is the envelope UDP if the application uses TCP?</strong></p>
+<p><em>The pod's TCP travels intact inside UDP and still guarantees delivery. TCP inside TCP would make both layers retransmit at the same time.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is conntrack part of TCP, or skb metadata?</strong></p>
+<p><em>Neither. It's a BPF map on the node that tracks TCP, UDP, and ICMP. eBPF on the lxc creates the entry on the way out, and eBPF on <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> reads it on the way back.</em></p>
+</div></blockquote>
+</section>
+<section id="cca-network-policy">
+<span id="network-policy-only-cilium-s-own-policies-reach-l7-dns-and-deny-rules"></span><h2>Network Policy: Only Cilium's Own Policies Reach L7, DNS, and Deny Rules<a class="headerlink" href="#cca-network-policy" title="Link to this heading">#</a></h2>
+<p>By default, every pod talks to every pod, and policy is opt-in. A pod that no policy selects stays open. Once a policy selects it in one direction, ingress or egress, only what the policy allows passes in that direction.</p>
+<p>There are three kinds of policy. The native NetworkPolicy is namespaced and limited to L3/L4, matching pod labels, namespaces, CIDRs, and ports. The CiliumNetworkPolicy (CNP) is also namespaced and adds L7 (HTTP, Kafka, DNS), FQDNs, entities, and deny rules. The CiliumClusterwideNetworkPolicy (CCNP) works like a CNP for the whole cluster and has no namespace in its metadata. The native policy has no L7, no DNS-based rule, no service account selector, no explicit deny, and no cluster scope, and it only supports TCP, UDP, and SCTP. It's simple on purpose, so any CNI can implement it. Cilium enforces it normally, but adds nothing to it.</p>
+<p>This CNP protects a <code class="docutils literal notranslate"><span class="pre">backend</span></code> pod. It only accepts <code class="docutils literal notranslate"><span class="pre">GET</span></code> requests from the frontend, and it can resolve and reach one external API.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cilium.io/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CiliumNetworkPolicy</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">backend</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">backend</span>
+<span class="w">  </span><span class="nt">ingress</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">fromEndpoints</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">frontend</span>
+<span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s">"80"</span>
+<span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TCP</span>
+<span class="w">          </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">http</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GET</span>
+<span class="w">                </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"/api/.*"</span>
+<span class="w">  </span><span class="nt">egress</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">toEndpoints</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">            </span><span class="s">"k8s:io.kubernetes.pod.namespace"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kube-system</span>
+<span class="w">            </span><span class="s">"k8s:k8s-app"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kube-dns</span>
+<span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s">"53"</span>
+<span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ANY</span>
+<span class="w">          </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">dns</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">matchPattern</span><span class="p">:</span><span class="w"> </span><span class="s">"*.example.com"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">toFQDNs</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">matchName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api.example.com</span>
+<span class="w">      </span><span class="nt">toPorts</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="s">"443"</span>
+<span class="w">              </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TCP</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">endpointSelector</span></code> picks the pods the policy protects, like <code class="docutils literal notranslate"><span class="pre">podSelector</span></code> in the native policy. The ingress rule lets pods labeled <code class="docutils literal notranslate"><span class="pre">app:</span> <span class="pre">frontend</span></code> reach port 80, and its selector only sees the <code class="docutils literal notranslate"><span class="pre">shop</span></code> namespace. The <code class="docutils literal notranslate"><span class="pre">http</span></code> block inside <code class="docutils literal notranslate"><span class="pre">toPorts</span></code> turns it into an L7 rule, so Envoy lets <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/...</span></code> through and answers anything else with a 403. L7 rules always sit inside <code class="docutils literal notranslate"><span class="pre">toPorts</span></code>, which is why every L7 rule needs a port. Besides <code class="docutils literal notranslate"><span class="pre">fromEndpoints</span></code> and <code class="docutils literal notranslate"><span class="pre">toEndpoints</span></code>, L3 rules can use <code class="docutils literal notranslate"><span class="pre">toServices</span></code>, <code class="docutils literal notranslate"><span class="pre">toCIDR</span></code> and <code class="docutils literal notranslate"><span class="pre">toCIDRSet</span></code> (with <code class="docutils literal notranslate"><span class="pre">except</span></code>), and <code class="docutils literal notranslate"><span class="pre">fromEntities</span></code> and <code class="docutils literal notranslate"><span class="pre">toEntities</span></code>, and <code class="docutils literal notranslate"><span class="pre">endPort</span></code> turns a port into a range.</p>
+<p>Once a policy has an egress rule, it blocks every egress connection it doesn't allow, DNS included. So the first rule allows kube-dns on port 53 with <code class="docutils literal notranslate"><span class="pre">protocol:</span> <span class="pre">ANY</span></code>, and its <code class="docutils literal notranslate"><span class="pre">dns</span></code> rule lets Cilium see which IPs come back for <code class="docutils literal notranslate"><span class="pre">*.example.com</span></code>. <code class="docutils literal notranslate"><span class="pre">toFQDNs</span></code> depends on that. Resolving a name doesn't grant access, though, so the second rule allows <code class="docutils literal notranslate"><span class="pre">api.example.com</span></code> on port 443. The namespace label is quoted because of the colon, and <code class="docutils literal notranslate"><span class="pre">matchExpressions</span></code> with <code class="docutils literal notranslate"><span class="pre">operator:</span> <span class="pre">In</span></code> matches several namespaces.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cilium.io/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CiliumClusterwideNetworkPolicy</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">db-no-world</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">endpointSelector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">db</span>
+<span class="w">  </span><span class="nt">ingress</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">fromEntities</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">all</span>
+<span class="w">  </span><span class="nt">ingressDeny</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">fromEntities</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">world</span>
+</pre></div>
+</div>
+<p>A CCNP has no namespace in its metadata, so it selects <code class="docutils literal notranslate"><span class="pre">app:</span> <span class="pre">db</span></code> pods in every namespace. <code class="docutils literal notranslate"><span class="pre">ingress</span></code> allows every entity and <code class="docutils literal notranslate"><span class="pre">ingressDeny</span></code> blocks <code class="docutils literal notranslate"><span class="pre">world</span></code>, so traffic from outside the cluster is dropped even though <code class="docutils literal notranslate"><span class="pre">all</span></code> includes it, because deny always wins. Entities name places with no pod labels, such as <code class="docutils literal notranslate"><span class="pre">world</span></code> (outside the cluster), <code class="docutils literal notranslate"><span class="pre">host</span></code> (the node), <code class="docutils literal notranslate"><span class="pre">cluster</span></code>, and <code class="docutils literal notranslate"><span class="pre">kube-apiserver</span></code>.</p>
+<p>The agent turns all these selectors into identities and writes a policy map per endpoint (identity plus port), which eBPF checks on every packet. When a rule is L7, the map sends the traffic to the node's Envoy.</p>
+<p>Policy audit mode evaluates the policies without dropping anything. In Hubble, what would have been denied shows up as <code class="docutils literal notranslate"><span class="pre">AUDITED</span></code>. It's a setting of Cilium or of an endpoint, not a field of the policy. For the whole cluster, set <code class="docutils literal notranslate"><span class="pre">policyAuditMode:</span> <span class="pre">true</span></code> in Helm and restart. For a single endpoint, run <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">endpoint</span> <span class="pre">config</span> <span class="pre">&lt;id&gt;</span> <span class="pre">PolicyAuditMode=Enabled</span></code>, with no restart.</p>
+<p>One cue from my notes turned out to be backwards when checked against the <a class="reference external" href="https://docs.cilium.io/en/stable/security/policy/layer3/">Cilium documentation</a>. In a native NetworkPolicy, <code class="docutils literal notranslate"><span class="pre">ingress:</span> <span class="pre">[{}]</span></code> allows all ingress. In a CNP, the same empty rule (<code class="docutils literal notranslate"><span class="pre">ingress:</span> <span class="pre">-</span> <span class="pre">{}</span></code>) puts the endpoint into default deny and allows nothing. The docs use <code class="docutils literal notranslate"><span class="pre">egress:</span> <span class="pre">-</span> <span class="pre">{}</span></code> as their default-deny example. Allowing all ingress in a CNP takes <code class="docutils literal notranslate"><span class="pre">fromEndpoints:</span> <span class="pre">[{}]</span></code>, which matches every pod in the policy's namespace.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-network-policy/"><img src="/_static/2026/2026-12-17/cca-revision-network-policy/step-1.webp" alt="Animated revision of the Network Policy domain, with the policy YAML on the left, pods on the right, and hubble observe output at the bottom. With no policy, frontend and other both reach backend. A CiliumNetworkPolicy selects backend and allows only app=frontend, so the other pod is DROPPED. The agent turns labels into identities and writes a policy map for backend. An L7 rule on port 80 sends HTTP to the node&#x27;s Envoy, where GET /api passes and POST gets a 403. An egress policy on frontend allows kube-dns on port 53 with a DNS rule, then reaches api.example.com through toFQDNs on port 443. A CiliumClusterwideNetworkPolicy with ingressDeny shows that deny wins and has no namespace. Finally, audit mode lets the other pod through and Hubble marks the flow as AUDITED" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>A pod with no policy accepts everything. Once a policy selects it, whatever the policy doesn't allow is dropped.</p></li>
+<li><p>The agent turns labels into identities and writes a policy map per endpoint, which eBPF checks on every packet.</p></li>
+<li><p>An L7 rule sends the port's traffic to Envoy, which blocks with an HTTP 403 instead of a timeout.</p></li>
+<li><p>An egress policy has to allow kube-dns on port 53, and <code class="docutils literal notranslate"><span class="pre">toFQDNs</span></code> only works with a DNS rule.</p></li>
+<li><p>Deny rules win over allow rules, and audit mode only marks would-be drops as <code class="docutils literal notranslate"><span class="pre">AUDITED</span></code>.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Empty ingress rule</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ingress:</span> <span class="pre">[{}]</span></code> allows everything in a native NetworkPolicy. <code class="docutils literal notranslate"><span class="pre">ingress:</span> <span class="pre">-</span> <span class="pre">{}</span></code> in a CNP means default deny</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fromEndpoints:</span> <span class="pre">[{}]</span></code></p></td>
+<td><p>Every pod in the policy's namespace, not the whole cluster</p></td>
+</tr>
+<tr class="row-even"><td><p>L7 rules</p></td>
+<td><p>Only in CNP and CCNP, and always with a port</p></td>
+</tr>
+<tr class="row-odd"><td><p>Deny versus allow</p></td>
+<td><p>Deny wins. A CCNP has no namespace</p></td>
+</tr>
+<tr class="row-even"><td><p>L3/L4 block versus L7 block</p></td>
+<td><p>A timeout (<code class="docutils literal notranslate"><span class="pre">DROPPED</span></code>) versus an HTTP 403</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">telnet</span></code> says &quot;connection refused&quot;</p></td>
+<td><p>The network let it through. A hang means it was blocked</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">cnp</span></code></p></td>
+<td><p>Shows a <code class="docutils literal notranslate"><span class="pre">VALID</span></code> column</p></td>
+</tr>
+<tr class="row-odd"><td><p>Audit mode</p></td>
+<td><p>Protects nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>Pod selected by no policy</p></td>
+<td><p>Everything is allowed</p></td>
+</tr>
+<tr class="row-odd"><td><p>Native NetworkPolicy limits</p></td>
+<td><p>No L7, FQDN, deny, or cluster scope. TCP, UDP, and SCTP only</p></td>
+</tr>
+<tr class="row-even"><td><p>Egress policy and DNS</p></td>
+<td><p>Any egress rule blocks DNS too. Allow kube-dns on port 53 with <code class="docutils literal notranslate"><span class="pre">protocol:</span> <span class="pre">ANY</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">toFQDNs</span></code></p></td>
+<td><p>Needs an L7 <code class="docutils literal notranslate"><span class="pre">dns</span></code> rule to learn the IPs, plus its own rule with a port</p></td>
+</tr>
+<tr class="row-even"><td><p>Selecting another namespace</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;k8s:io.kubernetes.pod.namespace&quot;:</span> <span class="pre">&lt;ns&gt;</span></code>, or <code class="docutils literal notranslate"><span class="pre">matchExpressions</span></code> with <code class="docutils literal notranslate"><span class="pre">operator:</span> <span class="pre">In</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Entities</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">world</span></code>, <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster</span></code>, and <code class="docutils literal notranslate"><span class="pre">kube-apiserver</span></code>, among others</p></td>
+</tr>
+<tr class="row-even"><td><p>Audit mode for the cluster or one endpoint</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policyAuditMode:</span> <span class="pre">true</span></code> and a restart, or <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">endpoint</span> <span class="pre">config</span> <span class="pre">&lt;id&gt;</span> <span class="pre">PolicyAuditMode=Enabled</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Can a CNP combine a service account and an L7 rule?</strong></p>
+<p><em>Yes. The service account goes into the &quot;who&quot;, with the label <code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.serviceaccount</span></code> in <code class="docutils literal notranslate"><span class="pre">fromEndpoints</span></code>, and the L7 rule goes into the &quot;what&quot;, with <code class="docutils literal notranslate"><span class="pre">rules</span></code> inside <code class="docutils literal notranslate"><span class="pre">toPorts</span></code>.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>If Cilium is the CNI, can I still use the native NetworkPolicy?</strong></p>
+<p><em>Yes, and Cilium enforces it with the same eBPF and the same identities. It still has no L7, DNS, or service account rules, because those fields don't exist in it. Both are enforced by identity in Cilium, so what separates them is what each one lets you write.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>How does Calico compare?</strong></p>
+<p><em>Calico also has an agent per node (Felix) that watches the kube-apiserver, but its default iptables data plane turns labels into lists of IPs. With 100 frontend pods, Calico keeps 100 IPs in the rule on every node, while Cilium keeps one entry (identity X can reach the backend). A new pod only adds an ipcache entry.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Can I run Cilium without Envoy?</strong></p>
+<p><em>Yes, with <code class="docutils literal notranslate"><span class="pre">l7Proxy:</span> <span class="pre">false</span></code>, but you lose L7 policy, Ingress, and Gateway API.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>What about L7 policy over HTTPS?</strong></p>
+<p><em>Envoy can't see encrypted HTTP. Without interception, only L4 and the SNI are left. With TLS interception (<code class="docutils literal notranslate"><span class="pre">terminatingTLS</span></code> plus <code class="docutils literal notranslate"><span class="pre">originatingTLS</span></code>), Envoy terminates and re-originates TLS. The terminating side faces the pod, with a certificate signed by a CA the pod has to trust, and the originating side faces the real server, validated with public CAs. I don't expect this one on the exam.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is the <code class="docutils literal notranslate"><span class="pre">k8s:</span></code> prefix mandatory?</strong></p>
+<p><em>No. It's the label source (<code class="docutils literal notranslate"><span class="pre">k8s</span></code>, <code class="docutils literal notranslate"><span class="pre">container</span></code>, <code class="docutils literal notranslate"><span class="pre">reserved</span></code>). Without it, the selector matches any source. The quotes are only needed because of the colon.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Who is kube-dns?</strong></p>
+<p><em>It's the historical name of the cluster DNS Service and label. CoreDNS runs there today, and it kept the <code class="docutils literal notranslate"><span class="pre">k8s-app:</span> <span class="pre">kube-dns</span></code> label.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Where does audit mode record what it would have denied?</strong></p>
+<p><em>eBPF emits a verdict event to the Hubble server inside the agent. It sits in an in-memory buffer, so keeping it means exporting it. Envoy plays no part in this.</em></p>
+</div></blockquote>
+</section>
+<section id="cca-service-mesh">
+<span id="service-mesh-one-envoy-per-node-replaces-the-sidecar"></span><h2>Service Mesh: One Envoy per Node Replaces the Sidecar<a class="headerlink" href="#cca-service-mesh" title="Link to this heading">#</a></h2>
+<p>A <strong>service mesh</strong> is an infrastructure layer for traffic management, security, and observability that doesn't touch app code. It usually has proxies in the traffic path plus a control plane that configures them, like istiod in Istio. Istio, Linkerd, and Consul are examples. The classic model is a sidecar, one proxy per pod. It costs resources in every pod, an extra network hop, startup races, and config spread across every pod. Cilium is sidecarless. L3/L4 stays in eBPF with no extra hop, and L7 goes to one Envoy per node, only for the traffic that needs it. A sidecar still makes sense for fine-grained L7 control per pod, and Cilium can run alongside another mesh, such as Cilium as the CNI with Istio on top.</p>
+<p>Cilium can also be the <a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/ingress/">Ingress controller</a>. It's enabled with <code class="docutils literal notranslate"><span class="pre">ingressController.enabled:</span> <span class="pre">true</span></code>, the class is <code class="docutils literal notranslate"><span class="pre">cilium</span></code> (with <code class="docutils literal notranslate"><span class="pre">ingressController.default:</span> <span class="pre">true</span></code> it also takes Ingresses with no class), and it requires Cilium to handle NodePorts through kube-proxy replacement. In dedicated mode, each Ingress gets its own LoadBalancer Service (<code class="docutils literal notranslate"><span class="pre">cilium-ingress-&lt;name&gt;</span></code> in the Ingress namespace). In shared mode, one Service, <code class="docutils literal notranslate"><span class="pre">cilium-ingress</span></code> in kube-system, serves every Ingress, and Envoy separates the traffic by the <code class="docutils literal notranslate"><span class="pre">Host</span></code> header. <code class="docutils literal notranslate"><span class="pre">ingressController.loadbalancerMode</span></code> sets the default mode, and an Ingress can override it with the <code class="docutils literal notranslate"><span class="pre">ingress.cilium.io/loadbalancer-mode</span></code> annotation. All Ingress traffic goes through Envoy.</p>
+<p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/">Gateway API</a> is the successor to Ingress. It has more match types and protocols, needs no annotations, and splits the work into roles. The infra team owns the GatewayClass, which in Cilium is <code class="docutils literal notranslate"><span class="pre">cilium</span></code> (controller <code class="docutils literal notranslate"><span class="pre">io.cilium/gateway-controller</span></code>). The cluster operator owns the Gateway, with its listeners, ports, and <code class="docutils literal notranslate"><span class="pre">allowedRoutes</span></code> (<code class="docutils literal notranslate"><span class="pre">Same</span></code>, <code class="docutils literal notranslate"><span class="pre">All</span></code>, or <code class="docutils literal notranslate"><span class="pre">Selector</span></code>, with <code class="docutils literal notranslate"><span class="pre">Same</span></code> as the default). Developers own HTTPRoute, GRPCRoute, and TCPRoute, attached to a Gateway through <code class="docutils literal notranslate"><span class="pre">parentRefs</span></code>. Cilium's Gateway API needs <code class="docutils literal notranslate"><span class="pre">gatewayAPI.enabled:</span> <span class="pre">true</span></code>, the Gateway API CRDs installed first, and <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code> (or <code class="docutils literal notranslate"><span class="pre">nodePort.enabled:</span> <span class="pre">true</span></code>). Each Gateway gets a LoadBalancer Service named <code class="docutils literal notranslate"><span class="pre">cilium-gateway-&lt;name&gt;</span></code>.</p>
+<p>This is the part I needed a separate post to understand. The Gateway or Ingress Service has no selector, only a placeholder endpoint. It's just the entry point, an external load balancer plus a NodePort. The operator generates a CiliumEnvoyConfig. The agent uses it to program eBPF so that whatever arrives at that NodePort goes to the local Envoy, and to send the routes to Envoy over xDS. There's no proxy Deployment, unlike Istio, NGINX, and Envoy Gateway. For more details, see <a class="post-chip reference internal" href="../2026-12-14-cilium-gateway-api/" title="How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Cilium Gateway API: How an External Request Reaches a Pod</span></a>.</p>
+<p>Policies have two checkpoints in this path. From outside to the Gateway, the policy allows <code class="docutils literal notranslate"><span class="pre">world</span></code>. From the Gateway to the backend, Envoy opens a new connection with the identity <code class="docutils literal notranslate"><span class="pre">reserved:ingress</span></code>, and that's what the backend sees, not the client. If the backend has a policy, it has to allow <code class="docutils literal notranslate"><span class="pre">reserved:ingress</span></code>.</p>
+<p>Pod-to-pod traffic is plain text by default. Cilium's transparent encryption only covers traffic between nodes, since on the same node anyone who can read it is already root. With IPsec, the key is yours, in the <code class="docutils literal notranslate"><span class="pre">cilium-ipsec-keys</span></code> Secret in kube-system, and rotating it is your job (<code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">encrypt</span> <span class="pre">status</span></code> checks it). With <a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption-wireguard/">WireGuard</a>, Cilium generates and distributes the keys, using the <code class="docutils literal notranslate"><span class="pre">cilium_wg0</span></code> interface and UDP 51871 (<code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">status</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">Encryption</span></code> checks it). Either one is enabled with <code class="docutils literal notranslate"><span class="pre">encryption.enabled:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">encryption.type:</span> <span class="pre">ipsec</span></code> or <code class="docutils literal notranslate"><span class="pre">wireguard</span></code>, and a restart. In tunnel mode, the packet ends up wrapped twice, in VXLAN and in WireGuard.</p>
+<p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication/">Mutual authentication</a>, which the docs still mark as Beta, proves who is on the other side, while IPsec or WireGuard still does the encryption. SPIFFE is the identity standard and SPIRE is the implementation. SPIRE runs <code class="docutils literal notranslate"><span class="pre">spire-server</span></code> (a StatefulSet that issues SVIDs, X.509 certificates with a SPIFFE ID) and <code class="docutils literal notranslate"><span class="pre">spire-agent</span></code> (a DaemonSet), in the <code class="docutils literal notranslate"><span class="pre">cilium-spire</span></code> namespace. The Cilium agent does the handshake, not the pod or Envoy. When eBPF sees a policy that requires authentication and doesn't find the identity pair in the auth table, it drops the first packet and notifies the agent. The agents on both nodes authenticate each other with SVIDs, and the next packets pass. It's enabled with <code class="docutils literal notranslate"><span class="pre">authentication.mutual.spire.enabled:</span> <span class="pre">true</span></code> (plus the optional <code class="docutils literal notranslate"><span class="pre">install.enabled</span></code>), and a CNP with <code class="docutils literal notranslate"><span class="pre">authentication.mode:</span> <span class="pre">required</span></code> asks for it, in a single direction.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-service-mesh/"><img src="/_static/2026/2026-12-17/cca-revision-service-mesh/step-1.webp" alt="Animated revision of the Service Mesh domain. First, a sidecar mesh with a proxy in every pod is compared with Cilium, where eBPF handles L3/L4 and one Envoy per node handles L7. Then Ingress dedicated mode gives each Ingress its own cilium-ingress load balancer, while shared mode uses one cilium-ingress Service in kube-system and splits traffic by Host. With Gateway API, the GatewayClass, Gateway, and HTTPRoute belong to different roles, and the operator creates a LoadBalancer Service with no selector plus a CiliumEnvoyConfig. The agent sends the NodePort to the local Envoy and pushes routes over xDS. A client request reaches Envoy, which opens a new connection to the backend pod, so the backend sees reserved:ingress. Transparent encryption with IPsec or WireGuard covers node-to-node traffic only. Finally, with mTLS, the first packet drops while the agents authenticate with SPIRE SVIDs, and then traffic flows" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>Cilium replaces the per-pod sidecar with eBPF for L3/L4 and one Envoy per node for L7.</p></li>
+<li><p>Ingress dedicated mode gives each Ingress its own load balancer, and shared mode uses one <code class="docutils literal notranslate"><span class="pre">cilium-ingress</span></code> Service split by <code class="docutils literal notranslate"><span class="pre">Host</span></code>.</p></li>
+<li><p>A Gateway becomes a LoadBalancer Service with no selector plus a CiliumEnvoyConfig, and the backend sees <code class="docutils literal notranslate"><span class="pre">reserved:ingress</span></code>.</p></li>
+<li><p>IPsec and WireGuard only encrypt traffic between nodes.</p></li>
+<li><p>With mutual authentication, the first packet drops while the agents authenticate each other with SPIRE SVIDs.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Sidecar versus Cilium</p></td>
+<td><p>One proxy per pod versus eBPF plus one Envoy per node</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingress modes</p></td>
+<td><p>dedicated (one load balancer per Ingress) versus shared (one load balancer). Class <code class="docutils literal notranslate"><span class="pre">cilium</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Gateway API roles</p></td>
+<td><p>GatewayClass for infra, Gateway for the cluster operator, Routes for developers, linked by <code class="docutils literal notranslate"><span class="pre">parentRefs</span></code> and <code class="docutils literal notranslate"><span class="pre">allowedRoutes</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Identity behind an Ingress or Gateway</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reserved:ingress</span></code>, not <code class="docutils literal notranslate"><span class="pre">world</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>IPsec versus WireGuard</p></td>
+<td><p>Your key in <code class="docutils literal notranslate"><span class="pre">cilium-ipsec-keys</span></code> versus Cilium's keys on <code class="docutils literal notranslate"><span class="pre">cilium_wg0</span></code>, UDP 51871</p></td>
+</tr>
+<tr class="row-odd"><td><p>Traffic on the same node</p></td>
+<td><p>Not encrypted</p></td>
+</tr>
+<tr class="row-even"><td><p>mTLS</p></td>
+<td><p>SPIFFE and SPIRE, SVIDs, handshake by the agent, auth table, <code class="docutils literal notranslate"><span class="pre">authentication.mode:</span> <span class="pre">required</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Enabling mTLS</p></td>
+<td><p>Only applies where a policy requires it</p></td>
+</tr>
+<tr class="row-even"><td><p>Enabling the Ingress controller</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ingressController.enabled:</span> <span class="pre">true</span></code>, with kube-proxy replacement</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingress with no class</p></td>
+<td><p>Taken by Cilium with <code class="docutils literal notranslate"><span class="pre">ingressController.default:</span> <span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Gateway API requirements</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gatewayAPI.enabled:</span> <span class="pre">true</span></code>, the Gateway API CRDs first, and <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Gateway Service</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium-gateway-&lt;name&gt;</span></code>, a LoadBalancer with no selector</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allowedRoutes</span></code> default</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Same</span></code>. The others are <code class="docutils literal notranslate"><span class="pre">All</span></code> and <code class="docutils literal notranslate"><span class="pre">Selector</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>What the operator generates for a Gateway</p></td>
+<td><p>A CiliumEnvoyConfig</p></td>
+</tr>
+<tr class="row-even"><td><p>Enabling encryption</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">encryption.enabled:</span> <span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">encryption.type:</span> <span class="pre">ipsec</span></code> or <code class="docutils literal notranslate"><span class="pre">wireguard</span></code>, then a restart</p></td>
+</tr>
+<tr class="row-odd"><td><p>SPIRE components</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">spire-server</span></code> StatefulSet and <code class="docutils literal notranslate"><span class="pre">spire-agent</span></code> DaemonSet in <code class="docutils literal notranslate"><span class="pre">cilium-spire</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>First packet under <code class="docutils literal notranslate"><span class="pre">required</span></code> auth</p></td>
+<td><p>Dropped while the agents authenticate</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>When I create a Gateway, does a Deployment start to receive the traffic?</strong></p>
+<p><em>No. A LoadBalancer Service with no selector is created, and the Envoy on each node receives the traffic.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>If the Service has no selector, how does the packet know where to go?</strong></p>
+<p><em>The destination isn't in the Service. From the CiliumEnvoyConfig, the agent has already programmed eBPF (the detour to Envoy) and Envoy (the routes). Envoy reads the <code class="docutils literal notranslate"><span class="pre">Host</span></code> header, matches the HTTPRoute, and opens a new connection to a pod behind the application's Service, which does have a selector.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does the AWS load balancer end up with no targets?</strong></p>
+<p><em>Not with the instance target type. There, the targets are the nodes on the NodePort, and they all pass the health check. With the ip target type it breaks, because the controller would pick up the placeholder endpoint.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Are all nodes exposed?</strong></p>
+<p><em>All of them answer on the NodePort, but on AWS they sit in private subnets, with a security group that only lets the load balancer in.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is the CiliumEnvoyConfig read at request time?</strong></p>
+<p><em>No. The agent reads it ahead of time, whenever it changes, and there's one per Gateway. Backend pods can change without touching it.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>What goes over xDS?</strong></p>
+<p><em>Only L7 configuration, meaning listeners, routes, clusters and backends, HTTP rules, and TLS certificates. L3/L4 stays in the BPF maps.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does Envoy keep its configuration on disk?</strong></p>
+<p><em>No, only in memory. When Envoy restarts, it gets everything again from the agent. When the agent restarts in DaemonSet mode, Envoy keeps its last configuration. In embedded mode, both go down together, which is why the DaemonSet became the default.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Why does the Gateway need kube-proxy replacement?</strong></p>
+<p><em>Because only Cilium's eBPF knows how to send the NodePort of a Service with no selector to Envoy. Strictly speaking, Cilium handling NodePorts is enough.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does encryption happen between the pod and the node?</strong></p>
+<p><em>No. From the pod to <code class="docutils literal notranslate"><span class="pre">eth0</span></code> the traffic is plain text. Encryption only covers the node-to-node leg.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>What does <code class="docutils literal notranslate"><span class="pre">authentication.mode:</span> <span class="pre">required</span></code> add to transparent encryption?</strong></p>
+<p><em>Encryption hides the content, but the source identity still comes from the IP and the ipcache. With <code class="docutils literal notranslate"><span class="pre">required</span></code>, the agents check the SVIDs of those identities before the traffic is allowed.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Where is the SPIRE root CA?</strong></p>
+<p><em>The spire-server creates its own CA and distributes the trust bundle (the <code class="docutils literal notranslate"><span class="pre">spire-bundle</span></code> ConfigMap). Using a company CA takes the UpstreamAuthority plugin. I don't expect this one on the exam either.</em></p>
+</div></blockquote>
+</section>
+<section id="cca-network-observability">
+<span id="network-observability-hubble-shows-each-flow-and-prometheus-counts-them"></span><h2>Network Observability: Hubble Shows Each Flow, and Prometheus Counts Them<a class="headerlink" href="#cca-network-observability" title="Link to this heading">#</a></h2>
+<p><a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/">Hubble</a> uses eBPF to record flows in real time. It shows who talks to whom, the verdict (forwarded or dropped, and by which policy), DNS, and, when an L7 rule exists, the HTTP method, path, status code, and latency.</p>
+<p>The Hubble server is part of the agent process, not a separate container or subprocess, on gRPC port 4244 on each node, and it only sees its own node. Flows sit in an in-memory ring buffer, 4095 per node by default. Hubble Relay is an optional Deployment that connects to every server through the <code class="docutils literal notranslate"><span class="pre">hubble-peer</span></code> Service and gives a cluster-wide view without storing anything. Hubble UI is a Deployment with the service map, and it talks to Relay. The <code class="docutils literal notranslate"><span class="pre">hubble</span></code> CLI runs on your machine and also talks to Relay. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">hubble</span> <span class="pre">port-forward</span></code> exposes Relay on local port 4245, and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">hubble</span> <span class="pre">ui</span></code> opens the UI on port 12000. <code class="docutils literal notranslate"><span class="pre">hubble.enabled</span></code> is already <code class="docutils literal notranslate"><span class="pre">true</span></code>, and <code class="docutils literal notranslate"><span class="pre">hubble.relay.enabled</span></code> and <code class="docutils literal notranslate"><span class="pre">hubble.ui.enabled</span></code> add the rest, along with the <code class="docutils literal notranslate"><span class="pre">hubble-peer</span></code>, <code class="docutils literal notranslate"><span class="pre">hubble-relay</span></code>, and <code class="docutils literal notranslate"><span class="pre">hubble-ui</span></code> Services. Relay and the UI shouldn't be exposed to the internet.</p>
+<p><code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> filters with <code class="docutils literal notranslate"><span class="pre">--pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--from-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--to-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--port</span></code>, <code class="docutils literal notranslate"><span class="pre">--protocol</span></code>, <code class="docutils literal notranslate"><span class="pre">--verdict</span> <span class="pre">DROPPED</span></code>, and <code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">policy-verdict</span></code>, and <code class="docutils literal notranslate"><span class="pre">-f</span></code> follows in real time. The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. Without an L7 rule, only L3/L4 shows up (SYN, SYN-ACK, ACK). With a policy, lines like <code class="docutils literal notranslate"><span class="pre">policy-verdict</span> <span class="pre">...</span> <span class="pre">INGRESS</span> <span class="pre">DENIED</span></code> with <code class="docutils literal notranslate"><span class="pre">DROPPED</span></code>, or <code class="docutils literal notranslate"><span class="pre">INGRESS</span> <span class="pre">ALLOWED</span></code>, appear. With an HTTP rule, <code class="docutils literal notranslate"><span class="pre">http-request</span> <span class="pre">GET</span></code> and <code class="docutils literal notranslate"><span class="pre">http-response</span> <span class="pre">200</span></code> show up, and an L7 block is a 403.</p>
+<p>Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes them. Nothing is enabled by default. <code class="docutils literal notranslate"><span class="pre">prometheus.enabled</span></code> covers the agent (port 9962) and <code class="docutils literal notranslate"><span class="pre">operator.prometheus.enabled</span></code> covers the operator (9963). <code class="docutils literal notranslate"><span class="pre">hubble.metrics.enabled</span></code> takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965, with items that contain <code class="docutils literal notranslate"><span class="pre">:</span></code> or <code class="docutils literal notranslate"><span class="pre">;</span></code> in quotes. Metrics go from each agent straight to Prometheus, without passing through Relay.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-observability/"><img src="/_static/2026/2026-12-17/cca-revision-observability/step-1.webp" alt="Animated revision of the Network Observability domain, with two nodes, the cluster components, your machine, Prometheus, and the hubble observe output. eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent flows in a 4095-entry ring buffer. Hubble Relay finds every server through hubble-peer and pulls their flows over gRPC. The hubble CLI reaches Relay through port-forward on 4245, and the UI opens on 12000. hubble observe shows each flow with its verdict, and HTTP requests and responses only appear when an L7 rule exists. Finally, Prometheus scrapes each agent directly on ports such as 9962 and 9965 and feeds Grafana, without going through Relay" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent ones in a 4095-entry ring buffer.</p></li>
+<li><p>Hubble Relay pulls flows from every node through <code class="docutils literal notranslate"><span class="pre">hubble-peer</span></code>, and the CLI (port 4245) and UI (port 12000) read from Relay.</p></li>
+<li><p>HTTP details only show up in flows when an L7 rule exists.</p></li>
+<li><p>Prometheus scrapes each agent directly, on ports such as 9962 and 9965, without going through Relay.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Hubble server</p></td>
+<td><p>Inside the agent, port 4244, one node only</p></td>
+</tr>
+<tr class="row-odd"><td><p>Relay</p></td>
+<td><p>Aggregates every node. Port-forward exposes it on local port 4245</p></td>
+</tr>
+<tr class="row-even"><td><p>UI</p></td>
+<td><p>Port 12000, and it depends on Relay for the cluster view</p></td>
+</tr>
+<tr class="row-odd"><td><p>Metric versus flow</p></td>
+<td><p>A metric is an aggregate number for Prometheus. A flow is each conversation, in Hubble</p></td>
+</tr>
+<tr class="row-even"><td><p>HTTP in the flows</p></td>
+<td><p>Only with an L7 rule</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ring buffer</p></td>
+<td><p>4095 flows per node by default, in memory</p></td>
+</tr>
+<tr class="row-even"><td><p>Hubble Helm values</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hubble.enabled</span></code> (already on), <code class="docutils literal notranslate"><span class="pre">hubble.relay.enabled</span></code>, <code class="docutils literal notranslate"><span class="pre">hubble.ui.enabled</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>How Relay finds the servers</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">hubble-peer</span></code> Service</p></td>
+</tr>
+<tr class="row-even"><td><p>Verdicts</p></td>
+<td><p>FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, TRANSLATED</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> filters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--from-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--to-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--verdict</span> <span class="pre">DROPPED</span></code>, <code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">policy-verdict</span></code>, and <code class="docutils literal notranslate"><span class="pre">-f</span></code> to follow</p></td>
+</tr>
+<tr class="row-even"><td><p>Metrics ports</p></td>
+<td><p>Agent 9962, operator 9963, Hubble 9965</p></td>
+</tr>
+<tr class="row-odd"><td><p>Metrics path</p></td>
+<td><p>From each agent straight to Prometheus, not through Relay</p></td>
+</tr>
+<tr class="row-even"><td><p>Metrics by default</p></td>
+<td><p>Nothing enabled, and Cilium doesn't install Prometheus</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Is the Hubble server a Deployment?</strong></p>
+<p><em>No, it's part of the agent. Relay is the Deployment.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does the agent push flows to Relay?</strong></p>
+<p><em>No. Relay pulls them from the servers over gRPC, as protobuf.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does Relay store flows on disk?</strong></p>
+<p><em>No. It forwards them in real time, and the servers keep only the recent ones in memory. History means exporting them.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Why do I need Relay if I already have metrics?</strong></p>
+<p><em>A metric says that something is wrong, such as a rising rate of 500 errors. A flow says what went wrong, such as frontend to backend on port 80, DROPPED, denied by policy. Relay joins the flows from every node in one <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> and feeds the UI.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does eBPF store the flows?</strong></p>
+<p><em>No. It emits events into a ring buffer in the kernel. The agent reads them, enriches them with pod and identity information, and the Hubble server serves them. Envoy only adds the L7 details.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does Cilium install Prometheus and Grafana?</strong></p>
+<p><em>No. It only exposes the metrics endpoints.</em></p>
+</div></blockquote>
+</section>
+<section id="cca-installation">
+<span id="installation-and-configuration-the-cli-and-helm-install-the-same-chart"></span><h2>Installation and Configuration: The CLI and Helm Install the Same Chart<a class="headerlink" href="#cca-installation" title="Link to this heading">#</a></h2>
+<p>A default installation creates everything in kube-system. That includes the <code class="docutils literal notranslate"><span class="pre">cilium</span></code> DaemonSet (the agent) and the <code class="docutils literal notranslate"><span class="pre">cilium-envoy</span></code> DaemonSet (L7), each with one pod per node, and the <code class="docutils literal notranslate"><span class="pre">cilium-operator</span></code> Deployment, with replicas for high availability. It also creates the <code class="docutils literal notranslate"><span class="pre">cilium-config</span></code> ConfigMap (agent options) and <code class="docutils literal notranslate"><span class="pre">cilium-envoy-config</span></code> (the Envoy bootstrap), plus one ServiceAccount per component with its ClusterRoles and ClusterRoleBindings. Then come the CRDs, such as CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, and CiliumIdentity.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> uses the current kubeconfig context, so it's worth checking which cluster that is first. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">status</span> <span class="pre">--wait</span></code> waits until everything is OK, <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span> <span class="pre">--dry-run</span></code> prints the YAML without applying it, and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">uninstall</span></code> removes it. To customize the installation, use <code class="docutils literal notranslate"><span class="pre">--helm-set</span> <span class="pre">key=value</span></code> or <code class="docutils literal notranslate"><span class="pre">--values</span> <span class="pre">values.yaml</span></code>. The CLI renders the Helm chart internally, without needing Helm installed. With Helm itself, it's <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">repo</span> <span class="pre">add</span> <span class="pre">cilium</span> <span class="pre">https://helm.cilium.io</span></code>, <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">show</span> <span class="pre">values</span> <span class="pre">cilium/cilium</span> <span class="pre">&gt;</span> <span class="pre">values.yaml</span></code>, and <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">install</span> <span class="pre">cilium</span> <span class="pre">cilium/cilium</span> <span class="pre">-n</span> <span class="pre">kube-system</span> <span class="pre">-f</span> <span class="pre">values.yaml</span></code>. <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">get</span> <span class="pre">manifest</span> <span class="pre">cilium</span> <span class="pre">-n</span> <span class="pre">kube-system</span></code> checks the result. That path fits GitOps.</p>
+<p>There are two tools named <code class="docutils literal notranslate"><span class="pre">cilium</span></code>. The local CLI installs Cilium, shows the overall status, and runs <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">connectivity</span> <span class="pre">test</span></code>. Inside the agent pod, <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> (formerly <code class="docutils literal notranslate"><span class="pre">cilium</span></code>) is a client of the agent's local API. It's for detailed debugging of that node, with <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">status</span></code>, <code class="docutils literal notranslate"><span class="pre">endpoint</span> <span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">identity</span> <span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">list</span></code>, and <code class="docutils literal notranslate"><span class="pre">bpf</span> <span class="pre">lb</span> <span class="pre">list</span></code>. The binary that runs the agent is <code class="docutils literal notranslate"><span class="pre">cilium-agent</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">config</span> <span class="pre">view</span></code> shows the <code class="docutils literal notranslate"><span class="pre">cilium-config</span></code> ConfigMap. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">debug</span> <span class="pre">true</span></code> changes the ConfigMap and restarts the pods, since the agent only reads its configuration at startup. Debug mode shouldn't stay on in production.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-installation/"><img src="/_static/2026/2026-12-17/cca-revision-installation/step-1.webp" alt="Animated revision of the Installation and Configuration domain, with a terminal on the left and the kube-system namespace on the right. cilium install uses the current kubeconfig context and renders the cilium/cilium Helm chart. It creates the cilium and cilium-envoy DaemonSets, the cilium-operator Deployment, the cilium-config and cilium-envoy-config ConfigMaps, the ServiceAccounts and RBAC, and the CRDs. Helm installs the same chart from helm.cilium.io. cilium status --wait reports OK and cilium connectivity test checks the datapath. Inside the agent pod, cilium-dbg talks to the local agent API and reports KubeProxyReplacement True. Finally, cilium config set debug true edits cilium-config and restarts the agents" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> uses the current kubeconfig context and renders the same <code class="docutils literal notranslate"><span class="pre">cilium/cilium</span></code> Helm chart that Helm installs.</p></li>
+<li><p>A default install puts the agent and Envoy DaemonSets, the operator Deployment, <code class="docutils literal notranslate"><span class="pre">cilium-config</span></code>, RBAC, and the CRDs in kube-system.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">status</span> <span class="pre">--wait</span></code> and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">connectivity</span> <span class="pre">test</span></code> check the cluster from outside, and <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> debugs one node from inside the agent pod.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">config</span> <span class="pre">set</span></code> edits <code class="docutils literal notranslate"><span class="pre">cilium-config</span></code> and restarts the agents.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Agent, Envoy, and operator</p></td>
+<td><p>The agent and Envoy are DaemonSets, the operator is a Deployment, all in kube-system</p></td>
+</tr>
+<tr class="row-odd"><td><p>Main ConfigMap</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium-config</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Which cluster the CLI targets</p></td>
+<td><p>The current kubeconfig context</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--wait</span></code> and <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">status</span> <span class="pre">--wait</span></code> and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span> <span class="pre">--dry-run</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>CLI versus Helm</p></td>
+<td><p>The same chart. Repo <code class="docutils literal notranslate"><span class="pre">helm.cilium.io</span></code>, chart <code class="docutils literal notranslate"><span class="pre">cilium/cilium</span></code>, <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">show</span> <span class="pre">values</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">config</span> <span class="pre">set</span></code></p></td>
+<td><p>Restarts the agents</p></td>
+</tr>
+<tr class="row-even"><td><p>Debugging one node</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> inside the agent pod</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cilium CRDs</p></td>
+<td><p>CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, CiliumIdentity</p></td>
+</tr>
+<tr class="row-even"><td><p>Customizing a CLI install</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--helm-set</span> <span class="pre">key=value</span></code> or <code class="docutils literal notranslate"><span class="pre">--values</span> <span class="pre">values.yaml</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Helm install</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">install</span> <span class="pre">cilium</span> <span class="pre">cilium/cilium</span> <span class="pre">-n</span> <span class="pre">kube-system</span> <span class="pre">-f</span> <span class="pre">values.yaml</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Checking the datapath</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">connectivity</span> <span class="pre">test</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Reading the config</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">config</span> <span class="pre">view</span></code> shows <code class="docutils literal notranslate"><span class="pre">cilium-config</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code></p></td>
+<td><p>Formerly <code class="docutils literal notranslate"><span class="pre">cilium</span></code> inside the pod. A client of the local agent API</p></td>
+</tr>
+<tr class="row-odd"><td><p>Agent binary</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium-agent</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Are Helm and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> different things?</strong></p>
+<p><em>They're different commands, but <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> generates its manifests from the Helm chart, which is why its flag is called <code class="docutils literal notranslate"><span class="pre">--helm-set</span></code>. An option such as native routing goes in as <code class="docutils literal notranslate"><span class="pre">--helm-set</span> <span class="pre">routingMode=native</span></code> or through <code class="docutils literal notranslate"><span class="pre">--values</span> <span class="pre">values.yaml</span></code>.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>What is <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> for if I already have the CLI?</strong></p>
+<p><em>The CLI sees the cluster from outside. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> sees one node from inside, with its maps, identities, IPs, policy, and kube-proxy replacement status.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> start the agent?</strong></p>
+<p><em>No, it's only a client. If it can't connect, the agent on that node is down.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>If kube-proxy was replaced, does <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> stop connecting?</strong></p>
+<p><em>No, it always connects. The <code class="docutils literal notranslate"><span class="pre">KubeProxyReplacement</span></code> line in <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">status</span></code> tells you whether the replacement is on.</em></p>
+</div></blockquote>
+</section>
+<section id="cca-cluster-mesh">
+<span id="cluster-mesh-every-pair-of-clusters-needs-its-own-connection"></span><h2>Cluster Mesh: Every Pair of Clusters Needs Its Own Connection<a class="headerlink" href="#cca-cluster-mesh" title="Link to this heading">#</a></h2>
+<p>Cluster Mesh joins several clusters into one network, with pod-to-pod traffic across clusters, load balancing and failover between clusters through global Services, and policies that know the source cluster. It has four prerequisites. All clusters use the same routing mode, either all tunnel or all native, and their Pod CIDRs don't overlap. The nodes of each cluster reach the nodes of the others, and every cluster has a unique <code class="docutils literal notranslate"><span class="pre">cluster.name</span></code> and <code class="docutils literal notranslate"><span class="pre">cluster.id</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">clustermesh</span> <span class="pre">enable</span></code> runs in each cluster, for example with <code class="docutils literal notranslate"><span class="pre">--service-type</span> <span class="pre">LoadBalancer</span></code>. It creates the <code class="docutils literal notranslate"><span class="pre">clustermesh-apiserver</span></code> Deployment and Service in kube-system, on port 2379. Inside it runs an etcd that belongs to the mesh, not the Kubernetes one, an API server that copies the cluster's Services, identities, and nodes into that etcd, and KVStoreMesh. Then <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">clustermesh</span> <span class="pre">connect</span></code> runs once per pair of clusters and covers both directions, and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">clustermesh</span> <span class="pre">status</span></code> checks the result. Connections don't chain, so a full mesh of n clusters needs n × (n − 1) / 2 connects. Three clusters need 3, four need 6, and five need 10.</p>
+<p>KVStoreMesh, enabled by default, copies the remote clusters' data into the local etcd, so each agent reads only the local copy, with fewer connections and less load. The agent still reads its own cluster's data from the kube-apiserver.</p>
+<p>By default, a Service only uses local pods. To make it a <a class="reference external" href="https://docs.cilium.io/en/stable/network/clustermesh/global-services/">global Service</a>, create an identical Service (same name, namespace, and ports) in each cluster with the annotation <code class="docutils literal notranslate"><span class="pre">service.cilium.io/global:</span> <span class="pre">&quot;true&quot;</span></code>, which enables cross-cluster load balancing and failover. <code class="docutils literal notranslate"><span class="pre">service.cilium.io/shared:</span> <span class="pre">&quot;false&quot;</span></code> stops a cluster from advertising its own pods while it keeps using the remote ones, and the default is <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code>. <a class="reference external" href="https://docs.cilium.io/en/stable/network/clustermesh/affinity/"><code class="docutils literal notranslate"><span class="pre">service.cilium.io/affinity</span></code></a> sets a preference, <code class="docutils literal notranslate"><span class="pre">none</span></code> by default. <code class="docutils literal notranslate"><span class="pre">local</span></code> keeps traffic in the cluster and only leaves when the local pods fail, and <code class="docutils literal notranslate"><span class="pre">remote</span></code> prefers the other clusters, which helps during maintenance. Remote backends only show up in the BPF maps (<code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">service</span> <span class="pre">list</span></code>), not in the EndpointSlices.</p>
+<p>A policy only applies in the cluster where it was created, so the same rule in every cluster means applying the file in each one. To filter by source cluster, use the label <code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.cluster:</span> <span class="pre">&lt;cluster.name&gt;</span></code>. The agent puts that label on the identity, without a webhook, so it doesn't show up in <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pod</span> <span class="pre">--show-labels</span></code>.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-cluster-mesh/"><img src="/_static/2026/2026-12-17/cca-revision-cluster-mesh/step-1.webp" alt="Animated revision of the Cluster Mesh domain with three clusters, each with a clustermesh-apiserver, a cilium-agent, a client, and a Service echo. The clusters need one routing mode, non-overlapping Pod CIDRs, reachable nodes, and a unique name and ID. cilium clustermesh enable deploys clustermesh-apiserver with its own etcd on port 2379 in each cluster. cilium clustermesh connect runs once per pair, so three clusters need three connects. KVStoreMesh copies remote data into the local etcd for the agent. The global annotation makes the Service balance across clusters, affinity local fails over to cluster-2 only when the local pods are gone, and shared false on cluster-2 hides its pods while cluster-2 still reaches cluster-1. Finally, a policy with io.cilium.k8s.policy.cluster allows clients from cluster-2 and denies clients from cluster-3" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>Every cluster needs the same routing mode, non-overlapping Pod CIDRs, reachable nodes, and a unique name and ID.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">clustermesh</span> <span class="pre">enable</span></code> deploys a <code class="docutils literal notranslate"><span class="pre">clustermesh-apiserver</span></code> with its own etcd on port 2379 in each cluster.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">clustermesh</span> <span class="pre">connect</span></code> runs once per pair, so three clusters need three connects.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/global:</span> <span class="pre">&quot;true&quot;</span></code> balances a Service across clusters, <code class="docutils literal notranslate"><span class="pre">affinity:</span> <span class="pre">local</span></code> fails over only when the local pods are gone, and <code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code> hides a cluster's pods from the others.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.cluster</span></code> label lets a policy allow or deny clients by source cluster.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Prerequisites</p></td>
+<td><p>Same routing mode, non-overlapping Pod CIDRs, reachable nodes, unique name and ID</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">enable</span></code> versus <code class="docutils literal notranslate"><span class="pre">connect</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">enable</span></code> in each cluster, <code class="docutils literal notranslate"><span class="pre">connect</span></code> once per pair</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">clustermesh-apiserver</span></code></p></td>
+<td><p>A Deployment on port 2379, with its own etcd. KVStoreMesh is on by default</p></td>
+</tr>
+<tr class="row-odd"><td><p>Annotations</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">global</span></code> turns it on, <code class="docutils literal notranslate"><span class="pre">shared</span></code> advertises the local pods or not, <code class="docutils literal notranslate"><span class="pre">affinity</span></code> sets <code class="docutils literal notranslate"><span class="pre">local</span></code>, <code class="docutils literal notranslate"><span class="pre">remote</span></code>, or <code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code></p></td>
+<td><p>Controls who sees your pods, not which pods you see</p></td>
+</tr>
+<tr class="row-odd"><td><p>Policy across clusters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.cluster</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Connects for n clusters</p></td>
+<td><p>n × (n − 1) / 2. Three clusters need 3, four need 6</p></td>
+</tr>
+<tr class="row-odd"><td><p>Do connections chain</p></td>
+<td><p>No. Each pair needs its own connect</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">clustermesh-apiserver</span></code> Service</p></td>
+<td><p>LoadBalancer or NodePort, as long as the other clusters reach it</p></td>
+</tr>
+<tr class="row-odd"><td><p>Default Service scope</p></td>
+<td><p>Local pods only</p></td>
+</tr>
+<tr class="row-even"><td><p>Global Service</p></td>
+<td><p>Same name, namespace, and ports in each cluster, plus <code class="docutils literal notranslate"><span class="pre">service.cilium.io/global:</span> <span class="pre">&quot;true&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Failover</p></td>
+<td><p>Comes with <code class="docutils literal notranslate"><span class="pre">global</span></code>. <code class="docutils literal notranslate"><span class="pre">affinity</span></code> only sets the preference</p></td>
+</tr>
+<tr class="row-even"><td><p>Remote backends</p></td>
+<td><p>In the BPF maps (<code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">service</span> <span class="pre">list</span></code>), not in EndpointSlices</p></td>
+</tr>
+<tr class="row-odd"><td><p>Policies across clusters</p></td>
+<td><p>They don't replicate. Apply them in each cluster</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Does every cluster have its own clustermesh-apiserver?</strong></p>
+<p><em>Yes, with its own etcd, to publish its own data.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does it have to be a LoadBalancer?</strong></p>
+<p><em>No. A NodePort works, as long as the other clusters reach the address.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Do I configure the other clusters' addresses by hand?</strong></p>
+<p><em>No. <code class="docutils literal notranslate"><span class="pre">connect</span></code> does it, in the <code class="docutils literal notranslate"><span class="pre">cilium-clustermesh</span></code> Secret. With Helm, it's <code class="docutils literal notranslate"><span class="pre">clustermesh.config.clusters</span></code>.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is there a right order, from A to B?</strong></p>
+<p><em>No. One connect covers both directions.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>If cluster 1 connects to cluster 2 and to cluster 3, does cluster 2 see cluster 3?</strong></p>
+<p><em>No. Each cluster reads directly from each remote one, so cluster 2 needs its own connect with cluster 3. That's why the count grows with the number of pairs, not as a factorial.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is the clustermesh component a DaemonSet?</strong></p>
+<p><em>No, it's a Deployment. The only DaemonSet is the agent, which already existed.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does the agent read the mesh etcd and write it into eBPF?</strong></p>
+<p><em>Yes, but only the remote data. That means the ipcache with remote IPs and identities, and the Service maps with remote backends.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is a global Service a normal Service?</strong></p>
+<p><em>Yes. Only the annotation is Cilium's.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>With <code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code> on cluster B, does B only reach its own pods?</strong></p>
+<p><em>It's the opposite. B still reaches A's pods, but A no longer sees B's pods.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is there a failover annotation?</strong></p>
+<p><em>No. Failover comes with <code class="docutils literal notranslate"><span class="pre">global</span></code>, and <code class="docutils literal notranslate"><span class="pre">affinity</span></code> only sets the preference.</em></p>
+</div></blockquote>
+</section>
+<section id="cca-ebpf">
+<span id="ebpf-the-verifier-lets-cilium-program-the-kernel-without-a-kernel-module"></span><h2>eBPF: The Verifier Lets Cilium Program the Kernel Without a Kernel Module<a class="headerlink" href="#cca-ebpf" title="Link to this heading">#</a></h2>
+<p>The kernel sits between applications and hardware. Applications run in user space and ask the kernel for services through system calls, and the kernel, in kernel space, talks to the hardware through drivers. eBPF runs small programs inside the kernel without changing the kernel source or loading a module. You write the program in restricted C (or Rust, or bpftrace) and compile it to eBPF bytecode. When it loads, the kernel's verifier checks that it always terminates, only touches valid memory, and only calls the helpers it's allowed to. The JIT then compiles it to native code, and the program attaches to a hook and runs on every event there. Programs share data with user space through BPF maps, and both can be loaded and swapped without a reboot. Loading needs privileges (root or <code class="docutils literal notranslate"><span class="pre">CAP_BPF</span></code>), and nothing skips the verifier.</p>
+<p>A kernel module (<code class="docutils literal notranslate"><span class="pre">.ko</span></code>, loaded with <code class="docutils literal notranslate"><span class="pre">insmod</span></code> or <code class="docutils literal notranslate"><span class="pre">modprobe</span></code>) runs with full privileges and nobody checks it first. A bug in it can crash the machine, and it has to be rebuilt for each kernel version. eBPF gives similar reach with the verifier in front, and with no rebuilds or reboots.</p>
+<p>Cilium uses three kinds of hook. XDP is the earliest, inside the network card driver before the network stack, and it only sees ingress traffic, which makes it a good fit for DDoS protection and fast drops. Native XDP needs driver support, generic XDP works with any card but runs later, and offloaded XDP runs on a SmartNIC. TC runs after the kernel builds the skb, in both directions, and it's Cilium's main hook, on <code class="docutils literal notranslate"><span class="pre">lxc</span></code>, <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code>, and <code class="docutils literal notranslate"><span class="pre">cilium_host</span></code>. Socket hooks act at <code class="docutils literal notranslate"><span class="pre">connect()</span></code>, so with kube-proxy replacement a Service can be translated before a packet even exists.</p>
+<p>iptables evaluates its rules in sequence and rebuilds the list on every change. eBPF keeps its state in hash maps, many of them per CPU, with near-constant lookups and cheap updates. With a few Services the two look alike, and the gap shows at scale. In Cilium, eBPF does the forwarding, the Service load balancing in place of kube-proxy, NAT, policy, and observability. Identity is a Cilium idea, though. eBPF only provides the hooks and the maps.</p>
+<p>The original BPF from 1992 filtered and captured packets for tools like tcpdump, without blocking them. eBPF (Linux 3.18, around 2014) added maps, the verifier, and new hooks. Soon after, Linux 4.1 let it attach to kprobes, which turned it into a general tool for tracing (bpftrace), security (Tetragon, Falco), and profiling (Parca). This was another domain I needed a whole post for. For more details, see <a class="post-chip reference internal" href="../2026-12-16-ebpf/" title="What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">eBPF: Superpowers for the Linux Kernel</span></a>.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-ebpf/"><img src="/_static/2026/2026-12-17/cca-revision-ebpf/step-1.webp" alt="Animated revision of the eBPF domain, with user space, kernel space, and hardware stacked from top to bottom. An application calls the kernel through system calls, and the kernel drives the network card. An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to the TC hook. A kernel module skips the verifier, can crash the machine, and needs a rebuild per kernel. A packet from the network card meets the XDP hook in the driver, then the TC hook, then the socket hook at connect(). BPF maps connect both worlds, with the cilium-agent writing them, the programs reading them, and Envoy reading ipcache. Finally, iptables walks its rules one by one while an eBPF map answers with one hash lookup" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to a kernel hook.</p></li>
+<li><p>A kernel module skips the verifier, can crash the machine, and needs a rebuild for each kernel.</p></li>
+<li><p>XDP runs in the driver on ingress only, TC runs in both directions, and socket hooks act at <code class="docutils literal notranslate"><span class="pre">connect()</span></code>.</p></li>
+<li><p>BPF maps connect the agent in user space with the programs in the kernel.</p></li>
+<li><p>iptables walks its rules in order, while an eBPF map answers with one hash lookup.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Safety, speed, and the bridge to user space</p></td>
+<td><p>The verifier, the JIT, and BPF maps</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reboot or kernel rebuild</p></td>
+<td><p>Neither is needed</p></td>
+</tr>
+<tr class="row-even"><td><p>&quot;eBPF runs arbitrary code in the kernel&quot;</p></td>
+<td><p>False. The code is verified and sandboxed</p></td>
+</tr>
+<tr class="row-odd"><td><p>XDP</p></td>
+<td><p>In the network card driver, before the network stack, ingress only</p></td>
+</tr>
+<tr class="row-even"><td><p>iptables versus eBPF</p></td>
+<td><p>A linear list versus a hash lookup. The gap shows at scale</p></td>
+</tr>
+<tr class="row-odd"><td><p>L3/L4 versus L7 in eBPF</p></td>
+<td><p>eBPF handles L3/L4. L7 goes to Envoy, and DNS to the agent's DNS proxy</p></td>
+</tr>
+<tr class="row-even"><td><p>Kernel module versus eBPF</p></td>
+<td><p>A module runs unchecked and needs a rebuild per kernel. eBPF is verified and needs neither</p></td>
+</tr>
+<tr class="row-odd"><td><p>Loading a program</p></td>
+<td><p>Needs root or <code class="docutils literal notranslate"><span class="pre">CAP_BPF</span></code>. Nothing skips the verifier</p></td>
+</tr>
+<tr class="row-even"><td><p>Loops</p></td>
+<td><p>Only bounded loops pass the verifier</p></td>
+</tr>
+<tr class="row-odd"><td><p>TC hook</p></td>
+<td><p>After the skb exists, in both directions. Cilium's main hook</p></td>
+</tr>
+<tr class="row-even"><td><p>Socket hook</p></td>
+<td><p>Translates a Service at <code class="docutils literal notranslate"><span class="pre">connect()</span></code> with kube-proxy replacement</p></td>
+</tr>
+<tr class="row-odd"><td><p>New Service or policy</p></td>
+<td><p>Only map updates. A new pod gets a program on its lxc</p></td>
+</tr>
+<tr class="row-even"><td><p>Envoy and eBPF</p></td>
+<td><p>Envoy runs in user space and only reads the ipcache map</p></td>
+</tr>
+<tr class="row-odd"><td><p>History</p></td>
+<td><p>BPF in 1992 for tcpdump. eBPF in Linux 3.18. kprobes in Linux 4.1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Can I run any program in the kernel?</strong></p>
+<p><em>No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Is the verifier a command I run?</strong></p>
+<p><em>No. It's part of the kernel and runs on its own when a program loads. It doesn't test whether the program works. It only makes sure the program can't break the kernel.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does the verifier forbid every loop?</strong></p>
+<p><em>Only unbounded ones. A loop with a limit is allowed.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does eBPF talk to the hardware directly?</strong></p>
+<p><em>No. It runs on kernel hooks, and the closest one to the hardware is XDP, in the driver.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>If netfilter is already loaded, why eBPF? Is the comparison with a kernel module even fair?</strong></p>
+<p><em>They're two separate comparisons. The module comparison is about putting your own logic into the kernel, such as identities or a Service map, which without eBPF would mean writing your own module. The iptables comparison is about performance, sequential lists versus hash lookups. Netfilter works like a calculator with fixed buttons, while eBPF is programmable, with an inspector checking every program first.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>What happens without XDP?</strong></p>
+<p><em>The TC hook catches the packet, a little later and in both directions. Socket hooks sit higher up, close to the application.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does Envoy run eBPF?</strong></p>
+<p><em>No, Envoy runs in user space. Cilium's Envoy only reads one map, the ipcache, through the <code class="docutils literal notranslate"><span class="pre">bpf()</span></code> syscall, to learn the source identity. Reading a map doesn't need a hook.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does every new pod or Service load a new program into the kernel?</strong></p>
+<p><em>A new Service or policy only updates maps. A new pod gets a program attached to its lxc, plus map entries. Most of the time the programs stay the same and only the maps change.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Why doesn't eBPF handle L7 itself?</strong></p>
+<p><em>Because of the verifier's limits, such as a small stack, bounded loops, and a maximum program size. Reassembling TCP streams, parsing variable-length HTTP, and decrypting TLS are too heavy and too risky for the kernel, so Cilium hands L7 to Envoy.</em></p>
+</div></blockquote>
+</section>
+<section id="cca-bgp">
+<span id="bgp-and-external-networking-the-network-has-to-learn-where-an-external-ip-lives"></span><h2>BGP and External Networking: The Network Has to Learn Where an External IP Lives<a class="headerlink" href="#cca-bgp" title="Link to this heading">#</a></h2>
+<p>By default, a pod leaving the cluster is SNATed to the IP of the node it runs on, and that IP changes when the pod moves. <a class="reference external" href="https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/">Egress Gateway</a> makes selected pods always leave through a gateway node with a fixed egress IP, which helps with a firewall or a partner's allowlist. The packet goes through the tunnel to the gateway node, which does the SNAT, and on the way back the gateway reverses it and returns the packet to the pod. It needs <code class="docutils literal notranslate"><span class="pre">bpf.masquerade:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">egressGateway.enabled:</span> <span class="pre">true</span></code>, and a restart. The resource is the CiliumEgressGatewayPolicy, with <code class="docutils literal notranslate"><span class="pre">selectors</span></code> for the pods, <code class="docutils literal notranslate"><span class="pre">destinationCIDRs</span></code>, and <code class="docutils literal notranslate"><span class="pre">egressGateway.nodeSelector</span></code> for the node label. Its <code class="docutils literal notranslate"><span class="pre">egressGateway.egressIP</span></code> must exist on an interface of the gateway node (<code class="docutils literal notranslate"><span class="pre">interface</span></code> is the alternative). <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">bpf</span> <span class="pre">egress</span> <span class="pre">list</span></code> checks it. There's no Deployment, since the agent's eBPF on the gateway node does the work.</p>
+<p>On-premises, a LoadBalancer Service stays with its <code class="docutils literal notranslate"><span class="pre">EXTERNAL-IP</span></code> pending, because there's no cloud controller. Cilium can take MetalLB's role with <a class="reference external" href="https://docs.cilium.io/en/stable/network/lb-ipam/">LB IPAM</a> and a CiliumLoadBalancerIPPool, which holds <code class="docutils literal notranslate"><span class="pre">blocks</span></code> (a CIDR, a start and stop range, or a single IP) and an optional <code class="docutils literal notranslate"><span class="pre">serviceSelector</span></code>. The Service stays a normal LoadBalancer, and the operator writes an IP from the pool into <code class="docutils literal notranslate"><span class="pre">EXTERNAL-IP</span></code>. Assigning the IP isn't enough, though. The network also has to learn that the IP lives in the cluster.</p>
+<p>With native routing or LoadBalancer IPs, the router needs routes. <a class="reference external" href="https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/">BGP</a> is the protocol (TCP 179) the nodes use to tell the router that a pod range or a Service IP is with them, without static routes. The agent has BGP built in, enabled with <code class="docutils literal notranslate"><span class="pre">bgpControlPlane.enabled:</span> <span class="pre">true</span></code>. CiliumBGPClusterConfig says which nodes speak BGP and with which peer router, CiliumBGPPeerConfig holds the session details, and CiliumBGPAdvertisement says what to announce, such as the Pod CIDR and Service IPs. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">bgp</span> <span class="pre">peers</span></code> and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">bgp</span> <span class="pre">routes</span></code> check it.</p>
+<p><a class="reference external" href="https://docs.cilium.io/en/stable/network/l2-announcements/">L2 Announcements</a>, marked Beta in the docs, cover clients on the same local network (VLAN) as the nodes. One node answers ARP for that IP with its own MAC address. A Kubernetes Lease picks the leader per Service, and another node takes over if it fails. It needs <code class="docutils literal notranslate"><span class="pre">l2announcements.enabled:</span> <span class="pre">true</span></code> and kube-proxy replacement, and the resource is the CiliumL2AnnouncementPolicy, which selects Services, nodes, and interfaces. End to end, LB IPAM gives the IP, BGP or L2 brings the traffic to a node, and eBPF does the DNAT to the pod.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-bgp/"><img src="/_static/2026/2026-12-17/cca-revision-bgp/step-1.webp" alt="Animated revision of the BGP and External Networking domain, with two nodes, a partner firewall, a router, and LAN clients. By default, a pod&#x27;s traffic leaves with its own node&#x27;s IP, and the firewall rejects it. With Egress Gateway, the pod&#x27;s traffic tunnels to node-2 and leaves with the fixed egress IP 192.0.2.10, which the firewall accepts. LB IPAM gives the web Service the EXTERNAL-IP 203.0.113.20 from a CiliumLoadBalancerIPPool. On the same LAN, node-2 answers ARP for that IP through an L2 announcement. Across routed networks, both nodes advertise the Pod CIDR and the Service IP to the router over BGP on TCP 179. Finally, a remote client reaches the router, the router sends the traffic to node-2, and eBPF DNATs it to the web pod" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>By default, pod traffic leaves with its node's IP. Egress Gateway sends it through one node with a fixed egress IP.</p></li>
+<li><p>LB IPAM assigns the <code class="docutils literal notranslate"><span class="pre">EXTERNAL-IP</span></code> from a CiliumLoadBalancerIPPool, but the network still has to learn where that IP lives.</p></li>
+<li><p>On the same LAN, an L2 announcement answers ARP for the IP. Across routed networks, BGP advertises it on TCP 179.</p></li>
+<li><p>eBPF on the receiving node DNATs the traffic to the pod.</p></li>
+</ul>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>SNAT versus DNAT</p></td>
+<td><p>SNAT changes the source on the way out. DNAT changes the destination, from Service to pod</p></td>
+</tr>
+<tr class="row-odd"><td><p>Egress Gateway</p></td>
+<td><p>A fixed egress IP, CiliumEgressGatewayPolicy, and an <code class="docutils literal notranslate"><span class="pre">egressIP</span></code> that exists on the node</p></td>
+</tr>
+<tr class="row-even"><td><p>LB IPAM</p></td>
+<td><p>CiliumLoadBalancerIPPool. Without an announcement, the IP is unreachable</p></td>
+</tr>
+<tr class="row-odd"><td><p>L2 versus BGP</p></td>
+<td><p>Same local network means L2 and ARP. A routed network means BGP</p></td>
+</tr>
+<tr class="row-even"><td><p>BGP</p></td>
+<td><p>A protocol, not the router. Enabled with <code class="docutils literal notranslate"><span class="pre">bgpControlPlane.enabled</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Default pod egress</p></td>
+<td><p>SNAT to the node IP, which changes when the pod moves</p></td>
+</tr>
+<tr class="row-even"><td><p>Egress Gateway requirements</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bpf.masquerade:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">egressGateway.enabled:</span> <span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Egress Gateway node fails</p></td>
+<td><p>In open source, the matching traffic stops</p></td>
+</tr>
+<tr class="row-even"><td><p>Checking Egress Gateway</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">bpf</span> <span class="pre">egress</span> <span class="pre">list</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Requesting a specific IP</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lbipam.cilium.io/ips</span></code> annotation</p></td>
+</tr>
+<tr class="row-even"><td><p>BGP port and resources</p></td>
+<td><p>TCP 179. CiliumBGPClusterConfig, CiliumBGPPeerConfig, CiliumBGPAdvertisement</p></td>
+</tr>
+<tr class="row-odd"><td><p>Checking BGP</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">bgp</span> <span class="pre">peers</span></code> and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">bgp</span> <span class="pre">routes</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>L2 announcements</p></td>
+<td><p>One node answers ARP, picked by a Lease per Service. Needs kube-proxy replacement</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Where do SNAT and DNAT happen?</strong></p>
+<p><em>The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at <code class="docutils literal notranslate"><span class="pre">connect()</span></code> time (socket load balancing). Traffic from outside through a NodePort is translated on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. SNAT happens on the way out of the cluster, on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, either on the pod's node or only on the gateway node when an Egress Gateway is in use.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Where does the public IP live?</strong></p>
+<p><em>You configure it on an interface of the gateway node. On AWS, that's an extra private IP on the ENI plus an Elastic IP.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Does all the traffic get stuck on one node?</strong></p>
+<p><em>The traffic that matches the policy does. In the open source version, if the gateway node fails, that traffic stops, and high availability is an Enterprise feature.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Do I have to mark the Service to use the pool?</strong></p>
+<p><em>Only if the pool has a <code class="docutils literal notranslate"><span class="pre">serviceSelector</span></code>. To request a specific IP, use the <code class="docutils literal notranslate"><span class="pre">lbipam.cilium.io/ips</span></code> annotation.</em></p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>What does announcing the IP mean?</strong></p>
+<p><em>The IP isn't on any interface. On the same network, a node answers ARP for it (L2). On another network, a node teaches the router the route (BGP).</em></p>
+</div></blockquote>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/">Cilium Certified Associate (CCA) (Linux Foundation)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cilium-Overview/Kubernetes-Networking-Overview/page">Kubernetes Networking Overview (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cilium-Overview/Cilium-Overview/page">Cilium Overview (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cilium-Overview/Architecture/page">Architecture (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cilium-Overview/eBPF-Basics/page">eBPF Basics (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/IP-Address-Management-IPAM/page">IP Address Management IPAM (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/Routing-Modes/page">Routing Modes (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/Kube-Proxy-less/page">Kube Proxy less (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/Terminology/page">Terminology (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/Packet-Walk/page">Packet Walk (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/Cilium-CLI/page">Cilium CLI (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Network-Policy/Security-Introduction/page">Security Introduction (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Network-Policy/Network-Policy-Limitations/page">Network Policy Limitations (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Network-Policy/Cilium-Network-Policy/page">Cilium Network Policy (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Network-Policy/Demo-Cilium-Network-Policy-Part-1/page">Demo Cilium Network Policy Part 1 (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Network-Policy/Demo-Cilium-Network-Policy-Part-2/page">Demo Cilium Network Policy Part 2 (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Network-Policy/Policy-Audit-Mode/page">Policy Audit Mode (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/What-is-a-Service-Mesh/page">What is a Service Mesh (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Cilium-Service-Mesh-vs-Others/page">Cilium Service Mesh vs Others (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Cilium-Ingress/page">Cilium Ingress (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Cilium-Gateway-API/page">Cilium Gateway API (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Network-Policies-with-Ingress-Gateway-API/page">Network Policies with Ingress Gateway API (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Cilium-Encryption/page">Cilium Encryption (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/mTLS/page">mTLS (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Observability/Hubble-Basics/page">Hubble Basics (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Observability/Prometheus-and-Grafana-Metrics/page">Prometheus and Grafana Metrics (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Observability/Demo-Hubble/page">Demo Hubble (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Installing-Configuring-Cilium/Installation-Overview/page">Installation Overview (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Installing-Configuring-Cilium/Installation-with-CLI/page">Installation with CLI (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Installing-Configuring-Cilium/Installation-with-Helm/page">Installation with Helm (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Installing-Configuring-Cilium/Note-About-Cilium-CLI/page">Note About Cilium CLI (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cluster-Mesh/Cluster-Mesh-Basics/page">Cluster Mesh Basics (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cluster-Mesh/Global-Service/page">Global Service (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cluster-Mesh/Cluster-Mesh-Network-Policy/page">Cluster Mesh Network Policy (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/BGP-External-Networking/Egress-Gateway/page">Egress Gateway (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/BGP-External-Networking/LoadBalancer-IPAM/page">LoadBalancer IPAM (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/BGP-External-Networking/BGPBorder-Gateway-Protocol/page">BGP (Border Gateway Protocol) (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/BGP-External-Networking/L2-Announcement/page">L2 Announcement (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/concepts/routing/">Routing (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/">Kubernetes Without kube-proxy (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/policy/layer3/">Layer 3 Policies (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/policy/kubernetes/">Using Kubernetes Constructs In Policy (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/network/proxy/envoy/">Envoy (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/ingress/">Kubernetes Ingress Support (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/">Gateway API Support (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption-wireguard/">WireGuard Transparent Encryption (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication/">Mutual Authentication (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/">Network Observability with Hubble (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/clustermesh/global-services/">Global Services (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/clustermesh/affinity/">Service Affinity (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/">Egress Gateway (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/lb-ipam/">LoadBalancer IP Address Management (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/">Cilium BGP Control Plane (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/l2-announcements/">L2 Announcements (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml">Helm values.yaml (Cilium GitHub)</a></p></li>
+</ul>
+<hr class="docutils" />
+<blockquote>
+<div><p><em>I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on <a class="reference internal" href="../../../"><span class="std std-doc">my home page</span></a>. If you have questions or a different approach, contact me on <a class="reference external" href="https://www.linkedin.com/in/c-neto/">LinkedIn</a>.</em></p>
+</div></blockquote>
+<hr class="docutils" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain",
+      "description": "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from architecture and policy to Cluster Mesh and BGP, with exam cues and the questions I asked.",
+      "datePublished": "2026-12-17",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-17-cca-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-17-cca-revision/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-17/cca-revision-architecture/step-6.webp",
+      "keywords": ["Cilium", "CCA", "Cilium Certified Associate", "eBPF", "Kubernetes networking"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain"}
+      ]
+    }
+  ]
+}
+</script></section>
+</section>
+</div>
+<!-- Add a comment box underneath the page's content -->
+<div class="giscus"></div>
+<script>
+  (function () {
+    // Follow the PyData theme (html[data-theme]), which defaults to light.
+    function giscusTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+    var s = document.createElement("script");
+    var attrs = {
+      "src": "https://giscus.app/client.js",
+      "data-repo": "c-neto/carlosneto.dev",
+      "data-repo-id": "R_kgDOKgwGNA",
+      "data-category": "General",
+      "data-category-id": "DIC_kwDOKgwGNM4CaKBI",
+      "data-mapping": "pathname",
+      "data-strict": "0",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "bottom",
+      "data-theme": giscusTheme(),
+      "data-lang": "en",
+      "crossorigin": "anonymous"
+    };
+    for (var k in attrs) s.setAttribute(k, attrs[k]);
+    s.async = true;
+    document.currentScript.after(s);
+
+    // Tell the Giscus iframe when the reader toggles light/dark.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme() } } },
+        "https://giscus.app"
+      );
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+</script>
+
+<div class="section ablog__blog_comments">
+       
+</div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2023, Carlos Neto.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
