@@ -56,7 +56,7 @@ $ definitely| maybe  # press `Ctrl+x`
 
 `definitely` has 10 characters, so the cursor is at offset 10. Bash also sets [READLINE_ARGUMENT](https://www.gnu.org/software/bash/manual/html_node/Bash-Variables.html#index-READLINE_005fARGUMENT) and [READLINE_MARK](https://www.gnu.org/software/bash/manual/html_node/Bash-Variables.html#index-READLINE_005fMARK), but they're only needed in more advanced widgets.
 
-> _`Ctrl+x` is also the prefix of several default Readline bindings, such as `Ctrl+x Ctrl+e` to edit the command in your editor. Binding `Ctrl+x` alone replaces that prefix in the current session. If you use those bindings, choose another key._
+> _`Ctrl+x` is also the prefix of several default Readline bindings, such as `Ctrl+x Ctrl+e` to edit the command in your editor. Binding `Ctrl+x` alone keeps them working, but after each `Ctrl+x` Readline waits up to [`keyseq-timeout`](https://www.gnu.org/software/bash/manual/html_node/Readline-Init-File-Syntax.html) (500 ms by default) for a second key, so the widget starts with that delay. If the delay bothers you, choose another key._
 
 ## Practical Example: Repeated Command Execution
 
@@ -118,12 +118,13 @@ Widgets let you turn any repetitive edit or command into a single key press. Zsh
 - Inside the function, `READLINE_LINE` holds the command line and `READLINE_POINT` the cursor offset. Changing them changes the command line.
 - `watch` runs its command in a new shell, so your aliases don't work there. A widget that `eval`s `READLINE_LINE` in a loop runs in your shell, so they do.
 - Built-in Readline bindings go in `~/.inputrc`. Custom widgets are shell code, so they go in `~/.bashrc`.
-- `Ctrl+x` is a prefix for default Readline bindings. Binding it alone replaces them.
+- `Ctrl+x` is a prefix for default Readline bindings. Binding it alone keeps them, but the widget waits for `keyseq-timeout` before it runs.
 
 ## References
 
 - [Bash builtins: bind (GNU Bash manual)](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html)
 - [Bash variables: READLINE_LINE and READLINE_POINT (GNU Bash manual)](https://www.gnu.org/software/bash/manual/html_node/Bash-Variables.html)
+- [Readline init file syntax: keyseq-timeout (GNU Bash manual)](https://www.gnu.org/software/bash/manual/html_node/Readline-Init-File-Syntax.html)
 - [bind (SS64)](https://ss64.com/bash/bind.html)
 - [watch (Linux man pages)](https://man7.org/linux/man-pages/man1/watch.1.html)
 
