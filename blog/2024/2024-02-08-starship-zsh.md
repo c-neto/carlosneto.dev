@@ -105,7 +105,7 @@ These are the options I enable:
 - `INTERACTIVE_COMMENTS`: allows `#` comments in the interactive shell.
 - `APPEND_HISTORY`: appends new entries to the history file instead of overwriting it.
 - `INC_APPEND_HISTORY`: writes each command to the history file as soon as it runs.
-- `HIST_IGNORE_DUPS`: does not record a command that repeats the previous one, which also makes zsh-autosuggestions faster.
+- `HIST_IGNORE_DUPS`: does not record a command that repeats the previous one.
 - `HIST_IGNORE_SPACE`: does not record commands that start with a space.
 
 > *My full `~/.zshrc`: <i class="fab fa-github"></i> [c-neto/ansible-configure-fedora/files/dotfiles/.zshrc](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/.zshrc)*
