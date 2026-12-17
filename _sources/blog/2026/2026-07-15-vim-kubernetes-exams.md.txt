@@ -139,7 +139,7 @@ gv      # 1. Reselect the previous Visual selection
 ```
 
 ```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-indent/
-Animated diagram of fixing YAML indentation in Vim. In pod.yaml, containers and its list sit at the root instead of under spec. Shift+v selects the three lines in Visual Line mode, > shifts them two spaces right because ~/.vimrc sets sw=2, and ESC leaves Visual mode. The dot repeats the shift, and the cursor column highlight shows the new level. gv reselects the same lines, < shifts them back two spaces, and ESC applies the change
+Animated diagram of fixing YAML indentation in Vim. In pod.yaml, containers and its list sit at the root instead of under spec. Shift+v selects the three lines in Visual Line mode, and > shifts them two spaces right and returns to Normal mode. The shift is two spaces because ~/.vimrc sets sw=2. The dot repeats the shift, and the cursor column highlight shows the new level. gv reselects the same lines, and < shifts them back two spaces and returns to Normal mode
 ```
 
 ## Commenting Multiple Lines

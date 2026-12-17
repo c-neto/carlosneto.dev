@@ -81,7 +81,7 @@ When `my-script.service` starts, it runs `my-script.sh --dev`. The empty `ExecSt
 The [`systemctl edit`](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html) command is the shortcut for all of this. `$ systemctl edit <UNIT-SERVICE-NAME>` creates `/etc/systemd/system/<UNIT-SERVICE-NAME>.service.d/override.conf`, opens your editor, and runs `$ systemctl daemon-reload` for you when you close it. The only step left is `$ systemctl restart <UNIT-SERVICE-NAME>` when the change needs a restart.
 
 ```{animation} /_static/2023/2023-11-19/systemd-override-parameters-dropin/
-Animated diagram of a systemd drop-in override. The unit file /etc/systemd/system/my-script.service, owned by the package, runs my-script.sh --prod. systemctl edit creates my-script.service.d/override.conf, which systemd merges on top of the unit while the unit file stays untouched. Because ExecStart= accepts a list, setting only the --dev command adds a second command instead of replacing the first. With an empty ExecStart= line before it, the list is reset and the service runs only my-script.sh --dev
+Animated diagram of a systemd drop-in override. The unit file /usr/lib/systemd/system/my-script.service, owned by the package, runs my-script.sh --prod. systemctl edit creates my-script.service.d/override.conf, which systemd merges on top of the unit while the unit file stays untouched. Because ExecStart= accepts a list, setting only the --dev command adds a second command instead of replacing the first, and since only Type=oneshot services accept two commands, the service fails to load. With an empty ExecStart= line before it, the list is reset and the service runs only my-script.sh --dev
 ```
 
 ## Hands-On: Overriding an EnvironmentFile
