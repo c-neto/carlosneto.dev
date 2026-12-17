@@ -71,7 +71,7 @@ $ definitely| maybe  # press `Ctrl+x`
 
 `RBUFFER` starts with the space after `definitely`, and `CURSOR` is 10 because `definitely` has 10 characters.
 
-> _In the default emacs keymap, `Ctrl+x` is also the prefix of several built-in bindings, such as `Ctrl+x Ctrl+e` in many setups. Binding `Ctrl+x` alone replaces that prefix. If you use those bindings, choose another key._
+> _In the default emacs keymap, `Ctrl+x` is also the prefix of several built-in bindings, such as `Ctrl+x Ctrl+e` in many setups. Binding `Ctrl+x` alone keeps them working, but after each `Ctrl+x` ZLE waits up to [`KEYTIMEOUT`](https://zsh.sourceforge.io/Doc/Release/Parameters.html#index-KEYTIMEOUT) (0.4 seconds by default) for a second key, so the widget starts with that delay. If the delay bothers you, choose another key._
 
 ```{animation} /_static/2026/2026-10-26/zsh-widgets-parameters/
 Animated diagram of a Zsh widget. As definitely maybe is typed and the cursor moves back to offset 10, the ZLE special parameters update, with BUFFER holding the whole line, LBUFFER the text left of the cursor, RBUFFER the text right of it, and CURSOR the offset. In ~/.zshrc, zle -N registers debug-hook-variables as a widget and bindkey binds it to Ctrl+x. Pressing Ctrl+x runs the widget, which prints the four values
@@ -145,6 +145,7 @@ Widgets turn any repetitive edit or command into one key press. Many Zsh plugins
 
 - [Zsh Line Editor: zle and bindkey builtins (Zsh manual)](https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#Zle-Builtins-1)
 - [Zsh Line Editor: user-defined widgets and their parameters (Zsh manual)](https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#User_002dDefined-Widgets)
+- [Parameters used by the shell: KEYTIMEOUT (Zsh manual)](https://zsh.sourceforge.io/Doc/Release/Parameters.html#index-KEYTIMEOUT)
 - [watch (Linux man pages)](https://man7.org/linux/man-pages/man1/watch.1.html)
 
 ---
