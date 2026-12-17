@@ -22,7 +22,7 @@ This blog post covers a cleaner way to customize a systemd service. Instead of e
 
 ## Why Editing the Unit File Directly Causes Problems
 
-Sometimes you need to change a property of a systemd service, such as an environment variable that raises the debug level while you troubleshoot. The traditional way is to edit the unit file directly. For example, to change a Docker property, you edit `/etc/systemd/system/docker.service`, reload systemd with `$ systemctl daemon-reload`, and restart the service with `$ systemctl restart docker`.
+Sometimes you need to change a property of a systemd service, such as an environment variable that raises the debug level while you troubleshoot. The traditional way is to edit the unit file directly. For example, to change a Docker property, you edit the unit file that the package installed, `/usr/lib/systemd/system/docker.service`, reload systemd with `$ systemctl daemon-reload`, and restart the service with `$ systemctl restart docker`.
 
 That works, but it causes a few problems:
 
@@ -42,7 +42,7 @@ The convention for overrides is this path:
 
 > _`<UNIT-SERVICE-NAME>` is a placeholder._
 
-Properties in `override.conf` take precedence over the ones in `<UNIT-SERVICE-NAME>.service`. There is one catch: settings that accept a list, such as `ExecStart=`, add to the original value instead of replacing it. To replace them, first assign an empty value to reset the list, then set the new one. The example below shows the default unit and the override side by side:
+Properties in `override.conf` take precedence over the ones in `<UNIT-SERVICE-NAME>.service`. There is one catch. Settings that accept a list, such as `ExecStart=`, add to the original value instead of replacing it. For `ExecStart=`, that means a second command, which only `Type=oneshot` services accept, so any other service fails to load. To replace a list, first assign an empty value to reset it, then set the new one. The example below shows the default unit and the override side by side:
 
 ::::{grid}
 
