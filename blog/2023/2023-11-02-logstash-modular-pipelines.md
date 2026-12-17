@@ -63,7 +63,7 @@ The first step is to create the modules: each `input`, `filter`, and `output` go
 Next, define one pipeline per application, with `path.config` pointing to an environment variable:
 
 ```{code-block} yaml
-:caption: $ cat /usr/share/logstash/config/pipeline.yml
+:caption: $ cat /usr/share/logstash/config/pipelines.yml
 
 - pipeline.id: application-a-pipeline
   path.config: "/usr/share/logstash/pipeline/${LOGSTASH_PIPELINE_APPLICATION_A}.cfg"
