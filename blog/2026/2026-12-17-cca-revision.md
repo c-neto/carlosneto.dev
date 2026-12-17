@@ -20,24 +20,15 @@ og:description: "My revision notes for the Cilium Certified Associate (CCA) exam
 
 This blog post covers my revision of the eight Cilium Certified Associate (CCA) exam domains, each with an animated summary, a table of the exam cues worth memorizing, and the questions that came up while studying, ending with the Cilium commands and ports worth knowing.
 
-## Architecture, Network Policy, and Service Mesh Make Up More Than Half of the CCA
-
-I'm preparing for the [CCA (Cilium Certified Associate)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/), and I haven't taken the exam yet. I've never run Cilium in production either, so everything here comes from reading, mainly the [KodeKloud CCA prep course](https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Cilium-Overview/Cilium-Overview/page). While studying, I kept one page of notes per exam domain, with a summary, the details that looked like exam material, and the questions that came up as I read. This post puts those pages together. A friend who already took the exam told me the topics of the questions they got, and every one of them is answered in its domain, in the text, the exam cues, and the questions. When I took mock exams, the commands and ports were what my notes were missing, so [the last section](#cca-commands) collects them.
-
-The exam is online, proctored, and multiple choice, with 90 minutes to answer, and each domain has a weight.
-
-| Domain | Weight |
-| --- | --- |
-| [Architecture](#cca-architecture) | 20% |
-| [Network Policy](#cca-network-policy) | 18% |
-| [Service Mesh](#cca-service-mesh) | 16% |
-| [Network Observability](#cca-network-observability) | 10% |
-| [Installation and Configuration](#cca-installation) | 10% |
-| [Cluster Mesh](#cca-cluster-mesh) | 10% |
-| [eBPF](#cca-ebpf) | 10% |
-| [BGP and External Networking](#cca-bgp) | 6% |
-
-[The Linux Foundation's CCA page](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/) publishes these weights. The first three domains add up to more than half of the exam, so they get the longest sections here. Each section has an animation that walks through the whole domain. Click the sides of the image or use the arrow keys to move between steps.
+__Table of Content:__
+- [Architecture - 20%](#cca-architecture)
+- [Network Policy - 18%](#cca-network-policy)
+- [Service Mesh - 16%](#cca-service-mesh)
+- [Network Observability - 10%](#cca-network-observability)
+- [Installation and Configuration - 10%](#cca-installation)
+- [Cluster Mesh - 10%](#cca-cluster-mesh)
+- [eBPF - 10%](#cca-ebpf)
+- [BGP and External Networking - 6%](#cca-bgp)
 
 (cca-architecture)=
 ## Architecture: The Agent Programs the Kernel, and Identity Replaces the IP
