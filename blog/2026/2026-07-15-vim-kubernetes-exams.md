@@ -68,7 +68,7 @@ o           # Open a new line below
 Shift+o     # Open a new line above
 i           # Enter Insert mode
 Shift+a     # Enter Insert mode at the end of the line
-cW          # Cut the word under the cursor and enter Insert mode (for word replacement)
+cW          # Cut from the cursor to the end of the word and enter Insert mode (for word replacement)
 Shift+c     # Cut to the end of the line and enter Insert mode (for line replacement)
 Ctrl+y      # Copy the character from the line above
 
@@ -103,7 +103,7 @@ I strongly recommend **not** using `set mouse=a` in the exam. The remote exam wo
 
 ```bash
 /greeting   # Search for "greeting"
-/foo/bar    # Search for "foo/bar"
+/foo\/bar   # Search for "foo/bar" (escape the slash)
 n           # Jump to the next match
 N           # Jump to the previous match
 12gg        # Jump to line 12
@@ -126,18 +126,16 @@ To increase the indentation:
 
 ```bash
 Shift+v   # 1. Select lines in Visual Line mode (↑↓)
->         # 2. Shift indentation to the right
-ESC       # 3. Apply the change
-.         # 4. Repeat the indentation
+>         # 2. Shift indentation to the right and return to Normal mode
+.         # 3. Repeat the indentation
 ```
 
 If you need to reverse the indentation or perform another operation on the same lines, use `gv` to restore the previous Visual selection:
 
 ```bash
 gv      # 1. Reselect the previous Visual selection
-<       # 2. Shift indentation to the left
-ESC     # 3. Apply the change
-.       # 4. Repeat the operation
+<       # 2. Shift indentation to the left and return to Normal mode
+.       # 3. Repeat the operation
 ```
 
 ```{animation} /_static/2026/2026-07-15/vim-kubernetes-exams-indent/
