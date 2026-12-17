@@ -20,7 +20,7 @@ og:description: "My revision notes for the Cilium Certified Associate (CCA) exam
 
 This blog post covers my revision of the eight Cilium Certified Associate (CCA) exam domains, each with an animated summary, a table of the exam cues worth memorizing, and the questions that came up while studying, ending with the Cilium commands and ports worth knowing.
 
-__Table of Content:__
+__Table of Contents:__
 - [Architecture - 20%](#cca-architecture)
 - [Network Policy - 18%](#cca-network-policy)
 - [Service Mesh - 16%](#cca-service-mesh)
