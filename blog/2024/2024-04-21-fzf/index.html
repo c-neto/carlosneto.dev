@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2024/04/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2024/2024-04-21-fzf.md" target="_blank" rel="noopener" title="View history on GitHub">89</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2024/04/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2024/2024-04-21-fzf.md" target="_blank" rel="noopener" title="View history on GitHub">90</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -448,7 +448,7 @@
 <section id="searching-in-the-terminal-is-tedious">
 <h2>Searching in the Terminal Is Tedious<a class="headerlink" href="#searching-in-the-terminal-is-tedious" title="Link to this heading">#</a></h2>
 <p>Searching in the terminal is something you do all the time, and it gets boring fast. Three cases show the problem: searching command history, searching files and directories, and searching command output.</p>
-<p>To recall a command, most people press the up and down arrows. Most shells also have an interactive search on <code class="docutils literal notranslate"><span class="pre">Ctrl</span></code> + <code class="docutils literal notranslate"><span class="pre">R</span></code>. In Zsh it's <em>reverse-i-search</em>. It works, but you have to press the shortcut again to see each older match, which is painful when you ran the same command many times with different arguments.</p>
+<p>To recall a command, most people press the up and down arrows. Most shells also have an interactive search on <code class="docutils literal notranslate"><span class="pre">Ctrl</span></code> + <code class="docutils literal notranslate"><span class="pre">R</span></code>. Bash shows it as <em>reverse-i-search</em>, and Zsh as <em>bck-i-search</em>. It works, but you have to press the shortcut again to see each older match, which is painful when you ran the same command many times with different arguments.</p>
 <p>To find a file or directory, the usual tool is <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">find</span></code>. It works well when you know exactly what you're looking for, but not when you only remember part of the path.</p>
 <p>To find something in a command's output, the usual method is <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">command</span> <span class="pre">|</span> <span class="pre">grep</span></code>. It has the same problem as <code class="docutils literal notranslate"><span class="pre">find</span></code>: depending on the case, you run <code class="docutils literal notranslate"><span class="pre">grep</span></code> several times until you find what you need.</p>
 <p>That routine pushed me to look for a better way to search interactively.</p>
@@ -456,7 +456,7 @@
 <section id="fuzzy-finders-are-the-solution">
 <h2>Fuzzy Finders Are the Solution<a class="headerlink" href="#fuzzy-finders-are-the-solution" title="Link to this heading">#</a></h2>
 <p>After a few days of research, I found <a class="reference external" href="https://github.com/junegunn/fzf">fzf</a>, a cross-platform fuzzy finder written in Go.</p>
-<p>A <strong>fuzzy finder</strong> is a search tool that finds files, directories, or any other items even when you don't remember their exact names. It uses fuzzy matching, so partial words, characters out of order, and typos still find the right result.</p>
+<p>A <strong>fuzzy finder</strong> is a search tool that finds files, directories, or any other items even when you don't remember their exact names. In fzf, fuzzy matching only needs the characters you type to appear in the same order, with anything between them, so <code class="docutils literal notranslate"><span class="pre">bit9</span></code> finds <code class="docutils literal notranslate"><span class="pre">fluent-bit-9xk4c</span></code>.</p>
 <p>fzf filters a list as you type, so you don't need <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">command</span> <span class="pre">|</span> <span class="pre">grep</span></code> anymore. It reads the output of any command for interactive searching. For example, <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">kgp</span> <span class="pre">-A</span> <span class="pre">|</span> <span class="pre">fzf</span></code> searches pods across a Kubernetes cluster (<code class="docutils literal notranslate"><span class="pre">kgp</span></code> is the <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pods</span></code> alias from the <a class="post-chip reference internal" href="../2024-02-08-starship-zsh/" title="My path from Bash through xonsh, oh-my-zsh, and Fish to ZSH with Starship: the plugins and setopt options I rely on, my minimal Starship prompt, and a step-by-step guide to reproduce the setup."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">kubectl plugin I use in Zsh</span></a>). fzf also ships shell widgets that search files, directories, and command history.</p>
 <blockquote>
 <div><p><i class="fa-solid fa-circle-info"></i> fzf has widgets for Fish, Bash, and Zsh. You can see them in <a class="reference external" href="https://github.com/junegunn/fzf/tree/master/shell">github.com/junegunn/fzf/shell</a>.</p>
@@ -480,7 +480,7 @@ tar<span class="w"> </span>-xzvf<span class="w"> </span>fzf-0.50.0-linux_amd64.t
 mv<span class="w"> </span>fzf<span class="w"> </span>/usr/local/bin/
 </pre></div>
 </div>
-<p>By default, fzf uses <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">find</span></code> to list files and directories. You can change that. I use <a class="reference external" href="https://github.com/sharkdp/fd">fd</a>, a faster and friendlier alternative to <code class="docutils literal notranslate"><span class="pre">find</span></code>:</p>
+<p>Newer fzf versions list files and directories with a built-in walker (older ones used <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">find</span></code>), and you can replace it with any command. I use <a class="reference external" href="https://github.com/sharkdp/fd">fd</a>, a faster and friendlier alternative to <code class="docutils literal notranslate"><span class="pre">find</span></code>:</p>
 <div class="highlight-zsh notranslate"><div class="highlight"><pre><span></span><span class="c1"># In Linux workstation with dnf package manager</span>
 dnf<span class="w"> </span>install<span class="w"> </span>fd-find
 
@@ -526,13 +526,13 @@ brew<span class="w"> </span>install<span class="w"> </span>tree
 <span class="c1"># CTRL + R: put the selected history command in the preview window - "{}" will be replaced by item selected in fzf execution runtime</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">FZF_CTRL_R_OPTS</span><span class="o">=</span><span class="s2">"--preview 'echo {}'"</span>
 
-<span class="c1"># ALT + C: set "fd-find" as directory search engine instead of "find" and exclude "venv|virtualenv|.git" of the results during searching</span>
+<span class="c1"># ALT + C: set "fd-find" as directory search engine instead of the built-in walker and exclude "venv|virtualenv|.git" of the results during searching</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">FZF_ALT_C_COMMAND</span><span class="o">=</span><span class="s2">"fd --type directory --exclude venv --exclude virtualenv --exclude .git"</span>
 
 <span class="c1"># ALT + C: put the tree command output based on item selected</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">FZF_ALT_C_OPTS</span><span class="o">=</span><span class="s2">"--preview 'tree -C {}'"</span>
 
-<span class="c1"># CTRL + T: set "fd-find" as search engine instead of "find" and exclude "venv|virtualenv|.git" for the results</span>
+<span class="c1"># CTRL + T: set "fd-find" as search engine instead of the built-in walker and exclude "venv|virtualenv|.git" for the results</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">FZF_CTRL_T_COMMAND</span><span class="o">=</span><span class="s2">"fd --exclude venv --exclude virtualenv --exclude .git"</span>
 
 <span class="c1"># CTRL + T: put the file content if item select is a file, or put tree command output if item selected is directory</span>
@@ -572,7 +572,7 @@ brew<span class="w"> </span>install<span class="w"> </span>tree
 <h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">Ctrl</span></code> + <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">find</span></code>, and <code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">|</span> <span class="pre">grep</span></code> all force you to know exactly what you're looking for, or to repeat the search many times.</p></li>
-<li><p>A fuzzy finder matches partial words, characters out of order, and typos, and filters the list as you type.</p></li>
+<li><p>fzf matches partial words as long as the typed characters appear in order, and filters the list as you type.</p></li>
 <li><p>fzf reads any command's output, so <code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">|</span> <span class="pre">fzf</span></code> replaces most <code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">|</span> <span class="pre">grep</span></code> searches.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">eval</span> <span class="pre">&quot;$(fzf</span> <span class="pre">--zsh)&quot;</span></code> (fzf 0.48.0 or later) loads three widgets: <code class="docutils literal notranslate"><span class="pre">Ctrl</span></code> + <code class="docutils literal notranslate"><span class="pre">R</span></code> for history, <code class="docutils literal notranslate"><span class="pre">Ctrl</span></code> + <code class="docutils literal notranslate"><span class="pre">T</span></code> for files, and <code class="docutils literal notranslate"><span class="pre">Alt</span></code> + <code class="docutils literal notranslate"><span class="pre">C</span></code> for directories.</p></li>
 <li><p>Use <code class="docutils literal notranslate"><span class="pre">fd</span></code> as the search engine and <code class="docutils literal notranslate"><span class="pre">bat</span></code> and <code class="docutils literal notranslate"><span class="pre">tree</span></code> for previews, configured through the <code class="docutils literal notranslate"><span class="pre">FZF_*</span></code> environment variables.</p></li>

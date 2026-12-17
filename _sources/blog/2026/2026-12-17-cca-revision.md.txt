@@ -72,7 +72,7 @@ Animated revision of the Architecture domain across two nodes. The cilium-agent 
 | `cilium_lxc` versus `cilium_ipcache` | `cilium_lxc` says how to reach a local pod. `cilium_ipcache` says which node an IP lives on and its identity |
 | No CNI installed | Pods get no IP and nodes stay `NotReady` |
 | Where Envoy runs | The `cilium-envoy` DaemonSet by default, or embedded in the agent. Never one per pod |
-| Who talks to etcd | Only the kube-apiserver. The agent watches the kube-apiserver |
+| Who talks to the Kubernetes etcd | Only the kube-apiserver. The agent watches the kube-apiserver, and only reads an etcd of its own (kvstore or Cluster Mesh) when one is configured |
 | Endpoint versus identity | An endpoint is a pod (`cilium endpoint list`). An identity is a number per label set (`cilium identity list`) |
 | Tunnel overhead | About 50 bytes per packet, which lowers the MTU |
 | Native routing settings | `routingMode: native` and `ipv4NativeRoutingCIDR`. `autoDirectNodeRoutes` on a shared L2 network |
@@ -91,9 +91,9 @@ Animated revision of the Architecture domain across two nodes. The cilium-agent 
 >
 > *No. kube-proxy only makes a ClusterIP reach a pod. CoreDNS resolves names, and the kubelet points the pod's `/etc/resolv.conf` at CoreDNS.*
 
-> **Does the agent read etcd?**
+> **Does the agent read the Kubernetes etcd?**
 >
-> *No. It watches the kube-apiserver, and only the kube-apiserver talks to etcd.*
+> *No. It watches the kube-apiserver, and only the kube-apiserver talks to that etcd. The agent connects to an etcd of its own only when one is configured, either the optional kvstore or the clustermesh-apiserver's.*
 
 > **Do BPF maps live on disk, and do they survive a reboot?**
 >
@@ -300,7 +300,7 @@ A **service mesh** is an infrastructure layer for traffic management, security, 
 
 Cilium can also be the [Ingress controller](https://docs.cilium.io/en/stable/network/servicemesh/ingress/). It's enabled with `ingressController.enabled: true`, the class is `cilium` (with `ingressController.default: true` it also takes Ingresses with no class), and it requires Cilium to handle NodePorts through kube-proxy replacement. In dedicated mode, each Ingress gets its own LoadBalancer Service (`cilium-ingress-<name>` in the Ingress namespace). In shared mode, one Service, `cilium-ingress` in kube-system, serves every Ingress, and Envoy separates the traffic by the `Host` header. `ingressController.loadbalancerMode` sets the default mode, and an Ingress can override it with the `ingress.cilium.io/loadbalancer-mode` annotation. All Ingress traffic goes through Envoy. An Ingress terminates TLS from its `tls` section, and the `ingress.cilium.io/tls-passthrough` annotation passes TLS through to the backend instead. Other `ingress.cilium.io/*` annotations set the Service type, NodePorts, request timeouts, and HTTPS redirects.
 
-[Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is the successor to Ingress. It has more match types and protocols, needs no annotations, and splits the work into roles. The infra team owns the GatewayClass, which in Cilium is `cilium` (controller `io.cilium/gateway-controller`). The cluster operator owns the Gateway, with its listeners, ports, and `allowedRoutes` (`Same`, `All`, or `Selector`, with `Same` as the default). Developers own HTTPRoute, GRPCRoute, and TCPRoute, attached to a Gateway through `parentRefs`. Cilium's Gateway API needs `gatewayAPI.enabled: true`, the Gateway API CRDs installed first, and `kubeProxyReplacement: true` (or `nodePort.enabled: true`). Each Gateway gets a LoadBalancer Service named `cilium-gateway-<name>`. TLS ends at the Gateway too. A listener with `protocol: HTTPS` and `tls.certificateRefs` pointing at a Secret terminates it, and an HTTPRoute attached to that listener routes the decrypted requests. A TLSRoute is for passthrough, where Envoy routes by SNI and the backend terminates TLS. Cilium supports HTTPRoute, GRPCRoute, TLSRoute, TCPRoute, and UDPRoute, and the last two depend on their optional CRDs. Gateway API configures Cilium through its own fields, and `spec.infrastructure.annotations` passes annotations to the Service it creates.
+[Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is the successor to Ingress. It has more match types and protocols, needs no annotations, and splits the work into roles. The infra team owns the GatewayClass, which in Cilium is `cilium` (controller `io.cilium/gateway-controller`). The cluster operator owns the Gateway, with its listeners, ports, and `allowedRoutes` (`Same`, `All`, or `Selector`, with `Same` as the default). Developers own HTTPRoute, GRPCRoute, and TCPRoute, attached to a Gateway through `parentRefs`. Cilium's Gateway API needs `gatewayAPI.enabled: true`, the Gateway API CRDs installed first, and `kubeProxyReplacement: true`. Each Gateway gets a LoadBalancer Service named `cilium-gateway-<name>`. TLS ends at the Gateway too. A listener with `protocol: HTTPS` and `tls.certificateRefs` pointing at a Secret terminates it, and an HTTPRoute attached to that listener routes the decrypted requests. A TLSRoute is for passthrough, where Envoy routes by SNI and the backend terminates TLS. Cilium supports HTTPRoute, GRPCRoute, TLSRoute, TCPRoute, and UDPRoute, and the last two depend on their optional CRDs. Gateway API configures Cilium through its own fields, and `spec.infrastructure.annotations` passes annotations to the Service it creates.
 
 This is the part I needed a separate post to understand. The Gateway or Ingress Service has no selector, only a placeholder endpoint. It's just the entry point, an external load balancer plus a NodePort. The operator generates a CiliumEnvoyConfig. The agent uses it to program eBPF so that whatever arrives at that NodePort goes to the local Envoy, and to send the routes to Envoy over xDS. There's no proxy Deployment, unlike Istio, NGINX, and Envoy Gateway. For more details, see [Cilium Gateway API: How an External Request Reaches a Pod](/blog/2026/2026-12-14-cilium-gateway-api.md).
 
@@ -386,7 +386,7 @@ Animated revision of the Service Mesh domain. First, a sidecar mesh with a proxy
 
 > **Why does the Gateway need kube-proxy replacement?**
 >
-> *Because only Cilium's eBPF knows how to send the NodePort of a Service with no selector to Envoy. Strictly speaking, Cilium handling NodePorts is enough.*
+> *Because only Cilium's eBPF knows how to send the NodePort of a Service with no selector to Envoy. The docs list `kubeProxyReplacement=true` as a prerequisite.*
 
 > **Does encryption happen between the pod and the node?**
 >

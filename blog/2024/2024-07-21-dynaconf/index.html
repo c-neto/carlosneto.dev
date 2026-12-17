@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2024/07/21</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2024/2024-07-21-dynaconf.md" target="_blank" rel="noopener" title="View history on GitHub">15</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2024/07/21</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2024/2024-07-21-dynaconf.md" target="_blank" rel="noopener" title="View history on GitHub">16</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -648,26 +648,6 @@ aws<span class="w"> </span>ssm<span class="w"> </span>put-parameter<span class="
 <span class="c1"># PARAMETER_FROM_AWS_PARAMETER_STORE_2&lt;str&gt; 'bar'</span>
 </pre></div>
 </div>
-<ol class="arabic simple" start="8">
-<li><p>Environment variables take precedence over every other source. To see it, export <code class="docutils literal notranslate"><span class="pre">MY_APP_PARAMETER_FROM_AWS_PARAMETER_STORE_2</span></code>:</p></li>
-</ol>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">MY_APP_PARAMETER_FROM_AWS_PARAMETER_STORE_2</span><span class="o">=</span><span class="s2">"param from environment variable"</span>
-</pre></div>
-</div>
-<blockquote>
-<div><p>Dynaconf only reads environment variables that start with the <code class="docutils literal notranslate"><span class="pre">envvar_prefix</span></code> value, <code class="docutils literal notranslate"><span class="pre">MY_APP</span></code> in this case.</p>
-</div></blockquote>
-<p><em>Now <code class="docutils literal notranslate"><span class="pre">PARAMETER_FROM_AWS_PARAMETER_STORE_2</span></code> returns the value from the environment variable:</em></p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dynaconf<span class="w"> </span>-i<span class="w"> </span>config.settings<span class="w"> </span>list
-
-<span class="c1"># » output</span>
-<span class="c1"># </span>
-<span class="c1"># PARAMETER_FROM_SETTINGS_TOML_FILE&lt;str&gt; 'foobar from settings.toml'</span>
-<span class="c1"># PARAMETER_FROM_SECRETS_TOML_FILE&lt;str&gt; 'foobar from .secrets.toml'</span>
-<span class="c1"># PARAMETER_FROM_AWS_PARAMETER_STORE_1&lt;str&gt; 'foo'</span>
-<span class="c1"># PARAMETER_FROM_AWS_PARAMETER_STORE_2&lt;str&gt; 'param from environment variable'</span>
-</pre></div>
-</div>
 <p><em>The <code class="docutils literal notranslate"><span class="pre">inspect</span></code> command shows where each value came from:</em></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dynaconf<span class="w"> </span>-i<span class="w"> </span>config.settings<span class="w"> </span>inspect
 
@@ -747,6 +727,26 @@ aws<span class="w"> </span>ssm<span class="w"> </span>put-parameter<span class="
 <span class="c1">#     }</span>
 <span class="c1">#   ]</span>
 <span class="c1"># }</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="8">
+<li><p>Environment variables take precedence over every other source. To see it, export <code class="docutils literal notranslate"><span class="pre">MY_APP_PARAMETER_FROM_AWS_PARAMETER_STORE_2</span></code>:</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">MY_APP_PARAMETER_FROM_AWS_PARAMETER_STORE_2</span><span class="o">=</span><span class="s2">"param from environment variable"</span>
+</pre></div>
+</div>
+<blockquote>
+<div><p>Dynaconf only reads environment variables that start with the <code class="docutils literal notranslate"><span class="pre">envvar_prefix</span></code> value, <code class="docutils literal notranslate"><span class="pre">MY_APP</span></code> in this case.</p>
+</div></blockquote>
+<p><em>Now <code class="docutils literal notranslate"><span class="pre">PARAMETER_FROM_AWS_PARAMETER_STORE_2</span></code> returns the value from the environment variable:</em></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dynaconf<span class="w"> </span>-i<span class="w"> </span>config.settings<span class="w"> </span>list
+
+<span class="c1"># » output</span>
+<span class="c1"># </span>
+<span class="c1"># PARAMETER_FROM_SETTINGS_TOML_FILE&lt;str&gt; 'foobar from settings.toml'</span>
+<span class="c1"># PARAMETER_FROM_SECRETS_TOML_FILE&lt;str&gt; 'foobar from .secrets.toml'</span>
+<span class="c1"># PARAMETER_FROM_AWS_PARAMETER_STORE_1&lt;str&gt; 'foo'</span>
+<span class="c1"># PARAMETER_FROM_AWS_PARAMETER_STORE_2&lt;str&gt; 'param from environment variable'</span>
 </pre></div>
 </div>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2024/2024-07-21/dynaconf-loaders/"><img src="/_static/2024/2024-07-21/dynaconf-loaders/step-1.webp" alt="Animated diagram of Dynaconf merging configuration sources. settings.toml and .secrets.toml each add a parameter to config.settings. A custom loader adds PARAMETER_FROM_AWS_PARAMETER_STORE_1 and _2 with the values foo and bar from AWS Parameter Store under /my-application/. When MY_APP_PARAMETER_FROM_AWS_PARAMETER_STORE_2 is exported, the environment variable overrides the value from AWS, and the code reads one settings object with all four parameters" loading="lazy"></figure></div></section>

@@ -80,7 +80,7 @@ GET <INDEX-NAME>/_mapping
 - Show the ISM policy attached to an index ([ISM explain API](https://docs.opensearch.org/latest/im-plugin/ism/api/)):
 
 ```opensearch
-GET _plugins/ism/explain/<INDEX-NAME>?show_policy=true
+GET _plugins/_ism/explain/<INDEX-NAME>?show_policy=true
 ```
 
 - List shards that are not allocated to any node (status _UNASSIGNED_) and why ([CAT shards](https://docs.opensearch.org/latest/api-reference/cat/cat-shards/)):

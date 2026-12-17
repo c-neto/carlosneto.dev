@@ -160,6 +160,8 @@ readinessProbe:
 
 This check is cluster-wide. If any index turns yellow for an unrelated reason, every hot pod becomes NotReady at the same time, and Kubernetes removes all of them from the endpoints of any Service that selects them. Make sure clients reach the cluster through a Service that does not depend on this probe, such as one that points to coordinating nodes.
 
+The probe also changes how the StatefulSet starts. With the default `OrderedReady` [pod management policy](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#pod-management-policies), Kubernetes only creates the next pod after the previous one is Ready. After a full restart, the first hot pod waits for a green cluster that needs the other hot nodes, and those pods are never created. `podManagementPolicy: Parallel` avoids that deadlock, and rolling updates still replace one pod at a time, because the policy only affects scaling. Node discovery can fail the same way. If `discovery.seed_hosts` points to a headless Service that selects these pods, set [`publishNotReadyAddresses: true`](https://kubernetes.io/docs/reference/kubernetes-api/service-resources/service-v1/) on it, or a node that is waiting for green can't be found.
+
 ### 5. Use a PodDisruptionBudget (PDB)
 
 A [PodDisruptionBudget](https://kubernetes.io/docs/tasks/run-application/configure-pdb) limits how many pods can be voluntarily evicted at the same time, for example while Kubernetes drains a worker node. The following PDB allows at most one hot data pod to be unavailable due to voluntary disruptions:
@@ -233,6 +235,7 @@ Animated diagram of the safeguards for Instance Store, with the opensearch-hot S
 - [Storage optimized instances (AWS)](https://aws.amazon.com/ec2/instance-types/storage-optimized)
 - [General Purpose SSD volumes (Amazon EBS)](https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html)
 - [StatefulSets (Kubernetes)](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/)
+- [Service: publishNotReadyAddresses (Kubernetes API)](https://kubernetes.io/docs/reference/kubernetes-api/service-resources/service-v1/)
 - [Configure a PodDisruptionBudget (Kubernetes)](https://kubernetes.io/docs/tasks/run-application/configure-pdb)
 - [Topology spread constraints (Kubernetes)](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints)
 - [Disruption (Karpenter)](https://karpenter.sh/docs/concepts/disruption/)
