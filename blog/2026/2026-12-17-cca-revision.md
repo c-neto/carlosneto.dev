@@ -425,17 +425,33 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 (cca-network-observability)=
 ## Network Observability: Hubble Shows Each Flow, and Prometheus Counts Them
 
-[Hubble](https://docs.cilium.io/en/stable/observability/hubble/) uses eBPF to record flows in real time. It shows who talks to whom, the verdict (forwarded or dropped, and by which policy), DNS, and, when an L7 rule exists, the HTTP method, path, status code, and latency.
+[Hubble](https://docs.cilium.io/en/stable/observability/hubble/) is Cilium's observability component. It uses eBPF to record every network flow in real time, showing who talks to whom, whether each flow was forwarded or dropped and by which policy, the DNS queries, and, when an L7 rule exists, the HTTP method, path, status code, and latency.
 
-The Hubble server is part of the agent process, not a separate container or subprocess, on gRPC port 4244 on each node, and it only sees its own node. Flows sit in an in-memory ring buffer, 4095 per node by default. Hubble Relay is an optional Deployment that connects to every server through the `hubble-peer` Service and gives a cluster-wide view without storing anything. Hubble UI is a Deployment with the service map, and it talks to Relay. The `hubble` CLI runs on your machine and also talks to Relay. `cilium hubble port-forward` exposes Relay on local port 4245, and `cilium hubble ui` opens the UI on port 12000. [`hubble.enabled`](https://docs.cilium.io/en/stable/helm-reference/) is already `true`, and [`hubble.relay.enabled`](https://docs.cilium.io/en/stable/helm-reference/) and [`hubble.ui.enabled`](https://docs.cilium.io/en/stable/helm-reference/) add the rest (`cilium hubble enable` deploys Relay too, and `--ui` adds the UI), along with the `hubble-peer`, `hubble-relay`, and `hubble-ui` Services. Relay and the UI shouldn't be exposed to the internet.
+The Hubble server runs inside the agent process on gRPC port 4244 and only sees its own node, keeping flows in an in-memory ring buffer (4095 per node by default). Hubble Relay, an optional Deployment, connects to every server through the `hubble-peer` Service for a cluster-wide view, without storing anything. Hubble UI shows the service map, and both the UI and the `hubble` CLI talk to Relay.
 
-`hubble observe` filters with `--pod`, `--from-pod`, `--to-pod`, `--port`, `--protocol`, `--verdict DROPPED`, and `-t policy-verdict`, and `-f` follows in real time. The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. Without an L7 rule, only L3/L4 shows up (SYN, SYN-ACK, ACK). With a policy, lines like `policy-verdict ... INGRESS DENIED` with `DROPPED`, or `INGRESS ALLOWED`, appear. With an HTTP rule, `http-request GET` and `http-response 200` show up, and an L7 block is a 403.
+[`hubble.enabled`](https://docs.cilium.io/en/stable/helm-reference/) is already `true`, and [`hubble.relay.enabled`](https://docs.cilium.io/en/stable/helm-reference/) and [`hubble.ui.enabled`](https://docs.cilium.io/en/stable/helm-reference/) add Relay and the UI, which shouldn't be exposed to the internet. The Cilium CLI enables and opens them too.
 
-Audit mode is a separate setting, not a fourth [enforcement mode](#cca-network-policy). It evaluates policies without dropping anything, and Hubble marks what would have been denied as `AUDITED`. It's turned on cluster-wide with [`policyAuditMode: true`](https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml) and a restart, or per endpoint with `cilium-dbg endpoint config <id> PolicyAuditMode=Enabled`.
+```bash
+cilium hubble enable --ui    # deploy Relay and the UI
+cilium hubble port-forward   # Relay on localhost:4245
+cilium hubble ui             # UI on localhost:12000
+```
 
-Those HTTP details only exist when the traffic goes through Envoy. Older Cilium versions turned that on with the pod annotation `policy.cilium.io/proxy-visibility`, for example `"<Ingress/80/TCP/HTTP>,<Egress/53/UDP/DNS>"`, but the [v1.15 visibility docs](https://docs.cilium.io/en/v1.15/observability/visibility/) already say it's no longer supported. The [current way](https://docs.cilium.io/en/stable/observability/visibility/) is a CNP with an L7 rule, like the ones in [Network Policy](#cca-network-policy), which needs the L7 proxy enabled. `rules: http: [{}]` on a port allows every request and still shows each one in `hubble observe -t l7`. The policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.
+`hubble observe` reads the flows from Relay. Without an L7 rule, only L3/L4 shows up (SYN, SYN-ACK, ACK). A policy adds `policy-verdict` lines, such as `INGRESS DENIED` with `DROPPED`, and an HTTP rule adds `http-request` and `http-response`, with a 403 for an L7 block.
 
-Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes them. Nothing is enabled by default. [`prometheus.enabled`](https://docs.cilium.io/en/stable/helm-reference/) covers the agent (port 9962) and [`operator.prometheus.enabled`](https://docs.cilium.io/en/stable/helm-reference/) covers the operator (9963). [`hubble.metrics.enabled`](https://docs.cilium.io/en/stable/helm-reference/) takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965, with items that contain `:` or `;` in quotes. Metrics go from each agent straight to Prometheus, without passing through Relay.
+```bash
+hubble observe --pod shop/backend -f                # follow one pod live
+hubble observe --from-pod shop/frontend --port 80   # filter by source and port
+hubble observe --verdict DROPPED                    # only drops
+hubble observe -t policy-verdict                    # policy decisions
+hubble observe -t l7                                # HTTP and DNS requests
+```
+
+The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. AUDIT comes from policy audit mode, which evaluates [policies](#cca-network-policy) without dropping anything and marks would-be drops as `AUDITED`, so a policy can be tested before it's enforced. It's turned on cluster-wide with [`policyAuditMode: true`](https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml) and a restart, or per endpoint with `cilium-dbg endpoint config <id> PolicyAuditMode=Enabled`.
+
+Those HTTP details only exist when the traffic goes through Envoy. The old pod annotation `policy.cilium.io/proxy-visibility` is [no longer supported](https://docs.cilium.io/en/v1.15/observability/visibility/), and the [current way](https://docs.cilium.io/en/stable/observability/visibility/) is a CNP with an L7 rule, like the one in [Network Policy](#cca-network-policy). `rules: http: [{}]` on a port allows every request and still shows each one. That policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.
+
+Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes each agent directly, without Relay. Nothing is on by default. [`prometheus.enabled`](https://docs.cilium.io/en/stable/helm-reference/) covers the agent (port 9962), [`operator.prometheus.enabled`](https://docs.cilium.io/en/stable/helm-reference/) the operator (9963), and [`hubble.metrics.enabled`](https://docs.cilium.io/en/stable/helm-reference/) takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-observability/
 Animated revision of the Network Observability domain, with two nodes, the cluster components, your machine, Prometheus, and the hubble observe output. eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent flows in a 4095-entry ring buffer. Hubble Relay finds every server through hubble-peer and pulls their flows over gRPC. hubble.relay.enabled and hubble.ui.enabled, or cilium hubble enable --ui, deploy them. The hubble CLI reaches Relay through port-forward on 4245, and the UI opens on 12000. hubble observe shows each flow with its verdict, and HTTP requests and responses only appear when a CNP has an L7 rule, since the proxy-visibility annotation is gone. Finally, Prometheus scrapes each agent directly on ports such as 9962 and 9965 and feeds Grafana, without going through Relay
@@ -491,6 +507,9 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 
 > **Can Hubble be used without Cilium as the CNI?**
 > *Not without the Cilium agent, because the Hubble server is embedded in it and reads its eBPF events. Cilium doesn't have to be the only CNI, though. In [chaining mode](https://docs.cilium.io/en/stable/installation/cni-chaining/), it runs on top of another plugin and attaches eBPF to that plugin's devices for L3/L4 visibility and policy.*
+
+> **What does Hubble show for HTTPS traffic?**
+> *Only L3/L4 (pods, identities, port 443, TCP flags, and the policy verdict), plus the DNS query when the policy has a `dns` rule. The HTTP method, path, and status disappear, because Envoy only gets encrypted bytes. Seeing them takes [TLS interception](https://docs.cilium.io/en/stable/security/tls-visibility/), with a CA the pod trusts. WireGuard and IPsec don't hide anything, since they encrypt between nodes after eBPF has seen the packet.*
 
 (cca-service-mesh)=
 ## Service Mesh: One Envoy per Node Replaces the Sidecar
