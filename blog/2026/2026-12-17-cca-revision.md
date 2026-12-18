@@ -30,7 +30,8 @@ __Table of Contents:__
 - [BGP and External Networking - 6%](#cca-bgp)
 - [Cluster Mesh - 10%](#cca-cluster-mesh)
 - [Extra: Cilium CLI Cheatsheet](#cca-cli-cheatsheet)
-- [Extra: Cilium Annotations](#cca-annotations)
+- [Extra: Cilium Ports Cheatsheet](#cca-ports)
+- [Extra: Cilium Annotation Cheatsheet](#cca-annotations)
 
 (cca-ebpf)=
 ## eBPF: Small Programs Run Inside the Kernel When Events Happen
@@ -358,6 +359,19 @@ spec:
 ```
 
 **Draw It For Me**
+
+Besides pod labels, selectors can match labels the agent adds to every identity by itself, so `kubectl get pod --show-labels` doesn't list them.
+
+```yaml
+fromEndpoints:
+  - matchLabels:
+      k8s:io.kubernetes.pod.namespace: shop          # the peer's namespace
+      io.cilium.k8s.policy.serviceaccount: frontend  # its ServiceAccount
+      io.cilium.k8s.namespace.labels.team: web       # a label of its namespace
+      io.cilium.k8s.policy.cluster: cluster-2        # its cluster in Cluster Mesh
+```
+
+The namespace label isn't allowed in a CNP's `endpointSelector`. Most entities map to `reserved:` labels too, such as `reserved:world`, `reserved:host`, `reserved:health`, and `reserved:ingress` for the Envoy in front of an Ingress or Gateway.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-network-policy/
 Animated revision of the Network Policy domain, with the policy YAML on the left, pods on the right, and hubble observe output at the bottom. In the default enforcement mode, policy is opt-in, so with no policy frontend and other both reach backend. A CiliumNetworkPolicy selects backend and allows only app=frontend, so the other pod is DROPPED. The agent turns labels into identities and writes a policy map for backend. An L7 rule on port 80 sends HTTP to the node's Envoy, where GET /api passes and POST gets a 403. An egress policy on frontend allows kube-dns on port 53 with a DNS rule, then reaches api.example.com through toFQDNs on port 443. A CiliumClusterwideNetworkPolicy with ingressDeny shows that deny wins and has no namespace. Another one allows all entities and denies world, so traffic from outside the cluster is dropped. Finally, audit mode lets the other pod through and Hubble marks the flow as AUDITED
@@ -839,7 +853,7 @@ spec:
 
 With [`affinity`](https://docs.cilium.io/en/stable/network/clustermesh/affinity/) set to `local`, traffic stays in the cluster until the local pods fail, and `remote` prefers the other clusters, which helps during maintenance. `shared: "false"` controls who sees your pods, not which pods you see.
 
-Policies don't replicate, so the same rule in every cluster means applying it in each one. To filter by source cluster, use the label `io.cilium.k8s.policy.cluster: <cluster.name>`. The agent puts it on the identity, so it doesn't show up in `kubectl get pod --show-labels`, and [Annotations and Labels](#cca-annotations) lists others like it.
+Policies don't replicate, so the same rule in every cluster means applying it in each one. To filter by source cluster, use the label `io.cilium.k8s.policy.cluster: <cluster.name>`. The agent puts it on the identity, so it doesn't show up in `kubectl get pod --show-labels`, and [Network Policy](#cca-network-policy) lists others like it.
 
 **Draw It For Me**
 
@@ -912,72 +926,75 @@ Animated revision of the Cluster Mesh domain with three clusters, each with a cl
 > *When the local cluster has no healthy pods for it. The Service then fails over to the remote backends, as long as it also exists locally with `service.cilium.io/global: "true"`. With `service.cilium.io/affinity: "remote"`, traffic goes to the remote clusters even with local pods running, and only falls back to them when no remote pod is available. `shared: "false"` doesn't do this, because it only hides the local pods from the other clusters.*
 
 (cca-cli-cheatsheet)=
-## Extra: cilium cli cheatsheet
+## Extra: Cilium CLI Cheatsheet
 
-| `cilium` CLI command | What it does |
-| --- | --- |
-| `cilium install`, `cilium upgrade`, `cilium uninstall` | Installs, upgrades, or removes Cilium with the Helm chart. `--version`, `--helm-set`, and `--values` customize it |
-| `cilium status --wait` | Waits until the components are ready and summarizes their state |
-| `cilium connectivity test` | Deploys test pods and checks the datapath and policies |
-| `cilium config view`, `cilium config set <key> <value>` | Reads or changes `cilium-config`. `set` restarts the agents |
-| `cilium hubble enable` | Enables Hubble with Relay. `--ui` adds the UI |
-| `cilium hubble port-forward`, `cilium hubble ui` | Forwards Relay to local port 4245, and opens the UI on 12000 |
-| `cilium clustermesh enable`, `connect`, `status` | Deploys the clustermesh-apiserver, connects a pair of clusters, and checks the mesh |
-| `cilium encryption status` | Shows the transparent encryption state |
-| `cilium bgp peers`, `cilium bgp routes` | Shows the BGP sessions and routes |
-| `cilium sysdump` | Collects logs and state from every node into one archive |
+On your machine, against the current kubeconfig context:
 
-| Command inside the agent pod | What it shows |
-| --- | --- |
-| `cilium-dbg status --verbose` | Agent health, `KubeProxyReplacement`, IPAM, controllers, and proxy state |
-| `cilium-dbg monitor` | Live BPF events. `--type` filters by `drop`, `trace`, `policy-verdict`, `l7`, `debug`, `capture`, `agent`, or `trace-sock`, and `-v` adds detail |
-| `cilium-dbg endpoint list`, `cilium-dbg identity list` | The endpoints and identities this agent knows |
-| `cilium-dbg policy get` | The policy rules loaded in the agent |
-| `cilium-dbg service list`, `cilium-dbg bpf lb list` | Services and their backends, remote ones included |
-| `cilium-dbg bpf ct list`, `bpf ipcache list`, `bpf egress list` | Conntrack entries, IP to identity mappings, and Egress Gateway rules |
-| `cilium-dbg encrypt status` | This node's encryption state |
-| `cilium-dbg debuginfo` | A dump of the agent's state from its API, in Markdown |
-| `cilium-health status` | Connectivity from this node to the other nodes |
-| `cilium-bugtool` | An archive with this node's debugging information |
+```bash
+cilium install --helm-set key=value                  # install with the Helm chart, or --values
+cilium upgrade --version <version>                   # upgrade
+cilium uninstall                                     # remove
+cilium status --wait                                 # wait until ready
+cilium connectivity test                             # test the datapath and policies
+cilium config view                                   # read cilium-config
+cilium config set debug true                         # change it, restarts the agents
+cilium hubble enable --ui                            # Relay plus the UI
+cilium hubble port-forward                           # Relay on localhost:4245
+cilium hubble ui                                     # UI on localhost:12000
+hubble observe --verdict DROPPED                     # drops across the cluster, through Relay
+cilium clustermesh enable                            # deploy the clustermesh-apiserver
+cilium clustermesh connect --destination-context c2  # connect a pair
+cilium clustermesh status                            # check the mesh
+cilium encryption status                             # encryption state
+cilium bgp peers                                     # BGP sessions
+cilium bgp routes                                    # BGP routes
+cilium sysdump                                       # logs and state from every node
+```
 
-For troubleshooting, pick the command by scope. `cilium-dbg monitor --type drop` shows where packets drop on one node, and `hubble observe --verdict DROPPED` shows the same across the cluster. `cilium-dbg debuginfo` dumps one agent's state, and [`cilium sysdump`](https://docs.cilium.io/en/stable/operations/troubleshooting/) collects everything from every node, running `debuginfo` on each agent along the way.
+Inside an agent pod, where cilium-dbg talks to the agent over `/var/run/cilium/cilium.sock`:
 
-The agent's own API has no TCP port, since `cilium-dbg` reaches it through the UNIX socket `/var/run/cilium/cilium.sock`. The other components listen on default ports, listed in the [system requirements](https://docs.cilium.io/en/stable/operations/system_requirements/) and the Helm chart.
+```bash
+kubectl -n kube-system exec -it ds/cilium -c cilium-agent -- bash
+cilium-dbg status --verbose     # health, KubeProxyReplacement, IPAM, proxy
+cilium-dbg monitor --type drop  # live drops on this node
+cilium-dbg endpoint list        # local endpoints
+cilium-dbg identity list        # known identities
+cilium-dbg policy get           # loaded policy rules
+cilium-dbg service list         # Services and backends, remote included
+cilium-dbg bpf lb list          # the same, from the BPF map
+cilium-dbg bpf ct list          # conntrack entries
+cilium-dbg bpf ipcache list     # IP to identity
+cilium-dbg bpf egress list      # Egress Gateway rules
+cilium-dbg encrypt status       # this node's encryption
+cilium-dbg debuginfo            # this agent's state
+cilium-health status            # reachability to the other nodes
+cilium-bugtool                  # debug archive for this node
+```
+
+(cca-ports)=
+## Extra: Cilium Ports Cheatsheet
 
 | Port | What listens |
 | --- | --- |
-| 4240/TCP | `cilium-health`, the health checks between nodes |
-| 4244/TCP | Hubble server, inside the agent on each node |
-| 4245/TCP | Hubble Relay, and the local port of `cilium hubble port-forward` |
-| 12000/TCP | The local port of `cilium hubble ui` |
+| 4240/TCP | `cilium-health` checks between nodes |
+| 4244/TCP | Hubble server, in each agent |
+| 4245/TCP | Hubble Relay, and `cilium hubble port-forward` |
+| 12000/TCP | `cilium hubble ui` |
 | 4250/TCP | Mutual authentication between agents |
-| 9879/TCP | Agent health API, on localhost only |
-| 9962/TCP | Agent Prometheus metrics |
-| 9963/TCP | Operator Prometheus metrics |
-| 9964/TCP | Envoy Prometheus metrics |
+| 9879/TCP | Agent health API, localhost only |
+| 9962/TCP | Agent metrics |
+| 9963/TCP | Operator metrics |
+| 9964/TCP | Envoy metrics |
 | 9965/TCP | Hubble metrics |
-| 2379/TCP | clustermesh-apiserver etcd, exposed on NodePort 32379 by default |
-| 8472/UDP | VXLAN tunnel |
-| 6081/UDP | Geneve tunnel |
+| 2379/TCP | `clustermesh-apiserver` etcd, NodePort 32379 by default |
+| 8472/UDP | VXLAN |
+| 6081/UDP | Geneve |
 | 51871/UDP | WireGuard |
 | ESP (IP protocol 50) | IPsec |
 | 179/TCP | BGP |
 
-**My Doubts**
-
-> **How do I see network information for troubleshooting?**
-> *It depends on the scope. `cilium-dbg debuginfo` prints one agent's state from inside its pod. `cilium sysdump` runs on your machine and collects logs and state from every node into an archive, including `debuginfo` from each agent. For live traffic, `cilium-dbg monitor --type drop` covers one node and `hubble observe` the whole cluster.*
-
-> **Which port does the agent listen on?**
-> *Its API isn't on a TCP port. `cilium-dbg` uses the UNIX socket `/var/run/cilium/cilium.sock`. Over TCP, the node serves the cluster health checks on 4240, the Hubble server on 4244, and agent metrics on 9962 when they're enabled.*
-
-> **`cilium-dbg monitor` or `hubble observe`?**
-> *Both read the datapath's events. `cilium-dbg monitor` shows the raw events of one node from inside its agent pod, and `hubble observe` shows enriched flows from every node through Relay, with filters by pod, verdict, and protocol.*
-
 (cca-annotations)=
-## Annotations and Labels: Annotations Tune One Object, and Identity Labels Select Policy Peers
-
-Annotations show up in almost every domain, so I gathered them here. An annotation changes how Cilium treats one Service, Ingress, or pod, and most of them only work after a Helm value turns the feature on. The labels in the second table come from the agent, which adds them to identities by itself, without a webhook. A policy selects peers by them even though `kubectl get pod --show-labels` doesn't list them.
+## Extra: Cilium Annotation Cheatsheet
 
 | Annotation | On | What it does |
 | --- | --- | --- |
@@ -997,14 +1014,6 @@ Annotations show up in almost every domain, so I gathered them here. An annotati
 | `ingress.cilium.io/tls-passthrough` | Ingress | Passes TLS through to the backend instead of terminating it in Envoy |
 | `kubernetes.io/egress-bandwidth`, `kubernetes.io/ingress-bandwidth` | Pod | Rate limits such as `"10M"`, enforced by the [Bandwidth Manager](https://docs.cilium.io/en/stable/network/kubernetes/bandwidth-manager/) with [`bandwidthManager.enabled=true`](https://docs.cilium.io/en/stable/helm-reference/) |
 | `policy.cilium.io/proxy-visibility` | Pod | L7 visibility for Hubble, as `"<Ingress/80/TCP/HTTP>"`. No longer supported, and a CNP with an L7 rule replaces it |
-
-| Label | What it matches in a policy |
-| --- | --- |
-| `k8s:io.kubernetes.pod.namespace` | The peer's namespace, in `fromEndpoints` or `toEndpoints`. It isn't allowed in a CNP's `endpointSelector` |
-| `io.cilium.k8s.policy.serviceaccount` | The pod's ServiceAccount |
-| `io.cilium.k8s.namespace.labels.<key>` | A label of the pod's namespace |
-| `io.cilium.k8s.policy.cluster` | The source cluster in Cluster Mesh |
-| `reserved:world`, `reserved:host`, `reserved:ingress`, `reserved:health` | Endpoints that aren't pods, such as traffic from outside the cluster, the node itself, Envoy in front of an Ingress or Gateway, and the health checks |
 
 ## References
 
