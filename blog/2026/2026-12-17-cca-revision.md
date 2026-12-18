@@ -123,6 +123,8 @@ Cilium is a CNI plugin that implements the Kubernetes [network model](https://ku
 
 **cilium-operator** is a Deployment (two replicas by default) for cluster-wide work, such as IPAM, identity cleanup, and Cluster Mesh, and stays out of the traffic path.
 
+These are the main components, and a few more come with optional features. Hubble Relay collects flows from every node and Hubble UI shows them, covered in [Network Observability](#cca-network-observability). The `clustermesh-apiserver`, with its own etcd, shares a cluster's Services, identities, and nodes with the other clusters, covered in [Cluster Mesh](#cca-cluster-mesh).
+
 Each node gets a slice of the Pod CIDR for its pods. In the default **[cluster-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool/)** mode, the operator splits the slices into `CiliumNode`. In **[kubernetes](https://docs.cilium.io/en/stable/network/concepts/ipam/kubernetes/)** mode, kube-controller-manager does it and writes `Node.spec.podCIDR`. Other modes include **[multi-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)**, AWS ENI, and Azure, and the mode shouldn't change on a running cluster.
 
 Cilium has two [routing modes](https://docs.cilium.io/en/stable/network/concepts/routing/) for traffic between nodes. **[Tunnel](https://docs.cilium.io/en/stable/network/concepts/routing/#encapsulation)** mode, the default, wraps pod packets between node IPs with VXLAN (UDP 8472) or Geneve (UDP 6081), so the network only needs to know the nodes, at the cost of about 50 bytes of MTU. **[Native](https://docs.cilium.io/en/stable/network/concepts/routing/#native-routing)** routing (`routingMode: native` plus `ipv4NativeRoutingCIDR`) skips the envelope and its MTU cost, so the network needs routes to the pod ranges, from static routes, BGP, or `autoDirectNodeRoutes`.
@@ -210,13 +212,35 @@ Animated revision of the Architecture domain across two nodes. The cilium-agent 
 (cca-installation)=
 ## Installation and Configuration: The CLI and Helm Install the Same Chart
 
-A default installation creates everything in kube-system. That includes the `cilium` DaemonSet (the agent) and the `cilium-envoy` DaemonSet (L7), each with one pod per node, and the `cilium-operator` Deployment, with replicas for high availability. It also creates the `cilium-config` ConfigMap (agent options) and `cilium-envoy-config` (the Envoy bootstrap), plus one ServiceAccount per component with its ClusterRoles and ClusterRoleBindings. Then come the CRDs, such as CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, and CiliumIdentity.
+Cilium installs in two ways, and both use the same `cilium/cilium` Helm chart. The `cilium` CLI renders the chart without Helm, [detects the Kubernetes distribution](https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/) to pick its settings, and adds `cilium status` and `cilium connectivity test`. Helm gives full control over the values file and fits GitOps, with a tool such as Argo CD syncing the chart from Git.
 
-`cilium install` uses the current kubeconfig context, so it's worth checking which cluster that is first. `cilium status --wait` waits until everything is OK, `cilium install --dry-run` prints the YAML without applying it, and `cilium uninstall` removes it. To customize the installation, use `--helm-set key=value` or `--values values.yaml`. The CLI renders the Helm chart internally, without needing Helm installed. With Helm itself, it's `helm repo add cilium https://helm.cilium.io`, `helm show values cilium/cilium > values.yaml`, and `helm install cilium cilium/cilium -n kube-system -f values.yaml`. `helm get manifest cilium -n kube-system` checks the result. That path fits GitOps.
+The CLI uses the current kubeconfig context, so check which cluster that is first.
 
-There are two tools named `cilium`. The local CLI installs Cilium, shows the overall status, and runs `cilium connectivity test`. Inside the agent pod, `cilium-dbg` (formerly `cilium`) is a client of the agent's local API. It's for detailed debugging of that node, with `cilium-dbg status`, `endpoint list`, `identity list`, `service list`, and `bpf lb list`. The binary that runs the agent is `cilium-agent`.
+```bash
+cilium install --dry-run              # print the YAML without applying it
+cilium install --helm-set key=value   # or --values values.yaml
+cilium status --wait                  # wait until everything is OK
+cilium uninstall
+```
 
-`cilium config view` shows the `cilium-config` ConfigMap. `cilium config set debug true` changes the ConfigMap and restarts the pods, since the agent only reads its configuration at startup. Debug mode shouldn't stay on in production.
+With Helm, the flow is the usual one.
+
+```bash
+helm repo add cilium https://helm.cilium.io
+helm show values cilium/cilium > values.yaml
+helm install cilium cilium/cilium -n kube-system -f values.yaml
+helm get manifest cilium -n kube-system   # check what was applied
+```
+
+A default installation puts everything in kube-system. That's the `cilium` DaemonSet (the agent), the `cilium-envoy` DaemonSet, the `cilium-operator` Deployment, the `cilium-config` ConfigMap with the agent options, one ServiceAccount per component with its RBAC, and the CRDs, such as CiliumNetworkPolicy, CiliumNode, and CiliumIdentity.
+
+There are two tools named `cilium`. The local CLI installs Cilium, shows the overall status, and runs `cilium connectivity test`. Inside the agent pod, `cilium-dbg` (formerly `cilium`) asks that node's agent for details, with `status`, `endpoint list`, `identity list`, `service list`, and `bpf lb list`.
+
+```bash
+kubectl -n kube-system exec ds/cilium -- cilium-dbg status
+```
+
+`cilium config view` shows the `cilium-config` ConfigMap, and `cilium config set debug true` changes it and restarts the agents, since they only read their configuration at startup. Debug mode shouldn't stay on in production.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-installation/
 Animated revision of the Installation and Configuration domain, with a terminal on the left and the kube-system namespace on the right. cilium install uses the current kubeconfig context and renders the cilium/cilium Helm chart. It creates the cilium and cilium-envoy DaemonSets, the cilium-operator Deployment, the cilium-config and cilium-envoy-config ConfigMaps, the ServiceAccounts and RBAC, and the CRDs. Helm installs the same chart from helm.cilium.io. cilium status --wait reports OK and cilium connectivity test checks the datapath. Inside the agent pod, cilium-dbg talks to the local agent API and reports KubeProxyReplacement True. Finally, cilium config set debug true edits cilium-config and restarts the agents
@@ -224,10 +248,12 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 
 **Key Takeaways**
 
-- `cilium install` uses the current kubeconfig context and renders the same `cilium/cilium` Helm chart that Helm installs.
-- A default install puts the agent and Envoy DaemonSets, the operator Deployment, `cilium-config`, RBAC, and the CRDs in kube-system.
-- `cilium status --wait` and `cilium connectivity test` check the cluster from outside, and `cilium-dbg` debugs one node from inside the agent pod.
-- `cilium config set` edits `cilium-config` and restarts the agents.
+- Cilium installs with the `cilium` CLI or with Helm, and both use the same `cilium/cilium` chart.
+- The CLI needs no Helm, detects the Kubernetes distribution, and installs into the current kubeconfig context.
+- Helm gives full control over the values file and fits GitOps tools such as Argo CD.
+- A default install puts the `cilium` and `cilium-envoy` DaemonSets, the `cilium-operator` Deployment, `cilium-config`, RBAC, and the CRDs in kube-system.
+- The local `cilium` CLI checks the whole cluster, while `cilium-dbg` inside the agent pod debugs one node.
+- `cilium config set` edits `cilium-config` and restarts the agents, since they read it only at startup.
 
 **Exam Cue**
 
