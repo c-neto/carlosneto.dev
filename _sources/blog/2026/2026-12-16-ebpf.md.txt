@@ -82,8 +82,8 @@ The [Verifier](https://docs.kernel.org/bpf/verifier.html) checks whether the cod
 
 The animation follows complete flow.
 
-```{animation} /_static/2026/2026-12-16/ebpf-basics-verifier/
-Animated diagram of loading an eBPF program. In user space, the compiler, built on LLVM, turns the program into bytecode and a loader sends it to the kernel with bpf(). The Verifier rejects a program with an infinite loop. A program with a bounded loop, allowed since Linux 5.3, passes the three checks, always finishes, memory in bounds, and allowed functions only, then the JIT compiles it and it attaches to its hook. A kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine.
+```{animation} /_static/2026/2026-12-16/ebpf-basics-loading-flow/
+Animated diagram of the eBPF program loading flow, in six steps. Compile, where clang turns hello.bpf.c into bytecode. Load, where bpftool sends the bytecode to the kernel with bpf(), the Verifier passes its three checks, and the JIT makes machine code. Attach, where the program is attached to the openat hook and a process calling openat makes it write "openat by pid 1234" to the trace pipe. Then the Verifier rejects a program with an infinite loop. It lets a program that prints the wrong PID load and run, because it checks safety and not correctness. Last, a kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine.
 ```
 
 ## eBPF Outgrew Packet Filtering
