@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-18T14:09:10.408420+00:00</updated>
+  <updated>2026-12-18T19:55:17.707289+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -1635,8 +1635,7 @@ sudo&lt;span class="w"&gt; &lt;/span&gt;cat&lt;span class="w"&gt; &lt;/span&gt;/
 sudo&lt;span class="w"&gt; &lt;/span&gt;rm&lt;span class="w"&gt; &lt;/span&gt;/sys/fs/bpf/hello&lt;span class="w"&gt;                                         &lt;/span&gt;&lt;span class="c1"&gt;# detach and unload&lt;/span&gt;
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;The &lt;a class="reference external" href="https://docs.kernel.org/bpf/verifier.html"&gt;Verifier&lt;/a&gt; is the check in the load step, and it runs on every load, even for root. It's what sets eBPF apart from a kernel module. A module runs with full privileges and no checks, so an unsafe program can crash the whole machine. The &lt;a class="reference external" href="https://docs.kernel.org/bpf/verifier.html"&gt;Verifier&lt;/a&gt; rejects a program that might never finish, that touches memory it shouldn't, or that calls a function it isn't allowed to (&lt;a class="reference external" href="https://ebpf.io/what-is-ebpf/"&gt;ebpf.io&lt;/a&gt;). eBPF trades that freedom for safety.&lt;/p&gt;
-&lt;p&gt;The &lt;a class="reference external" href="https://docs.kernel.org/bpf/verifier.html"&gt;Verifier&lt;/a&gt; checks whether the code is safe, not whether it's correct. A program with a bug in its logic still loads and runs, so testing it is still your job.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Important Note:&lt;/strong&gt; The &lt;a class="reference external" href="https://docs.kernel.org/bpf/verifier.html"&gt;Verifier&lt;/a&gt; is a static analyzer inside the kernel. On every load, even for root, it follows every possible path of the program's bytecode before it runs. It rejects a program that might never finish, touches memory it shouldn't, or calls a function it isn't allowed to (&lt;a class="reference external" href="https://ebpf.io/what-is-ebpf/"&gt;ebpf.io&lt;/a&gt;). That's what sets eBPF apart from a kernel module, which runs with full privileges and no checks. It checks that the code is safe, not that it's correct, so testing is still your job.&lt;/p&gt;
 &lt;p&gt;The animation follows complete flow.&lt;/p&gt;
 &lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-16/ebpf-basics-loading-flow/"&gt;&lt;img src="/_static/2026/2026-12-16/ebpf-basics-loading-flow/step-1.webp" alt="Animated diagram of the eBPF program loading flow, in six steps. Compile, where clang turns hello.bpf.c into bytecode. Load, where bpftool sends the bytecode to the kernel with bpf(), the Verifier passes its three checks, and the JIT makes machine code. Attach, where the program is attached to the openat hook and a process calling openat makes it write &amp;quot;openat by pid 1234&amp;quot; to the trace pipe. Then the Verifier rejects a program with an infinite loop. It lets a program that prints the wrong PID load and run, because it checks safety and not correctness. Last, a kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;section id="ebpf-outgrew-packet-filtering"&gt;
