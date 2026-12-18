@@ -686,13 +686,46 @@ Animated revision of the Service Mesh domain. First, a sidecar mesh with a proxy
 (cca-bgp)=
 ## BGP and External Networking: The Network Has to Learn Where an External IP Lives
 
-By default, a pod leaving the cluster is SNATed to the IP of the node it runs on, and that IP changes when the pod moves. Cilium calls this [masquerading](https://docs.cilium.io/en/stable/network/concepts/masquerading/), and it skips destinations inside [`ipv4NativeRoutingCIDR`](https://docs.cilium.io/en/stable/helm-reference/), since that range routes pod IPs directly. The eBPF implementation ([`bpf.masquerade: true`](https://docs.cilium.io/en/stable/helm-reference/)) is the most efficient and depends on the BPF NodePort feature of kube-proxy replacement (see [Architecture](#cca-architecture)). The iptables one is the legacy option that works on any kernel. [Egress Gateway](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/) makes selected pods always leave through a gateway node with a fixed egress IP, which helps with a firewall or a partner's allowlist. The packet goes through the tunnel to the gateway node, which does the SNAT, and on the way back the gateway reverses it and returns the packet to the pod. It needs [`bpf.masquerade: true`](https://docs.cilium.io/en/stable/helm-reference/), [`kubeProxyReplacement: true`](https://docs.cilium.io/en/stable/helm-reference/), [`egressGateway.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), and a restart. The resource is the CiliumEgressGatewayPolicy, with `selectors` for the pods, `destinationCIDRs`, and `egressGateway.nodeSelector` for the node label. Its `egressGateway.egressIP` must exist on an interface of the gateway node. `interface` is the alternative, and the two are mutually exclusive, so Cilium ignores a policy that sets both. With neither, it uses the interface of the default route and its first IP. If no node matches `nodeSelector`, the matching traffic is dropped. `cilium-dbg bpf egress list` checks it. There's no Deployment, since the agent's eBPF on the gateway node does the work.
+[BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) is the routing protocol routers use to tell each other which IP ranges they can reach. In Cilium, the nodes speak BGP with the network's routers over TCP 179 and announce the pod ranges and Service IPs they host, so the network learns where those IPs live without static routes.
 
-On-premises, a LoadBalancer Service stays with its `EXTERNAL-IP` pending, because there's no cloud controller. Cilium can take MetalLB's role with [LB IPAM](https://docs.cilium.io/en/stable/network/lb-ipam/) and a CiliumLoadBalancerIPPool, which holds `blocks` (a CIDR, a start and stop range, or a single IP) and an optional `serviceSelector`. The Service stays a normal LoadBalancer, and the operator writes an IP from the pool into `EXTERNAL-IP`. Assigning the IP isn't enough, though. The network also has to learn that the IP lives in the cluster.
+It helps in two cases. With native routing, pod IPs travel without a tunnel, so the routers need a route to each node's pod range. On-premises, a LoadBalancer Service's IP has to be announced, or no client outside the cluster can reach it.
 
-With native routing or LoadBalancer IPs, the router needs routes. [BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) is the protocol (TCP 179) the nodes use to tell the router that a pod range or a Service IP is with them, without static routes. The agent has BGP built in, enabled with [`bgpControlPlane.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/). CiliumBGPClusterConfig says which nodes speak BGP and with which peer router, CiliumBGPPeerConfig holds the session details, and CiliumBGPAdvertisement says what to announce, such as the Pod CIDR and Service IPs. `cilium bgp peers` and `cilium bgp routes` check it.
+The agent has BGP built in, enabled with [`bgpControlPlane.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/). CiliumBGPClusterConfig picks which nodes peer with which router, CiliumBGPPeerConfig holds the session details, and CiliumBGPAdvertisement says what to announce, such as the Pod CIDR or Service IPs.
 
-[L2 Announcements](https://docs.cilium.io/en/stable/network/l2-announcements/), marked Beta in the docs, cover clients on the same local network (VLAN) as the nodes. One node answers ARP for that IP with its own MAC address. A Kubernetes Lease picks the leader per Service, and another node takes over if it fails. It needs [`l2announcements.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/) and kube-proxy replacement, and the resource is the CiliumL2AnnouncementPolicy, which selects Services, nodes, and interfaces. End to end, LB IPAM gives the IP, BGP or L2 brings the traffic to a node, and eBPF does the DNAT to the pod.
+```bash
+cilium bgp peers    # session state with each router
+cilium bgp routes   # routes in each node's BGP table
+```
+
+The Service IP itself comes from somewhere. On-premises, a LoadBalancer Service stays with its `EXTERNAL-IP` pending, because no cloud provider hands out IPs. Cilium's [LB IPAM](https://docs.cilium.io/en/stable/network/lb-ipam/) fills that role, as MetalLB would. You create a CiliumLoadBalancerIPPool with a range of IPs, the operator assigns one to each Service, and BGP announces it.
+
+When clients sit on the same local network (VLAN) as the nodes, [L2 Announcements](https://docs.cilium.io/en/stable/network/l2-announcements/) (Beta) replace BGP. One node, picked per Service by a Kubernetes Lease, answers ARP for the Service IP with its own MAC address, and another takes over if it fails. It needs [`l2announcements.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/) and kube-proxy replacement, and a CiliumL2AnnouncementPolicy picks the Services, nodes, and interfaces.
+
+End to end, LB IPAM gives the IP, BGP or L2 brings the traffic to a node, and eBPF on that node sends it to a backend pod. Traffic going the other way, from a pod to outside the cluster, needs the opposite. Pod IPs usually aren't routable outside, so Cilium [masquerades](https://docs.cilium.io/en/stable/network/concepts/masquerading/) them by default, rewriting the source to the node's IP (SNAT). The eBPF implementation ([`bpf.masquerade: true`](https://docs.cilium.io/en/stable/helm-reference/)) needs kube-proxy replacement ([Architecture](#cca-architecture)), and iptables is the legacy fallback.
+
+The node's IP changes when the pod moves, which breaks a firewall rule or a partner's allowlist. [Egress Gateway](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/) sends selected pods' traffic through a gateway node, which SNATs it to a fixed egress IP. It needs [`bpf.masquerade: true`](https://docs.cilium.io/en/stable/helm-reference/), [`kubeProxyReplacement: true`](https://docs.cilium.io/en/stable/helm-reference/), [`egressGateway.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), and a restart.
+
+```yaml
+apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: backend-egress
+spec:
+  selectors:              # pods that use the gateway
+    - podSelector:
+        matchLabels:
+          app: backend
+  destinationCIDRs:       # only traffic to these destinations
+    - 203.0.113.0/24
+  egressGateway:
+    nodeSelector:         # the gateway node, no match drops the traffic
+      matchLabels:
+        egress-gateway: "true"
+    egressIP: 192.0.2.10  # must exist on that node
+    # interface: eth1     # the alternative, never both
+```
+
+With neither `egressIP` nor `interface`, Cilium uses the default route's interface and its first IP. `cilium-dbg bpf egress list` shows the policies the agent applied.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-bgp/
 Animated revision of the BGP and External Networking domain, with two nodes, a partner firewall, a router, and LAN clients. By default, Cilium masquerades a pod's traffic to its own node's IP, with eBPF when bpf.masquerade is true or iptables otherwise, and the firewall rejects it. With Egress Gateway, the pod's traffic tunnels to node-2 and leaves with the fixed egress IP 192.0.2.10, which the firewall accepts. If no node matches the nodeSelector, the traffic is dropped. LB IPAM gives the web Service the EXTERNAL-IP 203.0.113.20 from a CiliumLoadBalancerIPPool. On the same LAN, node-2 answers ARP for that IP through an L2 announcement. Across routed networks, both nodes advertise the Pod CIDR and the Service IP to the router over BGP on TCP 179. Finally, a remote client reaches the router, the router sends the traffic to node-2, and eBPF DNATs it to the web pod
