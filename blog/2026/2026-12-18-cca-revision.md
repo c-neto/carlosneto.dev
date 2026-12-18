@@ -1,6 +1,6 @@
 ---
 tags: cilium, ebpf, certification
-date: "2026-12-17"
+date: "2026-12-18"
 category: Kubernetes
 author: Carlos Neto
 title: "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain"
 og:description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 ---
 
-*__Publication Date:__ 2026/12/17*
+*__Publication Date:__ 2026/12/18*
 
 ---
 
@@ -56,7 +56,7 @@ These are some of the helpers Cilium's datapath calls.
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-ebpf/
+```{animation} /_static/2026/2026-12-18/cca-revision-ebpf/
 Animated revision of the eBPF domain, with user space, kernel space, and hardware stacked from top to bottom. An eBPF program runs in kernel space when an event hits its hook, such as a syscall or a packet arriving. You compile to bytecode, the verifier checks it, the JIT makes it native, and it attaches to a hook. Unlike a kernel module, eBPF loads with no reboot or per-kernel rebuild, and a bug can't crash the machine. XDP drops earliest in the driver, TC is Cilium's main hook both ways, and socket hooks act at connect(). BPF filtered packets for tcpdump in 1992. eBPF came in Linux 3.18 with maps, the verifier, and new hooks. BPF maps keep state for both worlds. The agent writes them, programs read them, and Envoy reads ipcache. Programs only call helpers. bpf_perf_event_output() sends the events that cilium-dbg monitor reads. A new Service or policy only updates maps. A new pod gets a program attached to its lxc. eBPF keeps L3/L4. L7 goes to Envoy and DNS to the agent's proxy, too heavy for the verifier's limits. iptables walks its rules one by one, while eBPF does one hash lookup. The gap shows at scale.
 ```
 
@@ -140,7 +140,7 @@ On the way out, a packet leaves the pod's `eth0` and crosses a [veth pair](https
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-architecture/
+```{animation} /_static/2026/2026-12-18/cca-revision-architecture/
 Animated revision of the Architecture domain, with the control plane on top, two nodes below, and a box with what to remember. Cilium is the CNI. The cilium-agent DaemonSet watches the kube-apiserver and loads eBPF on every node. cilium-envoy, another DaemonSet, handles L7 with config from the agent over xDS. eBPF keeps L3/L4. cilium-operator, a Deployment with two replicas, does cluster-wide work and stays out of the traffic path. Optional features add Hubble Relay and UI, and the clustermesh-apiserver for Cluster Mesh. In the default cluster-pool IPAM, the operator gives each node a slice of the Pod CIDR in CiliumNode. The agent gives each pod an IP from its node's slice and an identity from its labels. A new pod with the same labels gets a new IP but the same identity, so no policy has to change. A packet leaves the pod's eth0 through a veth pair to lxc, where eBPF finds the node of its destination. In tunnel mode, the default, cilium_vxlan wraps it in UDP 8472 and the node's eth0 sends it out. On Node 2, eBPF unwraps it and checks policy by identity. Routing uses the IP, policy the identity. Native routing skips the envelope and its MTU cost, so the network needs routes to every Pod CIDR. kubeProxyReplacement=true moves Services from kube-proxy's iptables rules to eBPF hash lookups. If the agent stops, its programs and maps stay in the kernel, so existing traffic keeps flowing.
 ```
 
@@ -249,7 +249,7 @@ kubectl -n kube-system exec ds/cilium -- cilium-dbg status
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-installation/
+```{animation} /_static/2026/2026-12-18/cca-revision-installation/
 Animated revision of the Installation and Configuration domain, with a terminal on the left and the cluster on the right. cilium install targets the current kubeconfig context and creates a Helm release without the helm binary. It puts the DaemonSets, the operator, ConfigMaps, and RBAC in kube-system. The CRDs are cluster-wide. Helm installs the same chart with full control over values.yaml, and Argo CD can sync it from Git. cilium status --wait blocks until everything is OK, and cilium connectivity test checks the datapath. Inside the agent pod, cilium-dbg, formerly cilium, asks that node's agent for the details. cilium config set edits cilium-config and restarts the agents, which only read it at startup.
 ```
 
@@ -373,7 +373,7 @@ The namespace label isn't allowed in a CNP's `endpointSelector`. Most entities m
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-network-policy/
+```{animation} /_static/2026/2026-12-18/cca-revision-network-policy/
 Animated revision of the Network Policy domain, with the policy YAML on the left, pods on the right, and hubble observe output at the bottom. A network policy decides which traffic reaches or leaves a pod. With no policy, every pod reaches backend. Kubernetes defines the API and the CNI enforces it. Cilium adds CNP and CCNP for L7, FQDNs, and deny. In default mode a pod is open until a policy selects it. always denies with no policy, never allows all. Back in default mode, this CNP selects backend and allows only app=frontend, so other is DROPPED. The agent turns labels into identities and writes backend's policy map, which eBPF checks per packet. An L7 rule on port 80 sends HTTP to the node's Envoy. GET /api passes, and anything else gets a 403. ingressDeny with the world entity drops traffic from outside the cluster, and deny always wins. An egress rule blocks DNS too, so allow kube-dns with a dns rule. toFQDNs then reaches api.example.com. Selectors can also match labels the agent adds to each identity, like namespace, ServiceAccount, cluster.
 ```
 
@@ -477,7 +477,7 @@ Metrics are a separate path. Cilium only exports them, and your own Prometheus, 
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-observability/
+```{animation} /_static/2026/2026-12-18/cca-revision-observability/
 Animated revision of the Network Observability domain, with two nodes, the cluster components, your machine, Prometheus, and the hubble observe output. Hubble is Cilium's observability. eBPF emits an event for every flow on every node, in real time. The Hubble server runs inside each agent on gRPC 4244, only sees its node, and keeps the last 4095 flows. Hubble Relay, an optional Deployment, finds every server through hubble-peer and stores nothing. The hubble CLI and the UI both read from Relay, which the Cilium CLI can enable and open on localhost. Without an L7 rule, hubble observe shows only L3/L4. A policy adds policy-verdict lines, such as DROPPED. An L7 rule in a CNP sends HTTP through Envoy, so flows show method, path, and status, with 403 for a block. Audit mode drops nothing. It marks would-be drops as AUDITED, so a policy can be tested before enforcing. Metrics are separate. Your Prometheus scrapes each node directly, with nothing going through Relay.
 ```
 
@@ -612,7 +612,7 @@ It's enabled with [`authentication.mutual.spire.enabled: true`](https://docs.cil
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-service-mesh/
+```{animation} /_static/2026/2026-12-18/cca-revision-service-mesh/
 Animated revision of the Service Mesh domain, from the sidecar comparison to Ingress, Gateway API, encryption, and mutual authentication. A sidecar mesh puts a proxy in every pod. Cilium keeps L3/L4 in eBPF and runs one Envoy per node. Ingress uses the class cilium. Dedicated mode gives each Ingress a load balancer, and shared mode uses one. Gateway API splits roles. Infra owns the GatewayClass, admins the Gateway, and developers the HTTPRoute. Each Gateway gets a LoadBalancer Service with no selector, and the operator generates a CiliumEnvoyConfig. The agent sends the NodePort to the local Envoy in eBPF and pushes the routes over xDS. No proxy Deployment. The policy at the Gateway allows world. Envoy opens a new connection, so the backend sees reserved:ingress. Envoy also balances each request. gRPC needs that, since it sends every request over one HTTP/2 connection. Transparent encryption only covers traffic between nodes. IPsec uses your key, and WireGuard Cilium's. With mutual auth, eBPF drops the first packet while the agents check SPIRE SVIDs over TCP 4250.
 ```
 
@@ -755,7 +755,7 @@ With neither `egressIP` nor `interface`, Cilium uses the default route's interfa
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-bgp/
+```{animation} /_static/2026/2026-12-18/cca-revision-bgp/
 Animated revision of the BGP and External Networking domain, with two nodes, a partner firewall, a router, and clients outside the cluster. BGP lets routers share which IP ranges they reach. Cilium nodes announce theirs to the router on TCP 179. BGP runs inside the agent. Three CRDs pick the peers, hold the session, and say what to announce. On-premises, no cloud gives a LoadBalancer IP, so LB IPAM assigns one from a CiliumLoadBalancerIPPool. On the same LAN, L2 announcements replace BGP. One node, picked by a Lease, answers ARP for the IP. End to end, LB IPAM gives the IP, BGP or L2 brings traffic to a node, and eBPF DNATs it to a pod. Pods leave masqueraded to their node's IP, in eBPF with bpf.masquerade=true or in legacy iptables. Egress Gateway sends selected pods out through a gateway node, which SNATs them to a fixed egress IP. With no node matching the nodeSelector, the traffic is dropped, and a failed gateway stops it too.
 ```
 
@@ -857,7 +857,7 @@ Policies don't replicate, so the same rule in every cluster means applying it in
 
 **Draw It For Me**
 
-```{animation} /_static/2026/2026-12-17/cca-revision-cluster-mesh/
+```{animation} /_static/2026/2026-12-18/cca-revision-cluster-mesh/
 Animated revision of the Cluster Mesh domain, with three clusters that each run a clustermesh-apiserver, a cilium-agent, a client, and a backend Service. Cluster Mesh joins clusters that share a routing mode and have separate Pod CIDRs, names, and IDs. cilium clustermesh enable deploys a clustermesh-apiserver in each cluster, with its own etcd on 2379. connect runs once per pair and covers both directions. Three clusters need three connects. KVStoreMesh, on by default, copies remote data into the local etcd, and the agent reads that local copy. By default a Service only uses local pods. The global annotation balances it across the clusters. affinity local keeps traffic in its cluster until the local pods fail. remote prefers the other clusters. shared false on cluster-2 hides its pods from the others, while cluster-2 still uses remote pods. Policies don't replicate. Each one can filter clients by the io.cilium.k8s.policy.cluster label.
 ```
 
@@ -1104,11 +1104,11 @@ cilium-bugtool                  # debug archive for this node
       "@type": "BlogPosting",
       "headline": "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain",
       "description": "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked.",
-      "datePublished": "2026-12-17",
+      "datePublished": "2026-12-18",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-17-cca-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-17-cca-revision/",
-      "image": "https://carlosneto.dev/_static/2026/2026-12-17/cca-revision-architecture/step-6.webp",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-18-cca-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-18-cca-revision/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-18/cca-revision-architecture/step-6.webp",
       "keywords": ["Cilium", "CCA", "Cilium Certified Associate", "eBPF", "Kubernetes networking"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
