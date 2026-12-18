@@ -4,12 +4,12 @@ date: "2026-12-17"
 category: Kubernetes
 author: Carlos Neto
 title: "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain"
-description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from architecture and policy to Cluster Mesh and BGP, with exam cues and the questions I asked."
+description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 myst:
   html_meta:
-    description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from architecture and policy to Cluster Mesh and BGP, with exam cues and the questions I asked."
+    description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 og:title: "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain"
-og:description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from architecture and policy to Cluster Mesh and BGP, with exam cues and the questions I asked."
+og:description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 ---
 
 *__Publication Date:__ 2026/12/17*
@@ -21,47 +21,130 @@ og:description: "My revision notes for the Cilium Certified Associate (CCA) exam
 This blog post covers my revision of the eight Cilium Certified Associate (CCA) exam domains, each with an animated summary, a table of the exam cues worth memorizing, and the questions that came up while studying, ending with the Cilium commands and ports worth knowing.
 
 __Table of Contents:__
-- [Architecture - 20%](#cca-architecture)
-- [Network Policy - 18%](#cca-network-policy)
-- [Service Mesh - 16%](#cca-service-mesh)
-- [Network Observability - 10%](#cca-network-observability)
-- [Installation and Configuration - 10%](#cca-installation)
-- [Cluster Mesh - 10%](#cca-cluster-mesh)
 - [eBPF - 10%](#cca-ebpf)
+- [Architecture - 20%](#cca-architecture)
+- [Installation and Configuration - 10%](#cca-installation)
+- [Network Policy - 18%](#cca-network-policy)
+- [Network Observability - 10%](#cca-network-observability)
+- [Service Mesh - 16%](#cca-service-mesh)
 - [BGP and External Networking - 6%](#cca-bgp)
+- [Cluster Mesh - 10%](#cca-cluster-mesh)
 - [Extra: Commands and Ports](#cca-commands)
 - [Extra: Annotations and Labels](#cca-annotations)
+
+(cca-ebpf)=
+## eBPF: Small Programs Run Inside the Kernel When Events Happen
+
+eBPF is a Linux kernel technology that lets you run custom programs in kernel space when an event hits a hook, such as a system call or a packet arriving. They run where the event happens, with no trip to user space, so they're fast. That's why Cilium runs its forwarding, load balancing, and policy in eBPF.
+
+Programs get hooks, BPF maps to keep state and share it with user space, and helpers to get data from the kernel. Unlike patching the kernel or writing a module, a program loads without a reboot or a per-kernel rebuild, and the verifier first rejects unbounded loops and invalid memory access, so a bug can't crash the machine.
+
+Cilium uses three hooks. XDP runs in the network card driver, ingress only, and drops packets earliest. TC runs in both directions after the kernel builds the packet and is Cilium's main hook. Socket hooks act at `connect()`, translating a Service before a packet exists.
+
+BPF started in 1992 to filter packets for tcpdump, and eBPF (Linux 3.18) added maps, the verifier, and new hooks. I needed a whole post for this domain, [eBPF: Superpowers for the Linux Kernel](/blog/2026/2026-12-16-ebpf.md).
+
+These are some of the helpers Cilium's datapath calls.
+
+| Helper | What it does | How Cilium uses it |
+| --- | --- | --- |
+| [`bpf_map_lookup_elem()`](https://docs.ebpf.io/linux/helper-function/bpf_map_lookup_elem/) | Looks up a key in a BPF map | Reads Services, endpoints, policies, and connection tracking, which all live in maps |
+| [`bpf_redirect()`](https://docs.ebpf.io/linux/helper-function/bpf_redirect/)<br>[`bpf_redirect_peer()`](https://docs.ebpf.io/linux/helper-function/bpf_redirect_peer/) | Sends the packet to another network interface | Delivers a packet straight to a pod's interface |
+| [`bpf_skb_store_bytes()`](https://docs.ebpf.io/linux/helper-function/bpf_skb_store_bytes/)<br>[`bpf_l3_csum_replace()`](https://docs.ebpf.io/linux/helper-function/bpf_l3_csum_replace/)<br>[`bpf_l4_csum_replace()`](https://docs.ebpf.io/linux/helper-function/bpf_l4_csum_replace/) | Rewrites bytes in the packet and fixes its checksums | Changes addresses for NAT and Service traffic in tc |
+| [`bpf_tail_call()`](https://docs.ebpf.io/linux/helper-function/bpf_tail_call/) | Jumps to another eBPF program and never returns | Splits the datapath into smaller programs |
+| [`bpf_perf_event_output()`](https://docs.ebpf.io/linux/helper-function/bpf_perf_event_output/) | Sends an event to user space | Sends drop and debug events, which `cilium-dbg monitor` reads |
+
+```{animation} /_static/2026/2026-12-17/cca-revision-ebpf/
+Animated revision of the eBPF domain, with user space, kernel space, and hardware stacked from top to bottom. An application calls the kernel through system calls, and the kernel drives the network card. An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to the TC hook. A kernel module skips the verifier, can crash the machine, and needs a rebuild per kernel. A packet from the network card meets the XDP hook in the driver, then the TC hook, then the socket hook at connect(). BPF maps connect both worlds, with the cilium-agent writing them, the programs reading them, and Envoy reading ipcache. Programs reach the kernel through helper functions, such as bpf_map_lookup_elem, bpf_redirect, bpf_tail_call, and bpf_perf_event_output. Finally, iptables walks its rules one by one while an eBPF map answers with one hash lookup
+```
+
+**Key Takeaways**
+
+- eBPF runs custom programs in kernel space when an event hits a hook, with no trip to user space.
+- Programs get hooks, BPF maps to share state with user space, and helpers to get data from the kernel.
+- Unlike patching the kernel or writing a module, eBPF needs no reboot or per-kernel rebuild, and the verifier checks every program first.
+- Cilium uses XDP in the driver (ingress only), TC in both directions as its main hook, and socket hooks at `connect()`.
+
+**Exam Cue**
+
+| Exam cue | What to remember |
+| --- | --- |
+| Safety, speed, and the bridge to user space | The verifier, the JIT, and BPF maps |
+| Reboot or kernel rebuild | Neither is needed |
+| "eBPF runs arbitrary code in the kernel" | False. The code is verified and sandboxed |
+| XDP | In the network card driver, before the network stack, ingress only |
+| iptables versus eBPF | A linear list versus a hash lookup. The gap shows at scale |
+| L3/L4 versus L7 in eBPF | eBPF handles L3/L4. L7 goes to Envoy, and DNS to the agent's DNS proxy |
+| Kernel module versus eBPF | A module runs unchecked and needs a rebuild per kernel. eBPF is verified and needs neither |
+| Loading a program | Needs root or `CAP_BPF`. Nothing skips the verifier |
+| Loops | Only bounded loops pass the verifier |
+| TC hook | After the skb exists, in both directions. Cilium's main hook |
+| Socket hook | Translates a Service at `connect()` with kube-proxy replacement |
+| New Service or policy | Only map updates. A new pod gets a program on its lxc |
+| Envoy and eBPF | Envoy runs in user space and only reads the ipcache map |
+| History | BPF in 1992 for tcpdump. eBPF in Linux 3.18. kprobes in Linux 4.1 |
+
+**My Doubts**
+
+> **Can I run any program in the kernel?**
+> *No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.*
+
+> **Is the verifier a command I run?**
+> *No. It's part of the kernel and runs on its own when a program loads. It doesn't test whether the program works. It only makes sure the program can't break the kernel.*
+
+> **Does the verifier forbid every loop?**
+> *Only unbounded ones. A loop with a limit is allowed.*
+
+> **Does eBPF talk to the hardware directly?**
+> *No. It runs on kernel hooks, and the closest one to the hardware is XDP, in the driver.*
+
+> **If netfilter is already loaded, why eBPF? Is the comparison with a kernel module even fair?**
+> *They're two separate comparisons. The module comparison is about putting your own logic into the kernel, such as identities or a Service map, which without eBPF would mean writing your own module. The iptables comparison is about performance, sequential lists versus hash lookups. Netfilter works like a calculator with fixed buttons, while eBPF is programmable, with an inspector checking every program first.*
+
+> **What happens without XDP?**
+> *The TC hook catches the packet, a little later and in both directions. Socket hooks sit higher up, close to the application.*
+
+> **Does Envoy run eBPF?**
+> *No, Envoy runs in user space. Cilium's Envoy only reads one map, the ipcache, through the `bpf()` syscall, to learn the source identity. Reading a map doesn't need a hook.*
+
+> **Does every new pod or Service load a new program into the kernel?**
+> *A new Service or policy only updates maps. A new pod gets a program attached to its lxc, plus map entries. Most of the time the programs stay the same and only the maps change.*
+
+> **Why doesn't eBPF handle L7 itself?**
+> *Because of the verifier's limits, such as a small stack, bounded loops, and a maximum program size. Reassembling TCP streams, parsing variable-length HTTP, and decrypting TLS are too heavy and too risky for the kernel, so Cilium hands L7 to Envoy.*
 
 (cca-architecture)=
 ## Architecture: The Agent Programs the Kernel, and Identity Replaces the IP
 
 Cilium is a CNI plugin that implements the Kubernetes [network model](https://kubernetes.io/docs/concepts/services-networking/#the-kubernetes-network-model) with eBPF, running networking, security, and observability inside the kernel. Its policies follow pod identities instead of IPs, which keeps them fast at scale. It also brings kube-proxy replacement, L7 policies, Hubble, a sidecarless service mesh, Gateway API, encryption, BGP, and Cluster Mesh.
 
-The agent is a DaemonSet, one pod per node. It watches the kube-apiserver, loads eBPF programs, writes BPF maps, assigns pod IPs and identities, configures Envoy over xDS, and hosts the Hubble server. Each agent publishes its node, pods, and identities as CRDs (`CiliumNode`, `CiliumEndpoint`, `CiliumIdentity`), and the other agents read them to learn where every pod lives and which identity it has. An optional etcd kvstore can hold this data instead. The operator is a Deployment (two replicas by default) for cluster-wide work such as IPAM, identity cleanup, CRDs, and Cluster Mesh, and stays out of the traffic path. eBPF handles L3/L4 and Envoy only L7, running as the `cilium-envoy` DaemonSet ([the default](https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml)) or inside the agent, never per pod.
+**cilium-agent** is a DaemonSet that watches the kube-apiserver, loads eBPF programs and writes their maps, assigns pod IPs and identities, and hosts the Hubble server ([Network Observability](#cca-network-observability)). Agents share nodes, pods, and identities as CRDs (`CiliumNode`, `CiliumEndpoint`, `CiliumIdentity`), or in an optional etcd kvstore.
 
-Each node gets a slice of the Pod CIDR and assigns IPs to its own pods. In the default cluster-pool mode, the operator splits the slices and records them in `CiliumNode`. In kubernetes (host-scope) mode, kube-controller-manager does it (`--allocate-node-cidrs`) and writes `Node.spec.podCIDR`. Other modes include multi-pool, CRD-backed, AWS ENI, and Azure. The IPAM mode shouldn't change on a running cluster.
+**cilium-envoy** is a DaemonSet that proxies L7 traffic, such as HTTP policies, Ingress, and Gateway API, while eBPF handles L3/L4. The `cilium-agent` configures it over xDS. Envoy can also run [embedded](https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml) in the `cilium-agent` container (`envoy.enabled: false`), and it's optional (`l7Proxy: false`).
 
-The [routing mode](https://docs.cilium.io/en/stable/network/concepts/routing/) decides how a packet crosses nodes. The default tunnel mode wraps the pod's packet in another one between node IPs, so the network only needs to know the nodes. VXLAN uses UDP 8472 and Geneve uses UDP 6081, and the roughly 50 bytes of overhead lower the MTU. Native routing (`routingMode: native` plus `ipv4NativeRoutingCIDR`) skips the envelope and `cilium_vxlan`, though eBPF still does DNAT, conntrack, and policy. The network then needs routes to the pod ranges, from static routes, BGP, or `autoDirectNodeRoutes` on a shared L2 network.
+**cilium-operator** is a Deployment (two replicas by default) for cluster-wide work, such as IPAM, identity cleanup, and Cluster Mesh, and stays out of the traffic path.
 
-[BIG TCP](https://docs.cilium.io/en/stable/operations/performance/tuning/) lets the network stack build larger GSO (transmit) and GRO (receive) packets, so the stack runs fewer times for the same data. It doesn't need a bigger MTU, because the large packets only exist inside the host. It does need kernel 5.19 for IPv6 or 6.3 for IPv4, a supported NIC driver (mlx4, mlx5, or ice), eBPF host routing, kube-proxy replacement, eBPF masquerading, and no tunneling or encryption. `enableIPv6BIGTCP` or `enableIPv4BIGTCP` turns it on, and the pods have to restart.
+Each node gets a slice of the Pod CIDR for its pods. In the default **[cluster-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool/)** mode, the operator splits the slices into `CiliumNode`. In **[kubernetes](https://docs.cilium.io/en/stable/network/concepts/ipam/kubernetes/)** mode, kube-controller-manager does it and writes `Node.spec.podCIDR`. Other modes include **[multi-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)**, AWS ENI, and Azure, and the mode shouldn't change on a running cluster.
 
-Cilium runs alongside kube-proxy by default (`kubeProxyReplacement: false`). [Replacing kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) takes `kubeProxyReplacement: true`, `k8sServiceHost` and `k8sServicePort` (without kube-proxy, Cilium has no other way to find the kube-apiserver), and deleting the kube-proxy DaemonSet and ConfigMap. `cilium-dbg status` then shows `KubeProxyReplacement: True`, and Services become eBPF hash lookups instead of iptables' sequential rules. For more on how Services and kube-proxy work, see [Back to Basics: How Kubernetes Services Work](/blog/2026/2026-12-13-kubernetes-services.md).
+Cilium has two [routing modes](https://docs.cilium.io/en/stable/network/concepts/routing/) for traffic between nodes. **[Tunnel](https://docs.cilium.io/en/stable/network/concepts/routing/#encapsulation)** mode, the default, wraps pod packets between node IPs with VXLAN (UDP 8472) or Geneve (UDP 6081), so the network only needs to know the nodes, at the cost of about 50 bytes of MTU. **[Native](https://docs.cilium.io/en/stable/network/concepts/routing/#native-routing)** routing (`routingMode: native` plus `ipv4NativeRoutingCIDR`) skips the envelope and its MTU cost, so the network needs routes to the pod ranges, from static routes, BGP, or `autoDirectNodeRoutes`.
 
-An **endpoint** is a pod, with its own IP and ID (`cilium endpoint list`). An **identity** is a number per set of labels that also takes the namespace, service account, and cluster into account (`cilium identity list`). Pods with the same labels share an identity, so a new pod brings a new IP but an existing identity. No policy changes, and only a new ipcache entry appears.
+Cilium runs alongside kube-proxy by default. [Replacing it](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) takes `kubeProxyReplacement: true`, `k8sServiceHost` and `k8sServicePort` (the only way left to find the kube-apiserver), and deleting the kube-proxy DaemonSet and ConfigMap. Services then become eBPF hash lookups instead of iptables rules. More in [Back to Basics: How Kubernetes Services Work](/blog/2026/2026-12-13-kubernetes-services.md).
 
-In the packet walk, the pod's packet leaves through the veth pair (`eth0` in the pod, `lxc...` on the node), with the default route pointing to `cilium_host`. eBPF on the lxc DNATs the Service IP to a pod IP, records it in conntrack, and finds that pod's node and identity in `cilium_ipcache`. For another node, the packet goes out through `cilium_vxlan` and `eth0`, and on arrival eBPF unwraps it, checks policy, and finds the pod's lxc in `cilium_lxc`. On the way back, conntrack on the source node reverses the NAT. I needed a whole post to follow this path. For more details, see [Cilium: A Deep Dive into Packet Flow in Kubernetes](/blog/2026/2026-12-10-cilium-packet-flow.md).
+An **endpoint** is a pod with its own IP and ID (`cilium endpoint list`). An **identity** is a number per set of labels, also scoped by namespace, service account, and cluster (`cilium identity list`). A new pod with the same labels gets a new IP but the same identity, so no policy changes.
+
+On the way out, a packet leaves the pod's `eth0` and crosses a [veth pair](https://man7.org/linux/man-pages/man4/veth.4.html) to its other end on the node, the `lxc` interface. The eBPF program on `lxc` picks the destination pod and finds which node it lives on. In tunnel mode, `cilium_vxlan` then wraps the packet in an envelope with the node IPs, and the node's `eth0` sends it over the physical network. I needed a whole post for this path, [Cilium: A Deep Dive into Packet Flow in Kubernetes](/blog/2026/2026-12-10-cilium-packet-flow.md).
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-architecture/
-Animated revision of the Architecture domain across two nodes. The cilium-agent DaemonSet watches the kube-apiserver and loads eBPF on each node, with one cilium-envoy per node for L7. The operator splits the Pod CIDR and records each node's slice in CiliumNode. The agent gives each pod an IP and an identity from its labels, and shares them through CRDs by default or an optional etcd kvstore. A second pod with the same labels gets the same identity and only adds an ipcache entry. A packet from the frontend pod reaches lxc, where eBPF swaps the Service IP for the backend pod IP, notes it in conntrack, and finds Node 2 in cilium_ipcache. In tunnel mode, cilium_vxlan wraps it in UDP 8472 and Node 2 unwraps it, checks policy by identity, and finds the pod in cilium_lxc. In native routing, the packet crosses without an envelope and the network needs routes to the Pod CIDRs. kubeProxyReplacement true lets eBPF replace kube-proxy with hash lookups. Finally, BIG TCP builds larger GSO and GRO packets inside the host, which needs native routing, kube-proxy replacement, eBPF masquerading, and no encryption
+Animated revision of the Architecture domain across two nodes. The cilium-agent DaemonSet watches the kube-apiserver and loads eBPF on each node, with one cilium-envoy per node for L7. The operator splits the Pod CIDR and records each node's slice in CiliumNode. The agent gives each pod an IP and an identity from its labels, and shares them through CRDs by default or an optional etcd kvstore. A second pod with the same labels gets the same identity and only adds an ipcache entry. A packet from the frontend pod reaches lxc, where eBPF swaps the Service IP for the backend pod IP, notes it in conntrack, and finds Node 2 in cilium_ipcache. In tunnel mode, cilium_vxlan wraps it in UDP 8472 and Node 2 unwraps it, checks policy by identity, and finds the pod in cilium_lxc. In native routing, the packet crosses without an envelope and the network needs routes to the Pod CIDRs. Finally, kubeProxyReplacement true lets eBPF replace kube-proxy with hash lookups
 ```
 
 **Key Takeaways**
 
-- The agent, a DaemonSet, loads eBPF on every node. The operator, a Deployment, splits the Pod CIDR into `CiliumNode` slices, and one `cilium-envoy` per node handles L7.
-- Pods with the same labels share an identity, so policy follows labels instead of IPs.
-- On the way out, eBPF on the lxc does the Service DNAT, records it in conntrack, and finds the destination node and identity in `cilium_ipcache`.
-- Tunnel mode wraps the packet in VXLAN on UDP 8472, while native routing sends it as is and needs routes to the Pod CIDRs.
+- Cilium runs networking, security, and observability in one eBPF datapath, with policies that follow pod identities instead of IPs.
+- `cilium-agent` loads eBPF and assigns pod IPs and identities, `cilium-envoy` proxies L7 and is optional, and `cilium-operator` does cluster-wide work outside the traffic path.
+- IPAM gives each node a slice of the Pod CIDR, in cluster-pool mode by default.
+- Tunnel mode wraps packets in VXLAN or Geneve at an MTU cost, while native routing skips the envelope but needs routes to the pod ranges.
 - `kubeProxyReplacement: true` moves Services from iptables to eBPF hash lookups.
+- On the way out, a packet goes from the pod's `eth0` to `lxc`, then `cilium_vxlan`, then the node's `eth0`.
 
 **Exam Cue**
 
@@ -85,7 +168,6 @@ Animated revision of the Architecture domain across two nodes. The cilium-agent 
 | Operator down | Networking keeps working, but a new node gets no Pod CIDR range |
 | What the agent does | Loads eBPF, gives pods IPs from its node's range, allocates identities, and publishes its state to the data store |
 | Data store | CRDs by default. An etcd kvstore is optional |
-| BIG TCP | Larger GSO and GRO packets inside the host. No MTU change. Kernel 5.19 (IPv6) or 6.3 (IPv4), no tunnel or encryption |
 
 **My Doubts**
 
@@ -125,8 +207,60 @@ Animated revision of the Architecture domain across two nodes. The cilium-agent 
 > **Is conntrack part of TCP, or skb metadata?**
 > *Neither. It's a BPF map on the node that tracks TCP, UDP, and ICMP. eBPF on the lxc creates the entry on the way out, and eBPF on `cilium_vxlan` reads it on the way back.*
 
-> **Does BIG TCP need a bigger MTU?**
-> *No. The large packets only exist inside the host, and what goes on the wire still fits the normal MTU. It needs a recent kernel (5.19 for IPv6, 6.3 for IPv4), a supported NIC driver, kube-proxy replacement, eBPF host routing and masquerading, and no tunnel or encryption.*
+(cca-installation)=
+## Installation and Configuration: The CLI and Helm Install the Same Chart
+
+A default installation creates everything in kube-system. That includes the `cilium` DaemonSet (the agent) and the `cilium-envoy` DaemonSet (L7), each with one pod per node, and the `cilium-operator` Deployment, with replicas for high availability. It also creates the `cilium-config` ConfigMap (agent options) and `cilium-envoy-config` (the Envoy bootstrap), plus one ServiceAccount per component with its ClusterRoles and ClusterRoleBindings. Then come the CRDs, such as CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, and CiliumIdentity.
+
+`cilium install` uses the current kubeconfig context, so it's worth checking which cluster that is first. `cilium status --wait` waits until everything is OK, `cilium install --dry-run` prints the YAML without applying it, and `cilium uninstall` removes it. To customize the installation, use `--helm-set key=value` or `--values values.yaml`. The CLI renders the Helm chart internally, without needing Helm installed. With Helm itself, it's `helm repo add cilium https://helm.cilium.io`, `helm show values cilium/cilium > values.yaml`, and `helm install cilium cilium/cilium -n kube-system -f values.yaml`. `helm get manifest cilium -n kube-system` checks the result. That path fits GitOps.
+
+There are two tools named `cilium`. The local CLI installs Cilium, shows the overall status, and runs `cilium connectivity test`. Inside the agent pod, `cilium-dbg` (formerly `cilium`) is a client of the agent's local API. It's for detailed debugging of that node, with `cilium-dbg status`, `endpoint list`, `identity list`, `service list`, and `bpf lb list`. The binary that runs the agent is `cilium-agent`.
+
+`cilium config view` shows the `cilium-config` ConfigMap. `cilium config set debug true` changes the ConfigMap and restarts the pods, since the agent only reads its configuration at startup. Debug mode shouldn't stay on in production.
+
+```{animation} /_static/2026/2026-12-17/cca-revision-installation/
+Animated revision of the Installation and Configuration domain, with a terminal on the left and the kube-system namespace on the right. cilium install uses the current kubeconfig context and renders the cilium/cilium Helm chart. It creates the cilium and cilium-envoy DaemonSets, the cilium-operator Deployment, the cilium-config and cilium-envoy-config ConfigMaps, the ServiceAccounts and RBAC, and the CRDs. Helm installs the same chart from helm.cilium.io. cilium status --wait reports OK and cilium connectivity test checks the datapath. Inside the agent pod, cilium-dbg talks to the local agent API and reports KubeProxyReplacement True. Finally, cilium config set debug true edits cilium-config and restarts the agents
+```
+
+**Key Takeaways**
+
+- `cilium install` uses the current kubeconfig context and renders the same `cilium/cilium` Helm chart that Helm installs.
+- A default install puts the agent and Envoy DaemonSets, the operator Deployment, `cilium-config`, RBAC, and the CRDs in kube-system.
+- `cilium status --wait` and `cilium connectivity test` check the cluster from outside, and `cilium-dbg` debugs one node from inside the agent pod.
+- `cilium config set` edits `cilium-config` and restarts the agents.
+
+**Exam Cue**
+
+| Exam cue | What to remember |
+| --- | --- |
+| Agent, Envoy, and operator | The agent and Envoy are DaemonSets, the operator is a Deployment, all in kube-system |
+| Main ConfigMap | `cilium-config` |
+| Which cluster the CLI targets | The current kubeconfig context |
+| `--wait` and `--dry-run` | `cilium status --wait` and `cilium install --dry-run` |
+| CLI versus Helm | The same chart. Repo `helm.cilium.io`, chart `cilium/cilium`, `helm show values` |
+| `cilium config set` | Restarts the agents |
+| Debugging one node | `cilium-dbg` inside the agent pod |
+| Cilium CRDs | CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, CiliumIdentity |
+| Customizing a CLI install | `--helm-set key=value` or `--values values.yaml` |
+| Helm install | `helm install cilium cilium/cilium -n kube-system -f values.yaml` |
+| Checking the datapath | `cilium connectivity test` |
+| Reading the config | `cilium config view` shows `cilium-config` |
+| `cilium-dbg` | Formerly `cilium` inside the pod. A client of the local agent API |
+| Agent binary | `cilium-agent` |
+
+**My Doubts**
+
+> **Are Helm and `cilium install` different things?**
+> *They're different commands, but `cilium install` generates its manifests from the Helm chart, which is why its flag is called `--helm-set`. An option such as native routing goes in as `--helm-set routingMode=native` or through `--values values.yaml`.*
+
+> **What is `cilium-dbg` for if I already have the CLI?**
+> *The CLI sees the cluster from outside. `cilium-dbg` sees one node from inside, with its maps, identities, IPs, policy, and kube-proxy replacement status.*
+
+> **Does `cilium-dbg` start the agent?**
+> *No, it's only a client. If it can't connect, the agent on that node is down.*
+
+> **If kube-proxy was replaced, does `cilium-dbg` stop connecting?**
+> *No, it always connects. The `KubeProxyReplacement` line in `cilium-dbg status` tells you whether the replacement is on.*
 
 (cca-network-policy)=
 ## Network Policy: Only Cilium's Own Policies Reach L7, DNS, and Deny Rules
@@ -204,7 +338,7 @@ A CCNP has no namespace in its metadata, so it selects `app: db` pods in every n
 
 The agent turns all these selectors into identities and writes a policy map per endpoint (identity plus port), which eBPF checks on every packet. When a rule is L7, the map sends the traffic to the node's Envoy.
 
-Policy audit mode evaluates the policies without dropping anything. In Hubble, what would have been denied shows up as `AUDITED`. It's a setting of Cilium or of an endpoint, not a field of the policy. For the whole cluster, set `policyAuditMode: true` in Helm and restart. For a single endpoint, run `cilium-dbg endpoint config <id> PolicyAuditMode=Enabled`, with no restart.
+Policy audit mode evaluates the policies without dropping anything. In Hubble, what would have been denied shows up as `AUDITED` (more on Hubble in [Network Observability](#cca-network-observability)). It's a setting of Cilium or of an endpoint, not a field of the policy. For the whole cluster, set `policyAuditMode: true` in Helm and restart. For a single endpoint, run `cilium-dbg endpoint config <id> PolicyAuditMode=Enabled`, with no restart.
 
 One cue from my notes turned out to be backwards when checked against the [Cilium documentation](https://docs.cilium.io/en/stable/security/policy/layer3/). In a native NetworkPolicy, `ingress: [{}]` allows all ingress. In a CNP, the same empty rule (`ingress: - {}`) puts the endpoint into default deny and allows nothing. The docs use `egress: - {}` as their default-deny example. Allowing all ingress in a CNP takes `fromEndpoints: [{}]`, which matches every pod in the policy's namespace.
 
@@ -279,6 +413,74 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 > **Why use each entity?**
 > *`world` for anything outside the cluster, such as denying the internet to a database. `host` for the node the pod runs on, including the host-network pods there. `remote-node` for the other nodes and their host-network pods. `all` for everything, for example next to a deny rule, like the CCNP above.*
 
+(cca-network-observability)=
+## Network Observability: Hubble Shows Each Flow, and Prometheus Counts Them
+
+[Hubble](https://docs.cilium.io/en/stable/observability/hubble/) uses eBPF to record flows in real time. It shows who talks to whom, the verdict (forwarded or dropped, and by which policy), DNS, and, when an L7 rule exists, the HTTP method, path, status code, and latency.
+
+The Hubble server is part of the agent process, not a separate container or subprocess, on gRPC port 4244 on each node, and it only sees its own node. Flows sit in an in-memory ring buffer, 4095 per node by default. Hubble Relay is an optional Deployment that connects to every server through the `hubble-peer` Service and gives a cluster-wide view without storing anything. Hubble UI is a Deployment with the service map, and it talks to Relay. The `hubble` CLI runs on your machine and also talks to Relay. `cilium hubble port-forward` exposes Relay on local port 4245, and `cilium hubble ui` opens the UI on port 12000. `hubble.enabled` is already `true`, and `hubble.relay.enabled` and `hubble.ui.enabled` add the rest (`cilium hubble enable` deploys Relay too, and `--ui` adds the UI), along with the `hubble-peer`, `hubble-relay`, and `hubble-ui` Services. Relay and the UI shouldn't be exposed to the internet.
+
+`hubble observe` filters with `--pod`, `--from-pod`, `--to-pod`, `--port`, `--protocol`, `--verdict DROPPED`, and `-t policy-verdict`, and `-f` follows in real time. The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. Without an L7 rule, only L3/L4 shows up (SYN, SYN-ACK, ACK). With a policy, lines like `policy-verdict ... INGRESS DENIED` with `DROPPED`, or `INGRESS ALLOWED`, appear. With an HTTP rule, `http-request GET` and `http-response 200` show up, and an L7 block is a 403.
+
+Those HTTP details only exist when the traffic goes through Envoy. Older Cilium versions turned that on with the pod annotation `policy.cilium.io/proxy-visibility`, for example `"<Ingress/80/TCP/HTTP>,<Egress/53/UDP/DNS>"`, but the [v1.15 visibility docs](https://docs.cilium.io/en/v1.15/observability/visibility/) already say it's no longer supported. The [current way](https://docs.cilium.io/en/stable/observability/visibility/) is a CNP with an L7 rule, like the ones in [Network Policy](#cca-network-policy), which needs the L7 proxy enabled. `rules: http: [{}]` on a port allows every request and still shows each one in `hubble observe -t l7`. The policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.
+
+Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes them. Nothing is enabled by default. `prometheus.enabled` covers the agent (port 9962) and `operator.prometheus.enabled` covers the operator (9963). `hubble.metrics.enabled` takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965, with items that contain `:` or `;` in quotes. Metrics go from each agent straight to Prometheus, without passing through Relay.
+
+```{animation} /_static/2026/2026-12-17/cca-revision-observability/
+Animated revision of the Network Observability domain, with two nodes, the cluster components, your machine, Prometheus, and the hubble observe output. eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent flows in a 4095-entry ring buffer. Hubble Relay finds every server through hubble-peer and pulls their flows over gRPC. hubble.relay.enabled and hubble.ui.enabled, or cilium hubble enable --ui, deploy them. The hubble CLI reaches Relay through port-forward on 4245, and the UI opens on 12000. hubble observe shows each flow with its verdict, and HTTP requests and responses only appear when a CNP has an L7 rule, since the proxy-visibility annotation is gone. Finally, Prometheus scrapes each agent directly on ports such as 9962 and 9965 and feeds Grafana, without going through Relay
+```
+
+**Key Takeaways**
+
+- eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent ones in a 4095-entry ring buffer.
+- Hubble Relay pulls flows from every node through `hubble-peer`, and the CLI (port 4245) and UI (port 12000) read from Relay.
+- HTTP details only show up in flows when an L7 rule exists.
+- Prometheus scrapes each agent directly, on ports such as 9962 and 9965, without going through Relay.
+
+**Exam Cue**
+
+| Exam cue | What to remember |
+| --- | --- |
+| Hubble server | Inside the agent, port 4244, one node only |
+| Relay | Aggregates every node, on port 4245, which is also the local port of `cilium hubble port-forward` |
+| UI | Port 12000, and it depends on Relay for the cluster view |
+| Metric versus flow | A metric is an aggregate number for Prometheus. A flow is each conversation, in Hubble |
+| HTTP in the flows | Only with an L7 rule |
+| L7 visibility annotation | `policy.cilium.io/proxy-visibility` on the pod, no longer supported. A CNP with `http: [{}]` replaces it |
+| Ring buffer | 4095 flows per node by default, in memory |
+| Hubble Helm values | `hubble.enabled` (already on), `hubble.relay.enabled`, `hubble.ui.enabled` |
+| How Relay finds the servers | The `hubble-peer` Service |
+| Verdicts | FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, TRANSLATED |
+| `hubble observe` filters | `--from-pod`, `--to-pod`, `--verdict DROPPED`, `-t policy-verdict`, and `-f` to follow |
+| Metrics ports | Agent 9962, operator 9963, Hubble 9965 |
+| Metrics path | From each agent straight to Prometheus, not through Relay |
+| Metrics by default | Nothing enabled, and Cilium doesn't install Prometheus |
+| `cilium hubble enable` | Deploys Relay by default. `--ui` adds the UI |
+| Hubble without Cilium | No. The server is embedded in the agent. Chaining mode on another CNI still runs the agent |
+
+**My Doubts**
+
+> **Is the Hubble server a Deployment?**
+> *No, it's part of the agent. Relay is the Deployment.*
+
+> **Does the agent push flows to Relay?**
+> *No. Relay pulls them from the servers over gRPC, as protobuf.*
+
+> **Does Relay store flows on disk?**
+> *No. It forwards them in real time, and the servers keep only the recent ones in memory. History means exporting them.*
+
+> **Why do I need Relay if I already have metrics?**
+> *A metric says that something is wrong, such as a rising rate of 500 errors. A flow says what went wrong, such as frontend to backend on port 80, DROPPED, denied by policy. Relay joins the flows from every node in one `hubble observe` and feeds the UI.*
+
+> **Does eBPF store the flows?**
+> *No. It emits events into a ring buffer in the kernel. The agent reads them, enriches them with pod and identity information, and the Hubble server serves them. Envoy only adds the L7 details.*
+
+> **Does Cilium install Prometheus and Grafana?**
+> *No. It only exposes the metrics endpoints.*
+
+> **Can Hubble be used without Cilium as the CNI?**
+> *Not without the Cilium agent, because the Hubble server is embedded in it and reads its eBPF events. Cilium doesn't have to be the only CNI, though. In [chaining mode](https://docs.cilium.io/en/stable/installation/cni-chaining/), it runs on top of another plugin and attaches eBPF to that plugin's devices for L3/L4 visibility and policy.*
+
 (cca-service-mesh)=
 ## Service Mesh: One Envoy per Node Replaces the Sidecar
 
@@ -286,7 +488,7 @@ A **service mesh** is an infrastructure layer for traffic management, security, 
 
 Cilium can also be the [Ingress controller](https://docs.cilium.io/en/stable/network/servicemesh/ingress/). It's enabled with `ingressController.enabled: true`, the class is `cilium` (with `ingressController.default: true` it also takes Ingresses with no class), and it requires Cilium to handle NodePorts through kube-proxy replacement. In dedicated mode, each Ingress gets its own LoadBalancer Service (`cilium-ingress-<name>` in the Ingress namespace). In shared mode, one Service, `cilium-ingress` in kube-system, serves every Ingress, and Envoy separates the traffic by the `Host` header. `ingressController.loadbalancerMode` sets the default mode, and an Ingress can override it with the `ingress.cilium.io/loadbalancer-mode` annotation. All Ingress traffic goes through Envoy. An Ingress terminates TLS from its `tls` section, and the `ingress.cilium.io/tls-passthrough` annotation passes TLS through to the backend instead. Other `ingress.cilium.io/*` annotations set the Service type, NodePorts, request timeouts, and HTTPS redirects.
 
-[Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is the successor to Ingress. It has more match types and protocols, needs no annotations, and splits the work into roles. The infra team owns the GatewayClass, which in Cilium is `cilium` (controller `io.cilium/gateway-controller`). The cluster operator owns the Gateway, with its listeners, ports, and `allowedRoutes` (`Same`, `All`, or `Selector`, with `Same` as the default). Developers own HTTPRoute, GRPCRoute, and TCPRoute, attached to a Gateway through `parentRefs`. Cilium's Gateway API needs `gatewayAPI.enabled: true`, the Gateway API CRDs installed first, and `kubeProxyReplacement: true`. Each Gateway gets a LoadBalancer Service named `cilium-gateway-<name>`. TLS ends at the Gateway too. A listener with `protocol: HTTPS` and `tls.certificateRefs` pointing at a Secret terminates it, and an HTTPRoute attached to that listener routes the decrypted requests. A TLSRoute is for passthrough, where Envoy routes by SNI and the backend terminates TLS. Cilium supports HTTPRoute, GRPCRoute, TLSRoute, TCPRoute, and UDPRoute, and the last two depend on their optional CRDs. Gateway API configures Cilium through its own fields, and `spec.infrastructure.annotations` passes annotations to the Service it creates.
+[Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is the successor to Ingress. It has more match types and protocols, needs no annotations, and splits the work into roles. The infra team owns the GatewayClass, which in Cilium is `cilium` (controller `io.cilium/gateway-controller`). The cluster operator owns the Gateway, with its listeners, ports, and `allowedRoutes` (`Same`, `All`, or `Selector`, with `Same` as the default). Developers own HTTPRoute, GRPCRoute, and TCPRoute, attached to a Gateway through `parentRefs`. Cilium's Gateway API needs `gatewayAPI.enabled: true`, the Gateway API CRDs installed first, and `kubeProxyReplacement: true`. Each Gateway gets a LoadBalancer Service named `cilium-gateway-<name>`, and on-premises its IP comes from LB IPAM, covered in [BGP and External Networking](#cca-bgp). TLS ends at the Gateway too. A listener with `protocol: HTTPS` and `tls.certificateRefs` pointing at a Secret terminates it, and an HTTPRoute attached to that listener routes the decrypted requests. A TLSRoute is for passthrough, where Envoy routes by SNI and the backend terminates TLS. Cilium supports HTTPRoute, GRPCRoute, TLSRoute, TCPRoute, and UDPRoute, and the last two depend on their optional CRDs. Gateway API configures Cilium through its own fields, and `spec.infrastructure.annotations` passes annotations to the Service it creates.
 
 This is the part I needed a separate post to understand. The Gateway or Ingress Service has no selector, only a placeholder endpoint. It's just the entry point, an external load balancer plus a NodePort. The operator generates a CiliumEnvoyConfig. The agent uses it to program eBPF so that whatever arrives at that NodePort goes to the local Envoy, and to send the routes to Envoy over xDS. There's no proxy Deployment, unlike Istio, NGINX, and Envoy Gateway. For more details, see [Cilium Gateway API: How an External Request Reaches a Pod](/blog/2026/2026-12-14-cilium-gateway-api.md).
 
@@ -397,128 +599,74 @@ Animated revision of the Service Mesh domain. First, a sidecar mesh with a proxy
 > **SPIFFE or SPIRE?**
 > *SPIFFE is the specification, which defines the SPIFFE ID and the SVID certificate. SPIRE is the software that implements it, with `spire-server` issuing SVIDs and `spire-agent` on each node handing them to the Cilium agent.*
 
-(cca-network-observability)=
-## Network Observability: Hubble Shows Each Flow, and Prometheus Counts Them
+(cca-bgp)=
+## BGP and External Networking: The Network Has to Learn Where an External IP Lives
 
-[Hubble](https://docs.cilium.io/en/stable/observability/hubble/) uses eBPF to record flows in real time. It shows who talks to whom, the verdict (forwarded or dropped, and by which policy), DNS, and, when an L7 rule exists, the HTTP method, path, status code, and latency.
+By default, a pod leaving the cluster is SNATed to the IP of the node it runs on, and that IP changes when the pod moves. Cilium calls this [masquerading](https://docs.cilium.io/en/stable/network/concepts/masquerading/), and it skips destinations inside `ipv4NativeRoutingCIDR`, since that range routes pod IPs directly. The eBPF implementation (`bpf.masquerade: true`) is the most efficient and depends on the BPF NodePort feature of kube-proxy replacement (see [Architecture](#cca-architecture)). The iptables one is the legacy option that works on any kernel. [Egress Gateway](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/) makes selected pods always leave through a gateway node with a fixed egress IP, which helps with a firewall or a partner's allowlist. The packet goes through the tunnel to the gateway node, which does the SNAT, and on the way back the gateway reverses it and returns the packet to the pod. It needs `bpf.masquerade: true`, `kubeProxyReplacement: true`, `egressGateway.enabled: true`, and a restart. The resource is the CiliumEgressGatewayPolicy, with `selectors` for the pods, `destinationCIDRs`, and `egressGateway.nodeSelector` for the node label. Its `egressGateway.egressIP` must exist on an interface of the gateway node. `interface` is the alternative, and the two are mutually exclusive, so Cilium ignores a policy that sets both. With neither, it uses the interface of the default route and its first IP. If no node matches `nodeSelector`, the matching traffic is dropped. `cilium-dbg bpf egress list` checks it. There's no Deployment, since the agent's eBPF on the gateway node does the work.
 
-The Hubble server is part of the agent process, not a separate container or subprocess, on gRPC port 4244 on each node, and it only sees its own node. Flows sit in an in-memory ring buffer, 4095 per node by default. Hubble Relay is an optional Deployment that connects to every server through the `hubble-peer` Service and gives a cluster-wide view without storing anything. Hubble UI is a Deployment with the service map, and it talks to Relay. The `hubble` CLI runs on your machine and also talks to Relay. `cilium hubble port-forward` exposes Relay on local port 4245, and `cilium hubble ui` opens the UI on port 12000. `hubble.enabled` is already `true`, and `hubble.relay.enabled` and `hubble.ui.enabled` add the rest (`cilium hubble enable` deploys Relay too, and `--ui` adds the UI), along with the `hubble-peer`, `hubble-relay`, and `hubble-ui` Services. Relay and the UI shouldn't be exposed to the internet.
+On-premises, a LoadBalancer Service stays with its `EXTERNAL-IP` pending, because there's no cloud controller. Cilium can take MetalLB's role with [LB IPAM](https://docs.cilium.io/en/stable/network/lb-ipam/) and a CiliumLoadBalancerIPPool, which holds `blocks` (a CIDR, a start and stop range, or a single IP) and an optional `serviceSelector`. The Service stays a normal LoadBalancer, and the operator writes an IP from the pool into `EXTERNAL-IP`. Assigning the IP isn't enough, though. The network also has to learn that the IP lives in the cluster.
 
-`hubble observe` filters with `--pod`, `--from-pod`, `--to-pod`, `--port`, `--protocol`, `--verdict DROPPED`, and `-t policy-verdict`, and `-f` follows in real time. The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. Without an L7 rule, only L3/L4 shows up (SYN, SYN-ACK, ACK). With a policy, lines like `policy-verdict ... INGRESS DENIED` with `DROPPED`, or `INGRESS ALLOWED`, appear. With an HTTP rule, `http-request GET` and `http-response 200` show up, and an L7 block is a 403.
+With native routing or LoadBalancer IPs, the router needs routes. [BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) is the protocol (TCP 179) the nodes use to tell the router that a pod range or a Service IP is with them, without static routes. The agent has BGP built in, enabled with `bgpControlPlane.enabled: true`. CiliumBGPClusterConfig says which nodes speak BGP and with which peer router, CiliumBGPPeerConfig holds the session details, and CiliumBGPAdvertisement says what to announce, such as the Pod CIDR and Service IPs. `cilium bgp peers` and `cilium bgp routes` check it.
 
-Those HTTP details only exist when the traffic goes through Envoy. Older Cilium versions turned that on with the pod annotation `policy.cilium.io/proxy-visibility`, for example `"<Ingress/80/TCP/HTTP>,<Egress/53/UDP/DNS>"`, but the [v1.15 visibility docs](https://docs.cilium.io/en/v1.15/observability/visibility/) already say it's no longer supported. The [current way](https://docs.cilium.io/en/stable/observability/visibility/) is a CNP with an L7 rule, which needs the L7 proxy enabled. `rules: http: [{}]` on a port allows every request and still shows each one in `hubble observe -t l7`. The policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.
+[L2 Announcements](https://docs.cilium.io/en/stable/network/l2-announcements/), marked Beta in the docs, cover clients on the same local network (VLAN) as the nodes. One node answers ARP for that IP with its own MAC address. A Kubernetes Lease picks the leader per Service, and another node takes over if it fails. It needs `l2announcements.enabled: true` and kube-proxy replacement, and the resource is the CiliumL2AnnouncementPolicy, which selects Services, nodes, and interfaces. End to end, LB IPAM gives the IP, BGP or L2 brings the traffic to a node, and eBPF does the DNAT to the pod.
 
-Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes them. Nothing is enabled by default. `prometheus.enabled` covers the agent (port 9962) and `operator.prometheus.enabled` covers the operator (9963). `hubble.metrics.enabled` takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965, with items that contain `:` or `;` in quotes. Metrics go from each agent straight to Prometheus, without passing through Relay.
-
-```{animation} /_static/2026/2026-12-17/cca-revision-observability/
-Animated revision of the Network Observability domain, with two nodes, the cluster components, your machine, Prometheus, and the hubble observe output. eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent flows in a 4095-entry ring buffer. Hubble Relay finds every server through hubble-peer and pulls their flows over gRPC. hubble.relay.enabled and hubble.ui.enabled, or cilium hubble enable --ui, deploy them. The hubble CLI reaches Relay through port-forward on 4245, and the UI opens on 12000. hubble observe shows each flow with its verdict, and HTTP requests and responses only appear when a CNP has an L7 rule, since the proxy-visibility annotation is gone. Finally, Prometheus scrapes each agent directly on ports such as 9962 and 9965 and feeds Grafana, without going through Relay
+```{animation} /_static/2026/2026-12-17/cca-revision-bgp/
+Animated revision of the BGP and External Networking domain, with two nodes, a partner firewall, a router, and LAN clients. By default, Cilium masquerades a pod's traffic to its own node's IP, with eBPF when bpf.masquerade is true or iptables otherwise, and the firewall rejects it. With Egress Gateway, the pod's traffic tunnels to node-2 and leaves with the fixed egress IP 192.0.2.10, which the firewall accepts. If no node matches the nodeSelector, the traffic is dropped. LB IPAM gives the web Service the EXTERNAL-IP 203.0.113.20 from a CiliumLoadBalancerIPPool. On the same LAN, node-2 answers ARP for that IP through an L2 announcement. Across routed networks, both nodes advertise the Pod CIDR and the Service IP to the router over BGP on TCP 179. Finally, a remote client reaches the router, the router sends the traffic to node-2, and eBPF DNATs it to the web pod
 ```
 
 **Key Takeaways**
 
-- eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent ones in a 4095-entry ring buffer.
-- Hubble Relay pulls flows from every node through `hubble-peer`, and the CLI (port 4245) and UI (port 12000) read from Relay.
-- HTTP details only show up in flows when an L7 rule exists.
-- Prometheus scrapes each agent directly, on ports such as 9962 and 9965, without going through Relay.
+- By default, pod traffic leaves with its node's IP. Egress Gateway sends it through one node with a fixed egress IP.
+- LB IPAM assigns the `EXTERNAL-IP` from a CiliumLoadBalancerIPPool, but the network still has to learn where that IP lives.
+- On the same LAN, an L2 announcement answers ARP for the IP. Across routed networks, BGP advertises it on TCP 179.
+- eBPF on the receiving node DNATs the traffic to the pod.
 
 **Exam Cue**
 
 | Exam cue | What to remember |
 | --- | --- |
-| Hubble server | Inside the agent, port 4244, one node only |
-| Relay | Aggregates every node, on port 4245, which is also the local port of `cilium hubble port-forward` |
-| UI | Port 12000, and it depends on Relay for the cluster view |
-| Metric versus flow | A metric is an aggregate number for Prometheus. A flow is each conversation, in Hubble |
-| HTTP in the flows | Only with an L7 rule |
-| L7 visibility annotation | `policy.cilium.io/proxy-visibility` on the pod, no longer supported. A CNP with `http: [{}]` replaces it |
-| Ring buffer | 4095 flows per node by default, in memory |
-| Hubble Helm values | `hubble.enabled` (already on), `hubble.relay.enabled`, `hubble.ui.enabled` |
-| How Relay finds the servers | The `hubble-peer` Service |
-| Verdicts | FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, TRANSLATED |
-| `hubble observe` filters | `--from-pod`, `--to-pod`, `--verdict DROPPED`, `-t policy-verdict`, and `-f` to follow |
-| Metrics ports | Agent 9962, operator 9963, Hubble 9965 |
-| Metrics path | From each agent straight to Prometheus, not through Relay |
-| Metrics by default | Nothing enabled, and Cilium doesn't install Prometheus |
-| `cilium hubble enable` | Deploys Relay by default. `--ui` adds the UI |
-| Hubble without Cilium | No. The server is embedded in the agent. Chaining mode on another CNI still runs the agent |
+| SNAT versus DNAT | SNAT changes the source on the way out. DNAT changes the destination, from Service to pod |
+| Egress Gateway | A fixed egress IP, CiliumEgressGatewayPolicy, and an `egressIP` that exists on the node |
+| LB IPAM | CiliumLoadBalancerIPPool. Without an announcement, the IP is unreachable |
+| L2 versus BGP | Same local network means L2 and ARP. A routed network means BGP |
+| BGP | A protocol, not the router. Enabled with `bgpControlPlane.enabled` |
+| Default pod egress | SNAT to the node IP, which changes when the pod moves |
+| Egress Gateway requirements | `bpf.masquerade: true`, `kubeProxyReplacement: true`, `egressGateway.enabled: true` |
+| Egress Gateway node fails | In open source, the matching traffic stops |
+| Checking Egress Gateway | `cilium-dbg bpf egress list` |
+| Requesting a specific IP | `lbipam.cilium.io/ips` annotation |
+| BGP port and resources | TCP 179. CiliumBGPClusterConfig, CiliumBGPPeerConfig, CiliumBGPAdvertisement |
+| Checking BGP | `cilium bgp peers` and `cilium bgp routes` |
+| L2 announcements | One node answers ARP, picked by a Lease per Service. Needs kube-proxy replacement |
+| Masquerading | SNAT to the node IP for traffic leaving the cluster, on by default. `bpf.masquerade: true` for eBPF |
+| Egress Gateway NAT | SNAT, on the gateway node |
+| `egressIP` and `interface` | One or the other. A policy with both is ignored. With neither, the default route's interface |
 
 **My Doubts**
 
-> **Is the Hubble server a Deployment?**
-> *No, it's part of the agent. Relay is the Deployment.*
+> **Where do SNAT and DNAT happen?**
+> *The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at `connect()` time (socket load balancing). Traffic from outside through a NodePort is translated on `eth0`. SNAT happens on the way out of the cluster, on `eth0`, either on the pod's node or only on the gateway node when an Egress Gateway is in use.*
 
-> **Does the agent push flows to Relay?**
-> *No. Relay pulls them from the servers over gRPC, as protobuf.*
+> **Where does the public IP live?**
+> *You configure it on an interface of the gateway node. On AWS, that's an extra private IP on the ENI plus an Elastic IP.*
 
-> **Does Relay store flows on disk?**
-> *No. It forwards them in real time, and the servers keep only the recent ones in memory. History means exporting them.*
+> **Does all the traffic get stuck on one node?**
+> *The traffic that matches the policy does. In the open source version, if the gateway node fails, that traffic stops, and high availability is an Enterprise feature.*
 
-> **Why do I need Relay if I already have metrics?**
-> *A metric says that something is wrong, such as a rising rate of 500 errors. A flow says what went wrong, such as frontend to backend on port 80, DROPPED, denied by policy. Relay joins the flows from every node in one `hubble observe` and feeds the UI.*
+> **Do I have to mark the Service to use the pool?**
+> *Only if the pool has a `serviceSelector`. To request a specific IP, use the `lbipam.cilium.io/ips` annotation.*
 
-> **Does eBPF store the flows?**
-> *No. It emits events into a ring buffer in the kernel. The agent reads them, enriches them with pod and identity information, and the Hubble server serves them. Envoy only adds the L7 details.*
+> **What does announcing the IP mean?**
+> *The IP isn't on any interface. On the same network, a node answers ARP for it (L2). On another network, a node teaches the router the route (BGP).*
 
-> **Does Cilium install Prometheus and Grafana?**
-> *No. It only exposes the metrics endpoints.*
+> **Does Egress Gateway do DNAT or SNAT?**
+> *SNAT. The gateway node replaces the pod's source IP with the egress IP on the way out and reverses it on the reply.*
 
-> **Can Hubble be used without Cilium as the CNI?**
-> *Not without the Cilium agent, because the Hubble server is embedded in it and reads its eBPF events. Cilium doesn't have to be the only CNI, though. In [chaining mode](https://docs.cilium.io/en/stable/installation/cni-chaining/), it runs on top of another plugin and attaches eBPF to that plugin's devices for L3/L4 visibility and policy.*
+> **Can an Egress Gateway policy use an IP address and a network interface together?**
+> *No. `egressIP` and `interface` are mutually exclusive, and Cilium ignores a policy that sets both. Set one of them, or neither, in which case Cilium picks the interface of the default route and its first IP.*
 
-(cca-installation)=
-## Installation and Configuration: The CLI and Helm Install the Same Chart
-
-A default installation creates everything in kube-system. That includes the `cilium` DaemonSet (the agent) and the `cilium-envoy` DaemonSet (L7), each with one pod per node, and the `cilium-operator` Deployment, with replicas for high availability. It also creates the `cilium-config` ConfigMap (agent options) and `cilium-envoy-config` (the Envoy bootstrap), plus one ServiceAccount per component with its ClusterRoles and ClusterRoleBindings. Then come the CRDs, such as CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, and CiliumIdentity.
-
-`cilium install` uses the current kubeconfig context, so it's worth checking which cluster that is first. `cilium status --wait` waits until everything is OK, `cilium install --dry-run` prints the YAML without applying it, and `cilium uninstall` removes it. To customize the installation, use `--helm-set key=value` or `--values values.yaml`. The CLI renders the Helm chart internally, without needing Helm installed. With Helm itself, it's `helm repo add cilium https://helm.cilium.io`, `helm show values cilium/cilium > values.yaml`, and `helm install cilium cilium/cilium -n kube-system -f values.yaml`. `helm get manifest cilium -n kube-system` checks the result. That path fits GitOps.
-
-There are two tools named `cilium`. The local CLI installs Cilium, shows the overall status, and runs `cilium connectivity test`. Inside the agent pod, `cilium-dbg` (formerly `cilium`) is a client of the agent's local API. It's for detailed debugging of that node, with `cilium-dbg status`, `endpoint list`, `identity list`, `service list`, and `bpf lb list`. The binary that runs the agent is `cilium-agent`.
-
-`cilium config view` shows the `cilium-config` ConfigMap. `cilium config set debug true` changes the ConfigMap and restarts the pods, since the agent only reads its configuration at startup. Debug mode shouldn't stay on in production.
-
-```{animation} /_static/2026/2026-12-17/cca-revision-installation/
-Animated revision of the Installation and Configuration domain, with a terminal on the left and the kube-system namespace on the right. cilium install uses the current kubeconfig context and renders the cilium/cilium Helm chart. It creates the cilium and cilium-envoy DaemonSets, the cilium-operator Deployment, the cilium-config and cilium-envoy-config ConfigMaps, the ServiceAccounts and RBAC, and the CRDs. Helm installs the same chart from helm.cilium.io. cilium status --wait reports OK and cilium connectivity test checks the datapath. Inside the agent pod, cilium-dbg talks to the local agent API and reports KubeProxyReplacement True. Finally, cilium config set debug true edits cilium-config and restarts the agents
-```
-
-**Key Takeaways**
-
-- `cilium install` uses the current kubeconfig context and renders the same `cilium/cilium` Helm chart that Helm installs.
-- A default install puts the agent and Envoy DaemonSets, the operator Deployment, `cilium-config`, RBAC, and the CRDs in kube-system.
-- `cilium status --wait` and `cilium connectivity test` check the cluster from outside, and `cilium-dbg` debugs one node from inside the agent pod.
-- `cilium config set` edits `cilium-config` and restarts the agents.
-
-**Exam Cue**
-
-| Exam cue | What to remember |
-| --- | --- |
-| Agent, Envoy, and operator | The agent and Envoy are DaemonSets, the operator is a Deployment, all in kube-system |
-| Main ConfigMap | `cilium-config` |
-| Which cluster the CLI targets | The current kubeconfig context |
-| `--wait` and `--dry-run` | `cilium status --wait` and `cilium install --dry-run` |
-| CLI versus Helm | The same chart. Repo `helm.cilium.io`, chart `cilium/cilium`, `helm show values` |
-| `cilium config set` | Restarts the agents |
-| Debugging one node | `cilium-dbg` inside the agent pod |
-| Cilium CRDs | CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, CiliumIdentity |
-| Customizing a CLI install | `--helm-set key=value` or `--values values.yaml` |
-| Helm install | `helm install cilium cilium/cilium -n kube-system -f values.yaml` |
-| Checking the datapath | `cilium connectivity test` |
-| Reading the config | `cilium config view` shows `cilium-config` |
-| `cilium-dbg` | Formerly `cilium` inside the pod. A client of the local agent API |
-| Agent binary | `cilium-agent` |
-
-**My Doubts**
-
-> **Are Helm and `cilium install` different things?**
-> *They're different commands, but `cilium install` generates its manifests from the Helm chart, which is why its flag is called `--helm-set`. An option such as native routing goes in as `--helm-set routingMode=native` or through `--values values.yaml`.*
-
-> **What is `cilium-dbg` for if I already have the CLI?**
-> *The CLI sees the cluster from outside. `cilium-dbg` sees one node from inside, with its maps, identities, IPs, policy, and kube-proxy replacement status.*
-
-> **Does `cilium-dbg` start the agent?**
-> *No, it's only a client. If it can't connect, the agent on that node is down.*
-
-> **If kube-proxy was replaced, does `cilium-dbg` stop connecting?**
-> *No, it always connects. The `KubeProxyReplacement` line in `cilium-dbg status` tells you whether the replacement is on.*
+> **What is masquerading in Cilium?**
+> *It's the SNAT of traffic leaving the cluster to the node's IP, because pod IPs usually aren't routable outside. It's on by default, skips destinations inside `ipv4NativeRoutingCIDR`, and runs in eBPF with `bpf.masquerade: true` or in iptables as the legacy option.*
 
 (cca-cluster-mesh)=
 ## Cluster Mesh: Every Pair of Clusters Needs Its Own Connection
@@ -531,7 +679,7 @@ KVStoreMesh, enabled by default, copies the remote clusters' data into the local
 
 By default, a Service only uses local pods. To make it a [global Service](https://docs.cilium.io/en/stable/network/clustermesh/global-services/), create an identical Service (same name, namespace, and ports) in each cluster with the annotation `service.cilium.io/global: "true"`, which enables cross-cluster load balancing and failover. `service.cilium.io/shared: "false"` stops a cluster from advertising its own pods while it keeps using the remote ones, and the default is `"true"`. [`service.cilium.io/affinity`](https://docs.cilium.io/en/stable/network/clustermesh/affinity/) sets a preference, `none` by default. `local` keeps traffic in the cluster and only leaves when the local pods fail, and `remote` prefers the other clusters and only uses local pods when no remote one is available, which helps during maintenance. When the local cluster has the Service but no healthy pods behind it, all the traffic goes to the remote clusters, as long as the local Service exists with the same annotation. Remote backends only show up in the BPF maps (`cilium-dbg service list`), not in the EndpointSlices.
 
-A policy only applies in the cluster where it was created, so the same rule in every cluster means applying the file in each one. To filter by source cluster, use the label `io.cilium.k8s.policy.cluster: <cluster.name>`. The agent puts that label on the identity, without a webhook, so it doesn't show up in `kubectl get pod --show-labels`.
+A policy only applies in the cluster where it was created, so the same rule in every cluster means applying the file in each one. To filter by source cluster, use the label `io.cilium.k8s.policy.cluster: <cluster.name>`. The agent puts that label on the identity, without a webhook, so it doesn't show up in `kubectl get pod --show-labels`. [Annotations and Labels](#cca-annotations) lists the other labels of this kind.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-cluster-mesh/
 Animated revision of the Cluster Mesh domain with three clusters, each with a clustermesh-apiserver, a cilium-agent, a client, and a Service echo. The clusters need one routing mode, non-overlapping Pod CIDRs, reachable nodes, and a unique name and ID. cilium clustermesh enable deploys clustermesh-apiserver with its own etcd on port 2379 in each cluster, which the Helm chart exposes as NodePort 32379 by default. cilium clustermesh connect runs once per pair, so three clusters need three connects. KVStoreMesh copies remote data into the local etcd for the agent. The global annotation makes the Service balance across clusters, affinity local fails over to cluster-2 only when the local pods are gone while remote prefers the other clusters, and shared false on cluster-2 hides its pods while cluster-2 still reaches cluster-1. Finally, a policy with io.cilium.k8s.policy.cluster allows clients from cluster-2 and denies clients from cluster-3
@@ -600,158 +748,6 @@ Animated revision of the Cluster Mesh domain with three clusters, each with a cl
 
 > **When does traffic to a global Service only reach the remote cluster?**
 > *When the local cluster has no healthy pods for it. The Service then fails over to the remote backends, as long as it also exists locally with `service.cilium.io/global: "true"`. With `service.cilium.io/affinity: "remote"`, traffic goes to the remote clusters even with local pods running, and only falls back to them when no remote pod is available. `shared: "false"` doesn't do this, because it only hides the local pods from the other clusters.*
-
-(cca-ebpf)=
-## eBPF: The Verifier Lets Cilium Program the Kernel Without a Kernel Module
-
-The kernel sits between applications and hardware. Applications run in user space and ask the kernel for services through system calls, and the kernel, in kernel space, talks to the hardware through drivers. eBPF runs small programs inside the kernel without changing the kernel source or loading a module. You write the program in restricted C (or Rust, or bpftrace) and compile it to eBPF bytecode. When it loads, the kernel's verifier checks that it always terminates, only touches valid memory, and only calls the helpers it's allowed to. The JIT then compiles it to native code, and the program attaches to a hook and runs on every event there. Programs share data with user space through BPF maps, and both can be loaded and swapped without a reboot. Loading needs privileges (root or `CAP_BPF`), and nothing skips the verifier.
-
-A kernel module (`.ko`, loaded with `insmod` or `modprobe`) runs with full privileges and nobody checks it first. A bug in it can crash the machine, and it has to be rebuilt for each kernel version. eBPF gives similar reach with the verifier in front, and with no rebuilds or reboots.
-
-Cilium uses three kinds of hook. XDP is the earliest, inside the network card driver before the network stack, and it only sees ingress traffic, which makes it a good fit for DDoS protection and fast drops. Native XDP needs driver support, generic XDP works with any card but runs later, and offloaded XDP runs on a SmartNIC. TC runs after the kernel builds the skb, in both directions, and it's Cilium's main hook, on `lxc`, `eth0`, `cilium_vxlan`, and `cilium_host`. Socket hooks act at `connect()`, so with kube-proxy replacement a Service can be translated before a packet even exists.
-
-iptables evaluates its rules in sequence and rebuilds the list on every change. eBPF keeps its state in hash maps, many of them per CPU, with near-constant lookups and cheap updates. With a few Services the two look alike, and the gap shows at scale. In Cilium, eBPF does the forwarding, the Service load balancing in place of kube-proxy, NAT, policy, and observability. Identity is a Cilium idea, though. eBPF only provides the hooks and the maps.
-
-The original BPF from 1992 filtered and captured packets for tools like tcpdump, without blocking them. eBPF (Linux 3.18, around 2014) added maps, the verifier, and new hooks. Soon after, Linux 4.1 let it attach to kprobes, which turned it into a general tool for tracing (bpftrace), security (Tetragon, Falco), and profiling (Parca). This was another domain I needed a whole post for. For more details, see [eBPF: Superpowers for the Linux Kernel](/blog/2026/2026-12-16-ebpf.md).
-
-An eBPF program can't call any kernel function it wants. It calls helper functions, and these are some of the ones Cilium's datapath uses.
-
-| Helper | What it does | How Cilium uses it |
-| --- | --- | --- |
-| [`bpf_map_lookup_elem()`](https://docs.ebpf.io/linux/helper-function/bpf_map_lookup_elem/) | Looks up a key in a BPF map | Reads Services, endpoints, policies, and connection tracking, which all live in maps |
-| [`bpf_redirect()`](https://docs.ebpf.io/linux/helper-function/bpf_redirect/)<br>[`bpf_redirect_peer()`](https://docs.ebpf.io/linux/helper-function/bpf_redirect_peer/) | Sends the packet to another network interface | Delivers a packet straight to a pod's interface |
-| [`bpf_skb_store_bytes()`](https://docs.ebpf.io/linux/helper-function/bpf_skb_store_bytes/)<br>[`bpf_l3_csum_replace()`](https://docs.ebpf.io/linux/helper-function/bpf_l3_csum_replace/)<br>[`bpf_l4_csum_replace()`](https://docs.ebpf.io/linux/helper-function/bpf_l4_csum_replace/) | Rewrites bytes in the packet and fixes its checksums | Changes addresses for NAT and Service traffic in tc |
-| [`bpf_tail_call()`](https://docs.ebpf.io/linux/helper-function/bpf_tail_call/) | Jumps to another eBPF program and never returns | Splits the datapath into smaller programs |
-| [`bpf_perf_event_output()`](https://docs.ebpf.io/linux/helper-function/bpf_perf_event_output/) | Sends an event to user space | Sends drop and debug events, which `cilium-dbg monitor` reads |
-
-```{animation} /_static/2026/2026-12-17/cca-revision-ebpf/
-Animated revision of the eBPF domain, with user space, kernel space, and hardware stacked from top to bottom. An application calls the kernel through system calls, and the kernel drives the network card. An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to the TC hook. A kernel module skips the verifier, can crash the machine, and needs a rebuild per kernel. A packet from the network card meets the XDP hook in the driver, then the TC hook, then the socket hook at connect(). BPF maps connect both worlds, with the cilium-agent writing them, the programs reading them, and Envoy reading ipcache. Programs reach the kernel through helper functions, such as bpf_map_lookup_elem, bpf_redirect, bpf_tail_call, and bpf_perf_event_output. Finally, iptables walks its rules one by one while an eBPF map answers with one hash lookup
-```
-
-**Key Takeaways**
-
-- An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to a kernel hook.
-- A kernel module skips the verifier, can crash the machine, and needs a rebuild for each kernel.
-- XDP runs in the driver on ingress only, TC runs in both directions, and socket hooks act at `connect()`.
-- BPF maps connect the agent in user space with the programs in the kernel.
-- iptables walks its rules in order, while an eBPF map answers with one hash lookup.
-
-**Exam Cue**
-
-| Exam cue | What to remember |
-| --- | --- |
-| Safety, speed, and the bridge to user space | The verifier, the JIT, and BPF maps |
-| Reboot or kernel rebuild | Neither is needed |
-| "eBPF runs arbitrary code in the kernel" | False. The code is verified and sandboxed |
-| XDP | In the network card driver, before the network stack, ingress only |
-| iptables versus eBPF | A linear list versus a hash lookup. The gap shows at scale |
-| L3/L4 versus L7 in eBPF | eBPF handles L3/L4. L7 goes to Envoy, and DNS to the agent's DNS proxy |
-| Kernel module versus eBPF | A module runs unchecked and needs a rebuild per kernel. eBPF is verified and needs neither |
-| Loading a program | Needs root or `CAP_BPF`. Nothing skips the verifier |
-| Loops | Only bounded loops pass the verifier |
-| TC hook | After the skb exists, in both directions. Cilium's main hook |
-| Socket hook | Translates a Service at `connect()` with kube-proxy replacement |
-| New Service or policy | Only map updates. A new pod gets a program on its lxc |
-| Envoy and eBPF | Envoy runs in user space and only reads the ipcache map |
-| History | BPF in 1992 for tcpdump. eBPF in Linux 3.18. kprobes in Linux 4.1 |
-
-**My Doubts**
-
-> **Can I run any program in the kernel?**
-> *No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.*
-
-> **Is the verifier a command I run?**
-> *No. It's part of the kernel and runs on its own when a program loads. It doesn't test whether the program works. It only makes sure the program can't break the kernel.*
-
-> **Does the verifier forbid every loop?**
-> *Only unbounded ones. A loop with a limit is allowed.*
-
-> **Does eBPF talk to the hardware directly?**
-> *No. It runs on kernel hooks, and the closest one to the hardware is XDP, in the driver.*
-
-> **If netfilter is already loaded, why eBPF? Is the comparison with a kernel module even fair?**
-> *They're two separate comparisons. The module comparison is about putting your own logic into the kernel, such as identities or a Service map, which without eBPF would mean writing your own module. The iptables comparison is about performance, sequential lists versus hash lookups. Netfilter works like a calculator with fixed buttons, while eBPF is programmable, with an inspector checking every program first.*
-
-> **What happens without XDP?**
-> *The TC hook catches the packet, a little later and in both directions. Socket hooks sit higher up, close to the application.*
-
-> **Does Envoy run eBPF?**
-> *No, Envoy runs in user space. Cilium's Envoy only reads one map, the ipcache, through the `bpf()` syscall, to learn the source identity. Reading a map doesn't need a hook.*
-
-> **Does every new pod or Service load a new program into the kernel?**
-> *A new Service or policy only updates maps. A new pod gets a program attached to its lxc, plus map entries. Most of the time the programs stay the same and only the maps change.*
-
-> **Why doesn't eBPF handle L7 itself?**
-> *Because of the verifier's limits, such as a small stack, bounded loops, and a maximum program size. Reassembling TCP streams, parsing variable-length HTTP, and decrypting TLS are too heavy and too risky for the kernel, so Cilium hands L7 to Envoy.*
-
-(cca-bgp)=
-## BGP and External Networking: The Network Has to Learn Where an External IP Lives
-
-By default, a pod leaving the cluster is SNATed to the IP of the node it runs on, and that IP changes when the pod moves. Cilium calls this [masquerading](https://docs.cilium.io/en/stable/network/concepts/masquerading/), and it skips destinations inside `ipv4NativeRoutingCIDR`, since that range routes pod IPs directly. The eBPF implementation (`bpf.masquerade: true`) is the most efficient and depends on the BPF NodePort feature of kube-proxy replacement. The iptables one is the legacy option that works on any kernel. [Egress Gateway](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/) makes selected pods always leave through a gateway node with a fixed egress IP, which helps with a firewall or a partner's allowlist. The packet goes through the tunnel to the gateway node, which does the SNAT, and on the way back the gateway reverses it and returns the packet to the pod. It needs `bpf.masquerade: true`, `kubeProxyReplacement: true`, `egressGateway.enabled: true`, and a restart. The resource is the CiliumEgressGatewayPolicy, with `selectors` for the pods, `destinationCIDRs`, and `egressGateway.nodeSelector` for the node label. Its `egressGateway.egressIP` must exist on an interface of the gateway node. `interface` is the alternative, and the two are mutually exclusive, so Cilium ignores a policy that sets both. With neither, it uses the interface of the default route and its first IP. If no node matches `nodeSelector`, the matching traffic is dropped. `cilium-dbg bpf egress list` checks it. There's no Deployment, since the agent's eBPF on the gateway node does the work.
-
-On-premises, a LoadBalancer Service stays with its `EXTERNAL-IP` pending, because there's no cloud controller. Cilium can take MetalLB's role with [LB IPAM](https://docs.cilium.io/en/stable/network/lb-ipam/) and a CiliumLoadBalancerIPPool, which holds `blocks` (a CIDR, a start and stop range, or a single IP) and an optional `serviceSelector`. The Service stays a normal LoadBalancer, and the operator writes an IP from the pool into `EXTERNAL-IP`. Assigning the IP isn't enough, though. The network also has to learn that the IP lives in the cluster.
-
-With native routing or LoadBalancer IPs, the router needs routes. [BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) is the protocol (TCP 179) the nodes use to tell the router that a pod range or a Service IP is with them, without static routes. The agent has BGP built in, enabled with `bgpControlPlane.enabled: true`. CiliumBGPClusterConfig says which nodes speak BGP and with which peer router, CiliumBGPPeerConfig holds the session details, and CiliumBGPAdvertisement says what to announce, such as the Pod CIDR and Service IPs. `cilium bgp peers` and `cilium bgp routes` check it.
-
-[L2 Announcements](https://docs.cilium.io/en/stable/network/l2-announcements/), marked Beta in the docs, cover clients on the same local network (VLAN) as the nodes. One node answers ARP for that IP with its own MAC address. A Kubernetes Lease picks the leader per Service, and another node takes over if it fails. It needs `l2announcements.enabled: true` and kube-proxy replacement, and the resource is the CiliumL2AnnouncementPolicy, which selects Services, nodes, and interfaces. End to end, LB IPAM gives the IP, BGP or L2 brings the traffic to a node, and eBPF does the DNAT to the pod.
-
-```{animation} /_static/2026/2026-12-17/cca-revision-bgp/
-Animated revision of the BGP and External Networking domain, with two nodes, a partner firewall, a router, and LAN clients. By default, Cilium masquerades a pod's traffic to its own node's IP, with eBPF when bpf.masquerade is true or iptables otherwise, and the firewall rejects it. With Egress Gateway, the pod's traffic tunnels to node-2 and leaves with the fixed egress IP 192.0.2.10, which the firewall accepts. If no node matches the nodeSelector, the traffic is dropped. LB IPAM gives the web Service the EXTERNAL-IP 203.0.113.20 from a CiliumLoadBalancerIPPool. On the same LAN, node-2 answers ARP for that IP through an L2 announcement. Across routed networks, both nodes advertise the Pod CIDR and the Service IP to the router over BGP on TCP 179. Finally, a remote client reaches the router, the router sends the traffic to node-2, and eBPF DNATs it to the web pod
-```
-
-**Key Takeaways**
-
-- By default, pod traffic leaves with its node's IP. Egress Gateway sends it through one node with a fixed egress IP.
-- LB IPAM assigns the `EXTERNAL-IP` from a CiliumLoadBalancerIPPool, but the network still has to learn where that IP lives.
-- On the same LAN, an L2 announcement answers ARP for the IP. Across routed networks, BGP advertises it on TCP 179.
-- eBPF on the receiving node DNATs the traffic to the pod.
-
-**Exam Cue**
-
-| Exam cue | What to remember |
-| --- | --- |
-| SNAT versus DNAT | SNAT changes the source on the way out. DNAT changes the destination, from Service to pod |
-| Egress Gateway | A fixed egress IP, CiliumEgressGatewayPolicy, and an `egressIP` that exists on the node |
-| LB IPAM | CiliumLoadBalancerIPPool. Without an announcement, the IP is unreachable |
-| L2 versus BGP | Same local network means L2 and ARP. A routed network means BGP |
-| BGP | A protocol, not the router. Enabled with `bgpControlPlane.enabled` |
-| Default pod egress | SNAT to the node IP, which changes when the pod moves |
-| Egress Gateway requirements | `bpf.masquerade: true`, `kubeProxyReplacement: true`, `egressGateway.enabled: true` |
-| Egress Gateway node fails | In open source, the matching traffic stops |
-| Checking Egress Gateway | `cilium-dbg bpf egress list` |
-| Requesting a specific IP | `lbipam.cilium.io/ips` annotation |
-| BGP port and resources | TCP 179. CiliumBGPClusterConfig, CiliumBGPPeerConfig, CiliumBGPAdvertisement |
-| Checking BGP | `cilium bgp peers` and `cilium bgp routes` |
-| L2 announcements | One node answers ARP, picked by a Lease per Service. Needs kube-proxy replacement |
-| Masquerading | SNAT to the node IP for traffic leaving the cluster, on by default. `bpf.masquerade: true` for eBPF |
-| Egress Gateway NAT | SNAT, on the gateway node |
-| `egressIP` and `interface` | One or the other. A policy with both is ignored. With neither, the default route's interface |
-
-**My Doubts**
-
-> **Where do SNAT and DNAT happen?**
-> *The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at `connect()` time (socket load balancing). Traffic from outside through a NodePort is translated on `eth0`. SNAT happens on the way out of the cluster, on `eth0`, either on the pod's node or only on the gateway node when an Egress Gateway is in use.*
-
-> **Where does the public IP live?**
-> *You configure it on an interface of the gateway node. On AWS, that's an extra private IP on the ENI plus an Elastic IP.*
-
-> **Does all the traffic get stuck on one node?**
-> *The traffic that matches the policy does. In the open source version, if the gateway node fails, that traffic stops, and high availability is an Enterprise feature.*
-
-> **Do I have to mark the Service to use the pool?**
-> *Only if the pool has a `serviceSelector`. To request a specific IP, use the `lbipam.cilium.io/ips` annotation.*
-
-> **What does announcing the IP mean?**
-> *The IP isn't on any interface. On the same network, a node answers ARP for it (L2). On another network, a node teaches the router the route (BGP).*
-
-> **Does Egress Gateway do DNAT or SNAT?**
-> *SNAT. The gateway node replaces the pod's source IP with the egress IP on the way out and reverses it on the reply.*
-
-> **Can an Egress Gateway policy use an IP address and a network interface together?**
-> *No. `egressIP` and `interface` are mutually exclusive, and Cilium ignores a policy that sets both. Set one of them, or neither, in which case Cilium picks the interface of the default route and its first IP.*
-
-> **What is masquerading in Cilium?**
-> *It's the SNAT of traffic leaving the cluster to the node's IP, because pod IPs usually aren't routable outside. It's on by default, skips destinations inside `ipv4NativeRoutingCIDR`, and runs in eBPF with `bpf.masquerade: true` or in iptables as the legacy option.*
 
 (cca-commands)=
 ## Commands and Ports: The CLI Works on the Cluster, and cilium-dbg Works on One Node
@@ -894,7 +890,6 @@ Annotations show up in almost every domain, so I gathered them here. An annotati
 - [Kubernetes Without kube-proxy (Cilium)](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)
 - [Component Overview (Cilium)](https://docs.cilium.io/en/stable/overview/component-overview/)
 - [Terminology (Cilium)](https://docs.cilium.io/en/stable/gettingstarted/terminology/)
-- [Tuning Guide (Cilium)](https://docs.cilium.io/en/stable/operations/performance/tuning/)
 - [Policy Enforcement Modes (Cilium)](https://docs.cilium.io/en/stable/security/policy/intro/)
 - [Layer 3 Policies (Cilium)](https://docs.cilium.io/en/stable/security/policy/layer3/)
 - [Using Kubernetes Constructs In Policy (Cilium)](https://docs.cilium.io/en/stable/security/policy/kubernetes/)
@@ -939,7 +934,7 @@ Annotations show up in almost every domain, so I gathered them here. An annotati
     {
       "@type": "BlogPosting",
       "headline": "CCA Revision: The Cilium Certified Associate Exam, Domain by Domain",
-      "description": "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from architecture and policy to Cluster Mesh and BGP, with exam cues and the questions I asked.",
+      "description": "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked.",
       "datePublished": "2026-12-17",
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2026/2026-12-17-cca-revision/",
