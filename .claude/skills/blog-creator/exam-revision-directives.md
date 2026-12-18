@@ -20,8 +20,8 @@ The post follows [blog-layout.md](./blog-layout.md) for the frontmatter, the Ref
 
 1. The title follows `<EXAM> Revision: The <Full Exam Name> Exam, Domain by Domain`.
 2. The introduction is the usual single sentence. It says this is the author's revision for the exam, with a short summary of every domain, its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers from the author's study. For example, "This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied."
-3. A `__Table of Contents:__` list links every H2 in the post, with no section left out. Domain entries carry the exam weight (`[eBPF - 10%](#cca-ebpf)`), and the Extra entries come last.
-4. One H2 per exam domain, each with an anchor (`(cca-ebpf)=`).
+3. The `toc` block from [blog-layout.md](./blog-layout.md) right after the introduction. It lists every H2 with its full heading text, so the Extra sections come last because they are the last H2s. Do not write the list by hand.
+4. One H2 per exam domain, each with an anchor (`(cca-ebpf)=`) and the domain's exam weight before the colon, so the generated table of contents shows the weights too.
 5. The Extra cheatsheet sections.
 6. `## References`, with no post-wide `## Key Takeaways`. Each domain has its own.
 
@@ -43,7 +43,7 @@ Every domain section has the same blocks, in this order.
 4. `**Exam Cue**`, a two-column table, `| Exam cue | What to remember |`.
 5. `**My Doubts**`, the author's questions and their answers.
 
-These are bold labels, not headings. The H2 is `<Domain name>: <conclusion>`, with the domain named as the exam names it and the conclusion following "Name sections by their conclusion" in [written-directives.md](./written-directives.md), for example `## Network Policy: Only Cilium's Own Policies Reach L7`.
+These are bold labels, not headings. The H2 is `<Domain name> (<weight>%): <conclusion>`, such as `## eBPF (10%): Small Programs Run Inside the Kernel When Events Happen`, with the domain named as the exam names it, its official exam weight in parentheses, and the conclusion following "Name sections by their conclusion" in [written-directives.md](./written-directives.md), for example `## Network Policy: Only Cilium's Own Policies Reach L7`.
 
 ### Extra sections
 

@@ -257,7 +257,7 @@ Always:
 
 - Write all site content in English, whatever language the author uses in the chat or the draft.
 - Keep the author's first-person experience in the body.
-- Open every post with a single one-sentence paragraph that starts with "This blog post covers" and states what the post covers and its final result, followed directly by the first H2 (see directive 10).
+- Open every post with a single one-sentence paragraph that starts with "This blog post covers" and states what the post covers and its final result, followed by the `toc` block (see blog-layout.md) and then the first H2 (see directive 10).
 - Name each H2 after the conclusion of its section, except `## Key Takeaways` and `## References` (see "Name sections by their conclusion").
 
 Never:
