@@ -788,15 +788,44 @@ Animated revision of the BGP and External Networking domain, with two nodes, a p
 (cca-cluster-mesh)=
 ## Cluster Mesh: Every Pair of Clusters Needs Its Own Connection
 
-Cluster Mesh joins several clusters into one network, with pod-to-pod traffic across clusters, load balancing and failover between clusters through global Services, and policies that know the source cluster. It has four prerequisites. All clusters use the same routing mode, either all tunnel or all native, and their Pod CIDRs don't overlap. The nodes of each cluster reach the nodes of the others, and every cluster has a unique [`cluster.name`](https://docs.cilium.io/en/stable/helm-reference/) and [`cluster.id`](https://docs.cilium.io/en/stable/helm-reference/).
+[Cluster Mesh](https://docs.cilium.io/en/stable/network/clustermesh/intro/) connects several Cilium clusters into one network, which helps with fault isolation, scale, and spreading workloads across regions. Pods reach pods in other clusters directly, a global Service balances and fails over across clusters, and policies can filter by source cluster.
 
-`cilium clustermesh enable` runs in each cluster, for example with `--service-type LoadBalancer`. It creates the `clustermesh-apiserver` Deployment and Service in kube-system, on port 2379, which the Helm chart exposes as a NodePort on 32379 by default. Inside it runs an etcd that belongs to the mesh, not the Kubernetes one, an API server that copies the cluster's Services, identities, and nodes into that etcd, and KVStoreMesh. Then `cilium clustermesh connect` runs once per pair of clusters and covers both directions, and `cilium clustermesh status` checks the result. Connections don't chain, so a full mesh of n clusters needs n × (n − 1) / 2 connects. Three clusters need 3, four need 6, and five need 10.
+All clusters need the same routing mode (all tunnel or all native) and Pod CIDRs that don't overlap. Their nodes must reach each other, and each cluster needs a unique [`cluster.name`](https://docs.cilium.io/en/stable/helm-reference/) and [`cluster.id`](https://docs.cilium.io/en/stable/helm-reference/).
 
-KVStoreMesh, enabled by default, copies the remote clusters' data into the local etcd, so each agent reads only the local copy, with fewer connections and less load. The agent still reads its own cluster's data from the kube-apiserver.
+Each cluster runs a `clustermesh-apiserver`, a Deployment in kube-system on port 2379, which the Helm chart exposes as NodePort 32379 by default. It has its own etcd, separate from the Kubernetes one, where it publishes the cluster's Services, identities, and nodes for the other clusters to read.
 
-By default, a Service only uses local pods. To make it a [global Service](https://docs.cilium.io/en/stable/network/clustermesh/global-services/), create an identical Service (same name, namespace, and ports) in each cluster with the annotation `service.cilium.io/global: "true"`, which enables cross-cluster load balancing and failover. `service.cilium.io/shared: "false"` stops a cluster from advertising its own pods while it keeps using the remote ones, and the default is `"true"`. [`service.cilium.io/affinity`](https://docs.cilium.io/en/stable/network/clustermesh/affinity/) sets a preference, `none` by default. `local` keeps traffic in the cluster and only leaves when the local pods fail, and `remote` prefers the other clusters and only uses local pods when no remote one is available, which helps during maintenance. When the local cluster has the Service but no healthy pods behind it, all the traffic goes to the remote clusters, as long as the local Service exists with the same annotation. Remote backends only show up in the BPF maps (`cilium-dbg service list`), not in the EndpointSlices.
+KVStoreMesh, on by default, copies the remote clusters' data into that local etcd, so each agent reads only the local copy, with fewer connections and less load. The agent still reads its own cluster's data from the kube-apiserver.
 
-A policy only applies in the cluster where it was created, so the same rule in every cluster means applying the file in each one. To filter by source cluster, use the label `io.cilium.k8s.policy.cluster: <cluster.name>`. The agent puts that label on the identity, without a webhook, so it doesn't show up in `kubectl get pod --show-labels`. [Annotations and Labels](#cca-annotations) lists the other labels of this kind.
+`enable` runs in each cluster, and `connect` runs once per pair and covers both directions. Connections don't chain, so a full mesh of n clusters needs n × (n − 1) / 2 connects, which is 3 for three clusters and 6 for four.
+
+```bash
+cilium clustermesh enable --context c1 --service-type LoadBalancer  # in each cluster
+cilium clustermesh connect --context c1 --destination-context c2    # once per pair
+cilium clustermesh status --context c1                              # check the mesh
+```
+
+By default, a Service only uses local pods. A [global Service](https://docs.cilium.io/en/stable/network/clustermesh/global-services/) is the same Service (name, namespace, and ports) created in each cluster with the `global` annotation. Remote backends then show up in the BPF maps (`cilium-dbg service list`), not in the EndpointSlices.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: shop
+  annotations:
+    service.cilium.io/global: "true"     # balance and fail over across clusters
+    service.cilium.io/shared: "true"     # default, "false" hides local pods
+    service.cilium.io/affinity: "local"  # none (default), local, or remote
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 80
+```
+
+With [`affinity`](https://docs.cilium.io/en/stable/network/clustermesh/affinity/) set to `local`, traffic stays in the cluster until the local pods fail, and `remote` prefers the other clusters, which helps during maintenance. `shared: "false"` controls who sees your pods, not which pods you see.
+
+Policies don't replicate, so the same rule in every cluster means applying it in each one. To filter by source cluster, use the label `io.cilium.k8s.policy.cluster: <cluster.name>`. The agent puts it on the identity, so it doesn't show up in `kubectl get pod --show-labels`, and [Annotations and Labels](#cca-annotations) lists others like it.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-cluster-mesh/
 Animated revision of the Cluster Mesh domain with three clusters, each with a clustermesh-apiserver, a cilium-agent, a client, and a Service echo. The clusters need one routing mode, non-overlapping Pod CIDRs, reachable nodes, and a unique name and ID. cilium clustermesh enable deploys clustermesh-apiserver with its own etcd on port 2379 in each cluster, which the Helm chart exposes as NodePort 32379 by default. cilium clustermesh connect runs once per pair, so three clusters need three connects. KVStoreMesh copies remote data into the local etcd for the agent. The global annotation makes the Service balance across clusters, affinity local fails over to cluster-2 only when the local pods are gone while remote prefers the other clusters, and shared false on cluster-2 hides its pods while cluster-2 still reaches cluster-1. Finally, a policy with io.cilium.k8s.policy.cluster allows clients from cluster-2 and denies clients from cluster-3
