@@ -514,23 +514,77 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 (cca-service-mesh)=
 ## Service Mesh: One Envoy per Node Replaces the Sidecar
 
-A **service mesh** is an infrastructure layer for traffic management, security, and observability that doesn't touch app code. It usually has proxies in the traffic path plus a control plane that configures them, like istiod in Istio. Istio, Linkerd, and Consul are examples. The classic model is a sidecar, one proxy per pod. It costs resources in every pod, an extra network hop, startup races, and config spread across every pod. Cilium is sidecarless. L3/L4 stays in eBPF with no extra hop, and L7 goes to one Envoy per node, only for the traffic that needs it. A sidecar still makes sense for fine-grained L7 control per pod, and Cilium can run alongside another mesh, such as Cilium as the CNI with Istio on top.
+A **service mesh** is an infrastructure layer that adds traffic management, security, and observability between services without touching app code. It usually puts proxies in the traffic path, configured by a control plane, as in Istio or Linkerd.
 
-Cilium can also be the [Ingress controller](https://docs.cilium.io/en/stable/network/servicemesh/ingress/). It's enabled with [`ingressController.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), the class is `cilium` (with [`ingressController.default: true`](https://docs.cilium.io/en/stable/helm-reference/) it also takes Ingresses with no class), and it requires Cilium to handle NodePorts through kube-proxy replacement. In dedicated mode, each Ingress gets its own LoadBalancer Service (`cilium-ingress-<name>` in the Ingress namespace). In shared mode, one Service, `cilium-ingress` in kube-system, serves every Ingress, and Envoy separates the traffic by the `Host` header. [`ingressController.loadbalancerMode`](https://docs.cilium.io/en/stable/helm-reference/) sets the default mode, and an Ingress can override it with the `ingress.cilium.io/loadbalancer-mode` annotation. All Ingress traffic goes through Envoy. An Ingress terminates TLS from its `tls` section, and the `ingress.cilium.io/tls-passthrough` annotation passes TLS through to the backend instead. Other `ingress.cilium.io/*` annotations set the Service type, NodePorts, request timeouts, and HTTPS redirects.
+The classic model is a sidecar, one proxy per pod, which costs resources in every pod and adds a network hop. Cilium is sidecarless. L3/L4 stays in eBPF, and only traffic that needs L7 goes to the node's Envoy. A sidecar still fits fine-grained L7 control per pod, and Cilium can run as the CNI under another mesh, such as Istio.
 
-[Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is the successor to Ingress. It has more match types and protocols, needs no annotations, and splits the work into roles. The infra team owns the GatewayClass, which in Cilium is `cilium` (controller `io.cilium/gateway-controller`). The cluster operator owns the Gateway, with its listeners, ports, and `allowedRoutes` (`Same`, `All`, or `Selector`, with `Same` as the default). Developers own HTTPRoute, GRPCRoute, and TCPRoute, attached to a Gateway through `parentRefs`. Cilium's Gateway API needs [`gatewayAPI.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), the Gateway API CRDs installed first, and [`kubeProxyReplacement: true`](https://docs.cilium.io/en/stable/helm-reference/). Each Gateway gets a LoadBalancer Service named `cilium-gateway-<name>`, and on-premises its IP comes from LB IPAM, covered in [BGP and External Networking](#cca-bgp). TLS ends at the Gateway too. A listener with `protocol: HTTPS` and `tls.certificateRefs` pointing at a Secret terminates it, and an HTTPRoute attached to that listener routes the decrypted requests. A TLSRoute is for passthrough, where Envoy routes by SNI and the backend terminates TLS. Cilium supports HTTPRoute, GRPCRoute, TLSRoute, TCPRoute, and UDPRoute, and the last two depend on their optional CRDs. Gateway API configures Cilium through its own fields, and `spec.infrastructure.annotations` passes annotations to the Service it creates.
+Cilium can be the [Ingress controller](https://docs.cilium.io/en/stable/network/servicemesh/ingress/), with class `cilium`, enabled by [`ingressController.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/) and kube-proxy replacement. In dedicated mode, each Ingress gets its own LoadBalancer Service, and in shared mode one `cilium-ingress` Service in kube-system serves all of them, with Envoy splitting traffic by `Host`. [`ingressController.loadbalancerMode`](https://docs.cilium.io/en/stable/helm-reference/) sets the default, and the `ingress.cilium.io/loadbalancer-mode` annotation overrides it.
 
-This is the part I needed a separate post to understand. The Gateway or Ingress Service has no selector, only a placeholder endpoint. It's just the entry point, an external load balancer plus a NodePort. The operator generates a CiliumEnvoyConfig. The agent uses it to program eBPF so that whatever arrives at that NodePort goes to the local Envoy, and to send the routes to Envoy over xDS. There's no proxy Deployment, unlike Istio, NGINX, and Envoy Gateway. For more details, see [Cilium Gateway API: How an External Request Reaches a Pod](/blog/2026/2026-12-14-cilium-gateway-api.md).
+An Ingress terminates TLS from its `tls` section, and the `ingress.cilium.io/tls-passthrough` annotation passes TLS to the backend instead. With [`ingressController.default: true`](https://docs.cilium.io/en/stable/helm-reference/), Cilium also takes Ingresses with no class.
 
-Policies have two checkpoints in this path. From outside to the Gateway, the policy allows `world`. From the Gateway to the backend, Envoy opens a new connection with the identity `reserved:ingress`, and that's what the backend sees, not the client. If the backend has a policy, it has to allow `reserved:ingress`.
+[Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) is the successor to Ingress, with more match types and protocols, no annotations, and resources split by role. It needs [`gatewayAPI.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), the Gateway API CRDs installed first, and [`kubeProxyReplacement: true`](https://docs.cilium.io/en/stable/helm-reference/). Cilium supports HTTPRoute, GRPCRoute, TLSRoute, TCPRoute, and UDPRoute, the last two with their optional CRDs.
 
-Beyond Ingress and Gateway API, Cilium's [L7 traffic management](https://docs.cilium.io/en/stable/network/servicemesh/) covers load balancing, path rewriting, circuit breaking, and traffic shifting through Envoy. gRPC depends on that L7 load balancing, because it sends every request over one long-lived HTTP/2 connection, and L4 load balancing only picks a backend per connection. Cilium handles it with a GRPCRoute, or by sending a Service's traffic to Envoy with the Beta annotation `service.cilium.io/lb-l7: enabled` (plus [`loadBalancer.l7.backend=envoy`](https://docs.cilium.io/en/stable/helm-reference/)). Fault injection and API throttling aren't in the docs' feature list.
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway               # where listeners, ports, and TLS live (cluster administrator)
+metadata:
+  name: shop
+spec:
+  gatewayClassName: cilium  # which implementation runs it (infra team)
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      tls:                  # TLS ends here
+        certificateRefs:    # the Secret with the certificate
+          - name: shop-tls
+      allowedRoutes:        # which Routes may attach
+        namespaces:
+          from: Same        # default, or All or Selector
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute             # where hostnames, paths, and backends live (developers)
+metadata:
+  name: shop
+spec:
+  parentRefs:               # attaches to the Gateway
+    - name: shop
+  hostnames: [shop.example.com]
+  rules:                    # path matches
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:          # Services that get the traffic
+        - name: backend
+          port: 80
+```
 
-Pod-to-pod traffic is plain text by default. Cilium's transparent encryption only covers traffic between nodes, since on the same node anyone who can read it is already root. With IPsec, the key is yours, in the `cilium-ipsec-keys` Secret in kube-system, and rotating it is your job (`cilium-dbg encrypt status` checks it). With [WireGuard](https://docs.cilium.io/en/stable/security/network/encryption-wireguard/), Cilium generates and distributes the keys, using the `cilium_wg0` interface and UDP 51871 (`cilium-dbg status | grep Encryption` checks it). By default, WireGuard only encrypts traffic between Cilium-managed pods on different nodes. [`encryption.nodeEncryption: true`](https://docs.cilium.io/en/stable/helm-reference/), still Beta, adds node-to-node, pod-to-node, and node-to-pod traffic, and control-plane nodes opt out of it by default. Either one is enabled with [`encryption.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), [`encryption.type: ipsec`](https://docs.cilium.io/en/stable/helm-reference/) or `wireguard`, and a restart. In tunnel mode, the packet ends up wrapped twice, in VXLAN and in WireGuard.
+Each Gateway gets a LoadBalancer Service named `cilium-gateway-<name>`, and on-premises its IP comes from LB IPAM ([BGP and External Networking](#cca-bgp)). A TLSRoute is for passthrough instead, with Envoy routing by SNI and the backend terminating TLS.
 
-The docs don't say when to pick each, but they list the differences. [IPsec](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/) isn't supported on clusters or Cluster Meshes with more than 65535 nodes, decrypts on a single CPU core per tunnel, doesn't work with host policies, and needs manual key rotation, with key IDs from 1 to 15. WireGuard manages its own keys, can also encrypt node traffic, and is the only option for strict ingress mode. `cilium encryption status` shows the state from the CLI.
+I needed a separate post to understand what happens next. The Gateway or Ingress Service has no selector, only a placeholder endpoint. The operator generates a CiliumEnvoyConfig, and the agent programs eBPF to send what reaches that NodePort to the local Envoy, with the routes sent over xDS. There's no proxy Deployment, unlike Istio, NGINX, or Envoy Gateway. More in [Cilium Gateway API: How an External Request Reaches a Pod](/blog/2026/2026-12-14-cilium-gateway-api.md).
 
-[Mutual authentication](https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication/), which the docs still mark as Beta, proves who is on the other side, while IPsec or WireGuard still does the encryption. SPIFFE is the identity standard and SPIRE is the implementation. SPIRE runs `spire-server` (a StatefulSet that issues SVIDs, X.509 certificates with a SPIFFE ID) and `spire-agent` (a DaemonSet), in the `cilium-spire` namespace. The Cilium agent does the handshake, not the pod or Envoy. When eBPF sees a policy that requires authentication and doesn't find the identity pair in the auth table, it drops the first packet and notifies the agent. The agents on both nodes authenticate each other with SVIDs over TCP 4250, and the next packets pass. It's enabled with `authentication.mutual.spire.enabled: true` (plus the optional `install.enabled`), and a CNP with `authentication.mode: required` asks for it, in a single direction.
+Policies have two checkpoints in this path. From outside to the Gateway, the policy allows `world`. From the Gateway to the backend, Envoy opens a new connection as `reserved:ingress`, so a backend with a policy has to allow that identity, not the client.
+
+Cilium's [L7 traffic management](https://docs.cilium.io/en/stable/network/servicemesh/) also covers load balancing, path rewriting, circuit breaking, and traffic shifting through Envoy. gRPC needs it, since it sends every request over one long-lived HTTP/2 connection and L4 balancing only picks a backend per connection. A GRPCRoute handles it, or the Beta annotation `service.cilium.io/lb-l7: enabled` with [`loadBalancer.l7.backend=envoy`](https://docs.cilium.io/en/stable/helm-reference/).
+
+Pod-to-pod traffic is plain text by default. Cilium's transparent encryption covers traffic between nodes, since on the same node anyone who can read it is already root. It's enabled with [`encryption.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), [`encryption.type: ipsec`](https://docs.cilium.io/en/stable/helm-reference/) or `wireguard`, and a restart. In tunnel mode, the packet ends up wrapped twice, in VXLAN and in WireGuard.
+
+With [IPsec](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/), the key is yours, in the `cilium-ipsec-keys` Secret, and rotating it is your job, with key IDs from 1 to 15. It decrypts on one CPU core per tunnel, doesn't work with host policies, and isn't supported above 65535 nodes. [WireGuard](https://docs.cilium.io/en/stable/security/network/encryption-wireguard/) generates and distributes its own keys, on `cilium_wg0` and UDP 51871, and is the only option for strict ingress mode.
+
+By default, WireGuard only encrypts traffic between pods on different nodes. [`encryption.nodeEncryption: true`](https://docs.cilium.io/en/stable/helm-reference/), still Beta, adds node-to-node, pod-to-node, and node-to-pod traffic, and control-plane nodes opt out of it by default.
+
+```bash
+cilium encryption status              # from your machine
+cilium-dbg encrypt status             # IPsec, inside the agent pod
+cilium-dbg status | grep Encryption   # WireGuard, inside the agent pod
+```
+
+[Mutual authentication](https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication/), still Beta, proves who is on the other side, while IPsec or WireGuard does the encryption. SPIFFE is the identity standard and SPIRE the implementation, with `spire-server` (a StatefulSet that issues SVIDs, X.509 certificates with a SPIFFE ID) and `spire-agent` (a DaemonSet) in the `cilium-spire` namespace.
+
+The Cilium agent does the handshake, not the pod or Envoy. When eBPF sees a policy that requires authentication and finds no entry for the identity pair in the auth table, it drops the first packet and notifies the agent. The agents on both nodes authenticate each other with SVIDs over TCP 4250, and the next packets pass.
+
+It's enabled with [`authentication.mutual.spire.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), plus [`authentication.mutual.spire.install.enabled`](https://docs.cilium.io/en/stable/helm-reference/) to deploy SPIRE, and a CNP asks for it with `authentication.mode: required`, in a single direction.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-service-mesh/
 Animated revision of the Service Mesh domain. First, a sidecar mesh with a proxy in every pod is compared with Cilium, where eBPF handles L3/L4 and one Envoy per node handles L7. Then Ingress dedicated mode gives each Ingress its own cilium-ingress load balancer, while shared mode uses one cilium-ingress Service in kube-system and splits traffic by Host. An Ingress terminates TLS from its tls section or passes it through with an annotation. With Gateway API, the GatewayClass, Gateway, and HTTPRoute belong to different roles. Gateway API needs gatewayAPI.enabled, its CRDs, and kube-proxy replacement, and an HTTPS listener ends TLS while a TLSRoute passes it through. The operator creates a LoadBalancer Service with no selector plus a CiliumEnvoyConfig. The agent sends the NodePort to the local Envoy and pushes routes over xDS. A client request reaches Envoy, which opens a new connection to the backend pod, so the backend sees reserved:ingress. Envoy also balances each gRPC request, through a GRPCRoute or the lb-l7 annotation, since gRPC sends every request over one HTTP/2 connection. Transparent encryption with IPsec or WireGuard covers pod traffic between nodes, and same-node traffic stays plain text. Finally, with mTLS, the first packet drops while the agents authenticate with SPIRE SVIDs over TCP 4250, and then traffic flows
