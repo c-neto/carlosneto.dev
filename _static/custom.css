@@ -207,9 +207,52 @@ ol, ul {
   margin-bottom: 0;
 }
 
-/* Table header: subtle neutral shade to set it apart from the rows */
-.bd-content table thead th {
-  background-color: color-mix(in srgb, var(--pst-color-text-base) 6%, transparent);
+/* Tables: compact and discreet. Smaller text, width that fits the content,
+   no outer border, vertical lines, or zebra rows, only hairline separators
+   between rows and a muted header. Overrides pydata-sphinx-theme's .table. */
+.bd-content table.table {
+  --table-line: color-mix(in srgb, var(--pst-color-text-base) 12%, transparent);
+  width: auto;
+  max-width: 100%;
+  margin: 0.75rem 0 1.25rem;
+  border: none;
+  font-size: 0.82em;
+  line-height: 1.45;
+}
+
+.bd-content table.table > :not(caption) > * > * {
+  padding: 0.3rem 1rem 0.3rem 0;
+  border-left: none;
+  border-bottom: 1px solid var(--table-line);
+}
+
+.bd-content table.table > :not(caption) > * > *:last-child {
+  padding-right: 0;
+}
+
+.bd-content table.table thead tr,
+.bd-content table.table tbody tr:nth-child(odd),
+.bd-content table.table tbody tr:nth-child(2n) {
+  background-color: transparent;
+  border-bottom: none;
+}
+
+.bd-content table.table thead th {
+  color: var(--pst-color-text-muted);
+  font-weight: 600;
+  border-bottom-color: color-mix(in srgb, var(--pst-color-text-base) 30%, transparent);
+}
+
+.bd-content table.table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+/* Break inline code in cells at spaces, not in the middle of a name.
+   Overrides the break-all rule for justified post text above. */
+.bd-content table.table td code.literal,
+.bd-content table.table td code.literal span.pre {
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 /* Inline code: discreet style. Use the body text color instead of the

@@ -433,6 +433,8 @@ The Hubble server is part of the agent process, not a separate container or subp
 
 `hubble observe` filters with `--pod`, `--from-pod`, `--to-pod`, `--port`, `--protocol`, `--verdict DROPPED`, and `-t policy-verdict`, and `-f` follows in real time. The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. Without an L7 rule, only L3/L4 shows up (SYN, SYN-ACK, ACK). With a policy, lines like `policy-verdict ... INGRESS DENIED` with `DROPPED`, or `INGRESS ALLOWED`, appear. With an HTTP rule, `http-request GET` and `http-response 200` show up, and an L7 block is a 403.
 
+Those HTTP details only exist when the traffic goes through Envoy. Older Cilium versions turned that on with the pod annotation `policy.cilium.io/proxy-visibility`, for example `"<Ingress/80/TCP/HTTP>,<Egress/53/UDP/DNS>"`, but the [v1.15 visibility docs](https://docs.cilium.io/en/v1.15/observability/visibility/) already say it's no longer supported. The [current way](https://docs.cilium.io/en/stable/observability/visibility/) is a CNP with an L7 rule, which needs the L7 proxy enabled. `rules: http: [{}]` on a port allows every request and still shows each one in `hubble observe -t l7`. The policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.
+
 Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes them. Nothing is enabled by default. `prometheus.enabled` covers the agent (port 9962) and `operator.prometheus.enabled` covers the operator (9963). `hubble.metrics.enabled` takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965, with items that contain `:` or `;` in quotes. Metrics go from each agent straight to Prometheus, without passing through Relay.
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-observability/
@@ -453,6 +455,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 | UI | Port 12000, and it depends on Relay for the cluster view |
 | Metric versus flow | A metric is an aggregate number for Prometheus. A flow is each conversation, in Hubble |
 | HTTP in the flows | Only with an L7 rule |
+| L7 visibility annotation | `policy.cilium.io/proxy-visibility` on the pod, no longer supported. A CNP with `http: [{}]` replaces it |
 | Ring buffer | 4095 flows per node by default, in memory |
 | Hubble Helm values | `hubble.enabled` (already on), `hubble.relay.enabled`, `hubble.ui.enabled` |
 | How Relay finds the servers | The `hubble-peer` Service |
@@ -852,6 +855,38 @@ The agent's own API has no TCP port, since `cilium-dbg` reaches it through the U
 >
 > *Both read the datapath's events. `cilium-dbg monitor` shows the raw events of one node from inside its agent pod, and `hubble observe` shows enriched flows from every node through Relay, with filters by pod, verdict, and protocol.*
 
+(cca-annotations)=
+## Annotations and Labels: Annotations Tune One Object, and Identity Labels Select Policy Peers
+
+Annotations show up in almost every domain, so I gathered them here. An annotation changes how Cilium treats one Service, Ingress, or pod, and most of them only work after a Helm value turns the feature on. The labels in the second table come from the agent, which adds them to identities by itself, without a webhook. A policy selects peers by them even though `kubectl get pod --show-labels` doesn't list them.
+
+| Annotation | On | What it does |
+| --- | --- | --- |
+| `service.cilium.io/global: "true"` | Service | Balances the Service across the Cluster Mesh clusters |
+| `service.cilium.io/shared: "false"` | Service | Stops this cluster from advertising its pods to the others. The default is `"true"` |
+| `service.cilium.io/affinity` | Service | `local`, `remote`, or `none` (default) for a global Service |
+| `service.cilium.io/lb-l7: enabled` | Service | Sends the traffic through Envoy for per-request load balancing (Beta), with `loadBalancer.l7.backend=envoy` |
+| `service.cilium.io/lb-l7-algorithm` | Service | `round_robin`, `least_request`, or `random` for that Envoy load balancing. The default comes from `loadBalancer.l7.algorithm` |
+| `service.cilium.io/type` | Service | Exposes only that type (`LoadBalancer` or `NodePort`), without the other frontends it normally brings along |
+| `service.cilium.io/node`, `service.cilium.io/node-selector` | Service | Exposes the Service only on nodes with a matching `service.cilium.io/node` label |
+| `service.cilium.io/forwarding-mode` | Service | `dsr` or `snat` for this Service, with `bpf.lbModeAnnotation=true`. Set it when creating the Service |
+| `service.cilium.io/lb-algorithm` | Service | `random` or `maglev` for this Service, with `bpf.lbAlgorithmAnnotation=true`. Set it when creating the Service |
+| `service.cilium.io/src-ranges-policy` | Service | Makes `loadBalancerSourceRanges` an allow list (`allow`, the default) or a deny list (`deny`) |
+| `lbipam.cilium.io/ips` | Service | Requests specific IPs from the LB IPAM pool |
+| `lbipam.cilium.io/sharing-key` | Service | Services with the same key share one IP when their ports don't conflict |
+| `ingress.cilium.io/loadbalancer-mode` | Ingress | `dedicated` or `shared`, overriding `ingressController.loadbalancerMode` |
+| `ingress.cilium.io/tls-passthrough` | Ingress | Passes TLS through to the backend instead of terminating it in Envoy |
+| `kubernetes.io/egress-bandwidth`, `kubernetes.io/ingress-bandwidth` | Pod | Rate limits such as `"10M"`, enforced by the [Bandwidth Manager](https://docs.cilium.io/en/stable/network/kubernetes/bandwidth-manager/) with `bandwidthManager.enabled=true` |
+| `policy.cilium.io/proxy-visibility` | Pod | L7 visibility for Hubble, as `"<Ingress/80/TCP/HTTP>"`. No longer supported, and a CNP with an L7 rule replaces it |
+
+| Label | What it matches in a policy |
+| --- | --- |
+| `k8s:io.kubernetes.pod.namespace` | The peer's namespace, in `fromEndpoints` or `toEndpoints`. It isn't allowed in a CNP's `endpointSelector` |
+| `io.cilium.k8s.policy.serviceaccount` | The pod's ServiceAccount |
+| `io.cilium.k8s.namespace.labels.<key>` | A label of the pod's namespace |
+| `io.cilium.k8s.policy.cluster` | The source cluster in Cluster Mesh |
+| `reserved:world`, `reserved:host`, `reserved:ingress`, `reserved:health` | Endpoints that aren't pods, such as traffic from outside the cluster, the node itself, Envoy in front of an Ingress or Gateway, and the health checks |
+
 ## References
 
 - [Cilium Certified Associate (CCA) (Linux Foundation)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/)
@@ -910,6 +945,9 @@ The agent's own API has no TCP port, since `cilium-dbg` reaches it through the U
 - [WireGuard Transparent Encryption (Cilium)](https://docs.cilium.io/en/stable/security/network/encryption-wireguard/)
 - [Mutual Authentication (Cilium)](https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication/)
 - [Network Observability with Hubble (Cilium)](https://docs.cilium.io/en/stable/observability/hubble/)
+- [Layer 7 Protocol Visibility (Cilium)](https://docs.cilium.io/en/stable/observability/visibility/)
+- [Layer 7 Protocol Visibility, v1.15 (Cilium)](https://docs.cilium.io/en/v1.15/observability/visibility/)
+- [Bandwidth Manager (Cilium)](https://docs.cilium.io/en/stable/network/kubernetes/bandwidth-manager/)
 - [CNI Chaining (Cilium)](https://docs.cilium.io/en/stable/installation/cni-chaining/)
 - [Global Services (Cilium)](https://docs.cilium.io/en/stable/network/clustermesh/global-services/)
 - [Service Affinity (Cilium)](https://docs.cilium.io/en/stable/network/clustermesh/affinity/)

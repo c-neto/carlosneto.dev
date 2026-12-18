@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a8b2ff9e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=9677db2c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
   
@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-17-cca-revision.md" target="_blank" rel="noopener" title="View history on GitHub">5</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-17-cca-revision.md" target="_blank" rel="noopener" title="View history on GitHub">6</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -966,6 +966,7 @@
 <p><a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/">Hubble</a> uses eBPF to record flows in real time. It shows who talks to whom, the verdict (forwarded or dropped, and by which policy), DNS, and, when an L7 rule exists, the HTTP method, path, status code, and latency.</p>
 <p>The Hubble server is part of the agent process, not a separate container or subprocess, on gRPC port 4244 on each node, and it only sees its own node. Flows sit in an in-memory ring buffer, 4095 per node by default. Hubble Relay is an optional Deployment that connects to every server through the <code class="docutils literal notranslate"><span class="pre">hubble-peer</span></code> Service and gives a cluster-wide view without storing anything. Hubble UI is a Deployment with the service map, and it talks to Relay. The <code class="docutils literal notranslate"><span class="pre">hubble</span></code> CLI runs on your machine and also talks to Relay. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">hubble</span> <span class="pre">port-forward</span></code> exposes Relay on local port 4245, and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">hubble</span> <span class="pre">ui</span></code> opens the UI on port 12000. <code class="docutils literal notranslate"><span class="pre">hubble.enabled</span></code> is already <code class="docutils literal notranslate"><span class="pre">true</span></code>, and <code class="docutils literal notranslate"><span class="pre">hubble.relay.enabled</span></code> and <code class="docutils literal notranslate"><span class="pre">hubble.ui.enabled</span></code> add the rest (<code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">hubble</span> <span class="pre">enable</span></code> deploys Relay too, and <code class="docutils literal notranslate"><span class="pre">--ui</span></code> adds the UI), along with the <code class="docutils literal notranslate"><span class="pre">hubble-peer</span></code>, <code class="docutils literal notranslate"><span class="pre">hubble-relay</span></code>, and <code class="docutils literal notranslate"><span class="pre">hubble-ui</span></code> Services. Relay and the UI shouldn't be exposed to the internet.</p>
 <p><code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> filters with <code class="docutils literal notranslate"><span class="pre">--pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--from-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--to-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--port</span></code>, <code class="docutils literal notranslate"><span class="pre">--protocol</span></code>, <code class="docutils literal notranslate"><span class="pre">--verdict</span> <span class="pre">DROPPED</span></code>, and <code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">policy-verdict</span></code>, and <code class="docutils literal notranslate"><span class="pre">-f</span></code> follows in real time. The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. Without an L7 rule, only L3/L4 shows up (SYN, SYN-ACK, ACK). With a policy, lines like <code class="docutils literal notranslate"><span class="pre">policy-verdict</span> <span class="pre">...</span> <span class="pre">INGRESS</span> <span class="pre">DENIED</span></code> with <code class="docutils literal notranslate"><span class="pre">DROPPED</span></code>, or <code class="docutils literal notranslate"><span class="pre">INGRESS</span> <span class="pre">ALLOWED</span></code>, appear. With an HTTP rule, <code class="docutils literal notranslate"><span class="pre">http-request</span> <span class="pre">GET</span></code> and <code class="docutils literal notranslate"><span class="pre">http-response</span> <span class="pre">200</span></code> show up, and an L7 block is a 403.</p>
+<p>Those HTTP details only exist when the traffic goes through Envoy. Older Cilium versions turned that on with the pod annotation <code class="docutils literal notranslate"><span class="pre">policy.cilium.io/proxy-visibility</span></code>, for example <code class="docutils literal notranslate"><span class="pre">&quot;&lt;Ingress/80/TCP/HTTP&gt;,&lt;Egress/53/UDP/DNS&gt;&quot;</span></code>, but the <a class="reference external" href="https://docs.cilium.io/en/v1.15/observability/visibility/">v1.15 visibility docs</a> already say it's no longer supported. The <a class="reference external" href="https://docs.cilium.io/en/stable/observability/visibility/">current way</a> is a CNP with an L7 rule, which needs the L7 proxy enabled. <code class="docutils literal notranslate"><span class="pre">rules:</span> <span class="pre">http:</span> <span class="pre">[{}]</span></code> on a port allows every request and still shows each one in <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span> <span class="pre">-t</span> <span class="pre">l7</span></code>. The policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.</p>
 <p>Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes them. Nothing is enabled by default. <code class="docutils literal notranslate"><span class="pre">prometheus.enabled</span></code> covers the agent (port 9962) and <code class="docutils literal notranslate"><span class="pre">operator.prometheus.enabled</span></code> covers the operator (9963). <code class="docutils literal notranslate"><span class="pre">hubble.metrics.enabled</span></code> takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965, with items that contain <code class="docutils literal notranslate"><span class="pre">:</span></code> or <code class="docutils literal notranslate"><span class="pre">;</span></code> in quotes. Metrics go from each agent straight to Prometheus, without passing through Relay.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-observability/"><img src="/_static/2026/2026-12-17/cca-revision-observability/step-1.webp" alt="Animated revision of the Network Observability domain, with two nodes, the cluster components, your machine, Prometheus, and the hubble observe output. eBPF emits an event per flow, and the Hubble server inside each agent keeps the recent flows in a 4095-entry ring buffer. Hubble Relay finds every server through hubble-peer and pulls their flows over gRPC. The hubble CLI reaches Relay through port-forward on 4245, and the UI opens on 12000. hubble observe shows each flow with its verdict, and HTTP requests and responses only appear when an L7 rule exists. Finally, Prometheus scrapes each agent directly on ports such as 9962 and 9965 and feeds Grafana, without going through Relay" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
 <ul class="simple">
@@ -996,34 +997,37 @@
 <tr class="row-even"><td><p>HTTP in the flows</p></td>
 <td><p>Only with an L7 rule</p></td>
 </tr>
-<tr class="row-odd"><td><p>Ring buffer</p></td>
+<tr class="row-odd"><td><p>L7 visibility annotation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policy.cilium.io/proxy-visibility</span></code> on the pod, no longer supported. A CNP with <code class="docutils literal notranslate"><span class="pre">http:</span> <span class="pre">[{}]</span></code> replaces it</p></td>
+</tr>
+<tr class="row-even"><td><p>Ring buffer</p></td>
 <td><p>4095 flows per node by default, in memory</p></td>
 </tr>
-<tr class="row-even"><td><p>Hubble Helm values</p></td>
+<tr class="row-odd"><td><p>Hubble Helm values</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">hubble.enabled</span></code> (already on), <code class="docutils literal notranslate"><span class="pre">hubble.relay.enabled</span></code>, <code class="docutils literal notranslate"><span class="pre">hubble.ui.enabled</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>How Relay finds the servers</p></td>
+<tr class="row-even"><td><p>How Relay finds the servers</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">hubble-peer</span></code> Service</p></td>
 </tr>
-<tr class="row-even"><td><p>Verdicts</p></td>
+<tr class="row-odd"><td><p>Verdicts</p></td>
 <td><p>FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, TRANSLATED</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> filters</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> filters</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">--from-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--to-pod</span></code>, <code class="docutils literal notranslate"><span class="pre">--verdict</span> <span class="pre">DROPPED</span></code>, <code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">policy-verdict</span></code>, and <code class="docutils literal notranslate"><span class="pre">-f</span></code> to follow</p></td>
 </tr>
-<tr class="row-even"><td><p>Metrics ports</p></td>
+<tr class="row-odd"><td><p>Metrics ports</p></td>
 <td><p>Agent 9962, operator 9963, Hubble 9965</p></td>
 </tr>
-<tr class="row-odd"><td><p>Metrics path</p></td>
+<tr class="row-even"><td><p>Metrics path</p></td>
 <td><p>From each agent straight to Prometheus, not through Relay</p></td>
 </tr>
-<tr class="row-even"><td><p>Metrics by default</p></td>
+<tr class="row-odd"><td><p>Metrics by default</p></td>
 <td><p>Nothing enabled, and Cilium doesn't install Prometheus</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">hubble</span> <span class="pre">enable</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">hubble</span> <span class="pre">enable</span></code></p></td>
 <td><p>Deploys Relay by default. <code class="docutils literal notranslate"><span class="pre">--ui</span></code> adds the UI</p></td>
 </tr>
-<tr class="row-even"><td><p>Hubble without Cilium</p></td>
+<tr class="row-odd"><td><p>Hubble without Cilium</p></td>
 <td><p>No. The server is embedded in the agent. Chaining mode on another CNI still runs the agent</p></td>
 </tr>
 </tbody>
@@ -1622,6 +1626,110 @@
 <p><em>Both read the datapath's events. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span></code> shows the raw events of one node from inside its agent pod, and <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> shows enriched flows from every node through Relay, with filters by pod, verdict, and protocol.</em></p>
 </div></blockquote>
 </section>
+<section id="cca-annotations">
+<span id="annotations-and-labels-annotations-tune-one-object-and-identity-labels-select-policy-peers"></span><h2>Annotations and Labels: Annotations Tune One Object, and Identity Labels Select Policy Peers<a class="headerlink" href="#cca-annotations" title="Link to this heading">#</a></h2>
+<p>Annotations show up in almost every domain, so I gathered them here. An annotation changes how Cilium treats one Service, Ingress, or pod, and most of them only work after a Helm value turns the feature on. The labels in the second table come from the agent, which adds them to identities by itself, without a webhook. A policy selects peers by them even though <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">pod</span> <span class="pre">--show-labels</span></code> doesn't list them.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Annotation</p></th>
+<th class="head"><p>On</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/global:</span> <span class="pre">&quot;true&quot;</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Balances the Service across the Cluster Mesh clusters</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/shared:</span> <span class="pre">&quot;false&quot;</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Stops this cluster from advertising its pods to the others. The default is <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/affinity</span></code></p></td>
+<td><p>Service</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">local</span></code>, <code class="docutils literal notranslate"><span class="pre">remote</span></code>, or <code class="docutils literal notranslate"><span class="pre">none</span></code> (default) for a global Service</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/lb-l7:</span> <span class="pre">enabled</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Sends the traffic through Envoy for per-request load balancing (Beta), with <code class="docutils literal notranslate"><span class="pre">loadBalancer.l7.backend=envoy</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/lb-l7-algorithm</span></code></p></td>
+<td><p>Service</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">round_robin</span></code>, <code class="docutils literal notranslate"><span class="pre">least_request</span></code>, or <code class="docutils literal notranslate"><span class="pre">random</span></code> for that Envoy load balancing. The default comes from <code class="docutils literal notranslate"><span class="pre">loadBalancer.l7.algorithm</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/type</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Exposes only that type (<code class="docutils literal notranslate"><span class="pre">LoadBalancer</span></code> or <code class="docutils literal notranslate"><span class="pre">NodePort</span></code>), without the other frontends it normally brings along</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/node</span></code>, <code class="docutils literal notranslate"><span class="pre">service.cilium.io/node-selector</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Exposes the Service only on nodes with a matching <code class="docutils literal notranslate"><span class="pre">service.cilium.io/node</span></code> label</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/forwarding-mode</span></code></p></td>
+<td><p>Service</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dsr</span></code> or <code class="docutils literal notranslate"><span class="pre">snat</span></code> for this Service, with <code class="docutils literal notranslate"><span class="pre">bpf.lbModeAnnotation=true</span></code>. Set it when creating the Service</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/lb-algorithm</span></code></p></td>
+<td><p>Service</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">random</span></code> or <code class="docutils literal notranslate"><span class="pre">maglev</span></code> for this Service, with <code class="docutils literal notranslate"><span class="pre">bpf.lbAlgorithmAnnotation=true</span></code>. Set it when creating the Service</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/src-ranges-policy</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Makes <code class="docutils literal notranslate"><span class="pre">loadBalancerSourceRanges</span></code> an allow list (<code class="docutils literal notranslate"><span class="pre">allow</span></code>, the default) or a deny list (<code class="docutils literal notranslate"><span class="pre">deny</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lbipam.cilium.io/ips</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Requests specific IPs from the LB IPAM pool</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lbipam.cilium.io/sharing-key</span></code></p></td>
+<td><p>Service</p></td>
+<td><p>Services with the same key share one IP when their ports don't conflict</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.cilium.io/loadbalancer-mode</span></code></p></td>
+<td><p>Ingress</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dedicated</span></code> or <code class="docutils literal notranslate"><span class="pre">shared</span></code>, overriding <code class="docutils literal notranslate"><span class="pre">ingressController.loadbalancerMode</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ingress.cilium.io/tls-passthrough</span></code></p></td>
+<td><p>Ingress</p></td>
+<td><p>Passes TLS through to the backend instead of terminating it in Envoy</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kubernetes.io/egress-bandwidth</span></code>, <code class="docutils literal notranslate"><span class="pre">kubernetes.io/ingress-bandwidth</span></code></p></td>
+<td><p>Pod</p></td>
+<td><p>Rate limits such as <code class="docutils literal notranslate"><span class="pre">&quot;10M&quot;</span></code>, enforced by the <a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/bandwidth-manager/">Bandwidth Manager</a> with <code class="docutils literal notranslate"><span class="pre">bandwidthManager.enabled=true</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">policy.cilium.io/proxy-visibility</span></code></p></td>
+<td><p>Pod</p></td>
+<td><p>L7 visibility for Hubble, as <code class="docutils literal notranslate"><span class="pre">&quot;&lt;Ingress/80/TCP/HTTP&gt;&quot;</span></code>. No longer supported, and a CNP with an L7 rule replaces it</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Label</p></th>
+<th class="head"><p>What it matches in a policy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">k8s:io.kubernetes.pod.namespace</span></code></p></td>
+<td><p>The peer's namespace, in <code class="docutils literal notranslate"><span class="pre">fromEndpoints</span></code> or <code class="docutils literal notranslate"><span class="pre">toEndpoints</span></code>. It isn't allowed in a CNP's <code class="docutils literal notranslate"><span class="pre">endpointSelector</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.serviceaccount</span></code></p></td>
+<td><p>The pod's ServiceAccount</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.namespace.labels.&lt;key&gt;</span></code></p></td>
+<td><p>A label of the pod's namespace</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.cluster</span></code></p></td>
+<td><p>The source cluster in Cluster Mesh</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reserved:world</span></code>, <code class="docutils literal notranslate"><span class="pre">reserved:host</span></code>, <code class="docutils literal notranslate"><span class="pre">reserved:ingress</span></code>, <code class="docutils literal notranslate"><span class="pre">reserved:health</span></code></p></td>
+<td><p>Endpoints that aren't pods, such as traffic from outside the cluster, the node itself, Envoy in front of an Ingress or Gateway, and the health checks</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -1681,6 +1789,9 @@
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption-wireguard/">WireGuard Transparent Encryption (Cilium)</a></p></li>
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication/">Mutual Authentication (Cilium)</a></p></li>
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/">Network Observability with Hubble (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/observability/visibility/">Layer 7 Protocol Visibility (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/v1.15/observability/visibility/">Layer 7 Protocol Visibility, v1.15 (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/bandwidth-manager/">Bandwidth Manager (Cilium)</a></p></li>
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/installation/cni-chaining/">CNI Chaining (Cilium)</a></p></li>
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/clustermesh/global-services/">Global Services (Cilium)</a></p></li>
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/network/clustermesh/affinity/">Service Affinity (Cilium)</a></p></li>

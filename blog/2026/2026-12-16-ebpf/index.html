@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a8b2ff9e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=9677db2c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
   
@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/16</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-16-ebpf.md" target="_blank" rel="noopener" title="View history on GitHub">6</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/16</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-16-ebpf.md" target="_blank" rel="noopener" title="View history on GitHub">7</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -459,6 +459,95 @@
 <p>The Verifier makes sure a program always finishes, can't crash the system, and only touches the memory and kernel functions it is allowed to (more details: <a class="reference external" href="https://ebpf.io/what-is-ebpf/">ebpf.io</a>). I first thought it was a command I would run to test my program, but it runs on its own inside the <code class="docutils literal notranslate"><span class="pre">bpf()</span></code> call, and not even root can skip it. It rejects an infinite loop and accepts a bounded one, because it has to prove the program ends. It checks safety, not correctness, so a program can pass and still do the wrong thing.</p>
 <p>A kernel module could do the same work, but it runs with full privileges and no verification, so a bug can take down the machine, and it often needs a rebuild for each kernel version. eBPF trades that freedom for safety. My own definition is that eBPF is an alternative to kernel modules for extending the kernel with small, safe programs, approved by the Verifier and triggered by kernel events. The next animation follows a program from the compiler to its hook, first with an infinite loop that the Verifier rejects and then with a bounded loop that it accepts, and then shows a kernel module skipping all of it.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-16/ebpf-basics-verifier/"><img src="/_static/2026/2026-12-16/ebpf-basics-verifier/step-1.webp" alt="Animated diagram of loading an eBPF program. In user space, clang turns the program into bytecode and a loader sends it to the kernel with bpf(). The Verifier rejects a program with an infinite loop. A program with a bounded loop passes the three checks, always finishes, memory in bounds, and allowed functions only, then the JIT compiles it and it attaches to its hook. A kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine." loading="lazy"></figure></div></section>
+<section id="an-ebpf-program-talks-to-the-kernel-through-helper-functions">
+<h2>An eBPF Program Talks to the Kernel Through Helper Functions<a class="headerlink" href="#an-ebpf-program-talks-to-the-kernel-through-helper-functions" title="Link to this heading">#</a></h2>
+<p>The kernel functions the Verifier allows are mostly helper functions. An eBPF program runs inside the kernel, so it can't call libc or any kernel function it wants. It calls a fixed list of helpers the kernel exposes, such as <code class="docutils literal notranslate"><span class="pre">bpf_get_current_pid_tgid()</span></code>, and each program type can only call a subset of them, since a network program and a tracing program don't run in the same context (<a class="reference external" href="https://man7.org/linux/man-pages/man7/bpf-helpers.7.html">bpf-helpers(7)</a>). A helper takes at most five arguments. Newer kernels also expose kfuncs, kernel functions that eBPF can call but that have no stable interface and can change from one kernel release to the next (<a class="reference external" href="https://docs.kernel.org/bpf/kfuncs.html">kfuncs docs</a>).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Helper</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_get_current_pid_tgid()</span></code></p></td>
+<td><p>Returns a 64-bit value with the TGID, which user space calls the PID, in the upper 32 bits and the thread ID in the lower 32 bits</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_get_current_uid_gid()</span></code></p></td>
+<td><p>Returns the GID in the upper 32 bits and the UID in the lower 32 bits</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_get_current_comm(buf,</span> <span class="pre">size)</span></code></p></td>
+<td><p>Copies the current process's executable name, without the path, into <code class="docutils literal notranslate"><span class="pre">buf</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_ktime_get_ns()</span></code></p></td>
+<td><p>Returns the nanoseconds since boot, not counting suspend time, to measure how long something took</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_map_lookup_elem(map,</span> <span class="pre">key)</span></code></p></td>
+<td><p>Returns a pointer to the value, or NULL when the key isn't in the map</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_map_update_elem(map,</span> <span class="pre">key,</span> <span class="pre">value,</span> <span class="pre">flags)</span></code></p></td>
+<td><p>Writes an entry. <code class="docutils literal notranslate"><span class="pre">BPF_ANY</span></code>, <code class="docutils literal notranslate"><span class="pre">BPF_NOEXIST</span></code>, or <code class="docutils literal notranslate"><span class="pre">BPF_EXIST</span></code> say whether the key may or must already exist</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_map_delete_elem(map,</span> <span class="pre">key)</span></code></p></td>
+<td><p>Removes an entry</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_probe_read_kernel()</span></code>, <code class="docutils literal notranslate"><span class="pre">bpf_probe_read_user()</span></code></p></td>
+<td><p>Safely copies memory from a kernel or user-space address, such as the file name a process passed to <code class="docutils literal notranslate"><span class="pre">openat</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_trace_printk()</span></code>, or the <code class="docutils literal notranslate"><span class="pre">bpf_printk()</span></code> macro in libbpf</p></td>
+<td><p>Writes a debug line to the kernel trace buffer, read from <code class="docutils literal notranslate"><span class="pre">/sys/kernel/tracing/trace_pipe</span></code>, with up to three arguments. The docs call it slow and meant only for debugging</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_ringbuf_output()</span></code>, <code class="docutils literal notranslate"><span class="pre">bpf_perf_event_output()</span></code></p></td>
+<td><p>Sends an event to user space through a ring buffer or a perf event map, the way to report data outside debugging</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_redirect(ifindex,</span> <span class="pre">flags)</span></code></p></td>
+<td><p>Sends the packet to another network interface, from tc or XDP</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_skb_store_bytes()</span></code>, <code class="docutils literal notranslate"><span class="pre">bpf_l3_csum_replace()</span></code>, <code class="docutils literal notranslate"><span class="pre">bpf_l4_csum_replace()</span></code></p></td>
+<td><p>Rewrites bytes in a packet and fixes the IP and TCP or UDP checksums, which changing an address requires</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_tail_call(ctx,</span> <span class="pre">map,</span> <span class="pre">index)</span></code></p></td>
+<td><p>Jumps to another eBPF program and never returns, with a kernel limit of 33 jumps in a row</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bpf_send_signal(sig)</span></code></p></td>
+<td><p>Sends a signal, such as <code class="docutils literal notranslate"><span class="pre">SIGKILL</span></code>, to the current process</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The example below counts how many times each process calls <code class="docutils literal notranslate"><span class="pre">openat</span></code>, the same <code class="docutils literal notranslate"><span class="pre">open</span></code> event from the first animation. <code class="docutils literal notranslate"><span class="pre">bpf_get_current_pid_tgid()</span></code> gives the PID, the map helpers keep one counter per PID, and <code class="docutils literal notranslate"><span class="pre">bpf_get_current_comm()</span></code> with <code class="docutils literal notranslate"><span class="pre">bpf_printk()</span></code> prints the process name for debugging.</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">"vmlinux.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;bpf/bpf_helpers.h&gt;</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">__uint</span><span class="p">(</span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="n">BPF_MAP_TYPE_HASH</span><span class="p">);</span>
+<span class="w">    </span><span class="n">__uint</span><span class="p">(</span><span class="n">max_entries</span><span class="p">,</span><span class="w"> </span><span class="mi">1024</span><span class="p">);</span>
+<span class="w">    </span><span class="n">__type</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">u32</span><span class="p">);</span>
+<span class="w">    </span><span class="n">__type</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">u64</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="n">opens</span><span class="w"> </span><span class="n">SEC</span><span class="p">(</span><span class="s">".maps"</span><span class="p">);</span>
+
+<span class="n">SEC</span><span class="p">(</span><span class="s">"tracepoint/syscalls/sys_enter_openat"</span><span class="p">)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">count_openat</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">u32</span><span class="w"> </span><span class="n">pid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bpf_get_current_pid_tgid</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">32</span><span class="p">;</span>
+<span class="w">    </span><span class="n">u64</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="n">u64</span><span class="w"> </span><span class="o">*</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bpf_map_lookup_elem</span><span class="p">(</span><span class="o">&amp;</span><span class="n">opens</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">pid</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+<span class="w">        </span><span class="n">__sync_fetch_and_add</span><span class="p">(</span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="k">else</span>
+<span class="w">        </span><span class="n">bpf_map_update_elem</span><span class="p">(</span><span class="o">&amp;</span><span class="n">opens</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">one</span><span class="p">,</span><span class="w"> </span><span class="n">BPF_ANY</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">comm</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="w">    </span><span class="n">bpf_get_current_comm</span><span class="p">(</span><span class="o">&amp;</span><span class="n">comm</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">comm</span><span class="p">));</span>
+<span class="w">    </span><span class="n">bpf_printk</span><span class="p">(</span><span class="s">"%s (pid %d) called openat"</span><span class="p">,</span><span class="w"> </span><span class="n">comm</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">char</span><span class="w"> </span><span class="n">LICENSE</span><span class="p">[]</span><span class="w"> </span><span class="n">SEC</span><span class="p">(</span><span class="s">"license"</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"GPL"</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span> <span class="pre">32</span></code> keeps the upper half of the return value, the TGID, which is the PID that <code class="docutils literal notranslate"><span class="pre">ps</span></code> shows. <code class="docutils literal notranslate"><span class="pre">bpf_map_lookup_elem()</span></code> returns NULL for a PID it hasn't seen yet, and the Verifier rejects the program if it uses the pointer without the <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">(count)</span></code> check. The <code class="docutils literal notranslate"><span class="pre">license</span></code> section is there because some helpers only work in programs with a GPL-compatible license. bpftrace hides all of this behind built-in variables such as <code class="docutils literal notranslate"><span class="pre">pid</span></code> and <code class="docutils literal notranslate"><span class="pre">comm</span></code>, so <code class="docutils literal notranslate"><span class="pre">bpftrace</span> <span class="pre">-e</span> <span class="pre">'tracepoint:syscalls:sys_enter_openat</span> <span class="pre">{</span> <span class="pre">&#64;[comm]</span> <span class="pre">=</span> <span class="pre">count();</span> <span class="pre">}'</span></code> counts the same calls by process name in one line.</p>
+</section>
 <section id="ebpf-outgrew-packet-filtering">
 <h2>eBPF Outgrew Packet Filtering<a class="headerlink" href="#ebpf-outgrew-packet-filtering" title="Link to this heading">#</a></h2>
 <p>BPF, the Berkeley Packet Filter, comes from a <a class="reference external" href="https://www.tcpdump.org/papers/bpf-usenix93.pdf">1992 paper</a> by Steven McCanne and Van Jacobson and was made to filter packets for capture tools like <a class="reference external" href="https://www.tcpdump.org/">tcpdump</a>. That is why <a class="reference external" href="https://ebpf.io/what-is-ebpf/">ebpf.io</a> says the name &quot;no longer makes sense&quot; today. According to the <a class="reference external" href="https://github.com/iovisor/bcc/blob/master/docs/kernel-versions.md">bcc table of BPF features by kernel version</a>, Linux 3.18 added the <code class="docutils literal notranslate"><span class="pre">bpf()</span></code> system call and maps at the end of 2014. Linux 4.1, in 2015, let programs attach to tc, where they can modify packets, and to kprobes, which can trace almost any kernel function. Packet redirects, XDP, tracepoints, cgroup hooks, and security hooks followed in later versions.</p>
@@ -518,6 +607,7 @@
 <li><p>eBPF runs small programs in the Linux kernel when an event happens on a hook, without changing the kernel source or loading a kernel module.</p></li>
 <li><p>The Verifier runs on every load, and not even root can skip it. It checks that a program is safe, not that it is correct.</p></li>
 <li><p>Compared with a kernel module, eBPF trades freedom for safety, with no reboots.</p></li>
+<li><p>A program reaches the kernel through the helpers its program type allows, such as <code class="docutils literal notranslate"><span class="pre">bpf_get_current_pid_tgid()</span></code> and the map helpers, or through kfuncs, which have no stable interface.</p></li>
 <li><p>BPF started in 1992 as a packet filter. Maps in Linux 3.18 and kprobes in Linux 4.1 turned it into an engine for networking, tracing, security, and profiling.</p></li>
 <li><p>In the network path, XDP runs in the driver, tc runs on ingress and egress, and socket hooks act at <code class="docutils literal notranslate"><span class="pre">connect()</span></code> time. Hash map lookups keep eBPF fast as the number of Services grows.</p></li>
 <li><p>eBPF fits small, event-driven logic that has to run in the kernel. Heavy logic belongs in user space, and loading programs needs privileges.</p></li>
@@ -530,6 +620,8 @@
 <li><p><a class="reference external" href="https://ebpf.io/what-is-ebpf/">What is eBPF? (eBPF.io)</a></p></li>
 <li><p><a class="reference external" href="https://docs.kernel.org/bpf/verifier.html">eBPF Verifier (Linux Kernel documentation)</a></p></li>
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man2/bpf.2.html">bpf(2) (Linux manual page)</a></p></li>
+<li><p><a class="reference external" href="https://man7.org/linux/man-pages/man7/bpf-helpers.7.html">bpf-helpers(7) (Linux manual page)</a></p></li>
+<li><p><a class="reference external" href="https://docs.kernel.org/bpf/kfuncs.html">BPF Kernel Functions (kfuncs) (Linux Kernel documentation)</a></p></li>
 <li><p><a class="reference external" href="https://docs.kernel.org/bpf/bpf_design_QA.html">BPF Design Q&amp;A (Linux Kernel documentation)</a></p></li>
 <li><p><a class="reference external" href="https://docs.kernel.org/admin-guide/sysctl/kernel.html">unprivileged_bpf_disabled, sysctl kernel parameters (Linux Kernel documentation)</a></p></li>
 <li><p><a class="reference external" href="https://www.brendangregg.com/blog/2016-03-05/linux-bpf-superpowers.html">Linux BPF Superpowers (Brendan Gregg)</a></p></li>
