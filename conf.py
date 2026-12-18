@@ -26,6 +26,7 @@ extensions = [
     "sphinxext.rediraffe",
     "post_card",
     "post_header",
+    "post_toc",
     "share",
 ]
 
