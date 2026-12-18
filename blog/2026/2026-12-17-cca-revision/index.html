@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-17-cca-revision.md" target="_blank" rel="noopener" title="View history on GitHub">6</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-17-cca-revision.md" target="_blank" rel="noopener" title="View history on GitHub">7</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -542,56 +542,56 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>Does Cilium compete with Istio?</strong></p>
-<p><em>Only at the service mesh layer. Istio isn't a CNI, so it can run on top of Cilium.</em></p>
+<div><p><strong>Does Cilium compete with Istio?</strong>
+<em>Only at the service mesh layer. Istio isn't a CNI, so it can run on top of Cilium.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does kube-proxy resolve DNS?</strong></p>
-<p><em>No. kube-proxy only makes a ClusterIP reach a pod. CoreDNS resolves names, and the kubelet points the pod's <code class="docutils literal notranslate"><span class="pre">/etc/resolv.conf</span></code> at CoreDNS.</em></p>
+<div><p><strong>Does kube-proxy resolve DNS?</strong>
+<em>No. kube-proxy only makes a ClusterIP reach a pod. CoreDNS resolves names, and the kubelet points the pod's <code class="docutils literal notranslate"><span class="pre">/etc/resolv.conf</span></code> at CoreDNS.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does the agent read the Kubernetes etcd?</strong></p>
-<p><em>No. It watches the kube-apiserver, and only the kube-apiserver talks to that etcd. The agent connects to an etcd of its own only when one is configured, either the optional kvstore or the clustermesh-apiserver's.</em></p>
+<div><p><strong>Does the agent read the Kubernetes etcd?</strong>
+<em>No. It watches the kube-apiserver, and only the kube-apiserver talks to that etcd. The agent connects to an etcd of its own only when one is configured, either the optional kvstore or the clustermesh-apiserver's.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Do BPF maps live on disk, and do they survive a reboot?</strong></p>
-<p><em>They live in kernel memory, pinned under <code class="docutils literal notranslate"><span class="pre">/sys/fs/bpf</span></code>, a pseudo filesystem like <code class="docutils literal notranslate"><span class="pre">/proc</span></code>. They survive an agent restart but not a reboot, and the agent rebuilds them from the kube-apiserver when it starts.</em></p>
+<div><p><strong>Do BPF maps live on disk, and do they survive a reboot?</strong>
+<em>They live in kernel memory, pinned under <code class="docutils literal notranslate"><span class="pre">/sys/fs/bpf</span></code>, a pseudo filesystem like <code class="docutils literal notranslate"><span class="pre">/proc</span></code>. They survive an agent restart but not a reboot, and the agent rebuilds them from the kube-apiserver when it starts.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>If the agent goes down, does networking stop?</strong></p>
-<p><em>Existing traffic keeps flowing, because programs and maps stay in the kernel. New pods get no network, and policy changes aren't applied. The operator keeps a taint on a node until its agent is ready, so pods don't land there without networking.</em></p>
+<div><p><strong>If the agent goes down, does networking stop?</strong>
+<em>Existing traffic keeps flowing, because programs and maps stay in the kernel. New pods get no network, and policy changes aren't applied. The operator keeps a taint on a node until its agent is ready, so pods don't land there without networking.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Do I need the operator if the agent already runs everywhere?</strong></p>
-<p><em>Yes, for what no single node should decide alone, such as splitting IP ranges, cleaning up identities, and Cluster Mesh. The operator gives each node a range, and the agent gives each pod its IP. If the operator goes down, networking continues, but a new node gets no range.</em></p>
+<div><p><strong>Do I need the operator if the agent already runs everywhere?</strong>
+<em>Yes, for what no single node should decide alone, such as splitting IP ranges, cleaning up identities, and Cluster Mesh. The operator gives each node a range, and the agent gives each pod its IP. If the operator goes down, networking continues, but a new node gets no range.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What is the agent responsible for? Does it assign IPs and publish to the kvstore?</strong></p>
-<p><em>Yes to both. The agent gives each pod an IP from its node's range, loads the eBPF programs, allocates identities, and publishes its node, endpoints, and identities to the data store. That store is the CRDs by default, and an etcd kvstore only when one is configured. Splitting the ranges between nodes and cleaning up identities is the operator's job.</em></p>
+<div><p><strong>What is the agent responsible for? Does it assign IPs and publish to the kvstore?</strong>
+<em>Yes to both. The agent gives each pod an IP from its node's range, loads the eBPF programs, allocates identities, and publishes its node, endpoints, and identities to the data store. That store is the CRDs by default, and an etcd kvstore only when one is configured. Splitting the ranges between nodes and cleaning up identities is the operator's job.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is an endpoint the same as an EndpointSlice?</strong></p>
-<p><em>No. An EndpointSlice lists the pods behind a Service. A CiliumEndpoint exists for every pod and holds its identity and policy state.</em></p>
+<div><p><strong>Is an endpoint the same as an EndpointSlice?</strong>
+<em>No. An EndpointSlice lists the pods behind a Service. A CiliumEndpoint exists for every pod and holds its identity and policy state.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does the identity decide where the packet goes?</strong></p>
-<p><em>No. Routing uses the IP to decide where it goes, and policy uses the identity to decide whether it may pass. eBPF does both.</em></p>
+<div><p><strong>Does the identity decide where the packet goes?</strong>
+<em>No. Routing uses the IP to decide where it goes, and policy uses the identity to decide whether it may pass. eBPF does both.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>In tunnel mode, why doesn't the lxc wrap the packet itself?</strong></p>
-<p><em>eBPF on the lxc picks the destination and writes the node IP in the skb metadata, which never leaves the node. <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> then builds the envelope with the kernel's tunnel code.</em></p>
+<div><p><strong>In tunnel mode, why doesn't the lxc wrap the packet itself?</strong>
+<em>eBPF on the lxc picks the destination and writes the node IP in the skb metadata, which never leaves the node. <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> then builds the envelope with the kernel's tunnel code.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Why is the envelope UDP if the application uses TCP?</strong></p>
-<p><em>The pod's TCP travels intact inside UDP and still guarantees delivery. TCP inside TCP would make both layers retransmit at the same time.</em></p>
+<div><p><strong>Why is the envelope UDP if the application uses TCP?</strong>
+<em>The pod's TCP travels intact inside UDP and still guarantees delivery. TCP inside TCP would make both layers retransmit at the same time.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is conntrack part of TCP, or skb metadata?</strong></p>
-<p><em>Neither. It's a BPF map on the node that tracks TCP, UDP, and ICMP. eBPF on the lxc creates the entry on the way out, and eBPF on <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> reads it on the way back.</em></p>
+<div><p><strong>Is conntrack part of TCP, or skb metadata?</strong>
+<em>Neither. It's a BPF map on the node that tracks TCP, UDP, and ICMP. eBPF on the lxc creates the entry on the way out, and eBPF on <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code> reads it on the way back.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does BIG TCP need a bigger MTU?</strong></p>
-<p><em>No. The large packets only exist inside the host, and what goes on the wire still fits the normal MTU. It needs a recent kernel (5.19 for IPv6, 6.3 for IPv4), a supported NIC driver, kube-proxy replacement, eBPF host routing and masquerading, and no tunnel or encryption.</em></p>
+<div><p><strong>Does BIG TCP need a bigger MTU?</strong>
+<em>No. The large packets only exist inside the host, and what goes on the wire still fits the normal MTU. It needs a recent kernel (5.19 for IPv6, 6.3 for IPv4), a supported NIC driver, kube-proxy replacement, eBPF host routing and masquerading, and no tunnel or encryption.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-network-policy">
@@ -738,48 +738,48 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>Can a CNP combine a service account and an L7 rule?</strong></p>
-<p><em>Yes. The service account goes into the &quot;who&quot;, with the label <code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.serviceaccount</span></code> in <code class="docutils literal notranslate"><span class="pre">fromEndpoints</span></code>, and the L7 rule goes into the &quot;what&quot;, with <code class="docutils literal notranslate"><span class="pre">rules</span></code> inside <code class="docutils literal notranslate"><span class="pre">toPorts</span></code>.</em></p>
+<div><p><strong>Can a CNP combine a service account and an L7 rule?</strong>
+<em>Yes. The service account goes into the &quot;who&quot;, with the label <code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.serviceaccount</span></code> in <code class="docutils literal notranslate"><span class="pre">fromEndpoints</span></code>, and the L7 rule goes into the &quot;what&quot;, with <code class="docutils literal notranslate"><span class="pre">rules</span></code> inside <code class="docutils literal notranslate"><span class="pre">toPorts</span></code>.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>If Cilium is the CNI, can I still use the native NetworkPolicy?</strong></p>
-<p><em>Yes, and Cilium enforces it with the same eBPF and the same identities. It still has no L7, DNS, or service account rules, because those fields don't exist in it. Both are enforced by identity in Cilium, so what separates them is what each one lets you write.</em></p>
+<div><p><strong>If Cilium is the CNI, can I still use the native NetworkPolicy?</strong>
+<em>Yes, and Cilium enforces it with the same eBPF and the same identities. It still has no L7, DNS, or service account rules, because those fields don't exist in it. Both are enforced by identity in Cilium, so what separates them is what each one lets you write.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>How does Calico compare?</strong></p>
-<p><em>Calico also has an agent per node (Felix) that watches the kube-apiserver, but its default iptables data plane turns labels into lists of IPs. With 100 frontend pods, Calico keeps 100 IPs in the rule on every node, while Cilium keeps one entry (identity X can reach the backend). A new pod only adds an ipcache entry.</em></p>
+<div><p><strong>How does Calico compare?</strong>
+<em>Calico also has an agent per node (Felix) that watches the kube-apiserver, but its default iptables data plane turns labels into lists of IPs. With 100 frontend pods, Calico keeps 100 IPs in the rule on every node, while Cilium keeps one entry (identity X can reach the backend). A new pod only adds an ipcache entry.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Can I run Cilium without Envoy?</strong></p>
-<p><em>Yes, with <code class="docutils literal notranslate"><span class="pre">l7Proxy:</span> <span class="pre">false</span></code>, but you lose L7 policy, Ingress, and Gateway API.</em></p>
+<div><p><strong>Can I run Cilium without Envoy?</strong>
+<em>Yes, with <code class="docutils literal notranslate"><span class="pre">l7Proxy:</span> <span class="pre">false</span></code>, but you lose L7 policy, Ingress, and Gateway API.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What about L7 policy over HTTPS?</strong></p>
-<p><em>Envoy can't see encrypted HTTP. Without interception, only L4 and the SNI are left. With TLS interception (<code class="docutils literal notranslate"><span class="pre">terminatingTLS</span></code> plus <code class="docutils literal notranslate"><span class="pre">originatingTLS</span></code>), Envoy terminates and re-originates TLS. The terminating side faces the pod, with a certificate signed by a CA the pod has to trust, and the originating side faces the real server, validated with public CAs. I don't expect this one on the exam.</em></p>
+<div><p><strong>What about L7 policy over HTTPS?</strong>
+<em>Envoy can't see encrypted HTTP. Without interception, only L4 and the SNI are left. With TLS interception (<code class="docutils literal notranslate"><span class="pre">terminatingTLS</span></code> plus <code class="docutils literal notranslate"><span class="pre">originatingTLS</span></code>), Envoy terminates and re-originates TLS. The terminating side faces the pod, with a certificate signed by a CA the pod has to trust, and the originating side faces the real server, validated with public CAs. I don't expect this one on the exam.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Can a CNP label take the <code class="docutils literal notranslate"><span class="pre">k8s:</span></code> prefix, and is it mandatory?</strong></p>
-<p><em>It can, and it isn't mandatory. The prefix is the label source, and the docs list <code class="docutils literal notranslate"><span class="pre">k8s</span></code>, <code class="docutils literal notranslate"><span class="pre">reserved</span></code>, and <code class="docutils literal notranslate"><span class="pre">unspec</span></code>. A key without a prefix defaults to <code class="docutils literal notranslate"><span class="pre">any</span></code>, which matches every source. A key like <code class="docutils literal notranslate"><span class="pre">k8s:something.else:</span> <span class="pre">mateus</span></code> is valid and only matches the Kubernetes label <code class="docutils literal notranslate"><span class="pre">something.else=mateus</span></code>. YAML doesn't need quotes for it either.</em></p>
+<div><p><strong>Can a CNP label take the <code class="docutils literal notranslate"><span class="pre">k8s:</span></code> prefix, and is it mandatory?</strong>
+<em>It can, and it isn't mandatory. The prefix is the label source, and the docs list <code class="docutils literal notranslate"><span class="pre">k8s</span></code>, <code class="docutils literal notranslate"><span class="pre">reserved</span></code>, and <code class="docutils literal notranslate"><span class="pre">unspec</span></code>. A key without a prefix defaults to <code class="docutils literal notranslate"><span class="pre">any</span></code>, which matches every source. A key like <code class="docutils literal notranslate"><span class="pre">k8s:something.else:</span> <span class="pre">mateus</span></code> is valid and only matches the Kubernetes label <code class="docutils literal notranslate"><span class="pre">something.else=mateus</span></code>. YAML doesn't need quotes for it either.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Who is kube-dns?</strong></p>
-<p><em>It's the historical name of the cluster DNS Service and label. CoreDNS runs there today, and it kept the <code class="docutils literal notranslate"><span class="pre">k8s-app:</span> <span class="pre">kube-dns</span></code> label.</em></p>
+<div><p><strong>Who is kube-dns?</strong>
+<em>It's the historical name of the cluster DNS Service and label. CoreDNS runs there today, and it kept the <code class="docutils literal notranslate"><span class="pre">k8s-app:</span> <span class="pre">kube-dns</span></code> label.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Where does audit mode record what it would have denied?</strong></p>
-<p><em>eBPF emits a verdict event to the Hubble server inside the agent. It sits in an in-memory buffer, so keeping it means exporting it. Envoy plays no part in this.</em></p>
+<div><p><strong>Where does audit mode record what it would have denied?</strong>
+<em>eBPF emits a verdict event to the Hubble server inside the agent. It sits in an in-memory buffer, so keeping it means exporting it. Envoy plays no part in this.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>In <code class="docutils literal notranslate"><span class="pre">default</span></code> mode, what happens when I create an ingress rule?</strong></p>
-<p><em>The pods it selects go into default deny for ingress, so only what the rule allows gets in. Egress stays open until a rule with an egress section selects them.</em></p>
+<div><p><strong>In <code class="docutils literal notranslate"><span class="pre">default</span></code> mode, what happens when I create an ingress rule?</strong>
+<em>The pods it selects go into default deny for ingress, so only what the rule allows gets in. Egress stays open until a rule with an egress section selects them.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does an L7 policy deploy an Envoy? Does it have to be enabled first?</strong></p>
-<p><em>No new Envoy starts. The agent programs eBPF to send that port's traffic to the Envoy already on the node, the <code class="docutils literal notranslate"><span class="pre">cilium-envoy</span></code> DaemonSet on new installations, which applies the HTTP rules. The L7 proxy is on by default (<code class="docutils literal notranslate"><span class="pre">l7Proxy:</span> <span class="pre">true</span></code>), so it only needs attention if someone turned it off.</em></p>
+<div><p><strong>Does an L7 policy deploy an Envoy? Does it have to be enabled first?</strong>
+<em>No new Envoy starts. The agent programs eBPF to send that port's traffic to the Envoy already on the node, the <code class="docutils literal notranslate"><span class="pre">cilium-envoy</span></code> DaemonSet on new installations, which applies the HTTP rules. The L7 proxy is on by default (<code class="docutils literal notranslate"><span class="pre">l7Proxy:</span> <span class="pre">true</span></code>), so it only needs attention if someone turned it off.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Why use each entity?</strong></p>
-<p><em><code class="docutils literal notranslate"><span class="pre">world</span></code> for anything outside the cluster, such as denying the internet to a database. <code class="docutils literal notranslate"><span class="pre">host</span></code> for the node the pod runs on, including the host-network pods there. <code class="docutils literal notranslate"><span class="pre">remote-node</span></code> for the other nodes and their host-network pods. <code class="docutils literal notranslate"><span class="pre">all</span></code> for everything, for example next to a deny rule, like the CCNP above.</em></p>
+<div><p><strong>Why use each entity?</strong>
+<em><code class="docutils literal notranslate"><span class="pre">world</span></code> for anything outside the cluster, such as denying the internet to a database. <code class="docutils literal notranslate"><span class="pre">host</span></code> for the node the pod runs on, including the host-network pods there. <code class="docutils literal notranslate"><span class="pre">remote-node</span></code> for the other nodes and their host-network pods. <code class="docutils literal notranslate"><span class="pre">all</span></code> for everything, for example next to a deny rule, like the CCNP above.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-service-mesh">
@@ -893,72 +893,72 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>When I create a Gateway, does a Deployment start to receive the traffic?</strong></p>
-<p><em>No. A LoadBalancer Service with no selector is created, and the Envoy on each node receives the traffic.</em></p>
+<div><p><strong>When I create a Gateway, does a Deployment start to receive the traffic?</strong>
+<em>No. A LoadBalancer Service with no selector is created, and the Envoy on each node receives the traffic.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>If the Service has no selector, how does the packet know where to go?</strong></p>
-<p><em>The destination isn't in the Service. From the CiliumEnvoyConfig, the agent has already programmed eBPF (the detour to Envoy) and Envoy (the routes). Envoy reads the <code class="docutils literal notranslate"><span class="pre">Host</span></code> header, matches the HTTPRoute, and opens a new connection to a pod behind the application's Service, which does have a selector.</em></p>
+<div><p><strong>If the Service has no selector, how does the packet know where to go?</strong>
+<em>The destination isn't in the Service. From the CiliumEnvoyConfig, the agent has already programmed eBPF (the detour to Envoy) and Envoy (the routes). Envoy reads the <code class="docutils literal notranslate"><span class="pre">Host</span></code> header, matches the HTTPRoute, and opens a new connection to a pod behind the application's Service, which does have a selector.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does the AWS load balancer end up with no targets?</strong></p>
-<p><em>Not with the instance target type. There, the targets are the nodes on the NodePort, and they all pass the health check. With the ip target type it breaks, because the controller would pick up the placeholder endpoint.</em></p>
+<div><p><strong>Does the AWS load balancer end up with no targets?</strong>
+<em>Not with the instance target type. There, the targets are the nodes on the NodePort, and they all pass the health check. With the ip target type it breaks, because the controller would pick up the placeholder endpoint.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Are all nodes exposed?</strong></p>
-<p><em>All of them answer on the NodePort, but on AWS they sit in private subnets, with a security group that only lets the load balancer in.</em></p>
+<div><p><strong>Are all nodes exposed?</strong>
+<em>All of them answer on the NodePort, but on AWS they sit in private subnets, with a security group that only lets the load balancer in.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is the CiliumEnvoyConfig read at request time?</strong></p>
-<p><em>No. The agent reads it ahead of time, whenever it changes, and there's one per Gateway. Backend pods can change without touching it.</em></p>
+<div><p><strong>Is the CiliumEnvoyConfig read at request time?</strong>
+<em>No. The agent reads it ahead of time, whenever it changes, and there's one per Gateway. Backend pods can change without touching it.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What goes over xDS?</strong></p>
-<p><em>Only L7 configuration, meaning listeners, routes, clusters and backends, HTTP rules, and TLS certificates. L3/L4 stays in the BPF maps.</em></p>
+<div><p><strong>What goes over xDS?</strong>
+<em>Only L7 configuration, meaning listeners, routes, clusters and backends, HTTP rules, and TLS certificates. L3/L4 stays in the BPF maps.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does Envoy keep its configuration on disk?</strong></p>
-<p><em>No, only in memory. When Envoy restarts, it gets everything again from the agent. When the agent restarts in DaemonSet mode, Envoy keeps its last configuration. In embedded mode, both go down together, which is why the DaemonSet became the default.</em></p>
+<div><p><strong>Does Envoy keep its configuration on disk?</strong>
+<em>No, only in memory. When Envoy restarts, it gets everything again from the agent. When the agent restarts in DaemonSet mode, Envoy keeps its last configuration. In embedded mode, both go down together, which is why the DaemonSet became the default.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Why does the Gateway need kube-proxy replacement?</strong></p>
-<p><em>Because only Cilium's eBPF knows how to send the NodePort of a Service with no selector to Envoy. The docs list <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement=true</span></code> as a prerequisite.</em></p>
+<div><p><strong>Why does the Gateway need kube-proxy replacement?</strong>
+<em>Because only Cilium's eBPF knows how to send the NodePort of a Service with no selector to Envoy. The docs list <code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement=true</span></code> as a prerequisite.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does encryption happen between the pod and the node?</strong></p>
-<p><em>Not between a pod and its own node. From the pod to <code class="docutils literal notranslate"><span class="pre">eth0</span></code> the traffic is plain text, and encryption only applies when it leaves for another node.</em></p>
+<div><p><strong>Does encryption happen between the pod and the node?</strong>
+<em>Not between a pod and its own node. From the pod to <code class="docutils literal notranslate"><span class="pre">eth0</span></code> the traffic is plain text, and encryption only applies when it leaves for another node.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What does <code class="docutils literal notranslate"><span class="pre">authentication.mode:</span> <span class="pre">required</span></code> add to transparent encryption?</strong></p>
-<p><em>Encryption hides the content, but the source identity still comes from the IP and the ipcache. With <code class="docutils literal notranslate"><span class="pre">required</span></code>, the agents check the SVIDs of those identities before the traffic is allowed.</em></p>
+<div><p><strong>What does <code class="docutils literal notranslate"><span class="pre">authentication.mode:</span> <span class="pre">required</span></code> add to transparent encryption?</strong>
+<em>Encryption hides the content, but the source identity still comes from the IP and the ipcache. With <code class="docutils literal notranslate"><span class="pre">required</span></code>, the agents check the SVIDs of those identities before the traffic is allowed.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Where is the SPIRE root CA?</strong></p>
-<p><em>The spire-server creates its own CA and distributes the trust bundle (the <code class="docutils literal notranslate"><span class="pre">spire-bundle</span></code> ConfigMap). Using a company CA takes the UpstreamAuthority plugin. I don't expect this one on the exam either.</em></p>
+<div><p><strong>Where is the SPIRE root CA?</strong>
+<em>The spire-server creates its own CA and distributes the trust bundle (the <code class="docutils literal notranslate"><span class="pre">spire-bundle</span></code> ConfigMap). Using a company CA takes the UpstreamAuthority plugin. I don't expect this one on the exam either.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Two clusters with 5001 nodes each, IPsec or WireGuard?</strong></p>
-<p><em>Both fit, because IPsec's limit is 65535 nodes per cluster or Cluster Mesh, and 2 × 5001 is 10002. The docs don't pick one. WireGuard generates and distributes its own keys and can also encrypt node traffic. IPsec takes a key you create and rotate, lets you choose the algorithm, and decrypts on one CPU core per tunnel. At that size, what separates them is IPsec's single-core decryption per tunnel and manual key rotation, against WireGuard's automatic keys.</em></p>
+<div><p><strong>Two clusters with 5001 nodes each, IPsec or WireGuard?</strong>
+<em>Both fit, because IPsec's limit is 65535 nodes per cluster or Cluster Mesh, and 2 × 5001 is 10002. The docs don't pick one. WireGuard generates and distributes its own keys and can also encrypt node traffic. IPsec takes a key you create and rotate, lets you choose the algorithm, and decrypts on one CPU core per tunnel. At that size, what separates them is IPsec's single-core decryption per tunnel and manual key rotation, against WireGuard's automatic keys.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does WireGuard encrypt pod-to-pod? And node-to-pod?</strong></p>
-<p><em>Pod-to-pod across nodes, yes, by default. Pod-to-pod on the same node, no. Node-to-pod, pod-to-node, and node-to-node only with <code class="docutils literal notranslate"><span class="pre">encryption.nodeEncryption:</span> <span class="pre">true</span></code>, which is Beta.</em></p>
+<div><p><strong>Does WireGuard encrypt pod-to-pod? And node-to-pod?</strong>
+<em>Pod-to-pod across nodes, yes, by default. Pod-to-pod on the same node, no. Node-to-pod, pod-to-node, and node-to-node only with <code class="docutils literal notranslate"><span class="pre">encryption.nodeEncryption:</span> <span class="pre">true</span></code>, which is Beta.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Which of these works out of the box in Cilium's service mesh, L7 load balancing for gRPC, API throttling, or fault injection?</strong></p>
-<p><em>L7 load balancing for gRPC. gRPC keeps one HTTP/2 connection open for many requests, and L4 load balancing picks a backend per connection, so Envoy has to balance per request. A GRPCRoute does it, and so does <code class="docutils literal notranslate"><span class="pre">service.cilium.io/lb-l7:</span> <span class="pre">enabled</span></code> on a Service (Beta). The docs don't list API throttling or fault injection among Cilium's features.</em></p>
+<div><p><strong>Which of these works out of the box in Cilium's service mesh, L7 load balancing for gRPC, API throttling, or fault injection?</strong>
+<em>L7 load balancing for gRPC. gRPC keeps one HTTP/2 connection open for many requests, and L4 load balancing picks a backend per connection, so Envoy has to balance per request. A GRPCRoute does it, and so does <code class="docutils literal notranslate"><span class="pre">service.cilium.io/lb-l7:</span> <span class="pre">enabled</span></code> on a Service (Beta). The docs don't list API throttling or fault injection among Cilium's features.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>How is TLS terminated with Cilium's Gateway API, with an HTTPRoute or a TLSRoute?</strong></p>
-<p><em>An HTTPRoute. The Gateway's HTTPS listener terminates TLS with the certificate from <code class="docutils literal notranslate"><span class="pre">certificateRefs</span></code>, and the HTTPRoute routes the decrypted requests. A TLSRoute is for passthrough, when the backend terminates TLS and Envoy only routes by SNI.</em></p>
+<div><p><strong>How is TLS terminated with Cilium's Gateway API, with an HTTPRoute or a TLSRoute?</strong>
+<em>An HTTPRoute. The Gateway's HTTPS listener terminates TLS with the certificate from <code class="docutils literal notranslate"><span class="pre">certificateRefs</span></code>, and the HTTPRoute routes the decrypted requests. A TLSRoute is for passthrough, when the backend terminates TLS and Envoy only routes by SNI.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What do Gateway API and Ingress have in common? Do both work at L7, and are both configured through annotations?</strong></p>
-<p><em>Both are served by the Envoy on each node behind a LoadBalancer Service, both terminate TLS, both need Cilium to handle NodePorts, and the backend sees <code class="docutils literal notranslate"><span class="pre">reserved:ingress</span></code> in both. Both route HTTP at L7, and Gateway API also routes TLS, TCP, and UDP. Annotations are the Ingress way, with <code class="docutils literal notranslate"><span class="pre">ingress.cilium.io/*</span></code> for things like <code class="docutils literal notranslate"><span class="pre">loadbalancer-mode</span></code> and <code class="docutils literal notranslate"><span class="pre">tls-passthrough</span></code>. Gateway API puts that in its own fields and passes annotations to its Service through <code class="docutils literal notranslate"><span class="pre">spec.infrastructure.annotations</span></code>.</em></p>
+<div><p><strong>What do Gateway API and Ingress have in common? Do both work at L7, and are both configured through annotations?</strong>
+<em>Both are served by the Envoy on each node behind a LoadBalancer Service, both terminate TLS, both need Cilium to handle NodePorts, and the backend sees <code class="docutils literal notranslate"><span class="pre">reserved:ingress</span></code> in both. Both route HTTP at L7, and Gateway API also routes TLS, TCP, and UDP. Annotations are the Ingress way, with <code class="docutils literal notranslate"><span class="pre">ingress.cilium.io/*</span></code> for things like <code class="docutils literal notranslate"><span class="pre">loadbalancer-mode</span></code> and <code class="docutils literal notranslate"><span class="pre">tls-passthrough</span></code>. Gateway API puts that in its own fields and passes annotations to its Service through <code class="docutils literal notranslate"><span class="pre">spec.infrastructure.annotations</span></code>.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>SPIFFE or SPIRE?</strong></p>
-<p><em>SPIFFE is the specification, which defines the SPIFFE ID and the SVID certificate. SPIRE is the software that implements it, with <code class="docutils literal notranslate"><span class="pre">spire-server</span></code> issuing SVIDs and <code class="docutils literal notranslate"><span class="pre">spire-agent</span></code> on each node handing them to the Cilium agent.</em></p>
+<div><p><strong>SPIFFE or SPIRE?</strong>
+<em>SPIFFE is the specification, which defines the SPIFFE ID and the SVID certificate. SPIRE is the software that implements it, with <code class="docutils literal notranslate"><span class="pre">spire-server</span></code> issuing SVIDs and <code class="docutils literal notranslate"><span class="pre">spire-agent</span></code> on each node handing them to the Cilium agent.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-network-observability">
@@ -1034,32 +1034,32 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>Is the Hubble server a Deployment?</strong></p>
-<p><em>No, it's part of the agent. Relay is the Deployment.</em></p>
+<div><p><strong>Is the Hubble server a Deployment?</strong>
+<em>No, it's part of the agent. Relay is the Deployment.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does the agent push flows to Relay?</strong></p>
-<p><em>No. Relay pulls them from the servers over gRPC, as protobuf.</em></p>
+<div><p><strong>Does the agent push flows to Relay?</strong>
+<em>No. Relay pulls them from the servers over gRPC, as protobuf.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does Relay store flows on disk?</strong></p>
-<p><em>No. It forwards them in real time, and the servers keep only the recent ones in memory. History means exporting them.</em></p>
+<div><p><strong>Does Relay store flows on disk?</strong>
+<em>No. It forwards them in real time, and the servers keep only the recent ones in memory. History means exporting them.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Why do I need Relay if I already have metrics?</strong></p>
-<p><em>A metric says that something is wrong, such as a rising rate of 500 errors. A flow says what went wrong, such as frontend to backend on port 80, DROPPED, denied by policy. Relay joins the flows from every node in one <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> and feeds the UI.</em></p>
+<div><p><strong>Why do I need Relay if I already have metrics?</strong>
+<em>A metric says that something is wrong, such as a rising rate of 500 errors. A flow says what went wrong, such as frontend to backend on port 80, DROPPED, denied by policy. Relay joins the flows from every node in one <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> and feeds the UI.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does eBPF store the flows?</strong></p>
-<p><em>No. It emits events into a ring buffer in the kernel. The agent reads them, enriches them with pod and identity information, and the Hubble server serves them. Envoy only adds the L7 details.</em></p>
+<div><p><strong>Does eBPF store the flows?</strong>
+<em>No. It emits events into a ring buffer in the kernel. The agent reads them, enriches them with pod and identity information, and the Hubble server serves them. Envoy only adds the L7 details.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does Cilium install Prometheus and Grafana?</strong></p>
-<p><em>No. It only exposes the metrics endpoints.</em></p>
+<div><p><strong>Does Cilium install Prometheus and Grafana?</strong>
+<em>No. It only exposes the metrics endpoints.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Can Hubble be used without Cilium as the CNI?</strong></p>
-<p><em>Not without the Cilium agent, because the Hubble server is embedded in it and reads its eBPF events. Cilium doesn't have to be the only CNI, though. In <a class="reference external" href="https://docs.cilium.io/en/stable/installation/cni-chaining/">chaining mode</a>, it runs on top of another plugin and attaches eBPF to that plugin's devices for L3/L4 visibility and policy.</em></p>
+<div><p><strong>Can Hubble be used without Cilium as the CNI?</strong>
+<em>Not without the Cilium agent, because the Hubble server is embedded in it and reads its eBPF events. Cilium doesn't have to be the only CNI, though. In <a class="reference external" href="https://docs.cilium.io/en/stable/installation/cni-chaining/">chaining mode</a>, it runs on top of another plugin and attaches eBPF to that plugin's devices for L3/L4 visibility and policy.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-installation">
@@ -1128,20 +1128,20 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>Are Helm and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> different things?</strong></p>
-<p><em>They're different commands, but <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> generates its manifests from the Helm chart, which is why its flag is called <code class="docutils literal notranslate"><span class="pre">--helm-set</span></code>. An option such as native routing goes in as <code class="docutils literal notranslate"><span class="pre">--helm-set</span> <span class="pre">routingMode=native</span></code> or through <code class="docutils literal notranslate"><span class="pre">--values</span> <span class="pre">values.yaml</span></code>.</em></p>
+<div><p><strong>Are Helm and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> different things?</strong>
+<em>They're different commands, but <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> generates its manifests from the Helm chart, which is why its flag is called <code class="docutils literal notranslate"><span class="pre">--helm-set</span></code>. An option such as native routing goes in as <code class="docutils literal notranslate"><span class="pre">--helm-set</span> <span class="pre">routingMode=native</span></code> or through <code class="docutils literal notranslate"><span class="pre">--values</span> <span class="pre">values.yaml</span></code>.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What is <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> for if I already have the CLI?</strong></p>
-<p><em>The CLI sees the cluster from outside. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> sees one node from inside, with its maps, identities, IPs, policy, and kube-proxy replacement status.</em></p>
+<div><p><strong>What is <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> for if I already have the CLI?</strong>
+<em>The CLI sees the cluster from outside. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> sees one node from inside, with its maps, identities, IPs, policy, and kube-proxy replacement status.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> start the agent?</strong></p>
-<p><em>No, it's only a client. If it can't connect, the agent on that node is down.</em></p>
+<div><p><strong>Does <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> start the agent?</strong>
+<em>No, it's only a client. If it can't connect, the agent on that node is down.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>If kube-proxy was replaced, does <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> stop connecting?</strong></p>
-<p><em>No, it always connects. The <code class="docutils literal notranslate"><span class="pre">KubeProxyReplacement</span></code> line in <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">status</span></code> tells you whether the replacement is on.</em></p>
+<div><p><strong>If kube-proxy was replaced, does <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> stop connecting?</strong>
+<em>No, it always connects. The <code class="docutils literal notranslate"><span class="pre">KubeProxyReplacement</span></code> line in <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">status</span></code> tells you whether the replacement is on.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-cluster-mesh">
@@ -1218,48 +1218,48 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>Does every cluster have its own clustermesh-apiserver?</strong></p>
-<p><em>Yes, with its own etcd, to publish its own data.</em></p>
+<div><p><strong>Does every cluster have its own clustermesh-apiserver?</strong>
+<em>Yes, with its own etcd, to publish its own data.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does it have to be a LoadBalancer?</strong></p>
-<p><em>No. A NodePort works, as long as the other clusters reach the address.</em></p>
+<div><p><strong>Does it have to be a LoadBalancer?</strong>
+<em>No. A NodePort works, as long as the other clusters reach the address.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Do I configure the other clusters' addresses by hand?</strong></p>
-<p><em>No. <code class="docutils literal notranslate"><span class="pre">connect</span></code> does it, in the <code class="docutils literal notranslate"><span class="pre">cilium-clustermesh</span></code> Secret. With Helm, it's <code class="docutils literal notranslate"><span class="pre">clustermesh.config.clusters</span></code>.</em></p>
+<div><p><strong>Do I configure the other clusters' addresses by hand?</strong>
+<em>No. <code class="docutils literal notranslate"><span class="pre">connect</span></code> does it, in the <code class="docutils literal notranslate"><span class="pre">cilium-clustermesh</span></code> Secret. With Helm, it's <code class="docutils literal notranslate"><span class="pre">clustermesh.config.clusters</span></code>.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is there a right order, from A to B?</strong></p>
-<p><em>No. One connect covers both directions.</em></p>
+<div><p><strong>Is there a right order, from A to B?</strong>
+<em>No. One connect covers both directions.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>If cluster 1 connects to cluster 2 and to cluster 3, does cluster 2 see cluster 3?</strong></p>
-<p><em>No. Each cluster reads directly from each remote one, so cluster 2 needs its own connect with cluster 3. That's why the count grows with the number of pairs, not as a factorial.</em></p>
+<div><p><strong>If cluster 1 connects to cluster 2 and to cluster 3, does cluster 2 see cluster 3?</strong>
+<em>No. Each cluster reads directly from each remote one, so cluster 2 needs its own connect with cluster 3. That's why the count grows with the number of pairs, not as a factorial.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is the clustermesh component a DaemonSet?</strong></p>
-<p><em>No, it's a Deployment. The only DaemonSet is the agent, which already existed.</em></p>
+<div><p><strong>Is the clustermesh component a DaemonSet?</strong>
+<em>No, it's a Deployment. The only DaemonSet is the agent, which already existed.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does the agent read the mesh etcd and write it into eBPF?</strong></p>
-<p><em>Yes, but only the remote data. That means the ipcache with remote IPs and identities, and the Service maps with remote backends.</em></p>
+<div><p><strong>Does the agent read the mesh etcd and write it into eBPF?</strong>
+<em>Yes, but only the remote data. That means the ipcache with remote IPs and identities, and the Service maps with remote backends.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is a global Service a normal Service?</strong></p>
-<p><em>Yes. Only the annotation is Cilium's.</em></p>
+<div><p><strong>Is a global Service a normal Service?</strong>
+<em>Yes. Only the annotation is Cilium's.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>With <code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code> on cluster B, does B only reach its own pods?</strong></p>
-<p><em>It's the opposite. B still reaches A's pods, but A no longer sees B's pods.</em></p>
+<div><p><strong>With <code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code> on cluster B, does B only reach its own pods?</strong>
+<em>It's the opposite. B still reaches A's pods, but A no longer sees B's pods.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is there a failover annotation?</strong></p>
-<p><em>No. Failover comes with <code class="docutils literal notranslate"><span class="pre">global</span></code>, and <code class="docutils literal notranslate"><span class="pre">affinity</span></code> only sets the preference.</em></p>
+<div><p><strong>Is there a failover annotation?</strong>
+<em>No. Failover comes with <code class="docutils literal notranslate"><span class="pre">global</span></code>, and <code class="docutils literal notranslate"><span class="pre">affinity</span></code> only sets the preference.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>When does traffic to a global Service only reach the remote cluster?</strong></p>
-<p><em>When the local cluster has no healthy pods for it. The Service then fails over to the remote backends, as long as it also exists locally with <code class="docutils literal notranslate"><span class="pre">service.cilium.io/global:</span> <span class="pre">&quot;true&quot;</span></code>. With <code class="docutils literal notranslate"><span class="pre">service.cilium.io/affinity:</span> <span class="pre">&quot;remote&quot;</span></code>, traffic goes to the remote clusters even with local pods running, and only falls back to them when no remote pod is available. <code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code> doesn't do this, because it only hides the local pods from the other clusters.</em></p>
+<div><p><strong>When does traffic to a global Service only reach the remote cluster?</strong>
+<em>When the local cluster has no healthy pods for it. The Service then fails over to the remote backends, as long as it also exists locally with <code class="docutils literal notranslate"><span class="pre">service.cilium.io/global:</span> <span class="pre">&quot;true&quot;</span></code>. With <code class="docutils literal notranslate"><span class="pre">service.cilium.io/affinity:</span> <span class="pre">&quot;remote&quot;</span></code>, traffic goes to the remote clusters even with local pods running, and only falls back to them when no remote pod is available. <code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code> doesn't do this, because it only hides the local pods from the other clusters.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-ebpf">
@@ -1330,40 +1330,40 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>Can I run any program in the kernel?</strong></p>
-<p><em>No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.</em></p>
+<div><p><strong>Can I run any program in the kernel?</strong>
+<em>No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Is the verifier a command I run?</strong></p>
-<p><em>No. It's part of the kernel and runs on its own when a program loads. It doesn't test whether the program works. It only makes sure the program can't break the kernel.</em></p>
+<div><p><strong>Is the verifier a command I run?</strong>
+<em>No. It's part of the kernel and runs on its own when a program loads. It doesn't test whether the program works. It only makes sure the program can't break the kernel.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does the verifier forbid every loop?</strong></p>
-<p><em>Only unbounded ones. A loop with a limit is allowed.</em></p>
+<div><p><strong>Does the verifier forbid every loop?</strong>
+<em>Only unbounded ones. A loop with a limit is allowed.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does eBPF talk to the hardware directly?</strong></p>
-<p><em>No. It runs on kernel hooks, and the closest one to the hardware is XDP, in the driver.</em></p>
+<div><p><strong>Does eBPF talk to the hardware directly?</strong>
+<em>No. It runs on kernel hooks, and the closest one to the hardware is XDP, in the driver.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>If netfilter is already loaded, why eBPF? Is the comparison with a kernel module even fair?</strong></p>
-<p><em>They're two separate comparisons. The module comparison is about putting your own logic into the kernel, such as identities or a Service map, which without eBPF would mean writing your own module. The iptables comparison is about performance, sequential lists versus hash lookups. Netfilter works like a calculator with fixed buttons, while eBPF is programmable, with an inspector checking every program first.</em></p>
+<div><p><strong>If netfilter is already loaded, why eBPF? Is the comparison with a kernel module even fair?</strong>
+<em>They're two separate comparisons. The module comparison is about putting your own logic into the kernel, such as identities or a Service map, which without eBPF would mean writing your own module. The iptables comparison is about performance, sequential lists versus hash lookups. Netfilter works like a calculator with fixed buttons, while eBPF is programmable, with an inspector checking every program first.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What happens without XDP?</strong></p>
-<p><em>The TC hook catches the packet, a little later and in both directions. Socket hooks sit higher up, close to the application.</em></p>
+<div><p><strong>What happens without XDP?</strong>
+<em>The TC hook catches the packet, a little later and in both directions. Socket hooks sit higher up, close to the application.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does Envoy run eBPF?</strong></p>
-<p><em>No, Envoy runs in user space. Cilium's Envoy only reads one map, the ipcache, through the <code class="docutils literal notranslate"><span class="pre">bpf()</span></code> syscall, to learn the source identity. Reading a map doesn't need a hook.</em></p>
+<div><p><strong>Does Envoy run eBPF?</strong>
+<em>No, Envoy runs in user space. Cilium's Envoy only reads one map, the ipcache, through the <code class="docutils literal notranslate"><span class="pre">bpf()</span></code> syscall, to learn the source identity. Reading a map doesn't need a hook.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does every new pod or Service load a new program into the kernel?</strong></p>
-<p><em>A new Service or policy only updates maps. A new pod gets a program attached to its lxc, plus map entries. Most of the time the programs stay the same and only the maps change.</em></p>
+<div><p><strong>Does every new pod or Service load a new program into the kernel?</strong>
+<em>A new Service or policy only updates maps. A new pod gets a program attached to its lxc, plus map entries. Most of the time the programs stay the same and only the maps change.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Why doesn't eBPF handle L7 itself?</strong></p>
-<p><em>Because of the verifier's limits, such as a small stack, bounded loops, and a maximum program size. Reassembling TCP streams, parsing variable-length HTTP, and decrypting TLS are too heavy and too risky for the kernel, so Cilium hands L7 to Envoy.</em></p>
+<div><p><strong>Why doesn't eBPF handle L7 itself?</strong>
+<em>Because of the verifier's limits, such as a small stack, bounded loops, and a maximum program size. Reassembling TCP streams, parsing variable-length HTTP, and decrypting TLS are too heavy and too risky for the kernel, so Cilium hands L7 to Envoy.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-bgp">
@@ -1438,36 +1438,36 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>Where do SNAT and DNAT happen?</strong></p>
-<p><em>The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at <code class="docutils literal notranslate"><span class="pre">connect()</span></code> time (socket load balancing). Traffic from outside through a NodePort is translated on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. SNAT happens on the way out of the cluster, on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, either on the pod's node or only on the gateway node when an Egress Gateway is in use.</em></p>
+<div><p><strong>Where do SNAT and DNAT happen?</strong>
+<em>The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at <code class="docutils literal notranslate"><span class="pre">connect()</span></code> time (socket load balancing). Traffic from outside through a NodePort is translated on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. SNAT happens on the way out of the cluster, on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, either on the pod's node or only on the gateway node when an Egress Gateway is in use.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Where does the public IP live?</strong></p>
-<p><em>You configure it on an interface of the gateway node. On AWS, that's an extra private IP on the ENI plus an Elastic IP.</em></p>
+<div><p><strong>Where does the public IP live?</strong>
+<em>You configure it on an interface of the gateway node. On AWS, that's an extra private IP on the ENI plus an Elastic IP.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does all the traffic get stuck on one node?</strong></p>
-<p><em>The traffic that matches the policy does. In the open source version, if the gateway node fails, that traffic stops, and high availability is an Enterprise feature.</em></p>
+<div><p><strong>Does all the traffic get stuck on one node?</strong>
+<em>The traffic that matches the policy does. In the open source version, if the gateway node fails, that traffic stops, and high availability is an Enterprise feature.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Do I have to mark the Service to use the pool?</strong></p>
-<p><em>Only if the pool has a <code class="docutils literal notranslate"><span class="pre">serviceSelector</span></code>. To request a specific IP, use the <code class="docutils literal notranslate"><span class="pre">lbipam.cilium.io/ips</span></code> annotation.</em></p>
+<div><p><strong>Do I have to mark the Service to use the pool?</strong>
+<em>Only if the pool has a <code class="docutils literal notranslate"><span class="pre">serviceSelector</span></code>. To request a specific IP, use the <code class="docutils literal notranslate"><span class="pre">lbipam.cilium.io/ips</span></code> annotation.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What does announcing the IP mean?</strong></p>
-<p><em>The IP isn't on any interface. On the same network, a node answers ARP for it (L2). On another network, a node teaches the router the route (BGP).</em></p>
+<div><p><strong>What does announcing the IP mean?</strong>
+<em>The IP isn't on any interface. On the same network, a node answers ARP for it (L2). On another network, a node teaches the router the route (BGP).</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Does Egress Gateway do DNAT or SNAT?</strong></p>
-<p><em>SNAT. The gateway node replaces the pod's source IP with the egress IP on the way out and reverses it on the reply.</em></p>
+<div><p><strong>Does Egress Gateway do DNAT or SNAT?</strong>
+<em>SNAT. The gateway node replaces the pod's source IP with the egress IP on the way out and reverses it on the reply.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Can an Egress Gateway policy use an IP address and a network interface together?</strong></p>
-<p><em>No. <code class="docutils literal notranslate"><span class="pre">egressIP</span></code> and <code class="docutils literal notranslate"><span class="pre">interface</span></code> are mutually exclusive, and Cilium ignores a policy that sets both. Set one of them, or neither, in which case Cilium picks the interface of the default route and its first IP.</em></p>
+<div><p><strong>Can an Egress Gateway policy use an IP address and a network interface together?</strong>
+<em>No. <code class="docutils literal notranslate"><span class="pre">egressIP</span></code> and <code class="docutils literal notranslate"><span class="pre">interface</span></code> are mutually exclusive, and Cilium ignores a policy that sets both. Set one of them, or neither, in which case Cilium picks the interface of the default route and its first IP.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>What is masquerading in Cilium?</strong></p>
-<p><em>It's the SNAT of traffic leaving the cluster to the node's IP, because pod IPs usually aren't routable outside. It's on by default, skips destinations inside <code class="docutils literal notranslate"><span class="pre">ipv4NativeRoutingCIDR</span></code>, and runs in eBPF with <code class="docutils literal notranslate"><span class="pre">bpf.masquerade:</span> <span class="pre">true</span></code> or in iptables as the legacy option.</em></p>
+<div><p><strong>What is masquerading in Cilium?</strong>
+<em>It's the SNAT of traffic leaving the cluster to the node's IP, because pod IPs usually aren't routable outside. It's on by default, skips destinations inside <code class="docutils literal notranslate"><span class="pre">ipv4NativeRoutingCIDR</span></code>, and runs in eBPF with <code class="docutils literal notranslate"><span class="pre">bpf.masquerade:</span> <span class="pre">true</span></code> or in iptables as the legacy option.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-commands">
@@ -1614,16 +1614,16 @@
 </table>
 </div>
 <blockquote>
-<div><p><strong>How do I see network information for troubleshooting?</strong></p>
-<p><em>It depends on the scope. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">debuginfo</span></code> prints one agent's state from inside its pod. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">sysdump</span></code> runs on your machine and collects logs and state from every node into an archive, including <code class="docutils literal notranslate"><span class="pre">debuginfo</span></code> from each agent. For live traffic, <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span> <span class="pre">--type</span> <span class="pre">drop</span></code> covers one node and <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> the whole cluster.</em></p>
+<div><p><strong>How do I see network information for troubleshooting?</strong>
+<em>It depends on the scope. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">debuginfo</span></code> prints one agent's state from inside its pod. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">sysdump</span></code> runs on your machine and collects logs and state from every node into an archive, including <code class="docutils literal notranslate"><span class="pre">debuginfo</span></code> from each agent. For live traffic, <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span> <span class="pre">--type</span> <span class="pre">drop</span></code> covers one node and <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> the whole cluster.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong>Which port does the agent listen on?</strong></p>
-<p><em>Its API isn't on a TCP port. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> uses the UNIX socket <code class="docutils literal notranslate"><span class="pre">/var/run/cilium/cilium.sock</span></code>. Over TCP, the node serves the cluster health checks on 4240, the Hubble server on 4244, and agent metrics on 9962 when they're enabled.</em></p>
+<div><p><strong>Which port does the agent listen on?</strong>
+<em>Its API isn't on a TCP port. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> uses the UNIX socket <code class="docutils literal notranslate"><span class="pre">/var/run/cilium/cilium.sock</span></code>. Over TCP, the node serves the cluster health checks on 4240, the Hubble server on 4244, and agent metrics on 9962 when they're enabled.</em></p>
 </div></blockquote>
 <blockquote>
-<div><p><strong><code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span></code> or <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code>?</strong></p>
-<p><em>Both read the datapath's events. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span></code> shows the raw events of one node from inside its agent pod, and <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> shows enriched flows from every node through Relay, with filters by pod, verdict, and protocol.</em></p>
+<div><p><strong><code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span></code> or <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code>?</strong>
+<em>Both read the datapath's events. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span></code> shows the raw events of one node from inside its agent pod, and <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> shows enriched flows from every node through Relay, with filters by pod, verdict, and protocol.</em></p>
 </div></blockquote>
 </section>
 <section id="cca-annotations">
