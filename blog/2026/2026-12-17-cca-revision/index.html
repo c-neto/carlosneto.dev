@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-17-cca-revision.md" target="_blank" rel="noopener" title="View history on GitHub">7</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-17-cca-revision.md" target="_blank" rel="noopener" title="View history on GitHub">8</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -474,6 +474,7 @@
 <li><p>Tunnel mode wraps the packet in VXLAN on UDP 8472, while native routing sends it as is and needs routes to the Pod CIDRs.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">kubeProxyReplacement:</span> <span class="pre">true</span></code> moves Services from iptables to eBPF hash lookups.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -541,6 +542,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>Does Cilium compete with Istio?</strong>
 <em>Only at the service mesh layer. Istio isn't a CNI, so it can run on top of Cilium.</em></p>
@@ -670,6 +672,7 @@
 <li><p>An egress policy has to allow kube-dns on port 53, and <code class="docutils literal notranslate"><span class="pre">toFQDNs</span></code> only works with a DNS rule.</p></li>
 <li><p>Deny rules win over allow rules, and audit mode only marks would-be drops as <code class="docutils literal notranslate"><span class="pre">AUDITED</span></code>.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -737,6 +740,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>Can a CNP combine a service account and an L7 rule?</strong>
 <em>Yes. The service account goes into the &quot;who&quot;, with the label <code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.serviceaccount</span></code> in <code class="docutils literal notranslate"><span class="pre">fromEndpoints</span></code>, and the L7 rule goes into the &quot;what&quot;, with <code class="docutils literal notranslate"><span class="pre">rules</span></code> inside <code class="docutils literal notranslate"><span class="pre">toPorts</span></code>.</em></p>
@@ -801,6 +805,7 @@
 <li><p>IPsec and WireGuard only encrypt traffic between nodes.</p></li>
 <li><p>With mutual authentication, the first packet drops while the agents authenticate each other with SPIRE SVIDs.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -892,6 +897,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>When I create a Gateway, does a Deployment start to receive the traffic?</strong>
 <em>No. A LoadBalancer Service with no selector is created, and the Envoy on each node receives the traffic.</em></p>
@@ -975,6 +981,7 @@
 <li><p>HTTP details only show up in flows when an L7 rule exists.</p></li>
 <li><p>Prometheus scrapes each agent directly, on ports such as 9962 and 9965, without going through Relay.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -1033,6 +1040,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>Is the Hubble server a Deployment?</strong>
 <em>No, it's part of the agent. Relay is the Deployment.</em></p>
@@ -1075,6 +1083,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">status</span> <span class="pre">--wait</span></code> and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">connectivity</span> <span class="pre">test</span></code> check the cluster from outside, and <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span></code> debugs one node from inside the agent pod.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">config</span> <span class="pre">set</span></code> edits <code class="docutils literal notranslate"><span class="pre">cilium-config</span></code> and restarts the agents.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -1127,6 +1136,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>Are Helm and <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> different things?</strong>
 <em>They're different commands, but <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">install</span></code> generates its manifests from the Helm chart, which is why its flag is called <code class="docutils literal notranslate"><span class="pre">--helm-set</span></code>. An option such as native routing goes in as <code class="docutils literal notranslate"><span class="pre">--helm-set</span> <span class="pre">routingMode=native</span></code> or through <code class="docutils literal notranslate"><span class="pre">--values</span> <span class="pre">values.yaml</span></code>.</em></p>
@@ -1159,6 +1169,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">service.cilium.io/global:</span> <span class="pre">&quot;true&quot;</span></code> balances a Service across clusters, <code class="docutils literal notranslate"><span class="pre">affinity:</span> <span class="pre">local</span></code> fails over only when the local pods are gone, and <code class="docutils literal notranslate"><span class="pre">shared:</span> <span class="pre">&quot;false&quot;</span></code> hides a cluster's pods from the others.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">io.cilium.k8s.policy.cluster</span></code> label lets a policy allow or deny clients by source cluster.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -1217,6 +1228,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>Does every cluster have its own clustermesh-apiserver?</strong>
 <em>Yes, with its own etcd, to publish its own data.</em></p>
@@ -1269,6 +1281,38 @@
 <p>Cilium uses three kinds of hook. XDP is the earliest, inside the network card driver before the network stack, and it only sees ingress traffic, which makes it a good fit for DDoS protection and fast drops. Native XDP needs driver support, generic XDP works with any card but runs later, and offloaded XDP runs on a SmartNIC. TC runs after the kernel builds the skb, in both directions, and it's Cilium's main hook, on <code class="docutils literal notranslate"><span class="pre">lxc</span></code>, <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, <code class="docutils literal notranslate"><span class="pre">cilium_vxlan</span></code>, and <code class="docutils literal notranslate"><span class="pre">cilium_host</span></code>. Socket hooks act at <code class="docutils literal notranslate"><span class="pre">connect()</span></code>, so with kube-proxy replacement a Service can be translated before a packet even exists.</p>
 <p>iptables evaluates its rules in sequence and rebuilds the list on every change. eBPF keeps its state in hash maps, many of them per CPU, with near-constant lookups and cheap updates. With a few Services the two look alike, and the gap shows at scale. In Cilium, eBPF does the forwarding, the Service load balancing in place of kube-proxy, NAT, policy, and observability. Identity is a Cilium idea, though. eBPF only provides the hooks and the maps.</p>
 <p>The original BPF from 1992 filtered and captured packets for tools like tcpdump, without blocking them. eBPF (Linux 3.18, around 2014) added maps, the verifier, and new hooks. Soon after, Linux 4.1 let it attach to kprobes, which turned it into a general tool for tracing (bpftrace), security (Tetragon, Falco), and profiling (Parca). This was another domain I needed a whole post for. For more details, see <a class="post-chip reference internal" href="../2026-12-16-ebpf/" title="What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from the Verifier and its 1992 origins to the network hooks Cilium uses, ending with why it won't retire iptables and where it doesn't fit."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">eBPF: Superpowers for the Linux Kernel</span></a>.</p>
+<p>An eBPF program can't call any kernel function it wants. It calls helper functions, and these are some of the ones Cilium's datapath uses.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Helper</p></th>
+<th class="head"><p>What it does</p></th>
+<th class="head"><p>How Cilium uses it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_map_lookup_elem/"><code class="docutils literal notranslate"><span class="pre">bpf_map_lookup_elem()</span></code></a></p></td>
+<td><p>Looks up a key in a BPF map</p></td>
+<td><p>Reads Services, endpoints, policies, and connection tracking, which all live in maps</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_redirect/"><code class="docutils literal notranslate"><span class="pre">bpf_redirect()</span></code></a><br><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_redirect_peer/"><code class="docutils literal notranslate"><span class="pre">bpf_redirect_peer()</span></code></a></p></td>
+<td><p>Sends the packet to another network interface</p></td>
+<td><p>Delivers a packet straight to a pod's interface</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_skb_store_bytes/"><code class="docutils literal notranslate"><span class="pre">bpf_skb_store_bytes()</span></code></a><br><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_l3_csum_replace/"><code class="docutils literal notranslate"><span class="pre">bpf_l3_csum_replace()</span></code></a><br><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_l4_csum_replace/"><code class="docutils literal notranslate"><span class="pre">bpf_l4_csum_replace()</span></code></a></p></td>
+<td><p>Rewrites bytes in the packet and fixes its checksums</p></td>
+<td><p>Changes addresses for NAT and Service traffic in tc</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_tail_call/"><code class="docutils literal notranslate"><span class="pre">bpf_tail_call()</span></code></a></p></td>
+<td><p>Jumps to another eBPF program and never returns</p></td>
+<td><p>Splits the datapath into smaller programs</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_perf_event_output/"><code class="docutils literal notranslate"><span class="pre">bpf_perf_event_output()</span></code></a></p></td>
+<td><p>Sends an event to user space</p></td>
+<td><p>Sends drop and debug events, which <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span></code> reads</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-ebpf/"><img src="/_static/2026/2026-12-17/cca-revision-ebpf/step-1.webp" alt="Animated revision of the eBPF domain, with user space, kernel space, and hardware stacked from top to bottom. An application calls the kernel through system calls, and the kernel drives the network card. An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to the TC hook. A kernel module skips the verifier, can crash the machine, and needs a rebuild per kernel. A packet from the network card meets the XDP hook in the driver, then the TC hook, then the socket hook at connect(). BPF maps connect both worlds, with the cilium-agent writing them, the programs reading them, and Envoy reading ipcache. Finally, iptables walks its rules one by one while an eBPF map answers with one hash lookup" loading="lazy"></figure></div><p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p>An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to a kernel hook.</p></li>
@@ -1277,6 +1321,7 @@
 <li><p>BPF maps connect the agent in user space with the programs in the kernel.</p></li>
 <li><p>iptables walks its rules in order, while an eBPF map answers with one hash lookup.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -1329,6 +1374,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>Can I run any program in the kernel?</strong>
 <em>No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.</em></p>
@@ -1379,6 +1425,7 @@
 <li><p>On the same LAN, an L2 announcement answers ARP for the IP. Across routed networks, BGP advertises it on TCP 179.</p></li>
 <li><p>eBPF on the receiving node DNATs the traffic to the pod.</p></li>
 </ul>
+<p><strong>Exam Cue</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Exam cue</p></th>
@@ -1437,6 +1484,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>Where do SNAT and DNAT happen?</strong>
 <em>The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at <code class="docutils literal notranslate"><span class="pre">connect()</span></code> time (socket load balancing). Traffic from outside through a NodePort is translated on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. SNAT happens on the way out of the cluster, on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, either on the pod's node or only on the gateway node when an Egress Gateway is in use.</em></p>
@@ -1613,6 +1661,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>My Doubts</strong></p>
 <blockquote>
 <div><p><strong>How do I see network information for troubleshooting?</strong>
 <em>It depends on the scope. <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">debuginfo</span></code> prints one agent's state from inside its pod. <code class="docutils literal notranslate"><span class="pre">cilium</span> <span class="pre">sysdump</span></code> runs on your machine and collects logs and state from every node into an archive, including <code class="docutils literal notranslate"><span class="pre">debuginfo</span></code> from each agent. For live traffic, <code class="docutils literal notranslate"><span class="pre">cilium-dbg</span> <span class="pre">monitor</span> <span class="pre">--type</span> <span class="pre">drop</span></code> covers one node and <code class="docutils literal notranslate"><span class="pre">hubble</span> <span class="pre">observe</span></code> the whole cluster.</em></p>
@@ -1803,6 +1852,7 @@
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/operations/troubleshooting/">Troubleshooting (Cilium)</a></p></li>
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/cmdref/">Command Reference (Cilium)</a></p></li>
 <li><p><a class="reference external" href="https://docs.cilium.io/en/stable/operations/system_requirements/">System Requirements (Cilium)</a></p></li>
+<li><p><a class="reference external" href="https://docs.ebpf.io/linux/helper-function/">Helper Functions (eBPF Docs)</a></p></li>
 <li><p><a class="reference external" href="https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml">Helm values.yaml (Cilium GitHub)</a></p></li>
 </ul>
 <hr class="docutils" />

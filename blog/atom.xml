@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-18T01:18:54.224705+00:00</updated>
+  <updated>2026-12-18T01:44:57.970665+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -48,6 +48,7 @@
 &lt;li&gt;&lt;p&gt;Tunnel mode wraps the packet in VXLAN on UDP 8472, while native routing sends it as is and needs routes to the Pod CIDRs.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kubeProxyReplacement:&lt;/span&gt; &lt;span class="pre"&gt;true&lt;/span&gt;&lt;/code&gt; moves Services from iptables to eBPF hash lookups.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -115,6 +116,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;Does Cilium compete with Istio?&lt;/strong&gt;
 &lt;em&gt;Only at the service mesh layer. Istio isn't a CNI, so it can run on top of Cilium.&lt;/em&gt;&lt;/p&gt;
@@ -244,6 +246,7 @@
 &lt;li&gt;&lt;p&gt;An egress policy has to allow kube-dns on port 53, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;toFQDNs&lt;/span&gt;&lt;/code&gt; only works with a DNS rule.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;Deny rules win over allow rules, and audit mode only marks would-be drops as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;AUDITED&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -311,6 +314,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;Can a CNP combine a service account and an L7 rule?&lt;/strong&gt;
 &lt;em&gt;Yes. The service account goes into the &amp;quot;who&amp;quot;, with the label &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;io.cilium.k8s.policy.serviceaccount&lt;/span&gt;&lt;/code&gt; in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;fromEndpoints&lt;/span&gt;&lt;/code&gt;, and the L7 rule goes into the &amp;quot;what&amp;quot;, with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rules&lt;/span&gt;&lt;/code&gt; inside &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;toPorts&lt;/span&gt;&lt;/code&gt;.&lt;/em&gt;&lt;/p&gt;
@@ -375,6 +379,7 @@
 &lt;li&gt;&lt;p&gt;IPsec and WireGuard only encrypt traffic between nodes.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;With mutual authentication, the first packet drops while the agents authenticate each other with SPIRE SVIDs.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -466,6 +471,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;When I create a Gateway, does a Deployment start to receive the traffic?&lt;/strong&gt;
 &lt;em&gt;No. A LoadBalancer Service with no selector is created, and the Envoy on each node receives the traffic.&lt;/em&gt;&lt;/p&gt;
@@ -549,6 +555,7 @@
 &lt;li&gt;&lt;p&gt;HTTP details only show up in flows when an L7 rule exists.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;Prometheus scrapes each agent directly, on ports such as 9962 and 9965, without going through Relay.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -607,6 +614,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;Is the Hubble server a Deployment?&lt;/strong&gt;
 &lt;em&gt;No, it's part of the agent. Relay is the Deployment.&lt;/em&gt;&lt;/p&gt;
@@ -649,6 +657,7 @@
 &lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;status&lt;/span&gt; &lt;span class="pre"&gt;--wait&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;connectivity&lt;/span&gt; &lt;span class="pre"&gt;test&lt;/span&gt;&lt;/code&gt; check the cluster from outside, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-dbg&lt;/span&gt;&lt;/code&gt; debugs one node from inside the agent pod.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;config&lt;/span&gt; &lt;span class="pre"&gt;set&lt;/span&gt;&lt;/code&gt; edits &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-config&lt;/span&gt;&lt;/code&gt; and restarts the agents.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -701,6 +710,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;Are Helm and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;install&lt;/span&gt;&lt;/code&gt; different things?&lt;/strong&gt;
 &lt;em&gt;They're different commands, but &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;install&lt;/span&gt;&lt;/code&gt; generates its manifests from the Helm chart, which is why its flag is called &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--helm-set&lt;/span&gt;&lt;/code&gt;. An option such as native routing goes in as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--helm-set&lt;/span&gt; &lt;span class="pre"&gt;routingMode=native&lt;/span&gt;&lt;/code&gt; or through &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--values&lt;/span&gt; &lt;span class="pre"&gt;values.yaml&lt;/span&gt;&lt;/code&gt;.&lt;/em&gt;&lt;/p&gt;
@@ -733,6 +743,7 @@
 &lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;service.cilium.io/global:&lt;/span&gt; &lt;span class="pre"&gt;&amp;quot;true&amp;quot;&lt;/span&gt;&lt;/code&gt; balances a Service across clusters, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;affinity:&lt;/span&gt; &lt;span class="pre"&gt;local&lt;/span&gt;&lt;/code&gt; fails over only when the local pods are gone, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;shared:&lt;/span&gt; &lt;span class="pre"&gt;&amp;quot;false&amp;quot;&lt;/span&gt;&lt;/code&gt; hides a cluster's pods from the others.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;io.cilium.k8s.policy.cluster&lt;/span&gt;&lt;/code&gt; label lets a policy allow or deny clients by source cluster.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -791,6 +802,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;Does every cluster have its own clustermesh-apiserver?&lt;/strong&gt;
 &lt;em&gt;Yes, with its own etcd, to publish its own data.&lt;/em&gt;&lt;/p&gt;
@@ -843,6 +855,38 @@
 &lt;p&gt;Cilium uses three kinds of hook. XDP is the earliest, inside the network card driver before the network stack, and it only sees ingress traffic, which makes it a good fit for DDoS protection and fast drops. Native XDP needs driver support, generic XDP works with any card but runs later, and offloaded XDP runs on a SmartNIC. TC runs after the kernel builds the skb, in both directions, and it's Cilium's main hook, on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lxc&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_host&lt;/span&gt;&lt;/code&gt;. Socket hooks act at &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connect()&lt;/span&gt;&lt;/code&gt;, so with kube-proxy replacement a Service can be translated before a packet even exists.&lt;/p&gt;
 &lt;p&gt;iptables evaluates its rules in sequence and rebuilds the list on every change. eBPF keeps its state in hash maps, many of them per CPU, with near-constant lookups and cheap updates. With a few Services the two look alike, and the gap shows at scale. In Cilium, eBPF does the forwarding, the Service load balancing in place of kube-proxy, NAT, policy, and observability. Identity is a Cilium idea, though. eBPF only provides the hooks and the maps.&lt;/p&gt;
 &lt;p&gt;The original BPF from 1992 filtered and captured packets for tools like tcpdump, without blocking them. eBPF (Linux 3.18, around 2014) added maps, the verifier, and new hooks. Soon after, Linux 4.1 let it attach to kprobes, which turned it into a general tool for tracing (bpftrace), security (Tetragon, Falco), and profiling (Parca). This was another domain I needed a whole post for. For more details, see &lt;a class="reference internal" href="2026/2026-12-16-ebpf/"&gt;&lt;span class="std std-doc"&gt;eBPF: Superpowers for the Linux Kernel&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;An eBPF program can't call any kernel function it wants. It calls helper functions, and these are some of the ones Cilium's datapath uses.&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Helper&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What it does&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;How Cilium uses it&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_map_lookup_elem/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_map_lookup_elem()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Looks up a key in a BPF map&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Reads Services, endpoints, policies, and connection tracking, which all live in maps&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_redirect/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_redirect()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;br&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_redirect_peer/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_redirect_peer()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Sends the packet to another network interface&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Delivers a packet straight to a pod's interface&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_skb_store_bytes/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_skb_store_bytes()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;br&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_l3_csum_replace/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_l3_csum_replace()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;br&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_l4_csum_replace/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_l4_csum_replace()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Rewrites bytes in the packet and fixes its checksums&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Changes addresses for NAT and Service traffic in tc&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_tail_call/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_tail_call()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Jumps to another eBPF program and never returns&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Splits the datapath into smaller programs&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_perf_event_output/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_perf_event_output()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Sends an event to user space&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Sends drop and debug events, which &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-dbg&lt;/span&gt; &lt;span class="pre"&gt;monitor&lt;/span&gt;&lt;/code&gt; reads&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
 &lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-17/cca-revision-ebpf/"&gt;&lt;img src="/_static/2026/2026-12-17/cca-revision-ebpf/step-1.webp" alt="Animated revision of the eBPF domain, with user space, kernel space, and hardware stacked from top to bottom. An application calls the kernel through system calls, and the kernel drives the network card. An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to the TC hook. A kernel module skips the verifier, can crash the machine, and needs a rebuild per kernel. A packet from the network card meets the XDP hook in the driver, then the TC hook, then the socket hook at connect(). BPF maps connect both worlds, with the cilium-agent writing them, the programs reading them, and Envoy reading ipcache. Finally, iptables walks its rules one by one while an eBPF map answers with one hash lookup" loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
 &lt;ul class="simple"&gt;
 &lt;li&gt;&lt;p&gt;An eBPF program is compiled to bytecode, checked by the verifier, compiled by the JIT, and attached to a kernel hook.&lt;/p&gt;&lt;/li&gt;
@@ -851,6 +895,7 @@
 &lt;li&gt;&lt;p&gt;BPF maps connect the agent in user space with the programs in the kernel.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;iptables walks its rules in order, while an eBPF map answers with one hash lookup.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -903,6 +948,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;Can I run any program in the kernel?&lt;/strong&gt;
 &lt;em&gt;No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.&lt;/em&gt;&lt;/p&gt;
@@ -953,6 +999,7 @@
 &lt;li&gt;&lt;p&gt;On the same LAN, an L2 announcement answers ARP for the IP. Across routed networks, BGP advertises it on TCP 179.&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;eBPF on the receiving node DNATs the traffic to the pod.&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
 &lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
 &lt;thead&gt;
 &lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
@@ -1011,6 +1058,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;Where do SNAT and DNAT happen?&lt;/strong&gt;
 &lt;em&gt;The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connect()&lt;/span&gt;&lt;/code&gt; time (socket load balancing). Traffic from outside through a NodePort is translated on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt;. SNAT happens on the way out of the cluster, on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt;, either on the pod's node or only on the gateway node when an Egress Gateway is in use.&lt;/em&gt;&lt;/p&gt;
@@ -1187,6 +1235,7 @@
 &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;strong&gt;How do I see network information for troubleshooting?&lt;/strong&gt;
 &lt;em&gt;It depends on the scope. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-dbg&lt;/span&gt; &lt;span class="pre"&gt;debuginfo&lt;/span&gt;&lt;/code&gt; prints one agent's state from inside its pod. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;sysdump&lt;/span&gt;&lt;/code&gt; runs on your machine and collects logs and state from every node into an archive, including &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;debuginfo&lt;/span&gt;&lt;/code&gt; from each agent. For live traffic, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-dbg&lt;/span&gt; &lt;span class="pre"&gt;monitor&lt;/span&gt; &lt;span class="pre"&gt;--type&lt;/span&gt; &lt;span class="pre"&gt;drop&lt;/span&gt;&lt;/code&gt; covers one node and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hubble&lt;/span&gt; &lt;span class="pre"&gt;observe&lt;/span&gt;&lt;/code&gt; the whole cluster.&lt;/em&gt;&lt;/p&gt;
@@ -1377,6 +1426,7 @@
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/operations/troubleshooting/"&gt;Troubleshooting (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/cmdref/"&gt;Command Reference (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/operations/system_requirements/"&gt;System Requirements (Cilium)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/"&gt;Helper Functions (eBPF Docs)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml"&gt;Helm values.yaml (Cilium GitHub)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;hr class="docutils" /&gt;
@@ -1455,60 +1505,8 @@
 &lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-16/ebpf-basics-verifier/"&gt;&lt;img src="/_static/2026/2026-12-16/ebpf-basics-verifier/step-1.webp" alt="Animated diagram of loading an eBPF program. In user space, clang turns the program into bytecode and a loader sends it to the kernel with bpf(). The Verifier rejects a program with an infinite loop. A program with a bounded loop passes the three checks, always finishes, memory in bounds, and allowed functions only, then the JIT compiles it and it attaches to its hook. A kernel module goes straight into the kernel with full privileges and no verification, and the kernel turns red because a bug in it can take down the machine." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;section id="an-ebpf-program-talks-to-the-kernel-through-helper-functions"&gt;
 &lt;h2&gt;An eBPF Program Talks to the Kernel Through Helper Functions&lt;/h2&gt;
-&lt;p&gt;The Verifier only lets a program call the functions the kernel allows, and those are mostly helper functions. An eBPF program can't use libc or call any kernel function it wants, so when it needs something from the kernel, such as the current time or a place to keep a counter, it calls a helper (&lt;a class="reference external" href="https://man7.org/linux/man-pages/man7/bpf-helpers.7.html"&gt;bpf-helpers(7)&lt;/a&gt;). Each program type gets its own set, so a tracing program can ask which process is running and a network program can redirect a packet.&lt;/p&gt;
-&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
-&lt;thead&gt;
-&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Helper&lt;/p&gt;&lt;/th&gt;
-&lt;th class="head"&gt;&lt;p&gt;What it does&lt;/p&gt;&lt;/th&gt;
-&lt;/tr&gt;
-&lt;/thead&gt;
-&lt;tbody&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_get_current_pid_tgid()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Returns a 64-bit value with the TGID, which user space calls the PID, in the upper 32 bits and the thread ID in the lower 32 bits&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_get_current_uid_gid()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Returns the GID in the upper 32 bits and the UID in the lower 32 bits&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_get_current_comm(buf,&lt;/span&gt; &lt;span class="pre"&gt;size)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Copies the current process's executable name, without the path, into &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;buf&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_ktime_get_ns()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Returns the nanoseconds since boot, not counting suspend time, to measure how long something took&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_map_lookup_elem(map,&lt;/span&gt; &lt;span class="pre"&gt;key)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Returns a pointer to the value, or NULL when the key isn't in the map&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_map_update_elem(map,&lt;/span&gt; &lt;span class="pre"&gt;key,&lt;/span&gt; &lt;span class="pre"&gt;value,&lt;/span&gt; &lt;span class="pre"&gt;flags)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Writes an entry. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;BPF_ANY&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;BPF_NOEXIST&lt;/span&gt;&lt;/code&gt;, or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;BPF_EXIST&lt;/span&gt;&lt;/code&gt; say whether the key may or must already exist&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_map_delete_elem(map,&lt;/span&gt; &lt;span class="pre"&gt;key)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Removes an entry&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_probe_read_kernel()&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_probe_read_user()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Safely copies memory from a kernel or user-space address, such as the file name a process passed to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;openat&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_trace_printk()&lt;/span&gt;&lt;/code&gt;, or the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_printk()&lt;/span&gt;&lt;/code&gt; macro in libbpf&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Writes a debug line to the kernel trace buffer, read from &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/sys/kernel/tracing/trace_pipe&lt;/span&gt;&lt;/code&gt;, with up to three arguments. The docs call it slow and meant only for debugging&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_ringbuf_output()&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_perf_event_output()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Sends an event to user space through a ring buffer or a perf event map, the way to report data outside debugging&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_redirect(ifindex,&lt;/span&gt; &lt;span class="pre"&gt;flags)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Sends the packet to another network interface, from tc or XDP&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_skb_store_bytes()&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_l3_csum_replace()&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_l4_csum_replace()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Rewrites bytes in a packet and fixes the IP and TCP or UDP checksums, which changing an address requires&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_tail_call(ctx,&lt;/span&gt; &lt;span class="pre"&gt;map,&lt;/span&gt; &lt;span class="pre"&gt;index)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Jumps to another eBPF program and never returns, with a kernel limit of 33 jumps in a row&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_send_signal(sig)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;Sends a signal, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;SIGKILL&lt;/span&gt;&lt;/code&gt;, to the current process&lt;/p&gt;&lt;/td&gt;
-&lt;/tr&gt;
-&lt;/tbody&gt;
-&lt;/table&gt;
-&lt;/div&gt;
-&lt;p&gt;In the code, a helper is a plain function call. A program attached to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;openat&lt;/span&gt;&lt;/code&gt; can find out who opened the file and when.&lt;/p&gt;
+&lt;p&gt;The Verifier only lets a program call the functions the kernel allows, and those are mostly helper functions. An eBPF program can't use libc or call any kernel function it wants, so when it needs something from the kernel, such as the current time or a place to keep a counter, it calls a helper (&lt;a class="reference external" href="https://man7.org/linux/man-pages/man7/bpf-helpers.7.html"&gt;bpf-helpers(7)&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;In the code, a helper is a plain function call. A program attached to &lt;a class="reference external" href="https://man7.org/linux/man-pages/man2/openat.2.html"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;openat&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; can call &lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_get_current_pid_tgid/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_get_current_pid_tgid()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;, &lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_get_current_comm/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_get_current_comm()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;, and &lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/bpf_ktime_get_ns/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bpf_ktime_get_ns()&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; to find out who opened the file and when.&lt;/p&gt;
 &lt;div class="highlight-c notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="n"&gt;SEC&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s"&gt;"tracepoint/syscalls/sys_enter_openat"&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="c1"&gt;// run on every openat call&lt;/span&gt;
 &lt;span class="kt"&gt;int&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;on_openat&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;void&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;ctx&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
 &lt;span class="p"&gt;{&lt;/span&gt;
@@ -1595,6 +1593,7 @@
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.kernel.org/bpf/verifier.html"&gt;eBPF Verifier (Linux Kernel documentation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man2/bpf.2.html"&gt;bpf(2) (Linux manual page)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man7/bpf-helpers.7.html"&gt;bpf-helpers(7) (Linux manual page)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.ebpf.io/linux/helper-function/"&gt;Helper Functions (eBPF Docs)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.kernel.org/bpf/libbpf/program_types.html"&gt;Program Types and ELF Sections (libbpf documentation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.kernel.org/bpf/bpf_design_QA.html"&gt;BPF Design Q&amp;amp;A (Linux Kernel documentation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.kernel.org/admin-guide/sysctl/kernel.html"&gt;unprivileged_bpf_disabled, sysctl kernel parameters (Linux Kernel documentation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
