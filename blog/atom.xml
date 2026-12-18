@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-18T11:49:05.746686+00:00</updated>
+  <updated>2026-12-18T11:52:21.217831+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -2149,16 +2149,26 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;/section&gt;
 &lt;section id="questions-i-had-along-the-way"&gt;
 &lt;h2&gt;Questions I Had Along the Way&lt;/h2&gt;
-&lt;p&gt;&lt;strong&gt;If the Frontend already knows the IP, why is all this happening?&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;Because it only knows the Service IP, and that IP belongs to no one. No pod or network card has that address. It's a virtual IP, a nickname for the group of pods. Someone has to swap the nickname for a real pod, and the eBPF program on the lxc does that.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;If the eBPF program on the lxc already finds the pod IP and the node IP, why doesn't it wrap the packet itself?&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;Division of labor. The kernel already has a ready and tested VXLAN tunnel engine. The eBPF program fills in the label (the note on the skb's metadata sheet), and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt; does the packing.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Is this note with the node IP part of TCP?&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;No. It lives on the skb's metadata sheet, which is internal to the kernel. When the packet leaves through the network card, only the bytes go. The sheet stays behind.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Even with the container speaking TCP, is the envelope between nodes UDP? What if something goes wrong with the packet?&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;Yes. The container's TCP travels untouched inside the &lt;a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7348"&gt;UDP envelope&lt;/a&gt; and still guarantees delivery end to end. If an envelope gets lost, the Frontend's TCP notices the missing acknowledgment and retransmits. With UDP, each packet arrives whole or not at all, and if it arrives corrupted, the checks (including the inner TCP's own) catch it. If the envelope were TCP too, there would be two TCPs retransmitting the same thing, one inside the other, and the connection would get slow.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;What if another program tries to listen on the same port 8472 on the node?&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;The kernel refuses, because Cilium's tunnel already holds the port. This conflict shows up for real when two &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/"&gt;CNIs&lt;/a&gt; run tunnels on the same node, as in a migration from &lt;a class="reference external" href="https://github.com/flannel-io/flannel"&gt;Flannel&lt;/a&gt; to Cilium. Flannel also uses 8472, which is why Cilium lets you &lt;a class="reference external" href="https://docs.cilium.io/en/stable/installation/k8s-install-migration/"&gt;change the tunnel port&lt;/a&gt; (&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;tunnelPort&lt;/span&gt;&lt;/code&gt;). On the security side, creating a virtual interface requires network admin privileges on the node, and whoever already has root on the node doesn't need any trick, because they already see that node's traffic. The real risk is that the VXLAN envelope travels unencrypted, and that's what Cilium's &lt;a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption/"&gt;IPsec or WireGuard encryption&lt;/a&gt; is for.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;If the Frontend already knows the IP, why is all this happening?&lt;/strong&gt;
+&lt;em&gt;Because it only knows the Service IP, and that IP belongs to no one. No pod or network card has that address. It's a virtual IP, a nickname for the group of pods. Someone has to swap the nickname for a real pod, and the eBPF program on the lxc does that.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;If the eBPF program on the lxc already finds the pod IP and the node IP, why doesn't it wrap the packet itself?&lt;/strong&gt;
+&lt;em&gt;Division of labor. The kernel already has a ready and tested VXLAN tunnel engine. The eBPF program fills in the label (the note on the skb's metadata sheet), and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium_vxlan&lt;/span&gt;&lt;/code&gt; does the packing.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;Is this note with the node IP part of TCP?&lt;/strong&gt;
+&lt;em&gt;No. It lives on the skb's metadata sheet, which is internal to the kernel. When the packet leaves through the network card, only the bytes go. The sheet stays behind.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;Even with the container speaking TCP, is the envelope between nodes UDP? What if something goes wrong with the packet?&lt;/strong&gt;
+&lt;em&gt;Yes. The container's TCP travels untouched inside the &lt;a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7348"&gt;UDP envelope&lt;/a&gt; and still guarantees delivery end to end. If an envelope gets lost, the Frontend's TCP notices the missing acknowledgment and retransmits. With UDP, each packet arrives whole or not at all, and if it arrives corrupted, the checks (including the inner TCP's own) catch it. If the envelope were TCP too, there would be two TCPs retransmitting the same thing, one inside the other, and the connection would get slow.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;What if another program tries to listen on the same port 8472 on the node?&lt;/strong&gt;
+&lt;em&gt;The kernel refuses, because Cilium's tunnel already holds the port. This conflict shows up for real when two &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/"&gt;CNIs&lt;/a&gt; run tunnels on the same node, as in a migration from &lt;a class="reference external" href="https://github.com/flannel-io/flannel"&gt;Flannel&lt;/a&gt; to Cilium. Flannel also uses 8472, which is why Cilium lets you &lt;a class="reference external" href="https://docs.cilium.io/en/stable/installation/k8s-install-migration/"&gt;change the tunnel port&lt;/a&gt; (&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;tunnelPort&lt;/span&gt;&lt;/code&gt;). On the security side, creating a virtual interface requires network admin privileges on the node, and whoever already has root on the node doesn't need any trick, because they already see that node's traffic. The real risk is that the VXLAN envelope travels unencrypted, and that's what Cilium's &lt;a class="reference external" href="https://docs.cilium.io/en/stable/security/network/encryption/"&gt;IPsec or WireGuard encryption&lt;/a&gt; is for.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="key-takeaways"&gt;
 &lt;h2&gt;Key Takeaways&lt;/h2&gt;
