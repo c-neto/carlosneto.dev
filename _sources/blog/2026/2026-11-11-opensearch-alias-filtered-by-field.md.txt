@@ -20,6 +20,9 @@ og:description: Store logs from every environment in one OpenSearch index series
 
 This blog post covers one of the strategies I use to avoid over-sharding in OpenSearch. Instead of per-environment indexes, I write all logs into one index series and expose each environment as a filtered alias. The rule behind it is simple: the environment is an attribute of each document, so it belongs in a field, not in the index name. The cluster keeps fewer, fuller shards and one mapping, and OpenSearch Dashboards users still get a per-environment view that behaves like a dedicated index.
 
+```{toc}
+```
+
 ## Too Many Small Shards: The Problem With Per-Environment Indexes
 
 The instinct is to give every environment its own index, and I used to do exactly that:

@@ -20,6 +20,9 @@ og:description: "What OpenSearch indices, primary shards, and replica shards are
 
 This blog post explains two of the most basic concepts in OpenSearch administration: indices and shards. It covers what primary and replica shards are, how their counts affect performance and fault tolerance, and the API calls I use most to inspect indices and shards while troubleshooting.
 
+```{toc}
+```
+
 ## Understanding Indices and Shards
 
 An **index** is a logical namespace for a collection of documents and their characteristics, such as field types, lifecycle policies, and storage tier. OpenSearch stores those documents on disk in partitions called shards.

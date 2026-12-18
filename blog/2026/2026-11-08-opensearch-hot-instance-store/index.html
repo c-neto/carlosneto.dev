@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/11/08</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-08-opensearch-hot-instance-store.md" target="_blank" rel="noopener" title="View history on GitHub">31</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/11/08</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-08-opensearch-hot-instance-store.md" target="_blank" rel="noopener" title="View history on GitHub">32</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,16 @@
 <section id="opensearch-ec2-instance-store-a-disruptive-approach-to-hot-tier-storage">
 <h1>OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage<a class="headerlink" href="#opensearch-ec2-instance-store-a-disruptive-approach-to-hot-tier-storage" title="Link to this heading">#</a></h1>
 <p>This blog post covers running the OpenSearch hot data tier on EC2 Instance Store (local NVMe) instead of EBS. It explains why local disks perform better for this workload, and how to manage the risk of data loss with OpenSearch replication, Kubernetes, and Karpenter.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#instance-store-less-durability-more-performance">Instance Store: Less Durability, More Performance</a></p></li>
+<li><p><a class="reference internal" href="#ec2-instance-store-vs-ebs">EC2 Instance Store vs. EBS</a></p></li>
+<li><p><a class="reference internal" href="#why-instance-store-works-for-opensearch">Why Instance Store Works for OpenSearch</a></p></li>
+<li><p><a class="reference internal" href="#running-instance-store-safely-on-kubernetes">Running Instance Store Safely on Kubernetes</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="instance-store-less-durability-more-performance">
 <h2>Instance Store: Less Durability, More Performance<a class="headerlink" href="#instance-store-less-durability-more-performance" title="Link to this heading">#</a></h2>
 <p>I've been managing OpenSearch clusters on <a class="reference external" href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html">EKS</a> for over five years, handling ingestion rates of around 70K~100K documents per second. During this time, I've worked on improving indexing throughput, reducing query latency, and optimizing infrastructure costs. One of the most important changes was introducing hot, warm, and cold storage tiers to handle different data access patterns more efficiently. As the clusters grew, however, the hot tier became a performance bottleneck.</p>

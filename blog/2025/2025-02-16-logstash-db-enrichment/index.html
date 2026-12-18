@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/02/16</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-02-16-logstash-db-enrichment.md" target="_blank" rel="noopener" title="View history on GitHub">12</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/02/16</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-02-16-logstash-db-enrichment.md" target="_blank" rel="noopener" title="View history on GitHub">13</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,20 @@
 <section id="logstash-db-enrichment-tips-and-traps">
 <h1>Logstash DB Enrichment: Tips and Traps<a class="headerlink" href="#logstash-db-enrichment-tips-and-traps" title="Link to this heading">#</a></h1>
 <p>This blog post covers the lessons from enriching logs in Logstash with data from a PostgreSQL database. It explains hidden behaviors of the <code class="docutils literal notranslate"><span class="pre">jdbc_streaming</span></code> filter that can stop log ingestion, and the JDBC connection string parameters that prevent them. These problems are hard to reproduce and not clearly documented, so I hope these tips save you hours of troubleshooting and forum searching.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#use-prepared-statements">Use Prepared Statements</a></p></li>
+<li><p><a class="reference internal" href="#when-the-database-is-down-your-pipeline-won-t-start">When the Database Is Down, Your Pipeline Won't Start</a></p></li>
+<li><p><a class="reference internal" href="#table-lock-frozen-log-ingestion">Table Lock = Frozen Log Ingestion</a></p></li>
+<li><p><a class="reference internal" href="#slow-query-slow-log-ingestion">Slow Query = Slow Log Ingestion</a></p></li>
+<li><p><a class="reference internal" href="#set-login-and-socket-timeouts">Set Login and Socket Timeouts</a></p></li>
+<li><p><a class="reference internal" href="#identify-logstash-connections-in-the-database">Identify Logstash Connections in the Database</a></p></li>
+<li><p><a class="reference internal" href="#sequel-options-are-not-database-connection-parameters">Sequel Options Are Not Database Connection Parameters</a></p></li>
+<li><p><a class="reference internal" href="#test-before-you-trust-the-defaults">Test Before You Trust the Defaults</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <p>The examples assume <a class="reference external" href="https://www.elastic.co/guide/en/logstash/current/logstash-8-17-2.html">Logstash OSS 8.17.2</a> running in Kubernetes with a PostgreSQL database, but the same considerations apply to a single instance or another relational database. I also built a Docker Compose lab where you can try every tip in this post: <i class="fab fa-github fa-fade"></i> <a class="reference external" href="https://github.com/c-neto/my-devops-labs/tree/main/logstash/db-enrichment">github.com/c-neto/my-devops-labs/logstash/db-enrichment</a></p>
 <p>Special thanks to PostgreSQL specialist <a class="reference external" href="https://www.linkedin.com/in/lucio-chiessi">Lucio Chiessi</a> for helping me explore the JDBC connection string options that are useful for Logstash.</p>
 <section id="use-prepared-statements">

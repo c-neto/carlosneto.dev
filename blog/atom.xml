@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-18T11:52:21.217831+00:00</updated>
+  <updated>2026-12-18T12:03:15.910983+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -19,23 +19,25 @@
 &lt;section id="cca-revision-the-cilium-certified-associate-exam-domain-by-domain"&gt;
 
 &lt;p&gt;This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
 &lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
 &lt;ul class="simple"&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-ebpf"&gt;eBPF - 10%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-architecture"&gt;Architecture - 20%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-installation"&gt;Installation and Configuration - 10%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-network-policy"&gt;Network Policy - 18%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-network-observability"&gt;Network Observability - 10%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-service-mesh"&gt;Service Mesh - 16%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-bgp"&gt;BGP and External Networking - 6%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-cluster-mesh"&gt;Cluster Mesh - 10%&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-ebpf"&gt;eBPF (10%): Small Programs Run Inside the Kernel When Events Happen&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-architecture"&gt;Architecture (20%): The Agent Programs the Kernel, and Identity Replaces the IP&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-installation"&gt;Installation and Configuration (10%): The CLI and Helm Install the Same Chart&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-network-policy"&gt;Network Policy (18%): Only Cilium's Own Policies Reach L7&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-network-observability"&gt;Network Observability (10%): Hubble Shows Each Flow, and Prometheus Counts Them&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-service-mesh"&gt;Service Mesh (16%): One Envoy per Node Replaces the Sidecar&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-bgp"&gt;BGP and External Networking (6%): The Network Has to Learn Where an External IP Lives&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-cluster-mesh"&gt;Cluster Mesh (10%): Every Pair of Clusters Needs Its Own Connection&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-cli-cheatsheet"&gt;Extra: Cilium CLI Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-ports"&gt;Extra: Cilium Ports Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-annotations"&gt;Extra: Cilium Annotation Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-hubble-cheatsheet"&gt;Extra: Hubble CLI Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="cca-ebpf"&gt;
-&lt;span id="ebpf-small-programs-run-inside-the-kernel-when-events-happen"&gt;&lt;/span&gt;&lt;h2&gt;eBPF: Small Programs Run Inside the Kernel When Events Happen&lt;/h2&gt;
+&lt;span id="ebpf-10-small-programs-run-inside-the-kernel-when-events-happen"&gt;&lt;/span&gt;&lt;h2&gt;eBPF (10%): Small Programs Run Inside the Kernel When Events Happen&lt;/h2&gt;
 &lt;p&gt;eBPF is a Linux kernel technology that lets you run custom programs in kernel space when an event hits a hook, such as a system call or a packet arriving. They run where the event happens, with no trip to user space, so they're fast. That's why Cilium runs its forwarding, load balancing, and policy in eBPF.&lt;/p&gt;
 &lt;p&gt;Programs get hooks, BPF maps to keep state and share it with user space, and helpers to get data from the kernel. Unlike patching the kernel or writing a module, a program loads without a reboot or a per-kernel rebuild, and the verifier first rejects unbounded loops and invalid memory access, so a bug can't crash the machine.&lt;/p&gt;
 &lt;p&gt;Cilium uses three hooks. XDP runs in the network card driver, ingress only, and drops packets earliest. TC runs in both directions after the kernel builds the packet and is Cilium's main hook. Socket hooks act at &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connect()&lt;/span&gt;&lt;/code&gt;, translating a Service before a packet exists.&lt;/p&gt;
@@ -172,7 +174,7 @@
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="cca-architecture"&gt;
-&lt;span id="architecture-the-agent-programs-the-kernel-and-identity-replaces-the-ip"&gt;&lt;/span&gt;&lt;h2&gt;Architecture: The Agent Programs the Kernel, and Identity Replaces the IP&lt;/h2&gt;
+&lt;span id="architecture-20-the-agent-programs-the-kernel-and-identity-replaces-the-ip"&gt;&lt;/span&gt;&lt;h2&gt;Architecture (20%): The Agent Programs the Kernel, and Identity Replaces the IP&lt;/h2&gt;
 &lt;p&gt;Cilium is a CNI plugin that implements the Kubernetes &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/#the-kubernetes-network-model"&gt;network model&lt;/a&gt; with eBPF, running networking, security, and observability inside the kernel. Its policies follow pod identities instead of IPs, which keeps them fast at scale. It also brings kube-proxy replacement, L7 policies, Hubble, a sidecarless service mesh, Gateway API, encryption, BGP, and Cluster Mesh.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;cilium-agent&lt;/strong&gt; is a DaemonSet (named &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt;&lt;/code&gt;) that watches the kube-apiserver, loads eBPF programs and writes their maps, assigns pod IPs and identities, and hosts the Hubble server (&lt;a class="reference internal" href="#cca-network-observability"&gt;Network Observability&lt;/a&gt;). Agents share nodes, pods, and identities as CRDs (&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;CiliumNode&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;CiliumEndpoint&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;CiliumIdentity&lt;/span&gt;&lt;/code&gt;), or in an optional etcd kvstore.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;cilium-envoy&lt;/strong&gt; is a DaemonSet that proxies L7 traffic, such as HTTP policies, Ingress, and Gateway API, while eBPF handles L3/L4. The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-agent&lt;/span&gt;&lt;/code&gt; configures it over xDS. Envoy can also run &lt;a class="reference external" href="https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml"&gt;embedded&lt;/a&gt; in the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-agent&lt;/span&gt;&lt;/code&gt; container (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;envoy.enabled:&lt;/span&gt; &lt;span class="pre"&gt;false&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;), and it's optional (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;l7Proxy:&lt;/span&gt; &lt;span class="pre"&gt;false&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;).&lt;/p&gt;
@@ -309,7 +311,7 @@
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="cca-installation"&gt;
-&lt;span id="installation-and-configuration-the-cli-and-helm-install-the-same-chart"&gt;&lt;/span&gt;&lt;h2&gt;Installation and Configuration: The CLI and Helm Install the Same Chart&lt;/h2&gt;
+&lt;span id="installation-and-configuration-10-the-cli-and-helm-install-the-same-chart"&gt;&lt;/span&gt;&lt;h2&gt;Installation and Configuration (10%): The CLI and Helm Install the Same Chart&lt;/h2&gt;
 &lt;p&gt;Cilium installs in two ways, and both use the same &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium/cilium&lt;/span&gt;&lt;/code&gt; Helm chart. The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt;&lt;/code&gt; CLI installs the chart as a Helm release without the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;helm&lt;/span&gt;&lt;/code&gt; binary, &lt;a class="reference external" href="https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/"&gt;detects the Kubernetes distribution&lt;/a&gt; to pick its settings, and adds &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;status&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;connectivity&lt;/span&gt; &lt;span class="pre"&gt;test&lt;/span&gt;&lt;/code&gt;. Helm gives full control over the values file and fits GitOps, with a tool such as Argo CD syncing the chart from Git.&lt;/p&gt;
 &lt;p&gt;The CLI uses the current kubeconfig context, so check which cluster that is first.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;cilium&lt;span class="w"&gt; &lt;/span&gt;install&lt;span class="w"&gt; &lt;/span&gt;--dry-run&lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="c1"&gt;# print the YAML without applying it&lt;/span&gt;
@@ -413,7 +415,7 @@ helm&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;m
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="cca-network-policy"&gt;
-&lt;span id="network-policy-only-cilium-s-own-policies-reach-l7"&gt;&lt;/span&gt;&lt;h2&gt;Network Policy: Only Cilium's Own Policies Reach L7&lt;/h2&gt;
+&lt;span id="network-policy-18-only-cilium-s-own-policies-reach-l7"&gt;&lt;/span&gt;&lt;h2&gt;Network Policy (18%): Only Cilium's Own Policies Reach L7&lt;/h2&gt;
 &lt;p&gt;A &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/network-policies/"&gt;network policy&lt;/a&gt; is a set of rules that defines which traffic can reach or leave a pod, by labels, namespaces, IP ranges, and ports. It isolates workloads, so each pod only talks to what it needs.&lt;/p&gt;
 &lt;p&gt;Kubernetes only defines the API, and the CNI enforces it. Cilium enforces the native &lt;strong&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy"&gt;NetworkPolicy&lt;/a&gt;&lt;/strong&gt;, namespaced and L3/L4 only, and the &lt;strong&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/policy/#kubernetes-clusternetworkpolicy"&gt;ClusterNetworkPolicy&lt;/a&gt;&lt;/strong&gt;, its cluster-scoped counterpart. It adds the &lt;strong&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy"&gt;CiliumNetworkPolicy&lt;/a&gt;&lt;/strong&gt; (CNP), with L7 (HTTP, Kafka, DNS), FQDNs, entities, and deny rules, and the &lt;strong&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy"&gt;CiliumClusterwideNetworkPolicy&lt;/a&gt;&lt;/strong&gt; (CCNP) for the whole cluster. All of them become identities in a per-endpoint policy map that eBPF checks on every packet.&lt;/p&gt;
 &lt;p&gt;The Helm value &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;policyEnforcementMode&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; decides when these policies apply (&lt;a class="reference external" href="https://docs.cilium.io/en/stable/security/policy/intro/#policy-enforcement-modes"&gt;enforcement modes&lt;/a&gt;). In &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;default&lt;/span&gt;&lt;/code&gt;, a pod is open until a policy selects it, and then only what the policy allows passes, per direction. In &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;always&lt;/span&gt;&lt;/code&gt;, every pod starts in default deny, even with no policy, so all traffic needs an explicit allow. In &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;never&lt;/span&gt;&lt;/code&gt;, Cilium ignores every policy and allows all traffic.&lt;/p&gt;
@@ -603,7 +605,7 @@ helm&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;m
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="cca-network-observability"&gt;
-&lt;span id="network-observability-hubble-shows-each-flow-and-prometheus-counts-them"&gt;&lt;/span&gt;&lt;h2&gt;Network Observability: Hubble Shows Each Flow, and Prometheus Counts Them&lt;/h2&gt;
+&lt;span id="network-observability-10-hubble-shows-each-flow-and-prometheus-counts-them"&gt;&lt;/span&gt;&lt;h2&gt;Network Observability (10%): Hubble Shows Each Flow, and Prometheus Counts Them&lt;/h2&gt;
 &lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/observability/hubble/"&gt;Hubble&lt;/a&gt; is Cilium's observability component. It uses eBPF to record every network flow in real time, showing who talks to whom, whether each flow was forwarded or dropped and by which policy, the DNS queries, and, when an L7 rule exists, the HTTP method, path, status code, and latency.&lt;/p&gt;
 &lt;p&gt;The Hubble server runs inside the agent process on gRPC port 4244 and only sees its own node, keeping flows in an in-memory ring buffer (4095 per node by default). Hubble Relay, an optional Deployment, connects to every server through the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hubble-peer&lt;/span&gt;&lt;/code&gt; Service for a cluster-wide view, without storing anything. Hubble UI shows the service map, and both the UI and the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hubble&lt;/span&gt;&lt;/code&gt; CLI talk to Relay.&lt;/p&gt;
 &lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hubble.enabled&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; is already &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;true&lt;/span&gt;&lt;/code&gt;, and &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hubble.relay.enabled&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; and &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hubble.ui.enabled&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; add Relay and the UI, which shouldn't be exposed to the internet. The Cilium CLI enables and opens them too.&lt;/p&gt;
@@ -725,7 +727,7 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="cca-service-mesh"&gt;
-&lt;span id="service-mesh-one-envoy-per-node-replaces-the-sidecar"&gt;&lt;/span&gt;&lt;h2&gt;Service Mesh: One Envoy per Node Replaces the Sidecar&lt;/h2&gt;
+&lt;span id="service-mesh-16-one-envoy-per-node-replaces-the-sidecar"&gt;&lt;/span&gt;&lt;h2&gt;Service Mesh (16%): One Envoy per Node Replaces the Sidecar&lt;/h2&gt;
 &lt;p&gt;A &lt;strong&gt;service mesh&lt;/strong&gt; is an infrastructure layer that adds traffic management, security, and observability between services without touching app code. It usually puts proxies in the traffic path, configured by a control plane, as in Istio or Linkerd.&lt;/p&gt;
 &lt;p&gt;The classic model is a sidecar, one proxy per pod, which costs resources in every pod and adds a network hop. Cilium is sidecarless. L3/L4 stays in eBPF, and only traffic that needs L7 goes to the node's Envoy. A sidecar still fits fine-grained L7 control per pod, and Cilium can run as the CNI under another mesh, such as Istio.&lt;/p&gt;
 &lt;p&gt;Cilium can be the &lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/servicemesh/ingress/"&gt;Ingress controller&lt;/a&gt;, with class &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt;&lt;/code&gt;, enabled by &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ingressController.enabled:&lt;/span&gt; &lt;span class="pre"&gt;true&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; and kube-proxy replacement. In dedicated mode, each Ingress gets its own LoadBalancer Service, and in shared mode one &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium-ingress&lt;/span&gt;&lt;/code&gt; Service in kube-system serves all of them, with Envoy splitting traffic by &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;Host&lt;/span&gt;&lt;/code&gt;. &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ingressController.loadbalancerMode&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; sets the default, and the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ingress.cilium.io/loadbalancer-mode&lt;/span&gt;&lt;/code&gt; annotation overrides it.&lt;/p&gt;
@@ -953,7 +955,7 @@ cilium-dbg&lt;span class="w"&gt; &lt;/span&gt;status&lt;span class="w"&gt; &lt;/
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="cca-bgp"&gt;
-&lt;span id="bgp-and-external-networking-the-network-has-to-learn-where-an-external-ip-lives"&gt;&lt;/span&gt;&lt;h2&gt;BGP and External Networking: The Network Has to Learn Where an External IP Lives&lt;/h2&gt;
+&lt;span id="bgp-and-external-networking-6-the-network-has-to-learn-where-an-external-ip-lives"&gt;&lt;/span&gt;&lt;h2&gt;BGP and External Networking (6%): The Network Has to Learn Where an External IP Lives&lt;/h2&gt;
 &lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/"&gt;BGP&lt;/a&gt; is the routing protocol routers use to tell each other which IP ranges they can reach. In Cilium, the nodes speak BGP with the network's routers over TCP 179 and announce the pod ranges and Service IPs they host, so the network learns where those IPs live without static routes.&lt;/p&gt;
 &lt;p&gt;It helps in two cases. With native routing, pod IPs travel without a tunnel, so the routers need a route to each node's pod range. On-premises, a LoadBalancer Service's IP has to be announced, or no client outside the cluster can reach it.&lt;/p&gt;
 &lt;p&gt;The agent has BGP built in, enabled with &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bgpControlPlane.enabled:&lt;/span&gt; &lt;span class="pre"&gt;true&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;. CiliumBGPClusterConfig picks which nodes peer with which router, CiliumBGPPeerConfig holds the session details, and CiliumBGPAdvertisement says what to announce, such as the Pod CIDR or Service IPs.&lt;/p&gt;
@@ -1087,7 +1089,7 @@ cilium&lt;span class="w"&gt; &lt;/span&gt;bgp&lt;span class="w"&gt; &lt;/span&gt
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;/section&gt;
 &lt;section id="cca-cluster-mesh"&gt;
-&lt;span id="cluster-mesh-every-pair-of-clusters-needs-its-own-connection"&gt;&lt;/span&gt;&lt;h2&gt;Cluster Mesh: Every Pair of Clusters Needs Its Own Connection&lt;/h2&gt;
+&lt;span id="cluster-mesh-10-every-pair-of-clusters-needs-its-own-connection"&gt;&lt;/span&gt;&lt;h2&gt;Cluster Mesh (10%): Every Pair of Clusters Needs Its Own Connection&lt;/h2&gt;
 &lt;p&gt;&lt;a class="reference external" href="https://docs.cilium.io/en/stable/network/clustermesh/intro/"&gt;Cluster Mesh&lt;/a&gt; connects several Cilium clusters into one network, which helps with fault isolation, scale, and spreading workloads across regions. Pods reach pods in other clusters directly, a global Service balances and fails over across clusters, and policies can filter by source cluster.&lt;/p&gt;
 &lt;p&gt;All clusters need the same routing mode (all tunnel or all native) and Pod CIDRs that don't overlap. Their nodes must reach each other, and each cluster needs a unique &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cluster.name&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; and &lt;a class="reference external" href="https://docs.cilium.io/en/stable/helm-reference/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cluster.id&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;Each cluster runs a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;clustermesh-apiserver&lt;/span&gt;&lt;/code&gt;, a Deployment in kube-system on port 2379, which the Helm chart exposes as NodePort 32379 by default. It has its own etcd, separate from the Kubernetes one, where it publishes the cluster's Services, identities, and nodes for the other clusters to read.&lt;/p&gt;
@@ -1580,6 +1582,19 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;section id="ebpf-superpowers-for-the-linux-kernel"&gt;
 
 &lt;p&gt;This blog post covers what eBPF is and what it's for, with animated diagrams of how a program gets loaded into the kernel and how an event on its hook triggers it, and shows that its uses go beyond networking.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ebpf-runs-small-programs-inside-the-kernel-when-events-happen"&gt;eBPF Runs Small Programs Inside the Kernel When Events Happen&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-verifier-makes-ebpf-safer-than-a-kernel-module"&gt;The Verifier Makes eBPF Safer Than a Kernel Module&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#an-ebpf-program-talks-to-the-kernel-through-helper-functions"&gt;An eBPF Program Talks to the Kernel Through Helper Functions&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ebpf-outgrew-packet-filtering"&gt;eBPF Outgrew Packet Filtering&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ebpf-hooks-the-network-path-from-the-network-card-to-the-socket"&gt;eBPF Hooks the Network Path from the Network Card to the Socket&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ebpf-wins-when-small-logic-has-to-run-in-the-kernel"&gt;eBPF Wins When Small Logic Has to Run in the Kernel&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ebpf-is-not-a-silver-bullet"&gt;eBPF Is Not a Silver Bullet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;I wrote this post studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;Cilium Certified Associate (CCA)&lt;/a&gt;, where I got stuck on eBPF. Every Cilium page mentions it, so I kept asking questions, one doubt pulling the next, until it made sense.&lt;/p&gt;
 &lt;/div&gt;&lt;/blockquote&gt;
@@ -1775,6 +1790,16 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;section id="cilium-gateway-api-how-an-external-request-reaches-a-pod"&gt;
 
 &lt;p&gt;This blog post covers how Cilium's Gateway API implementation handles internet-facing connections to a Kubernetes cluster, with configuration files and animated diagrams that follow the request from the client through each cluster component until it reaches the application pod.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cilium-handles-external-requests-without-dedicated-proxy-pods"&gt;Cilium Handles External Requests Without Dedicated Proxy Pods&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#a-gateway-becomes-a-selector-less-service"&gt;A Gateway Becomes a Selector-Less Service&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cilium-s-gateway-api-needs-the-aws-nlb-in-instance-target-mode"&gt;Cilium's Gateway API Needs the AWS NLB in Instance Target Mode&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#an-external-request-takes-two-connections-client-to-envoy-and-envoy-to-pod"&gt;An External Request Takes Two Connections, Client to Envoy and Envoy to Pod&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="cilium-handles-external-requests-without-dedicated-proxy-pods"&gt;
 &lt;h2&gt;Cilium Handles External Requests Without Dedicated Proxy Pods&lt;/h2&gt;
 &lt;p&gt;I wrote this post while studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;CCA (Cilium Certified Associate)&lt;/a&gt; exam. In &lt;a class="reference internal" href="2026/2026-12-10-cilium-packet-flow/"&gt;&lt;span class="std std-doc"&gt;Cilium: A Deep Dive into Packet Flow in Kubernetes&lt;/span&gt;&lt;/a&gt;, I followed the packet path inside a Kubernetes cluster. Here, I follow the connections that come from outside it, through Cilium's implementation of the &lt;a class="reference external" href="https://gateway-api.sigs.k8s.io/docs/introduction/"&gt;Gateway API&lt;/a&gt; (&lt;em&gt;the same logic applies to &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/ingress/"&gt;Ingress&lt;/a&gt;&lt;/em&gt;).&lt;/p&gt;
@@ -1995,6 +2020,16 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;section id="back-to-basics-how-kubernetes-services-work"&gt;
 
 &lt;p&gt;This blog post covers what a Kubernetes Service is and what it's for, explained directly and with animated diagrams that show how ClusterIP, NodePort, and LoadBalancer each work.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#a-service-gives-pods-that-come-and-go-one-stable-address"&gt;A Service Gives Pods That Come and Go One Stable Address&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#clusterip-turns-a-service-name-into-pod-ips-inside-the-cluster"&gt;ClusterIP Turns a Service Name into Pod IPs Inside the Cluster&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#nodeport-opens-the-same-port-on-every-node"&gt;NodePort Opens the Same Port on Every Node&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#loadbalancer-adds-an-external-load-balancer-with-a-single-address"&gt;LoadBalancer Adds an External Load Balancer with a Single Address&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;I wrote this review while studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;CCA (Cilium Certified Associate)&lt;/a&gt; exam, as the base for &lt;a class="reference internal" href="2026/2026-12-14-cilium-gateway-api/"&gt;&lt;span class="std std-doc"&gt;Cilium Gateway API: How an External Request Reaches a Pod&lt;/span&gt;&lt;/a&gt;, which needs a solid understanding of how Services work.&lt;/p&gt;
 &lt;/div&gt;&lt;/blockquote&gt;
@@ -2111,6 +2146,17 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;section id="cilium-a-deep-dive-into-packet-flow-in-kubernetes"&gt;
 
 &lt;p&gt;This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-scenario"&gt;The Scenario&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#node-1-the-packet-leaves-the-frontend"&gt;Node 1: The Packet Leaves the Frontend&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#node-2-the-packet-arrives"&gt;Node 2: The Packet Arrives&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-return-trip-conntrack"&gt;The Return Trip: Conntrack&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#questions-i-had-along-the-way"&gt;Questions I Had Along the Way&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="the-scenario"&gt;
 &lt;h2&gt;The Scenario&lt;/h2&gt;
 &lt;p&gt;I'm studying for the &lt;a class="reference external" href="https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/"&gt;CCA (Cilium Certified Associate)&lt;/a&gt;. As with every certification I've taken on the way to &lt;a class="reference external" href="https://www.cncf.io/training/kubestronaut/"&gt;Golden Kubestronaut&lt;/a&gt;, one of the challenges is understanding what each technology is, what it's for, and what problem it solves.&lt;/p&gt;
@@ -2253,6 +2299,15 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;section id="helm-global-values-the-right-way-to-share-values-in-an-umbrella-chart"&gt;
 
 &lt;p&gt;I wrote this blog post to share an idiomatic way to use values defined in a parent chart across its subcharts using Helm Global Values. This approach changed how I structure my charts, making them more flexible and easier to configure without losing the semantics of each subchart. The post covers a straightforward explanation and a hands-on example using an umbrella chart that defines a single image tag shared by two modules in one place. It also explains the advantages of Global Values over YAML anchors.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#global-values-reach-every-subchart"&gt;Global Values Reach Every Subchart&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#one-global-image-tag-for-two-modules"&gt;One Global Image Tag for Two Modules&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#yaml-anchors-break-across-values-files"&gt;YAML Anchors Break Across Values Files&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="global-values-reach-every-subchart"&gt;
 &lt;h2&gt;Global Values Reach Every Subchart&lt;/h2&gt;
 &lt;p&gt;In Helm, &lt;a class="reference external" href="https://helm.sh/docs/chart_template_guide/subcharts_and_globals/"&gt;Global values&lt;/a&gt; are the values under the reserved &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;global&lt;/span&gt;&lt;/code&gt; key, and every chart and subchart can read them. I first saw the key in the &lt;a class="reference external" href="https://github.com/external-secrets/external-secrets/blob/main/deploy/charts/external-secrets/values.yaml"&gt;External Secrets Operator chart&lt;/a&gt; and in Bitnami charts such as &lt;a class="reference external" href="https://github.com/bitnami/charts/blob/main/bitnami/fluent-bit/values.yaml#L15"&gt;Fluent Bit&lt;/a&gt;, and took it for a naming convention. It isn't one, although inside a single chart it behaves like any other key. The difference shows up when a chart has subcharts.&lt;/p&gt;
@@ -2445,6 +2500,16 @@ hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/spa
 &lt;section id="vendor-lock-out-a-hands-on-opentelemetry-example"&gt;
 
 &lt;p&gt;This post shows, with a small Python service, how OpenTelemetry keeps you out of vendor lock-in by letting you change where telemetry goes without touching the application code. The service sends its metrics to Prometheus and then to Datadog, and the only file that changes between the two is the Collector configuration.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-code-only-knows-the-api"&gt;The Code Only Knows the API&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-sdk-comes-from-the-environment"&gt;The SDK Comes From the Environment&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-collector-decides-where-the-data-goes"&gt;The Collector Decides Where the Data Goes&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#switching-to-datadog"&gt;Switching to Datadog&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;p&gt;It's the hands-on companion to &lt;a class="reference internal" href="2026/2026-10-29-otel-foundation/"&gt;&lt;span class="std std-doc"&gt;OpenTelemetry: A Framework for Decoupling Your Observability&lt;/span&gt;&lt;/a&gt;, which explains what OpenTelemetry is and the problem it solves. Here the goal is to see that idea working, with as little code as possible.&lt;/p&gt;
 &lt;section id="the-code-only-knows-the-api"&gt;
 &lt;h2&gt;The Code Only Knows the API&lt;/h2&gt;
@@ -2639,6 +2704,22 @@ payments_processed_total&lt;span class="o"&gt;{&lt;/span&gt;&lt;span class="nv"&
 &lt;section id="kubestronaut-my-honest-journey-including-procrastination-and-retake"&gt;
 
 &lt;p&gt;This post is an honest account of how I passed the five CNCF Kubernetes certifications (CKA, KCNA, KCSA, CKAD, and CKS) and became a Kubestronaut. I share how I overcame a year of procrastination and why I failed the CKS even though I was prepared for it. I also cover the study routine and methods that worked for me, what each exam asks for, and the order I recommend for your professional profile.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#my-motivation-for-kubestronaut"&gt;My Motivation for Kubestronaut&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#what-to-expect-from-each-exam"&gt;What to Expect From Each Exam&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#kubestronaut-benefits"&gt;Kubestronaut Benefits&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#which-exam-to-take-first"&gt;Which Exam to Take First&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#wait-for-a-promotion-to-buy-the-exams"&gt;Wait for a Promotion to Buy the Exams&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#from-procrastination-to-a-study-routine"&gt;From Procrastination to a Study Routine&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#use-a-single-study-source-avoid-home-labs"&gt;Use a Single Study Source (Avoid Home Labs)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-i-prepared-for-the-cka-ckad-and-cks"&gt;How I Prepared for the CKA, CKAD, and CKS&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#failing-is-part-of-the-process"&gt;Failing Is Part of the Process&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#it-was-worth-it"&gt;It Was Worth It&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;em&gt;&lt;strong&gt;DISCLAIMER:&lt;/strong&gt; Everything in this post comes from my own experience, in my context and my life. Don't take it as an absolute recommendation. I'm not trying to say what is &amp;quot;right&amp;quot;, only to share what I went through. What worked for me might not work for you.&lt;/em&gt;&lt;/p&gt;
 &lt;/div&gt;&lt;/blockquote&gt;
@@ -2865,6 +2946,27 @@ payments_processed_total&lt;span class="o"&gt;{&lt;/span&gt;&lt;span class="nv"&
 &lt;section id="opensearch-storage-tiering-for-log-analytics-a-hands-on-guide"&gt;
 
 &lt;p&gt;This blog post is a hands-on implementation of storage tiering in OpenSearch, using a log analytics scenario based on my experience. In the example, log indexes move through three tiers: hot nodes on local NVMe for the first 3 days, warm nodes on EBS until 90 days, and S3 snapshots that come back as searchable snapshots only when someone needs old data. You will configure the node attributes, index template, and Index State Management (ISM) policy that automate the flow, and see how I run the searchable tier on short-lived Kubernetes nodes and which costs and failures I ran into.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-i-split-the-cluster-into-tiers"&gt;Why I Split the Cluster Into Tiers&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#tiers-are-node-attributes-you-define"&gt;Tiers Are Node Attributes You Define&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#three-tiers-for-log-analytics"&gt;Three Tiers for Log Analytics&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#prerequisites-label-your-nodes"&gt;Prerequisites: Label Your Nodes&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#step-1-set-up-shard-allocation-awareness"&gt;Step 1: Set Up Shard Allocation Awareness&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#step-2-pin-new-indexes-to-the-hot-tier"&gt;Step 2: Pin New Indexes to the Hot Tier&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#step-3-understand-the-ism-state-machine"&gt;Step 3: Understand the ISM State Machine&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#step-4-register-the-s3-snapshot-repository"&gt;Step 4: Register the S3 Snapshot Repository&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#step-5-write-the-tiering-policy"&gt;Step 5: Write the Tiering Policy&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#step-6-bootstrap-the-first-index-and-the-write-alias"&gt;Step 6: Bootstrap the First Index and the Write Alias&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#step-7-restore-old-data-as-a-searchable-snapshot"&gt;Step 7: Restore Old Data as a Searchable Snapshot&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-i-run-the-searchable-tier-on-kubernetes"&gt;How I Run the Searchable Tier on Kubernetes&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#test-searchable-snapshots-on-every-upgrade"&gt;Test Searchable Snapshots on Every Upgrade&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#operational-tips"&gt;Operational Tips&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#what-i-would-do-differently"&gt;What I Would Do Differently&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="why-i-split-the-cluster-into-tiers"&gt;
 &lt;h2&gt;Why I Split the Cluster Into Tiers&lt;/h2&gt;
 &lt;p&gt;I built the tiering for two reasons: cost and performance. Logs have an inconvenient access pattern. The newest data is queried all the time, the oldest is almost never touched, and you still have to keep it. My hot tier runs on EC2 Instance Store (local NVMe), the approach I described in &lt;a class="reference internal" href="2026/2026-11-08-opensearch-hot-instance-store/"&gt;&lt;span class="std std-doc"&gt;OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage&lt;/span&gt;&lt;/a&gt;. Local NVMe gave the best performance for data up to 3 days old. After that, queries become rare enough that cheaper EBS disks on warm nodes handle them well.&lt;/p&gt;
@@ -3214,6 +3316,18 @@ GET _plugins/_ism/explain/my-logs-000001
 &lt;section id="avoiding-over-sharding-in-opensearch-with-filtered-aliases-per-environment"&gt;
 
 &lt;p&gt;This blog post covers one of the strategies I use to avoid over-sharding in OpenSearch. Instead of per-environment indexes, I write all logs into one index series and expose each environment as a filtered alias. The rule behind it is simple: the environment is an attribute of each document, so it belongs in a field, not in the index name. The cluster keeps fewer, fuller shards and one mapping, and OpenSearch Dashboards users still get a per-environment view that behaves like a dedicated index.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#too-many-small-shards-the-problem-with-per-environment-indexes"&gt;Too Many Small Shards: The Problem With Per-Environment Indexes&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-filtered-aliases-split-one-index-by-environment"&gt;How Filtered Aliases Split One Index by Environment&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#defining-the-aliases-in-an-index-template"&gt;Defining the Aliases in an Index Template&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#per-environment-views-in-opensearch-dashboards"&gt;Per-Environment Views in OpenSearch Dashboards&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#per-environment-indexes-vs-filtered-aliases"&gt;Per-Environment Indexes vs. Filtered Aliases&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#when-to-use-separate-indexes-anyway"&gt;When to Use Separate Indexes Anyway&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="too-many-small-shards-the-problem-with-per-environment-indexes"&gt;
 &lt;h2&gt;Too Many Small Shards: The Problem With Per-Environment Indexes&lt;/h2&gt;
 &lt;p&gt;The instinct is to give every environment its own index, and I used to do exactly that:&lt;/p&gt;
@@ -3426,6 +3540,18 @@ my-app-logs-prod
 &lt;section id="scaling-down-and-resizing-opensearch-data-nodes-without-losing-data"&gt;
 
 &lt;p&gt;This blog post covers the patterns and API calls I use to scale down and resize OpenSearch data nodes without losing data. The rule behind all of them is simple: the data on a node you remove has to end up somewhere else first. If you take nodes away faster than the cluster can relocate their shards, you lose data.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-removing-nodes-is-risky"&gt;Why Removing Nodes Is Risky&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#what-to-watch-during-a-migration"&gt;What to Watch During a Migration&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#speeding-up-shard-relocation"&gt;Speeding Up Shard Relocation&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#which-downsize-pattern-to-use"&gt;Which Downsize Pattern to Use&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pattern-1-scale-down-by-draining"&gt;Pattern 1: Scale Down by Draining&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pattern-2-resize-with-blue-green-node-sets"&gt;Pattern 2: Resize with Blue/Green Node Sets&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="why-removing-nodes-is-risky"&gt;
 &lt;h2&gt;Why Removing Nodes Is Risky&lt;/h2&gt;
 &lt;p&gt;Scaling down or resizing the data tier is one of the riskiest operations you can perform on an OpenSearch cluster. That is true whether you are shrinking the fleet to cut cost, moving to a different instance type, or replacing nodes that use ephemeral storage. Every time I do it, I treat it that way, and I have never regretted being slow about it.&lt;/p&gt;
@@ -3792,6 +3918,16 @@ GET _cluster/health
 &lt;section id="opensearch-ec2-instance-store-a-disruptive-approach-to-hot-tier-storage"&gt;
 
 &lt;p&gt;This blog post covers running the OpenSearch hot data tier on EC2 Instance Store (local NVMe) instead of EBS. It explains why local disks perform better for this workload, and how to manage the risk of data loss with OpenSearch replication, Kubernetes, and Karpenter.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#instance-store-less-durability-more-performance"&gt;Instance Store: Less Durability, More Performance&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ec2-instance-store-vs-ebs"&gt;EC2 Instance Store vs. EBS&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-instance-store-works-for-opensearch"&gt;Why Instance Store Works for OpenSearch&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#running-instance-store-safely-on-kubernetes"&gt;Running Instance Store Safely on Kubernetes&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="instance-store-less-durability-more-performance"&gt;
 &lt;h2&gt;Instance Store: Less Durability, More Performance&lt;/h2&gt;
 &lt;p&gt;I've been managing OpenSearch clusters on &lt;a class="reference external" href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html"&gt;EKS&lt;/a&gt; for over five years, handling ingestion rates of around 70K~100K documents per second. During this time, I've worked on improving indexing throughput, reducing query latency, and optimizing infrastructure costs. One of the most important changes was introducing hot, warm, and cold storage tiers to handle different data access patterns more efficiently. As the clusters grew, however, the hot tier became a performance bottleneck.&lt;/p&gt;
@@ -4066,6 +4202,17 @@ GET _cluster/health
 &lt;section id="opensearch-shard-allocation-balanced-by-count-rebalanced-by-watermarks"&gt;
 
 &lt;p&gt;This blog post explains how OpenSearch distributes shards across data nodes. It covers how the default allocator works, why it can leave disk usage uneven in clusters with many small indices, and how disk watermarks correct that. It also covers other allocation mechanisms and a limitation I run into often: watermarks are one cluster-wide setting, even in clusters with different storage tiers.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-shard-balance-matters"&gt;Why Shard Balance Matters&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-opensearch-balances-shards-across-data-nodes"&gt;How OpenSearch Balances Shards Across Data Nodes&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#shard-allocation-mechanisms"&gt;Shard Allocation Mechanisms&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#balancing-by-size-disk-watermarks"&gt;Balancing by Size: Disk Watermarks&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#watermark-limitation-one-setting-for-all-storage-tiers"&gt;Watermark Limitation: One Setting For All Storage Tiers&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="why-shard-balance-matters"&gt;
 &lt;h2&gt;Why Shard Balance Matters&lt;/h2&gt;
 &lt;p&gt;&lt;strong&gt;Shard allocation&lt;/strong&gt; is the process that decides which data node holds each shard. An index is split into &lt;a class="reference internal" href="2025/2025-01-05-opensearch-concepts-index-and-shards/"&gt;&lt;span class="std std-doc"&gt;shards&lt;/span&gt;&lt;/a&gt;, each one a Lucene index that holds part of the data, so indexing and search run in parallel across the cluster. That only works if data nodes have free disk space for new shards as indices are created and existing data grows.&lt;/p&gt;
@@ -4218,6 +4365,18 @@ GET _cluster/health
 &lt;section id="stop-extracting-metrics-from-opensearch-logs"&gt;
 
 &lt;p&gt;This blog post explains why counting log lines in OpenSearch is an expensive way to produce a metric. The same number captured as a Prometheus counter is stored once and read almost for free. When you cannot change the application, Fluent Bit can extract that metric while the logs are ingested, so OpenSearch never has to rebuild it at query time.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-a-log-store-becomes-a-metrics-database"&gt;How a Log Store Becomes a Metrics Database&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#logs-and-metrics-are-different-shapes-of-data"&gt;Logs and Metrics Are Different Shapes of Data&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-counting-log-lines-doesn-t-scale"&gt;Why Counting Log Lines Doesn't Scale&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-same-number-as-a-prometheus-counter"&gt;The Same Number as a Prometheus Counter&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#workaround-extract-the-metric-at-ingestion-with-fluent-bit"&gt;Workaround: Extract the Metric at Ingestion With Fluent Bit&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#right-tool-for-each-signal"&gt;Right Tool for Each Signal&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="how-a-log-store-becomes-a-metrics-database"&gt;
 &lt;h2&gt;How a Log Store Becomes a Metrics Database&lt;/h2&gt;
 &lt;p&gt;For the past five years, I have worked on large OpenSearch deployments running on Kubernetes. One of the hardest problems was keeping query latency low while the volume of logs kept growing. I tried many performance optimizations, but the most useful step was a different question: how was the data actually being used?&lt;/p&gt;
@@ -4531,6 +4690,16 @@ log_metric_counter_payment_failures_total&lt;span class="o"&gt;{&lt;/span&gt;&lt
 &lt;section id="opentelemetry-a-framework-for-decoupling-your-observability"&gt;
 
 &lt;p&gt;This post is my take on what OpenTelemetry is and the problem it solves, explained directly and in my own words.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#not-another-tool-just-a-standard"&gt;Not Another Tool, Just a Standard&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#more-than-an-interface"&gt;More Than an Interface&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#change-the-destination-not-the-code"&gt;Change the Destination, Not the Code&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#when-it-s-worth-the-trouble"&gt;When It's Worth the Trouble&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="not-another-tool-just-a-standard"&gt;
 &lt;h2&gt;Not Another Tool, Just a Standard&lt;/h2&gt;
 &lt;p&gt;OpenTelemetry is an observability framework that standardizes how telemetry is instrumented and collected, so you don't depend on the tools and formats of a specific vendor and can integrate with different backends, such as Prometheus, Jaeger, Grafana Mimir, and Datadog.&lt;/p&gt;
@@ -4647,6 +4816,15 @@ log_metric_counter_payment_failures_total&lt;span class="o"&gt;{&lt;/span&gt;&lt
 &lt;section id="hacking-your-zsh-terminal-with-custom-widgets"&gt;
 
 &lt;p&gt;This blog post explains how to create custom Zsh widgets: shell functions bound to keyboard shortcuts through the Zsh Line Editor (ZLE). It's the Zsh version of &lt;a class="reference internal" href="2026/2026-10-25-gnu-readline-widgets/"&gt;&lt;span class="std std-doc"&gt;Hacking Your Bash Terminal with Custom Widgets&lt;/span&gt;&lt;/a&gt;, and it ends with the same widget that reruns the current command every two seconds.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#understand-the-basics"&gt;Understand the Basics&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#practical-example-repeated-command-execution"&gt;Practical Example: Repeated Command Execution&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#where-to-go-from-here"&gt;Where to Go From Here&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="understand-the-basics"&gt;
 &lt;h2&gt;Understand the Basics&lt;/h2&gt;
 &lt;p&gt;&lt;strong&gt;ZLE&lt;/strong&gt; (Zsh Line Editor) is the part of Zsh that handles command-line editing, the Zsh counterpart of GNU Readline in Bash. A &lt;strong&gt;ZLE widget&lt;/strong&gt; is a function that ZLE runs when you press its key. You write a Zsh function, register it as a widget with &lt;a class="reference external" href="https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#index-zle"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;zle&lt;/span&gt; &lt;span class="pre"&gt;-N&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;, and bind it to a key with &lt;a class="reference external" href="https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#Zle-Builtins-1"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bindkey&lt;/span&gt;&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
@@ -4821,6 +4999,15 @@ bindkey&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;'^X'&lt;/span&
 &lt;section id="hacking-your-bash-terminal-with-custom-widgets"&gt;
 
 &lt;p&gt;This blog post explains how to create custom Bash widgets: Bash functions bound to keyboard shortcuts through the GNU Readline library. It continues &lt;a class="reference internal" href="2026/2026-10-18-gnu-readline-foundation/"&gt;&lt;span class="std std-doc"&gt;GNU Readline: The Magic Behind Terminal Autocomplete&lt;/span&gt;&lt;/a&gt;, and ends with a widget that reruns the current command every two seconds.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#understand-the-basics"&gt;Understand the Basics&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#practical-example-repeated-command-execution"&gt;Practical Example: Repeated Command Execution&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#where-to-go-from-here"&gt;Where to Go From Here&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="understand-the-basics"&gt;
 &lt;h2&gt;Understand the Basics&lt;/h2&gt;
 &lt;p&gt;A &lt;strong&gt;widget&lt;/strong&gt; is a function bound to a key that runs while you are editing the command line. In Bash, you write a function and bind it to a shortcut with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bind&lt;/span&gt; &lt;span class="pre"&gt;-x&lt;/span&gt;&lt;/code&gt;, documented with the other &lt;a class="reference external" href="https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html"&gt;Bash builtins&lt;/a&gt;.&lt;/p&gt;
@@ -4975,6 +5162,15 @@ repeat-command-widget&lt;span class="o"&gt;()&lt;/span&gt;&lt;span class="w"&gt;
 &lt;section id="gnu-readline-the-magic-behind-terminal-autocomplete"&gt;
 
 &lt;p&gt;This blog post explains what GNU Readline is and how it powers the line editing, history navigation, and auto-completion you use every day in the terminal. It also shows the configuration I reach for the most: making the Up and Down arrows search your command history by prefix. It's a small change that saved me a lot of keystrokes.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#what-is-gnu-readline"&gt;What is GNU Readline&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#practical-example-searching-history-by-prefix"&gt;Practical Example: Searching History by Prefix&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-it-s-my-favorite-readline-setting"&gt;Why It's My Favorite Readline Setting&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;p&gt;For a long time I thought certain terminal features were tied to the specific Linux distribution I was running. The more I used the terminal, the more curious I got about how it worked under the hood. Why would pressing Tab autocomplete a command on one machine and do nothing on another? Why did the Up arrow behave differently depending on where I was?&lt;/p&gt;
 &lt;p&gt;After some research, I understood that most of these behaviors are not the shell itself. They come from a library sitting underneath it: &lt;a class="reference external" href="https://tiswww.case.edu/php/chet/readline/rluserman.html"&gt;GNU Readline&lt;/a&gt;. Once I knew which component was responsible, configuring it became trivial.&lt;/p&gt;
 &lt;section id="what-is-gnu-readline"&gt;
@@ -5120,6 +5316,23 @@ kubectl
 &lt;section id="vim-for-kubernetes-certification-exams-cka-ckad-cks"&gt;
 
 &lt;p&gt;This blog post covers the minimal Vim configuration and the editing techniques I use in the Linux Foundation Kubernetes certification exams. You don't need to master Vim. A small set of commands is enough to edit YAML manifests much faster under exam conditions.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#vim-less-mouse-more-efficiency"&gt;Vim: Less Mouse, More Efficiency&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#vim-configuration"&gt;Vim Configuration&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#essential-editing-commands"&gt;Essential Editing Commands&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cursor-movement"&gt;Cursor Movement&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#yaml-indentation"&gt;YAML Indentation&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#commenting-multiple-lines"&gt;Commenting Multiple Lines&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#search-and-replace"&gt;Search and Replace&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#working-with-yaml-blocks"&gt;Working with YAML Blocks&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#working-with-numbers"&gt;Working with Numbers&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#running-shell-commands-in-vim"&gt;Running Shell Commands in Vim&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#learn-more"&gt;Learn More&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="vim-less-mouse-more-efficiency"&gt;
 &lt;h2&gt;Vim: Less Mouse, More Efficiency&lt;/h2&gt;
 &lt;p&gt;The exam workstation includes &lt;em&gt;&lt;a class="reference external" href="https://vscodium.com/"&gt;VSCodium&lt;/a&gt;&lt;/em&gt; (&lt;em&gt;the free and open-source binaries of VS Code&lt;/em&gt;), but it isn't practical during the exam. Every task is done on a remote node over SSH, where VSCodium isn't available. The connection to the workstation also often has noticeable latency, which makes the mouse slow and unreliable. The less you rely on the mouse, the faster you edit. This is where Vim shines.&lt;/p&gt;
@@ -5387,6 +5600,19 @@ Shift+n&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# Go back to
 &lt;section id="workstation-setup-for-kubernetes-exams-cka-ckad-cks"&gt;
 
 &lt;p&gt;This blog post covers the workstation tweaks I use to work faster during the Linux Foundation Kubernetes exams: macOS settings that avoid keyboard and proctoring problems, Bash history search by prefix, a minimal Vim configuration, kubectl aliases, and how to copy all of it to each question node.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#configure-the-u-s-keyboard-layout-macbooks"&gt;Configure the U.S. Keyboard Layout (MacBooks)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#disable-mission-control-shortcuts-macbooks"&gt;Disable Mission Control Shortcuts (MacBooks)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#disable-window-tiling-apps-macbooks"&gt;Disable Window Tiling Apps (MacBooks)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#history-search-by-prefix"&gt;History Search by Prefix&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#setting-up-vim"&gt;Setting Up Vim&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#kubectl-aliases-and-shortcuts"&gt;kubectl Aliases and Shortcuts&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#copy-the-settings-to-each-question-node"&gt;Copy the Settings to Each Question Node&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;p&gt;Time management is one of the most important factors for passing these exams. The CKA, CKAD, and CKS are hands-on exams that run on remote Ubuntu instances with the XFCE desktop, where network latency and the remote desktop slow you down. Every keystroke you save adds up.&lt;/p&gt;
 &lt;p&gt;These three exams are part of the five CNCF certifications I passed to become a Kubestronaut. I tell the whole story, including the procrastination and the CKS retake, in &lt;a class="reference internal" href="2026/2026-11-15-kubestronaut-journey/"&gt;&lt;span class="std std-doc"&gt;Kubestronaut: My Honest Journey (Including Procrastination and Retake)&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;
 &lt;section id="configure-the-u-s-keyboard-layout-macbooks"&gt;
@@ -5590,6 +5816,16 @@ ssh&lt;span class="w"&gt; &lt;/span&gt;cks1234
 &lt;section id="helm-tips-inspect-your-chart-context-with-json"&gt;
 
 &lt;p&gt;This blog post shows a simple way to debug Helm charts: dump the entire chart context as JSON and look at exactly what your templates can access. It helps most when &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;$&lt;/span&gt; &lt;span class="pre"&gt;helm&lt;/span&gt; &lt;span class="pre"&gt;template&lt;/span&gt;&lt;/code&gt; fails with a message that doesn't point to the real problem, such as a typo in a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;.Values&lt;/span&gt;&lt;/code&gt; path.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#are-there-ides-for-helm-charts"&gt;Are There IDEs for Helm Charts?&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#dump-the-chart-context-as-json"&gt;Dump the Chart Context as JSON&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#inspect-only-what-you-need"&gt;Inspect Only What You Need&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#remove-the-debug-template-when-you-are-done"&gt;Remove the Debug Template When You Are Done&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;p&gt;Debugging Helm charts is frustrating at first, especially if you come from programming languages with debuggers and IDE auto-completion. A template that reads a wrong &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;.Values&lt;/span&gt;&lt;/code&gt; key, because of a typo or a wrong nesting level, often fails with an error far from the root cause.&lt;/p&gt;
 &lt;section id="are-there-ides-for-helm-charts"&gt;
 &lt;h2&gt;Are There IDEs for Helm Charts?&lt;/h2&gt;
@@ -5918,6 +6154,17 @@ ssh&lt;span class="w"&gt; &lt;/span&gt;cks1234
 &lt;section id="groupby-attrgetter-the-pythonic-way-to-group-objects"&gt;
 
 &lt;p&gt;This blog post shows how to group objects by several attributes. It uses two standard library tools, &lt;a class="reference external" href="https://docs.python.org/3/library/itertools.html#itertools.groupby"&gt;itertools.groupby&lt;/a&gt; and &lt;a class="reference external" href="https://docs.python.org/3/library/operator.html#operator.attrgetter"&gt;operator.attrgetter&lt;/a&gt;, instead of building a dictionary of lists by hand. It also covers the one detail that trips most people up: &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;groupby&lt;/span&gt;&lt;/code&gt; only groups items that are next to each other.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-example-data"&gt;The Example Data&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-usual-approach-a-dictionary-of-lists"&gt;The Usual Approach: A Dictionary of Lists&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#groupby-with-a-lambda"&gt;groupby With a Lambda&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#groupby-with-attrgetter"&gt;groupby With attrgetter&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#sort-before-you-group"&gt;Sort Before You Group&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="the-example-data"&gt;
 &lt;h2&gt;The Example Data&lt;/h2&gt;
 &lt;p&gt;To illustrate, here is a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;Band&lt;/span&gt;&lt;/code&gt; dataclass and a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bands&lt;/span&gt;&lt;/code&gt; list. The goal is to group the bands by &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;category&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;genre&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;country&lt;/span&gt;&lt;/code&gt;, and print the names in each group.&lt;/p&gt;
@@ -6168,6 +6415,16 @@ ssh&lt;span class="w"&gt; &lt;/span&gt;cks1234
 &lt;section id="kubernetes-logs-simplified-everything-you-need-to-know-about-pod-logging"&gt;
 
 &lt;p&gt;This blog post explains where Kubernetes stores container logs and how &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;$&lt;/span&gt; &lt;span class="pre"&gt;kubectl&lt;/span&gt; &lt;span class="pre"&gt;logs&lt;/span&gt;&lt;/code&gt; and log shippers read them. It also covers the CRI log line format, how log rotation works, and how to ship pod logs to an external system with a DaemonSet. Kubernetes logging can look complex, but knowing these details makes troubleshooting much easier.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-kubernetes-stores-container-logs"&gt;How Kubernetes Stores Container Logs&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-kubernetes-log-line-format"&gt;The Kubernetes Log Line Format&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#managing-log-growth-with-log-rotation"&gt;Managing Log Growth with Log Rotation&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#shipping-kubernetes-logs-to-an-external-system"&gt;Shipping Kubernetes Logs to an External System&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="how-kubernetes-stores-container-logs"&gt;
 &lt;h2&gt;How Kubernetes Stores Container Logs&lt;/h2&gt;
 &lt;p&gt;Kubernetes runs containers through a container runtime, such as containerd or CRI-O. The &lt;strong&gt;Container Runtime Interface (CRI)&lt;/strong&gt; is the API that the kubelet uses to talk to that runtime. As the &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/architecture/cri/"&gt;CRI documentation&lt;/a&gt; describes, one part of it defines how container logs are handled: file names, directory locations, and line format. The &lt;a class="reference external" href="https://github.com/kubernetes/design-proposals-archive/blob/main/node/kubelet-cri-logging.md"&gt;CRI logging design proposal&lt;/a&gt; and the &lt;a class="reference external" href="https://kubernetes.io/docs/concepts/cluster-administration/logging/"&gt;Kubernetes logging architecture&lt;/a&gt; page have the details.&lt;/p&gt;
@@ -6381,6 +6638,17 @@ ssh&lt;span class="w"&gt; &lt;/span&gt;cks1234
 &lt;section id="fluent-bit-generating-log-ids-with-sha-256-hashes-for-log-deduplication"&gt;
 
 &lt;p&gt;This blog post explains why Fluent Bit can deliver the same log more than once, and why deduplication needs a unique ID derived from the log content. It then shows how to generate a SHA-256 hash of each log line with only native Fluent Bit features, without external scripts or plugins.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-fluent-bit-delivers-duplicate-logs"&gt;Why Fluent Bit Delivers Duplicate Logs&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-you-need-a-unique-log-id"&gt;Why You Need a Unique Log ID&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#generating-sha-256-hashes-with-native-processors"&gt;Generating SHA-256 Hashes with Native Processors&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#using-the-hash-as-the-document-id"&gt;Using the Hash as the Document ID&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-cost-of-client-side-ids-in-opensearch"&gt;The Cost of Client-Side IDs in OpenSearch&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="why-fluent-bit-delivers-duplicate-logs"&gt;
 &lt;h2&gt;Why Fluent Bit Delivers Duplicate Logs&lt;/h2&gt;
 &lt;p&gt;I ran into duplicated logs indexed in OpenSearch by Fluent Bit. After some research, I concluded that with the &lt;a class="reference external" href="https://docs.fluentbit.io/manual/pipeline/inputs/tail"&gt;Tail&lt;/a&gt; input, Fluent Bit follows an &lt;strong&gt;at-least-once&lt;/strong&gt; delivery strategy: a message is delivered one or more times, so duplicates can happen. It does not offer &lt;strong&gt;exactly-once&lt;/strong&gt; delivery (each message delivered once) or &lt;strong&gt;at-most-once&lt;/strong&gt; delivery (each message delivered once or not at all).&lt;/p&gt;
@@ -6578,6 +6846,18 @@ ssh&lt;span class="w"&gt; &lt;/span&gt;cks1234
 &lt;section id="helm-charts-development-practices-from-a-programmer-s-perspective"&gt;
 
 &lt;p&gt;This blog post applies programming principles to Helm chart development. It covers when Helm's complexity pays for itself, how it removes duplicated manifests (DRY), why over-templating hurts (YAGNI), and how library charts keep patterns reusable.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-helm-charts-are-a-good-tool-for-iac"&gt;Why Helm Charts Are a Good Tool for IaC&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#simple-made-easy-is-helm-overengineering"&gt;Simple Made Easy: Is Helm Overengineering?&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#dry-removing-duplicated-kubernetes-manifests"&gt;DRY: Removing Duplicated Kubernetes Manifests&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#yagni-avoid-over-templating"&gt;YAGNI: Avoid Over-Templating&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#library-charts-reusable-patterns"&gt;Library Charts: Reusable Patterns&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#helm-as-a-way-to-think-about-infrastructure"&gt;Helm as a Way to Think About Infrastructure&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;p&gt;In the last quarter of 2024, I went deep into Helm charts and hit several challenges. At first, creating a new chart felt like added complexity, and I didn't see a clear advantage over Kustomize. After days of reading about Helm, studying existing projects, and thinking it through, I started to see Helm as an ally instead of an overcomplicated tool. These are the main lessons.&lt;/p&gt;
 &lt;section id="why-helm-charts-are-a-good-tool-for-iac"&gt;
 &lt;h2&gt;Why Helm Charts Are a Good Tool for IaC&lt;/h2&gt;
@@ -6759,6 +7039,20 @@ Ron Jeffries, on the XP principle &lt;em&gt;&amp;quot;You aren't gonna need it&a
 &lt;section id="logstash-db-enrichment-tips-and-traps"&gt;
 
 &lt;p&gt;This blog post covers the lessons from enriching logs in Logstash with data from a PostgreSQL database. It explains hidden behaviors of the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;jdbc_streaming&lt;/span&gt;&lt;/code&gt; filter that can stop log ingestion, and the JDBC connection string parameters that prevent them. These problems are hard to reproduce and not clearly documented, so I hope these tips save you hours of troubleshooting and forum searching.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#use-prepared-statements"&gt;Use Prepared Statements&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#when-the-database-is-down-your-pipeline-won-t-start"&gt;When the Database Is Down, Your Pipeline Won't Start&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#table-lock-frozen-log-ingestion"&gt;Table Lock = Frozen Log Ingestion&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#slow-query-slow-log-ingestion"&gt;Slow Query = Slow Log Ingestion&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#set-login-and-socket-timeouts"&gt;Set Login and Socket Timeouts&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#identify-logstash-connections-in-the-database"&gt;Identify Logstash Connections in the Database&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#sequel-options-are-not-database-connection-parameters"&gt;Sequel Options Are Not Database Connection Parameters&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#test-before-you-trust-the-defaults"&gt;Test Before You Trust the Defaults&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;p&gt;The examples assume &lt;a class="reference external" href="https://www.elastic.co/guide/en/logstash/current/logstash-8-17-2.html"&gt;Logstash OSS 8.17.2&lt;/a&gt; running in Kubernetes with a PostgreSQL database, but the same considerations apply to a single instance or another relational database. I also built a Docker Compose lab where you can try every tip in this post: &lt;i class="fab fa-github fa-fade"&gt;&lt;/i&gt; &lt;a class="reference external" href="https://github.com/c-neto/my-devops-labs/tree/main/logstash/db-enrichment"&gt;github.com/c-neto/my-devops-labs/logstash/db-enrichment&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;Special thanks to PostgreSQL specialist &lt;a class="reference external" href="https://www.linkedin.com/in/lucio-chiessi"&gt;Lucio Chiessi&lt;/a&gt; for helping me explore the JDBC connection string options that are useful for Logstash.&lt;/p&gt;
 &lt;section id="use-prepared-statements"&gt;
@@ -6955,6 +7249,14 @@ Ron Jeffries, on the XP principle &lt;em&gt;&amp;quot;You aren't gonna need it&a
 &lt;section id="opensearch-concepts-index-and-shards"&gt;
 
 &lt;p&gt;This blog post explains two of the most basic concepts in OpenSearch administration: indices and shards. It covers what primary and replica shards are, how their counts affect performance and fault tolerance, and the API calls I use most to inspect indices and shards while troubleshooting.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#understanding-indices-and-shards"&gt;Understanding Indices and Shards&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#useful-api-calls-for-indices-and-shards"&gt;Useful API Calls for Indices and Shards&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="understanding-indices-and-shards"&gt;
 &lt;h2&gt;Understanding Indices and Shards&lt;/h2&gt;
 &lt;p&gt;An &lt;strong&gt;index&lt;/strong&gt; is a logical namespace for a collection of documents and their characteristics, such as field types, lifecycle policies, and storage tier. OpenSearch stores those documents on disk in partitions called shards.&lt;/p&gt;
@@ -7140,6 +7442,17 @@ Ron Jeffries, on the XP principle &lt;em&gt;&amp;quot;You aren't gonna need it&a
 &lt;section id="dynaconf-the-python-config-silver-bullet"&gt;
 
 &lt;p&gt;This blog post gives a short overview of good practices for application configuration, explains the main features of &lt;a class="reference external" href="https://github.com/dynaconf/dynaconf"&gt;Dynaconf&lt;/a&gt;, and walks through a hands-on example that extends it to read parameters from AWS Systems Manager Parameter Store.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#twelve-factor-app-good-practices-for-application-config"&gt;Twelve-Factor App: Good Practices for Application Config&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#python-config-libraries"&gt;Python Config Libraries&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#dynaconf"&gt;Dynaconf&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#talk-is-cheap-show-me-the-code"&gt;Talk Is Cheap, Show Me the Code!&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-i-use-dynaconf"&gt;Why I Use Dynaconf&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="twelve-factor-app-good-practices-for-application-config"&gt;
 &lt;h2&gt;Twelve-Factor App: Good Practices for Application Config&lt;/h2&gt;
 &lt;p&gt;Before talking about Dynaconf or any code, it helps to know the practices behind portable configuration.&lt;/p&gt;
@@ -7534,6 +7847,15 @@ aws&lt;span class="w"&gt; &lt;/span&gt;ssm&lt;span class="w"&gt; &lt;/span&gt;pu
 &lt;section id="logstash-sniffing-improving-log-ingestion-in-opensearch-scalable-clusters"&gt;
 
 &lt;p&gt;This blog post covers a common problem when Logstash ships logs to an OpenSearch cluster with autoscaling ingest nodes behind a load balancer: one node takes all the traffic while the others sit idle. It shows how the output plugin's sniffing options fix that by discovering the nodes from the OpenSearch API.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-problem-one-ingest-node-takes-all-the-traffic"&gt;The Problem: One Ingest Node Takes All the Traffic&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-solution-let-logstash-discover-the-nodes"&gt;The Solution: Let Logstash Discover the Nodes&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-i-use-sniffing"&gt;Why I Use Sniffing&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="the-problem-one-ingest-node-takes-all-the-traffic"&gt;
 &lt;h2&gt;The Problem: One Ingest Node Takes All the Traffic&lt;/h2&gt;
 &lt;p&gt;An &lt;strong&gt;ingest node&lt;/strong&gt; is an OpenSearch node that preprocesses documents before they are indexed. The &lt;a class="reference external" href="https://opensearch.org/docs/2.14/tuning-your-cluster/"&gt;node types&lt;/a&gt; documentation describes how a cluster can have dedicated ingest nodes, and on Kubernetes they are often scaled with a Horizontal Pod Autoscaler (HPA) and reached through a load balancer.&lt;/p&gt;
@@ -7645,6 +7967,17 @@ aws&lt;span class="w"&gt; &lt;/span&gt;ssm&lt;span class="w"&gt; &lt;/span&gt;pu
 &lt;section id="fzf-life-is-too-short-for-pipe-grep"&gt;
 
 &lt;p&gt;This blog post explains why &lt;a class="reference external" href="https://github.com/junegunn/fzf"&gt;fzf&lt;/a&gt;, a command-line fuzzy finder, replaced &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;Ctrl&lt;/span&gt;&lt;/code&gt; + &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;R&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;find&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;command&lt;/span&gt; &lt;span class="pre"&gt;|&lt;/span&gt; &lt;span class="pre"&gt;grep&lt;/span&gt;&lt;/code&gt; in my terminal. It also shows how to configure its &lt;a class="reference external" href="https://www.zsh.org/"&gt;Zsh&lt;/a&gt; widgets for searching history, files, and directories, with live previews.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#searching-in-the-terminal-is-tedious"&gt;Searching in the Terminal Is Tedious&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#fuzzy-finders-are-the-solution"&gt;Fuzzy Finders Are the Solution&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-to-configure-fzf-widgets-in-zsh"&gt;How to Configure fzf Widgets in Zsh&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#results"&gt;Results&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-i-recommend-fzf"&gt;Why I Recommend fzf&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="searching-in-the-terminal-is-tedious"&gt;
 &lt;h2&gt;Searching in the Terminal Is Tedious&lt;/h2&gt;
 &lt;p&gt;Searching in the terminal is something you do all the time, and it gets boring fast. Three cases show the problem: searching command history, searching files and directories, and searching command output.&lt;/p&gt;
@@ -7850,6 +8183,18 @@ brew&lt;span class="w"&gt; &lt;/span&gt;install&lt;span class="w"&gt; &lt;/span&
 &lt;section id="zsh-starship-a-productivity-masterpiece"&gt;
 
 &lt;p&gt;This blog post covers how I ended up with &lt;a class="reference external" href="https://www.zsh.org/"&gt;ZSH&lt;/a&gt; and &lt;a class="reference external" href="https://starship.rs/"&gt;Starship&lt;/a&gt; as my terminal setup. It walks through the shells I tried along the way, my favorite ZSH plugins and &lt;a class="reference external" href="https://zsh.sourceforge.io/Doc/Release/Options.html"&gt;ZSH options&lt;/a&gt;, my minimal Starship configuration, and a step-by-step guide to reproduce it from scratch.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-shells-i-tried"&gt;The Shells I Tried&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#my-favorite-zsh-plugins"&gt;My Favorite ZSH Plugins&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#my-starship-configuration"&gt;My Starship Configuration&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#my-favorite-zsh-options-setopt"&gt;My Favorite ZSH Options (setopt)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-to-set-up-my-zsh-starship-from-scratch"&gt;How to Set Up My ZSH + Starship From Scratch&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-i-settled-on-zsh-starship"&gt;Why I Settled on ZSH + Starship&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="the-shells-i-tried"&gt;
 &lt;h2&gt;The Shells I Tried&lt;/h2&gt;
 &lt;p&gt;Productivity is a topic I really enjoy. For a long time, I used a plain Bash terminal. It forced me to memorize commands, but it did not make me productive, so I decided to improve my setup.&lt;/p&gt;
@@ -8101,6 +8446,16 @@ git&lt;span class="w"&gt; &lt;/span&gt;clone&lt;span class="w"&gt; &lt;/span&gt;
 &lt;section id="systemd-drop-in-overrides-customize-unit-properties-without-editing-the-unit-file"&gt;
 
 &lt;p&gt;This blog post covers a cleaner way to customize a systemd service. Instead of editing the unit file, you put your changes in an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;override.conf&lt;/span&gt;&lt;/code&gt; drop-in file that systemd merges on top of the original. It explains why direct edits cause problems, how overrides work, and walks through a hands-on example.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-editing-the-unit-file-directly-causes-problems"&gt;Why Editing the Unit File Directly Causes Problems&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-systemd-overrides-work"&gt;How Systemd Overrides Work&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#hands-on-overriding-an-environmentfile"&gt;Hands-On: Overriding an EnvironmentFile&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-i-prefer-overrides"&gt;Why I Prefer Overrides&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="why-editing-the-unit-file-directly-causes-problems"&gt;
 &lt;h2&gt;Why Editing the Unit File Directly Causes Problems&lt;/h2&gt;
 &lt;p&gt;Sometimes you need to change a property of a systemd service, such as an environment variable that raises the debug level while you troubleshoot. The traditional way is to edit the unit file directly. For example, to change a Docker property, you edit the unit file that the package installed, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/usr/lib/systemd/system/docker.service&lt;/span&gt;&lt;/code&gt;, reload systemd with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;$&lt;/span&gt; &lt;span class="pre"&gt;systemctl&lt;/span&gt; &lt;span class="pre"&gt;daemon-reload&lt;/span&gt;&lt;/code&gt;, and restart the service with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;$&lt;/span&gt; &lt;span class="pre"&gt;systemctl&lt;/span&gt; &lt;span class="pre"&gt;restart&lt;/span&gt; &lt;span class="pre"&gt;docker&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
@@ -8362,6 +8717,18 @@ Nov&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;19&lt;/span&gt;&lt;
 &lt;section id="logstash-modular-pipelines-reusing-inputs-filters-and-outputs-without-duplication"&gt;
 
 &lt;p&gt;This blog post covers a Logstash pipeline structure that removes duplicated code. Each &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;input&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;filter&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;output&lt;/span&gt;&lt;/code&gt; lives in its own file, and every application's pipeline is composed from those modules with a glob pattern and an environment variable. It includes an example configuration, a Docker Compose lab to try it, and my opinion on when the structure is worth it.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#how-a-logstash-pipeline-is-structured"&gt;How a Logstash Pipeline Is Structured&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-problem-more-pipelines-more-duplicated-code"&gt;The Problem: More Pipelines, More Duplicated Code&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-solution-modular-pipelines"&gt;The Solution: Modular Pipelines&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#configuration-example"&gt;Configuration Example&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#advantages-of-the-modular-structure"&gt;Advantages of the Modular Structure&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#when-the-modular-structure-is-worth-it"&gt;When the Modular Structure Is Worth It&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;section id="how-a-logstash-pipeline-is-structured"&gt;
 &lt;h2&gt;How a Logstash Pipeline Is Structured&lt;/h2&gt;
 &lt;p&gt;Logstash is a great tool for building log pipelines. Its plugins cover ingestion, processing, enrichment, and delivery to other systems. A &lt;strong&gt;Logstash pipeline&lt;/strong&gt; is a configuration written in the Logstash configuration DSL (&lt;em&gt;Domain-Specific Language&lt;/em&gt;), a high-level language designed for log processing.&lt;/p&gt;
@@ -8516,6 +8883,17 @@ Nov&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;19&lt;/span&gt;&lt;
 &lt;section id="what-is-the-cloud-and-why-does-everyone-keep-talking-about-it"&gt;
 
 &lt;p&gt;This blog post explains what the Cloud is without technical jargon: the problem it solved, why it changed how software is built, when running your own servers still makes sense, and the costs that sales pitches tend to leave out. If you've ever heard someone say &amp;quot;it's on the cloud&amp;quot; and weren't quite sure what that meant, this post is for you.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-problem-the-cloud-solved"&gt;The problem the Cloud solved&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cloud-renting-computers-over-the-internet"&gt;Cloud = renting computers over the internet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#why-it-matters"&gt;Why it matters&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#companies-that-don-t-use-the-cloud"&gt;Companies that don't use the Cloud&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#the-part-the-vendors-won-t-tell-you"&gt;The part the vendors won't tell you&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#key-takeaways"&gt;Key Takeaways&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
 &lt;p&gt;I decided to write it after watching the same scene one too many times. A cloud vendor would walk into a meeting, give a slick pitch, and my bosses would walk out convinced that the Cloud would fix every problem we had. It won't. The Cloud is a powerful tool, but it's &lt;strong&gt;not a silver bullet&lt;/strong&gt;, and in some cases it's the worse choice, especially financially.&lt;/p&gt;
 &lt;section id="the-problem-the-cloud-solved"&gt;
 &lt;h2&gt;The problem the Cloud solved&lt;/h2&gt;

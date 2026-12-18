@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/06/22</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-06-22-kubernetes-logs-simplified.md" target="_blank" rel="noopener" title="View history on GitHub">28</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/06/22</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-06-22-kubernetes-logs-simplified.md" target="_blank" rel="noopener" title="View history on GitHub">29</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,16 @@
 <section id="kubernetes-logs-simplified-everything-you-need-to-know-about-pod-logging">
 <h1>Kubernetes Logs Simplified: Everything You Need to Know About Pod Logging<a class="headerlink" href="#kubernetes-logs-simplified-everything-you-need-to-know-about-pod-logging" title="Link to this heading">#</a></h1>
 <p>This blog post explains where Kubernetes stores container logs and how <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">kubectl</span> <span class="pre">logs</span></code> and log shippers read them. It also covers the CRI log line format, how log rotation works, and how to ship pod logs to an external system with a DaemonSet. Kubernetes logging can look complex, but knowing these details makes troubleshooting much easier.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#how-kubernetes-stores-container-logs">How Kubernetes Stores Container Logs</a></p></li>
+<li><p><a class="reference internal" href="#the-kubernetes-log-line-format">The Kubernetes Log Line Format</a></p></li>
+<li><p><a class="reference internal" href="#managing-log-growth-with-log-rotation">Managing Log Growth with Log Rotation</a></p></li>
+<li><p><a class="reference internal" href="#shipping-kubernetes-logs-to-an-external-system">Shipping Kubernetes Logs to an External System</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="how-kubernetes-stores-container-logs">
 <h2>How Kubernetes Stores Container Logs<a class="headerlink" href="#how-kubernetes-stores-container-logs" title="Link to this heading">#</a></h2>
 <p>Kubernetes runs containers through a container runtime, such as containerd or CRI-O. The <strong>Container Runtime Interface (CRI)</strong> is the API that the kubelet uses to talk to that runtime. As the <a class="reference external" href="https://kubernetes.io/docs/concepts/architecture/cri/">CRI documentation</a> describes, one part of it defines how container logs are handled: file names, directory locations, and line format. The <a class="reference external" href="https://github.com/kubernetes/design-proposals-archive/blob/main/node/kubelet-cri-logging.md">CRI logging design proposal</a> and the <a class="reference external" href="https://kubernetes.io/docs/concepts/cluster-administration/logging/">Kubernetes logging architecture</a> page have the details.</p>

@@ -20,6 +20,9 @@ og:description: "How to split Logstash pipelines into input, filter, and output 
 
 This blog post covers a Logstash pipeline structure that removes duplicated code. Each `input`, `filter`, and `output` lives in its own file, and every application's pipeline is composed from those modules with a glob pattern and an environment variable. It includes an example configuration, a Docker Compose lab to try it, and my opinion on when the structure is worth it.
 
+```{toc}
+```
+
 ## How a Logstash Pipeline Is Structured
 
 Logstash is a great tool for building log pipelines. Its plugins cover ingestion, processing, enrichment, and delivery to other systems. A **Logstash pipeline** is a configuration written in the Logstash configuration DSL (_Domain-Specific Language_), a high-level language designed for log processing.

@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/11/10</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-10-opensearch-scale-down.md" target="_blank" rel="noopener" title="View history on GitHub">18</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/11/10</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-10-opensearch-scale-down.md" target="_blank" rel="noopener" title="View history on GitHub">19</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,18 @@
 <section id="scaling-down-and-resizing-opensearch-data-nodes-without-losing-data">
 <h1>Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data<a class="headerlink" href="#scaling-down-and-resizing-opensearch-data-nodes-without-losing-data" title="Link to this heading">#</a></h1>
 <p>This blog post covers the patterns and API calls I use to scale down and resize OpenSearch data nodes without losing data. The rule behind all of them is simple: the data on a node you remove has to end up somewhere else first. If you take nodes away faster than the cluster can relocate their shards, you lose data.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#why-removing-nodes-is-risky">Why Removing Nodes Is Risky</a></p></li>
+<li><p><a class="reference internal" href="#what-to-watch-during-a-migration">What to Watch During a Migration</a></p></li>
+<li><p><a class="reference internal" href="#speeding-up-shard-relocation">Speeding Up Shard Relocation</a></p></li>
+<li><p><a class="reference internal" href="#which-downsize-pattern-to-use">Which Downsize Pattern to Use</a></p></li>
+<li><p><a class="reference internal" href="#pattern-1-scale-down-by-draining">Pattern 1: Scale Down by Draining</a></p></li>
+<li><p><a class="reference internal" href="#pattern-2-resize-with-blue-green-node-sets">Pattern 2: Resize with Blue/Green Node Sets</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="why-removing-nodes-is-risky">
 <h2>Why Removing Nodes Is Risky<a class="headerlink" href="#why-removing-nodes-is-risky" title="Link to this heading">#</a></h2>
 <p>Scaling down or resizing the data tier is one of the riskiest operations you can perform on an OpenSearch cluster. That is true whether you are shrinking the fleet to cut cost, moving to a different instance type, or replacing nodes that use ephemeral storage. Every time I do it, I treat it that way, and I have never regretted being slow about it.</p>

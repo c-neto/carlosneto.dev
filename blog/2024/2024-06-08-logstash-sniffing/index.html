@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2024/06/08</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2024/2024-06-08-logstash-sniffing.md" target="_blank" rel="noopener" title="View history on GitHub">12</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2024/06/08</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2024/2024-06-08-logstash-sniffing.md" target="_blank" rel="noopener" title="View history on GitHub">13</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,15 @@
 <section id="logstash-sniffing-improving-log-ingestion-in-opensearch-scalable-clusters">
 <h1>Logstash Sniffing: Improving Log Ingestion in OpenSearch Scalable Clusters<a class="headerlink" href="#logstash-sniffing-improving-log-ingestion-in-opensearch-scalable-clusters" title="Link to this heading">#</a></h1>
 <p>This blog post covers a common problem when Logstash ships logs to an OpenSearch cluster with autoscaling ingest nodes behind a load balancer: one node takes all the traffic while the others sit idle. It shows how the output plugin's sniffing options fix that by discovering the nodes from the OpenSearch API.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#the-problem-one-ingest-node-takes-all-the-traffic">The Problem: One Ingest Node Takes All the Traffic</a></p></li>
+<li><p><a class="reference internal" href="#the-solution-let-logstash-discover-the-nodes">The Solution: Let Logstash Discover the Nodes</a></p></li>
+<li><p><a class="reference internal" href="#why-i-use-sniffing">Why I Use Sniffing</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="the-problem-one-ingest-node-takes-all-the-traffic">
 <h2>The Problem: One Ingest Node Takes All the Traffic<a class="headerlink" href="#the-problem-one-ingest-node-takes-all-the-traffic" title="Link to this heading">#</a></h2>
 <p>An <strong>ingest node</strong> is an OpenSearch node that preprocesses documents before they are indexed. The <a class="reference external" href="https://opensearch.org/docs/2.14/tuning-your-cluster/">node types</a> documentation describes how a cluster can have dedicated ingest nodes, and on Kubernetes they are often scaled with a Horizontal Pod Autoscaler (HPA) and reached through a load balancer.</p>

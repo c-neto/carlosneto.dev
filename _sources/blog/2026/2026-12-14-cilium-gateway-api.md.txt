@@ -20,6 +20,9 @@ og:description: "How a packet travels from a client on the internet to an applic
 
 This blog post covers how Cilium's Gateway API implementation handles internet-facing connections to a Kubernetes cluster, with configuration files and animated diagrams that follow the request from the client through each cluster component until it reaches the application pod.
 
+```{toc}
+```
+
 ## Cilium Handles External Requests Without Dedicated Proxy Pods
 
 I wrote this post while studying for the [CCA (Cilium Certified Associate)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/) exam. In [Cilium: A Deep Dive into Packet Flow in Kubernetes](/blog/2026/2026-12-10-cilium-packet-flow.md), I followed the packet path inside a Kubernetes cluster. Here, I follow the connections that come from outside it, through Cilium's implementation of the [Gateway API](https://gateway-api.sigs.k8s.io/docs/introduction/) (_the same logic applies to [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)_).

@@ -20,6 +20,9 @@ og:description: "How to customize a systemd service with an override.conf drop-i
 
 This blog post covers a cleaner way to customize a systemd service. Instead of editing the unit file, you put your changes in an `override.conf` drop-in file that systemd merges on top of the original. It explains why direct edits cause problems, how overrides work, and walks through a hands-on example.
 
+```{toc}
+```
+
 ## Why Editing the Unit File Directly Causes Problems
 
 Sometimes you need to change a property of a systemd service, such as an environment variable that raises the debug level while you troubleshoot. The traditional way is to edit the unit file directly. For example, to change a Docker property, you edit the unit file that the package installed, `/usr/lib/systemd/system/docker.service`, reload systemd with `$ systemctl daemon-reload`, and restart the service with `$ systemctl restart docker`.

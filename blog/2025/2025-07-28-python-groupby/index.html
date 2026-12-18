@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/07/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-07-28-python-groupby.md" target="_blank" rel="noopener" title="View history on GitHub">13</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2025/07/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2025/2025-07-28-python-groupby.md" target="_blank" rel="noopener" title="View history on GitHub">14</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,17 @@
 <section id="groupby-attrgetter-the-pythonic-way-to-group-objects">
 <h1>groupby + attrgetter: The Pythonic Way to Group Objects<a class="headerlink" href="#groupby-attrgetter-the-pythonic-way-to-group-objects" title="Link to this heading">#</a></h1>
 <p>This blog post shows how to group objects by several attributes. It uses two standard library tools, <a class="reference external" href="https://docs.python.org/3/library/itertools.html#itertools.groupby">itertools.groupby</a> and <a class="reference external" href="https://docs.python.org/3/library/operator.html#operator.attrgetter">operator.attrgetter</a>, instead of building a dictionary of lists by hand. It also covers the one detail that trips most people up: <code class="docutils literal notranslate"><span class="pre">groupby</span></code> only groups items that are next to each other.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#the-example-data">The Example Data</a></p></li>
+<li><p><a class="reference internal" href="#the-usual-approach-a-dictionary-of-lists">The Usual Approach: A Dictionary of Lists</a></p></li>
+<li><p><a class="reference internal" href="#groupby-with-a-lambda">groupby With a Lambda</a></p></li>
+<li><p><a class="reference internal" href="#groupby-with-attrgetter">groupby With attrgetter</a></p></li>
+<li><p><a class="reference internal" href="#sort-before-you-group">Sort Before You Group</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="the-example-data">
 <h2>The Example Data<a class="headerlink" href="#the-example-data" title="Link to this heading">#</a></h2>
 <p>To illustrate, here is a <code class="docutils literal notranslate"><span class="pre">Band</span></code> dataclass and a <code class="docutils literal notranslate"><span class="pre">bands</span></code> list. The goal is to group the bands by <code class="docutils literal notranslate"><span class="pre">category</span></code>, <code class="docutils literal notranslate"><span class="pre">genre</span></code>, and <code class="docutils literal notranslate"><span class="pre">country</span></code>, and print the names in each group.</p>

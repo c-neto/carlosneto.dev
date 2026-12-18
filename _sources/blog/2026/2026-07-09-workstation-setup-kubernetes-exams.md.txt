@@ -20,6 +20,9 @@ og:description: "The workstation tweaks I use to save time in the CKA, CKAD, and
 
 This blog post covers the workstation tweaks I use to work faster during the Linux Foundation Kubernetes exams: macOS settings that avoid keyboard and proctoring problems, Bash history search by prefix, a minimal Vim configuration, kubectl aliases, and how to copy all of it to each question node.
 
+```{toc}
+```
+
 Time management is one of the most important factors for passing these exams. The CKA, CKAD, and CKS are hands-on exams that run on remote Ubuntu instances with the XFCE desktop, where network latency and the remote desktop slow you down. Every keystroke you save adds up.
 
 These three exams are part of the five CNCF certifications I passed to become a Kubestronaut. I tell the whole story, including the procrastination and the CKS retake, in [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md).

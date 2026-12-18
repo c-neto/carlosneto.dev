@@ -20,6 +20,9 @@ og:description: "My path from Bash through xonsh, oh-my-zsh, and Fish to ZSH wit
 
 This blog post covers how I ended up with [ZSH](https://www.zsh.org/) and [Starship](https://starship.rs/) as my terminal setup. It walks through the shells I tried along the way, my favorite ZSH plugins and [ZSH options](https://zsh.sourceforge.io/Doc/Release/Options.html), my minimal Starship configuration, and a step-by-step guide to reproduce it from scratch.
 
+```{toc}
+```
+
 ## The Shells I Tried
 
 Productivity is a topic I really enjoy. For a long time, I used a plain Bash terminal. It forced me to memorize commands, but it did not make me productive, so I decided to improve my setup.

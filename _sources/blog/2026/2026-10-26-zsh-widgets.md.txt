@@ -20,6 +20,9 @@ og:description: "How to turn Zsh functions into keyboard shortcuts with zle -N a
 
 This blog post explains how to create custom Zsh widgets: shell functions bound to keyboard shortcuts through the Zsh Line Editor (ZLE). It's the Zsh version of [Hacking Your Bash Terminal with Custom Widgets](/blog/2026/2026-10-25-gnu-readline-widgets.md), and it ends with the same widget that reruns the current command every two seconds.
 
+```{toc}
+```
+
 ## Understand the Basics
 
 **ZLE** (Zsh Line Editor) is the part of Zsh that handles command-line editing, the Zsh counterpart of GNU Readline in Bash. A **ZLE widget** is a function that ZLE runs when you press its key. You write a Zsh function, register it as a widget with [`zle -N`](https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#index-zle), and bind it to a key with [`bindkey`](https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#Zle-Builtins-1).

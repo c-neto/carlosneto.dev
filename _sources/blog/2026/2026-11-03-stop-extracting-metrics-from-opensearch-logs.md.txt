@@ -20,6 +20,9 @@ og:description: Why counting log lines in OpenSearch is an expensive way to get 
 
 This blog post explains why counting log lines in OpenSearch is an expensive way to produce a metric. The same number captured as a Prometheus counter is stored once and read almost for free. When you cannot change the application, Fluent Bit can extract that metric while the logs are ingested, so OpenSearch never has to rebuild it at query time.
 
+```{toc}
+```
+
 ## How a Log Store Becomes a Metrics Database
 
 For the past five years, I have worked on large OpenSearch deployments running on Kubernetes. One of the hardest problems was keeping query latency low while the volume of logs kept growing. I tried many performance optimizations, but the most useful step was a different question: how was the data actually being used?

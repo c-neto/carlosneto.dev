@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/10/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-10-26-zsh-widgets.md" target="_blank" rel="noopener" title="View history on GitHub">18</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/10/28</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-10-26-zsh-widgets.md" target="_blank" rel="noopener" title="View history on GitHub">19</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,15 @@
 <section id="hacking-your-zsh-terminal-with-custom-widgets">
 <h1>Hacking Your Zsh Terminal with Custom Widgets<a class="headerlink" href="#hacking-your-zsh-terminal-with-custom-widgets" title="Link to this heading">#</a></h1>
 <p>This blog post explains how to create custom Zsh widgets: shell functions bound to keyboard shortcuts through the Zsh Line Editor (ZLE). It's the Zsh version of <a class="post-chip reference internal" href="../2026-10-25-gnu-readline-widgets/" title="How to turn Bash functions into keyboard shortcuts with bind -x, what READLINE_LINE and READLINE_POINT expose to them, and a widget that reruns the current command every two seconds, aliases included."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Hacking Your Bash Terminal with Custom Widgets</span></a>, and it ends with the same widget that reruns the current command every two seconds.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#understand-the-basics">Understand the Basics</a></p></li>
+<li><p><a class="reference internal" href="#practical-example-repeated-command-execution">Practical Example: Repeated Command Execution</a></p></li>
+<li><p><a class="reference internal" href="#where-to-go-from-here">Where to Go From Here</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="understand-the-basics">
 <h2>Understand the Basics<a class="headerlink" href="#understand-the-basics" title="Link to this heading">#</a></h2>
 <p><strong>ZLE</strong> (Zsh Line Editor) is the part of Zsh that handles command-line editing, the Zsh counterpart of GNU Readline in Bash. A <strong>ZLE widget</strong> is a function that ZLE runs when you press its key. You write a Zsh function, register it as a widget with <a class="reference external" href="https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#index-zle"><code class="docutils literal notranslate"><span class="pre">zle</span> <span class="pre">-N</span></code></a>, and bind it to a key with <a class="reference external" href="https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#Zle-Builtins-1"><code class="docutils literal notranslate"><span class="pre">bindkey</span></code></a>.</p>

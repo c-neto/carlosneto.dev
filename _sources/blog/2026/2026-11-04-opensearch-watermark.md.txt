@@ -20,6 +20,9 @@ og:description: "How the OpenSearch default allocator balances shards by count i
 
 This blog post explains how OpenSearch distributes shards across data nodes. It covers how the default allocator works, why it can leave disk usage uneven in clusters with many small indices, and how disk watermarks correct that. It also covers other allocation mechanisms and a limitation I run into often: watermarks are one cluster-wide setting, even in clusters with different storage tiers.
 
+```{toc}
+```
+
 ## Why Shard Balance Matters
 
 **Shard allocation** is the process that decides which data node holds each shard. An index is split into [shards](/blog/2025/2025-01-05-opensearch-concepts-index-and-shards.md), each one a Lucene index that holds part of the data, so indexing and search run in parallel across the cluster. That only works if data nodes have free disk space for new shards as indices are created and existing data grows.

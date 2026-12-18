@@ -20,6 +20,9 @@ og:description: "How the global key in Helm values works, why it only matters wi
 
 I wrote this blog post to share an idiomatic way to use values defined in a parent chart across its subcharts using Helm Global Values. This approach changed how I structure my charts, making them more flexible and easier to configure without losing the semantics of each subchart. The post covers a straightforward explanation and a hands-on example using an umbrella chart that defines a single image tag shared by two modules in one place. It also explains the advantages of Global Values over YAML anchors.
 
+```{toc}
+```
+
 ## Global Values Reach Every Subchart
 
 In Helm, [Global values](https://helm.sh/docs/chart_template_guide/subcharts_and_globals/) are the values under the reserved `global` key, and every chart and subchart can read them. I first saw the key in the [External Secrets Operator chart](https://github.com/external-secrets/external-secrets/blob/main/deploy/charts/external-secrets/values.yaml) and in Bitnami charts such as [Fluent Bit](https://github.com/bitnami/charts/blob/main/bitnami/fluent-bit/values.yaml#L15), and took it for a naming convention. It isn't one, although inside a single chart it behaves like any other key. The difference shows up when a chart has subcharts.

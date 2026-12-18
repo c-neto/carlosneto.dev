@@ -20,6 +20,9 @@ og:description: "What I learned studying for the Cilium CCA exam about how a pac
 
 This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.
 
+```{toc}
+```
+
 ## The Scenario
 
 I'm studying for the [CCA (Cilium Certified Associate)](https://training.linuxfoundation.org/certification/cilium-certified-associate-cca/). As with every certification I've taken on the way to [Golden Kubestronaut](https://www.cncf.io/training/kubestronaut/), one of the challenges is understanding what each technology is, what it's for, and what problem it solves. 

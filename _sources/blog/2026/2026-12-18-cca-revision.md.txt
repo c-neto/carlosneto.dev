@@ -20,22 +20,11 @@ og:description: "My revision notes for the Cilium Certified Associate (CCA) exam
 
 This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
-__Table of Contents:__
-- [eBPF - 10%](#cca-ebpf)
-- [Architecture - 20%](#cca-architecture)
-- [Installation and Configuration - 10%](#cca-installation)
-- [Network Policy - 18%](#cca-network-policy)
-- [Network Observability - 10%](#cca-network-observability)
-- [Service Mesh - 16%](#cca-service-mesh)
-- [BGP and External Networking - 6%](#cca-bgp)
-- [Cluster Mesh - 10%](#cca-cluster-mesh)
-- [Extra: Cilium CLI Cheatsheet](#cca-cli-cheatsheet)
-- [Extra: Cilium Ports Cheatsheet](#cca-ports)
-- [Extra: Cilium Annotation Cheatsheet](#cca-annotations)
-- [Extra: Hubble CLI Cheatsheet](#cca-hubble-cheatsheet)
+```{toc}
+```
 
 (cca-ebpf)=
-## eBPF: Small Programs Run Inside the Kernel When Events Happen
+## eBPF (10%): Small Programs Run Inside the Kernel When Events Happen
 
 eBPF is a Linux kernel technology that lets you run custom programs in kernel space when an event hits a hook, such as a system call or a packet arriving. They run where the event happens, with no trip to user space, so they're fast. That's why Cilium runs its forwarding, load balancing, and policy in eBPF.
 
@@ -117,7 +106,7 @@ Animated revision of the eBPF domain, with user space, kernel space, and hardwar
 > *Because of the verifier's limits, such as a small stack, bounded loops, and a maximum program size. Reassembling TCP streams, parsing variable-length HTTP, and decrypting TLS are too heavy and too risky for the kernel, so Cilium hands L7 to Envoy.*
 
 (cca-architecture)=
-## Architecture: The Agent Programs the Kernel, and Identity Replaces the IP
+## Architecture (20%): The Agent Programs the Kernel, and Identity Replaces the IP
 
 Cilium is a CNI plugin that implements the Kubernetes [network model](https://kubernetes.io/docs/concepts/services-networking/#the-kubernetes-network-model) with eBPF, running networking, security, and observability inside the kernel. Its policies follow pod identities instead of IPs, which keeps them fast at scale. It also brings kube-proxy replacement, L7 policies, Hubble, a sidecarless service mesh, Gateway API, encryption, BGP, and Cluster Mesh.
 
@@ -216,7 +205,7 @@ Animated revision of the Architecture domain, with the control plane on top, two
 > *Neither. It's a BPF map on the node that tracks TCP, UDP, and ICMP. eBPF on the lxc creates the entry on the way out, and eBPF on `cilium_vxlan` reads it on the way back.*
 
 (cca-installation)=
-## Installation and Configuration: The CLI and Helm Install the Same Chart
+## Installation and Configuration (10%): The CLI and Helm Install the Same Chart
 
 Cilium installs in two ways, and both use the same `cilium/cilium` Helm chart. The `cilium` CLI installs the chart as a Helm release without the `helm` binary, [detects the Kubernetes distribution](https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/) to pick its settings, and adds `cilium status` and `cilium connectivity test`. Helm gives full control over the values file and fits GitOps, with a tool such as Argo CD syncing the chart from Git.
 
@@ -297,7 +286,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 > *No, it always connects. The `KubeProxyReplacement` line in `cilium-dbg status` tells you whether the replacement is on.*
 
 (cca-network-policy)=
-## Network Policy: Only Cilium's Own Policies Reach L7
+## Network Policy (18%): Only Cilium's Own Policies Reach L7
 
 A [network policy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) is a set of rules that defines which traffic can reach or leave a pod, by labels, namespaces, IP ranges, and ports. It isolates workloads, so each pod only talks to what it needs.
 
@@ -446,7 +435,7 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 > *`world` for anything outside the cluster, such as denying the internet to a database. `host` for the node the pod runs on, including the host-network pods there. `remote-node` for the other nodes and their host-network pods. `all` for everything, for example next to a deny rule.*
 
 (cca-network-observability)=
-## Network Observability: Hubble Shows Each Flow, and Prometheus Counts Them
+## Network Observability (10%): Hubble Shows Each Flow, and Prometheus Counts Them
 
 [Hubble](https://docs.cilium.io/en/stable/observability/hubble/) is Cilium's observability component. It uses eBPF to record every network flow in real time, showing who talks to whom, whether each flow was forwarded or dropped and by which policy, the DNS queries, and, when an L7 rule exists, the HTTP method, path, status code, and latency.
 
@@ -537,7 +526,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 > *Only L3/L4 (pods, identities, port 443, TCP flags, and the policy verdict), plus the DNS query when the policy has a `dns` rule. The HTTP method, path, and status disappear, because Envoy only gets encrypted bytes. Seeing them takes [TLS interception](https://docs.cilium.io/en/stable/security/tls-visibility/), with a CA the pod trusts. WireGuard and IPsec don't hide anything, since they encrypt between nodes after eBPF has seen the packet.*
 
 (cca-service-mesh)=
-## Service Mesh: One Envoy per Node Replaces the Sidecar
+## Service Mesh (16%): One Envoy per Node Replaces the Sidecar
 
 A **service mesh** is an infrastructure layer that adds traffic management, security, and observability between services without touching app code. It usually puts proxies in the traffic path, configured by a control plane, as in Istio or Linkerd.
 
@@ -711,7 +700,7 @@ Animated revision of the Service Mesh domain, from the sidecar comparison to Ing
 > *SPIFFE is the specification, which defines the SPIFFE ID and the SVID certificate. SPIRE is the software that implements it, with `spire-server` issuing SVIDs and `spire-agent` on each node handing them to the Cilium agent.*
 
 (cca-bgp)=
-## BGP and External Networking: The Network Has to Learn Where an External IP Lives
+## BGP and External Networking (6%): The Network Has to Learn Where an External IP Lives
 
 [BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) is the routing protocol routers use to tell each other which IP ranges they can reach. In Cilium, the nodes speak BGP with the network's routers over TCP 179 and announce the pod ranges and Service IPs they host, so the network learns where those IPs live without static routes.
 
@@ -815,7 +804,7 @@ Animated revision of the BGP and External Networking domain, with two nodes, a p
 > *It's the SNAT of traffic leaving the cluster to the node's IP, because pod IPs usually aren't routable outside. It's on by default, skips destinations inside [`ipv4NativeRoutingCIDR`](https://docs.cilium.io/en/stable/helm-reference/), and runs in eBPF with [`bpf.masquerade: true`](https://docs.cilium.io/en/stable/helm-reference/) or in iptables as the legacy option.*
 
 (cca-cluster-mesh)=
-## Cluster Mesh: Every Pair of Clusters Needs Its Own Connection
+## Cluster Mesh (10%): Every Pair of Clusters Needs Its Own Connection
 
 [Cluster Mesh](https://docs.cilium.io/en/stable/network/clustermesh/intro/) connects several Cilium clusters into one network, which helps with fault isolation, scale, and spreading workloads across regions. Pods reach pods in other clusters directly, a global Service balances and fails over across clusters, and policies can filter by source cluster.
 

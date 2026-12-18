@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2023/11/12</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/17</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2023/2023-11-02-logstash-modular-pipelines.md" target="_blank" rel="noopener" title="View history on GitHub">33</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2023/11/12</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2023/2023-11-02-logstash-modular-pipelines.md" target="_blank" rel="noopener" title="View history on GitHub">34</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,18 @@
 <section id="logstash-modular-pipelines-reusing-inputs-filters-and-outputs-without-duplication">
 <h1>Logstash Modular Pipelines: Reusing Inputs, Filters, and Outputs Without Duplication<a class="headerlink" href="#logstash-modular-pipelines-reusing-inputs-filters-and-outputs-without-duplication" title="Link to this heading">#</a></h1>
 <p>This blog post covers a Logstash pipeline structure that removes duplicated code. Each <code class="docutils literal notranslate"><span class="pre">input</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, and <code class="docutils literal notranslate"><span class="pre">output</span></code> lives in its own file, and every application's pipeline is composed from those modules with a glob pattern and an environment variable. It includes an example configuration, a Docker Compose lab to try it, and my opinion on when the structure is worth it.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#how-a-logstash-pipeline-is-structured">How a Logstash Pipeline Is Structured</a></p></li>
+<li><p><a class="reference internal" href="#the-problem-more-pipelines-more-duplicated-code">The Problem: More Pipelines, More Duplicated Code</a></p></li>
+<li><p><a class="reference internal" href="#the-solution-modular-pipelines">The Solution: Modular Pipelines</a></p></li>
+<li><p><a class="reference internal" href="#configuration-example">Configuration Example</a></p></li>
+<li><p><a class="reference internal" href="#advantages-of-the-modular-structure">Advantages of the Modular Structure</a></p></li>
+<li><p><a class="reference internal" href="#when-the-modular-structure-is-worth-it">When the Modular Structure Is Worth It</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="how-a-logstash-pipeline-is-structured">
 <h2>How a Logstash Pipeline Is Structured<a class="headerlink" href="#how-a-logstash-pipeline-is-structured" title="Link to this heading">#</a></h2>
 <p>Logstash is a great tool for building log pipelines. Its plugins cover ingestion, processing, enrichment, and delivery to other systems. A <strong>Logstash pipeline</strong> is a configuration written in the Logstash configuration DSL (<em>Domain-Specific Language</em>), a high-level language designed for log processing.</p>

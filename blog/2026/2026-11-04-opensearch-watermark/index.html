@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/11/04</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/13</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-04-opensearch-watermark.md" target="_blank" rel="noopener" title="View history on GitHub">27</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/11/04</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/18</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-04-opensearch-watermark.md" target="_blank" rel="noopener" title="View history on GitHub">28</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -445,6 +445,17 @@
 <section id="opensearch-shard-allocation-balanced-by-count-rebalanced-by-watermarks">
 <h1>OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks<a class="headerlink" href="#opensearch-shard-allocation-balanced-by-count-rebalanced-by-watermarks" title="Link to this heading">#</a></h1>
 <p>This blog post explains how OpenSearch distributes shards across data nodes. It covers how the default allocator works, why it can leave disk usage uneven in clusters with many small indices, and how disk watermarks correct that. It also covers other allocation mechanisms and a limitation I run into often: watermarks are one cluster-wide setting, even in clusters with different storage tiers.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#why-shard-balance-matters">Why Shard Balance Matters</a></p></li>
+<li><p><a class="reference internal" href="#how-opensearch-balances-shards-across-data-nodes">How OpenSearch Balances Shards Across Data Nodes</a></p></li>
+<li><p><a class="reference internal" href="#shard-allocation-mechanisms">Shard Allocation Mechanisms</a></p></li>
+<li><p><a class="reference internal" href="#balancing-by-size-disk-watermarks">Balancing by Size: Disk Watermarks</a></p></li>
+<li><p><a class="reference internal" href="#watermark-limitation-one-setting-for-all-storage-tiers">Watermark Limitation: One Setting For All Storage Tiers</a></p></li>
+<li><p><a class="reference internal" href="#key-takeaways">Key Takeaways</a></p></li>
+</ul>
+</div>
 <section id="why-shard-balance-matters">
 <h2>Why Shard Balance Matters<a class="headerlink" href="#why-shard-balance-matters" title="Link to this heading">#</a></h2>
 <p><strong>Shard allocation</strong> is the process that decides which data node holds each shard. An index is split into <a class="post-chip reference internal" href="../../2025/2025-01-05-opensearch-concepts-index-and-shards/" title="What OpenSearch indices, primary shards, and replica shards are, how shard counts affect write throughput and fault tolerance, and the API calls I use to troubleshoot indices and shards."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">shards</span></a>, each one a Lucene index that holds part of the data, so indexing and search run in parallel across the cluster. That only works if data nodes have free disk space for new shards as indices are created and existing data grows.</p>

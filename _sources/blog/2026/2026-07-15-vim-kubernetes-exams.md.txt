@@ -20,6 +20,9 @@ og:description: "The minimal vimrc and the small set of Vim commands I use to ed
 
 This blog post covers the minimal Vim configuration and the editing techniques I use in the Linux Foundation Kubernetes certification exams. You don't need to master Vim. A small set of commands is enough to edit YAML manifests much faster under exam conditions.
 
+```{toc}
+```
+
 ## Vim: Less Mouse, More Efficiency
 
 The exam workstation includes *[VSCodium](https://vscodium.com/)* (*the free and open-source binaries of VS Code*), but it isn't practical during the exam. Every task is done on a remote node over SSH, where VSCodium isn't available. The connection to the workstation also often has noticeable latency, which makes the mouse slow and unreliable. The less you rely on the mouse, the faster you edit. This is where Vim shines.
