@@ -32,6 +32,7 @@ __Table of Contents:__
 - [Extra: Cilium CLI Cheatsheet](#cca-cli-cheatsheet)
 - [Extra: Cilium Ports Cheatsheet](#cca-ports)
 - [Extra: Cilium Annotation Cheatsheet](#cca-annotations)
+- [Extra: Hubble CLI Cheatsheet](#cca-hubble-cheatsheet)
 
 (cca-ebpf)=
 ## eBPF: Small Programs Run Inside the Kernel When Events Happen
@@ -941,7 +942,6 @@ cilium config set debug true                         # change it, restarts the a
 cilium hubble enable --ui                            # Relay plus the UI
 cilium hubble port-forward                           # Relay on localhost:4245
 cilium hubble ui                                     # UI on localhost:12000
-hubble observe --verdict DROPPED                     # drops across the cluster, through Relay
 cilium clustermesh enable                            # deploy the clustermesh-apiserver
 cilium clustermesh connect --destination-context c2  # connect a pair
 cilium clustermesh status                            # check the mesh
@@ -1014,6 +1014,42 @@ cilium-bugtool                  # debug archive for this node
 | `ingress.cilium.io/tls-passthrough` | Ingress | Passes TLS through to the backend instead of terminating it in Envoy |
 | `kubernetes.io/egress-bandwidth`, `kubernetes.io/ingress-bandwidth` | Pod | Rate limits such as `"10M"`, enforced by the [Bandwidth Manager](https://docs.cilium.io/en/stable/network/kubernetes/bandwidth-manager/) with [`bandwidthManager.enabled=true`](https://docs.cilium.io/en/stable/helm-reference/) |
 | `policy.cilium.io/proxy-visibility` | Pod | L7 visibility for Hubble, as `"<Ingress/80/TCP/HTTP>"`. No longer supported, and a CNP with an L7 rule replaces it |
+
+(cca-hubble-cheatsheet)=
+## Extra: Hubble CLI Cheatsheet
+
+On your machine, against Hubble Relay on `localhost:4245` after `cilium hubble port-forward` (or `--server` for another address):
+
+```bash
+hubble status                                                  # Relay health, buffered flows, connected nodes
+hubble status -P                                               # the same, port-forwarding Relay by itself
+hubble list nodes                                              # nodes Relay is connected to
+hubble config view                                             # CLI settings, such as the server
+hubble observe                                                 # the last flows from every node
+hubble observe -f                                              # follow live
+hubble observe --last 100                                      # the last 100 flows
+hubble observe --since 5m                                      # the last 5 minutes
+hubble observe -n shop                                         # one namespace
+hubble observe --pod shop/backend                              # to or from one pod
+hubble observe --from-pod shop/frontend --to-pod shop/backend  # one direction
+hubble observe -l app=backend                                  # by label
+hubble observe --to-label reserved:world                       # leaving the cluster
+hubble observe --port 53                                       # by port
+hubble observe --verdict DROPPED                               # only drops
+hubble observe --verdict AUDIT                                 # what audit mode would drop
+hubble observe -t policy-verdict                               # policy decisions
+hubble observe -t l7                                           # HTTP and DNS, needs an L7 rule
+hubble observe --protocol dns                                  # DNS queries
+hubble observe --http-status 5+                                # HTTP 5xx responses
+hubble observe --http-method get --http-path /api              # by method and path
+hubble observe --to-fqdn api.example.com                       # to an external name
+hubble observe --not -n kube-system                            # everything but kube-system
+hubble observe --print-node-name                               # the node that saw each flow
+hubble observe -o json                                         # JSON, for jq
+
+# verdicts   FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, TRANSLATED
+# -t types   drop, l7, policy-verdict, trace, trace-sock, capture
+```
 
 ## References
 
