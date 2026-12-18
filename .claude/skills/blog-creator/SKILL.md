@@ -1,6 +1,6 @@
 ---
 name: blog-creator
-description: Writing skill for carlosneto.dev, with the author's text conventions in written-directives.md. Use it on EVERY request that writes or edits text in this repository, including small ones like "rewrite this sentence", "add this to the post", "mention X in section Y", or "this paragraph sounds wrong". Edit mode applies the conventions to the requested passage and finishes with the humanizer skill. New-post mode runs the interview, /blog write, /blog analyze, 3 refactor rounds, and humanizer. Use new-post mode when the user invokes /blog-creator or asks to create a new blog post. Also use it before any git commit in this repository, since every commit must follow Conventional Commits (see the Commits section).
+description: Writing skill for carlosneto.dev, with the author's text conventions in written-directives.md. Use it on EVERY request that writes or edits text in this repository, including small ones like "rewrite this sentence", "add this to the post", "mention X in section Y", or "this paragraph sounds wrong". Edit mode applies the conventions to the requested passage and finishes with the humanizer skill. New-post mode runs the interview, /blog write, /blog analyze, 3 refactor rounds, and humanizer. Exam revision posts (such as CCA Revision) also follow exam-revision-directives.md. Use new-post mode when the user invokes /blog-creator or asks to create a new blog post. Also use it before any git commit in this repository, since every commit must follow Conventional Commits (see the Commits section).
 ---
 
 # Blog Creator
@@ -9,11 +9,13 @@ This blog shares the author's own experience with the subjects, not generic tech
 
 The skill has two modes. Both follow [written-directives.md](./written-directives.md), the author's text conventions. Read it before writing or changing any text, even a single sentence.
 
+Exam revision posts, such as the CCA Revision, also follow [exam-revision-directives.md](./exam-revision-directives.md). It sets their layout (one section per exam domain, with an animation, Key Takeaways, Exam Cue, and My Doubts, plus Extra cheatsheets), the short-paragraph style, and the animation rules. Read it in both modes whenever the post is a revision for a certification exam, new or existing.
+
 ## Edit Mode
 
 Use this mode when the author asks to edit, rewrite, add, or remove a passage of an existing post or page. It is the default for any request that changes text and is not a new post.
 
-1. Read [written-directives.md](./written-directives.md) in this turn, even if it was read earlier in the conversation, since the author may have changed it.
+1. Read [written-directives.md](./written-directives.md) in this turn, even if it was read earlier in the conversation, since the author may have changed it. For an exam revision post, read [exam-revision-directives.md](./exam-revision-directives.md) too.
 2. Read the current version of the file around the passage. The author often edits files between requests, so never rely on an earlier read.
 3. Change only what the author asked for. Keep the surrounding text, unless the change makes it inconsistent (for example, "my main motivation" when a second motivation is added). When the request is a rewrite or refactor of a post, or touches its introduction, also apply the opening sentence rule from Post Rules. If the introduction is not a single sentence starting with "This blog post covers", rewrite it, and move any context it held into the first section.
 4. Before saving, check the new text against the hard rules at the end of [written-directives.md](./written-directives.md). Then check the language and style rules, such as no colons in the middle of a sentence, no bullets in the body, and no first person in Key Takeaways.
@@ -48,6 +50,8 @@ Analyze the draft and identify where it reads like a generic guide instead of th
 Ask the questions as open text in the chat and wait for the answers. Ask follow-up questions when an answer opens a better story. Do not proceed until the author has answered.
 
 The answers are the source of every first-person statement in the post. Never invent experiences, incidents, numbers, or opinions. If something is missing, ask.
+
+For an exam revision post, also ask the questions in "Purpose and Sources" of [exam-revision-directives.md](./exam-revision-directives.md): whether the author took the exam, whether they ran labs, which domains needed a separate post, and which real exam or mock questions the post must answer.
 
 ## Step 3: Create the Post File
 
