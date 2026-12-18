@@ -20,6 +20,9 @@ og:description: "Why Fluent Bit can deliver the same log more than once, why ded
 
 This blog post explains why Fluent Bit can deliver the same log more than once, and why deduplication needs a unique ID derived from the log content. It then shows how to generate a SHA-256 hash of each log line with only native Fluent Bit features, without external scripts or plugins.
 
+```{toc}
+```
+
 ## Why Fluent Bit Delivers Duplicate Logs
 
 I ran into duplicated logs indexed in OpenSearch by Fluent Bit. After some research, I concluded that with the [Tail](https://docs.fluentbit.io/manual/pipeline/inputs/tail) input, Fluent Bit follows an **at-least-once** delivery strategy: a message is delivered one or more times, so duplicates can happen. It does not offer **exactly-once** delivery (each message delivered once) or **at-most-once** delivery (each message delivered once or not at all).

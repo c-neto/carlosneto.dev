@@ -20,6 +20,9 @@ og:description: "What OpenTelemetry is and the problem it solves, without the ja
 
 This post is my take on what OpenTelemetry is and the problem it solves, explained directly and in my own words.
 
+```{toc}
+```
+
 ## Not Another Tool, Just a Standard
 
 OpenTelemetry is an observability framework that standardizes how telemetry is instrumented and collected, so you don't depend on the tools and formats of a specific vendor and can integrate with different backends, such as Prometheus, Jaeger, Grafana Mimir, and Datadog.

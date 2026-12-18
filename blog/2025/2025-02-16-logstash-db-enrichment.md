@@ -20,6 +20,9 @@ og:description: "Hidden behaviors of Logstash jdbc_streaming enrichment with Pos
 
 This blog post covers the lessons from enriching logs in Logstash with data from a PostgreSQL database. It explains hidden behaviors of the `jdbc_streaming` filter that can stop log ingestion, and the JDBC connection string parameters that prevent them. These problems are hard to reproduce and not clearly documented, so I hope these tips save you hours of troubleshooting and forum searching.
 
+```{toc}
+```
+
 The examples assume [Logstash OSS 8.17.2](https://www.elastic.co/guide/en/logstash/current/logstash-8-17-2.html) running in Kubernetes with a PostgreSQL database, but the same considerations apply to a single instance or another relational database. I also built a Docker Compose lab where you can try every tip in this post: <i class="fab fa-github fa-fade"></i> [github.com/c-neto/my-devops-labs/logstash/db-enrichment](https://github.com/c-neto/my-devops-labs/tree/main/logstash/db-enrichment)
 
 Special thanks to PostgreSQL specialist [Lucio Chiessi](https://www.linkedin.com/in/lucio-chiessi) for helping me explore the JDBC connection string options that are useful for Logstash.

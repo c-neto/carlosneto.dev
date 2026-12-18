@@ -20,6 +20,9 @@ og:description: "How programming principles such as Simple Made Easy, DRY, YAGNI
 
 This blog post applies programming principles to Helm chart development. It covers when Helm's complexity pays for itself, how it removes duplicated manifests (DRY), why over-templating hurts (YAGNI), and how library charts keep patterns reusable.
 
+```{toc}
+```
+
 In the last quarter of 2024, I went deep into Helm charts and hit several challenges. At first, creating a new chart felt like added complexity, and I didn't see a clear advantage over Kustomize. After days of reading about Helm, studying existing projects, and thinking it through, I started to see Helm as an ally instead of an overcomplicated tool. These are the main lessons.
 
 ## Why Helm Charts Are a Good Tool for IaC

@@ -20,6 +20,9 @@ og:description: "How to group Python objects by several attributes with itertool
 
 This blog post shows how to group objects by several attributes. It uses two standard library tools, [itertools.groupby](https://docs.python.org/3/library/itertools.html#itertools.groupby) and [operator.attrgetter](https://docs.python.org/3/library/operator.html#operator.attrgetter), instead of building a dictionary of lists by hand. It also covers the one detail that trips most people up: `groupby` only groups items that are next to each other.
 
+```{toc}
+```
+
 ## The Example Data
 
 To illustrate, here is a `Band` dataclass and a `bands` list. The goal is to group the bands by `category`, `genre`, and `country`, and print the names in each group.

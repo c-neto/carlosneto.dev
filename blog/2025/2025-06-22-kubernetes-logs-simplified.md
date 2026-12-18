@@ -20,6 +20,9 @@ og:description: "Where Kubernetes stores container logs, how kubectl logs and lo
 
 This blog post explains where Kubernetes stores container logs and how `$ kubectl logs` and log shippers read them. It also covers the CRI log line format, how log rotation works, and how to ship pod logs to an external system with a DaemonSet. Kubernetes logging can look complex, but knowing these details makes troubleshooting much easier.
 
+```{toc}
+```
+
 ## How Kubernetes Stores Container Logs
 
 Kubernetes runs containers through a container runtime, such as containerd or CRI-O. The **Container Runtime Interface (CRI)** is the API that the kubelet uses to talk to that runtime. As the [CRI documentation](https://kubernetes.io/docs/concepts/architecture/cri/) describes, one part of it defines how container logs are handled: file names, directory locations, and line format. The [CRI logging design proposal](https://github.com/kubernetes/design-proposals-archive/blob/main/node/kubelet-cri-logging.md) and the [Kubernetes logging architecture](https://kubernetes.io/docs/concepts/cluster-administration/logging/) page have the details.

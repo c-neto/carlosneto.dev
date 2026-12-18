@@ -20,6 +20,9 @@ og:description: "Why Logstash behind a load balancer keeps sending logs to a sin
 
 This blog post covers a common problem when Logstash ships logs to an OpenSearch cluster with autoscaling ingest nodes behind a load balancer: one node takes all the traffic while the others sit idle. It shows how the output plugin's sniffing options fix that by discovering the nodes from the OpenSearch API.
 
+```{toc}
+```
+
 ## The Problem: One Ingest Node Takes All the Traffic
 
 An **ingest node** is an OpenSearch node that preprocesses documents before they are indexed. The [node types](https://opensearch.org/docs/2.14/tuning-your-cluster/) documentation describes how a cluster can have dedicated ingest nodes, and on Kubernetes they are often scaled with a Horizontal Pod Autoscaler (HPA) and reached through a load balancer.

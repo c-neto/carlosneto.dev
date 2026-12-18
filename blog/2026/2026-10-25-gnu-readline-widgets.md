@@ -20,6 +20,9 @@ og:description: "How to turn Bash functions into keyboard shortcuts with bind -x
 
 This blog post explains how to create custom Bash widgets: Bash functions bound to keyboard shortcuts through the GNU Readline library. It continues [GNU Readline: The Magic Behind Terminal Autocomplete](/blog/2026/2026-10-18-gnu-readline-foundation.md), and ends with a widget that reruns the current command every two seconds.
 
+```{toc}
+```
+
 ## Understand the Basics
 
 A **widget** is a function bound to a key that runs while you are editing the command line. In Bash, you write a function and bind it to a shortcut with `bind -x`, documented with the other [Bash builtins](https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html).

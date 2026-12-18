@@ -20,6 +20,9 @@ og:description: "A small Python example of OpenTelemetry in practice. The code o
 
 This post shows, with a small Python service, how OpenTelemetry keeps you out of vendor lock-in by letting you change where telemetry goes without touching the application code. The service sends its metrics to Prometheus and then to Datadog, and the only file that changes between the two is the Collector configuration.
 
+```{toc}
+```
+
 It's the hands-on companion to [OpenTelemetry: A Framework for Decoupling Your Observability](/blog/2026/2026-10-29-otel-foundation.md), which explains what OpenTelemetry is and the problem it solves. Here the goal is to see that idea working, with as little code as possible.
 
 ## The Code Only Knows the API
