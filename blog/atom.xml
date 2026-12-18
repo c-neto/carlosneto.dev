@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-18T05:13:49.295911+00:00</updated>
+  <updated>2026-12-18T10:29:50.469471+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -32,6 +32,7 @@
 &lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-cli-cheatsheet"&gt;Extra: Cilium CLI Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-ports"&gt;Extra: Cilium Ports Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-annotations"&gt;Extra: Cilium Annotation Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cca-hubble-cheatsheet"&gt;Extra: Hubble CLI Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;section id="cca-ebpf"&gt;
 &lt;span id="ebpf-small-programs-run-inside-the-kernel-when-events-happen"&gt;&lt;/span&gt;&lt;h2&gt;eBPF: Small Programs Run Inside the Kernel When Events Happen&lt;/h2&gt;
@@ -1243,7 +1244,6 @@ cilium&lt;span class="w"&gt; &lt;/span&gt;config&lt;span class="w"&gt; &lt;/span
 cilium&lt;span class="w"&gt; &lt;/span&gt;hubble&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;enable&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;--ui&lt;span class="w"&gt;                            &lt;/span&gt;&lt;span class="c1"&gt;# Relay plus the UI&lt;/span&gt;
 cilium&lt;span class="w"&gt; &lt;/span&gt;hubble&lt;span class="w"&gt; &lt;/span&gt;port-forward&lt;span class="w"&gt;                           &lt;/span&gt;&lt;span class="c1"&gt;# Relay on localhost:4245&lt;/span&gt;
 cilium&lt;span class="w"&gt; &lt;/span&gt;hubble&lt;span class="w"&gt; &lt;/span&gt;ui&lt;span class="w"&gt;                                     &lt;/span&gt;&lt;span class="c1"&gt;# UI on localhost:12000&lt;/span&gt;
-hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--verdict&lt;span class="w"&gt; &lt;/span&gt;DROPPED&lt;span class="w"&gt;                     &lt;/span&gt;&lt;span class="c1"&gt;# drops across the cluster, through Relay&lt;/span&gt;
 cilium&lt;span class="w"&gt; &lt;/span&gt;clustermesh&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;enable&lt;/span&gt;&lt;span class="w"&gt;                            &lt;/span&gt;&lt;span class="c1"&gt;# deploy the clustermesh-apiserver&lt;/span&gt;
 cilium&lt;span class="w"&gt; &lt;/span&gt;clustermesh&lt;span class="w"&gt; &lt;/span&gt;connect&lt;span class="w"&gt; &lt;/span&gt;--destination-context&lt;span class="w"&gt; &lt;/span&gt;c2&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="c1"&gt;# connect a pair&lt;/span&gt;
 cilium&lt;span class="w"&gt; &lt;/span&gt;clustermesh&lt;span class="w"&gt; &lt;/span&gt;status&lt;span class="w"&gt;                            &lt;/span&gt;&lt;span class="c1"&gt;# check the mesh&lt;/span&gt;
@@ -1409,6 +1409,40 @@ cilium-bugtool&lt;span class="w"&gt;                  &lt;/span&gt;&lt;span clas
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="cca-hubble-cheatsheet"&gt;
+&lt;span id="extra-hubble-cli-cheatsheet"&gt;&lt;/span&gt;&lt;h2&gt;Extra: Hubble CLI Cheatsheet&lt;/h2&gt;
+&lt;p&gt;On your machine, against Hubble Relay on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;localhost:4245&lt;/span&gt;&lt;/code&gt; after &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cilium&lt;/span&gt; &lt;span class="pre"&gt;hubble&lt;/span&gt; &lt;span class="pre"&gt;port-forward&lt;/span&gt;&lt;/code&gt; (or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--server&lt;/span&gt;&lt;/code&gt; for another address):&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;hubble&lt;span class="w"&gt; &lt;/span&gt;status&lt;span class="w"&gt;                                                  &lt;/span&gt;&lt;span class="c1"&gt;# Relay health, buffered flows, connected nodes&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;status&lt;span class="w"&gt; &lt;/span&gt;-P&lt;span class="w"&gt;                                               &lt;/span&gt;&lt;span class="c1"&gt;# the same, port-forwarding Relay by itself&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;list&lt;span class="w"&gt; &lt;/span&gt;nodes&lt;span class="w"&gt;                                              &lt;/span&gt;&lt;span class="c1"&gt;# nodes Relay is connected to&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;config&lt;span class="w"&gt; &lt;/span&gt;view&lt;span class="w"&gt;                                             &lt;/span&gt;&lt;span class="c1"&gt;# CLI settings, such as the server&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt;                                                 &lt;/span&gt;&lt;span class="c1"&gt;# the last flows from every node&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;-f&lt;span class="w"&gt;                                              &lt;/span&gt;&lt;span class="c1"&gt;# follow live&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--last&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;100&lt;/span&gt;&lt;span class="w"&gt;                                      &lt;/span&gt;&lt;span class="c1"&gt;# the last 100 flows&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--since&lt;span class="w"&gt; &lt;/span&gt;5m&lt;span class="w"&gt;                                      &lt;/span&gt;&lt;span class="c1"&gt;# the last 5 minutes&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt;                                         &lt;/span&gt;&lt;span class="c1"&gt;# one namespace&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--pod&lt;span class="w"&gt; &lt;/span&gt;shop/backend&lt;span class="w"&gt;                              &lt;/span&gt;&lt;span class="c1"&gt;# to or from one pod&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--from-pod&lt;span class="w"&gt; &lt;/span&gt;shop/frontend&lt;span class="w"&gt; &lt;/span&gt;--to-pod&lt;span class="w"&gt; &lt;/span&gt;shop/backend&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="c1"&gt;# one direction&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;-l&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;app&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;backend&lt;span class="w"&gt;                                  &lt;/span&gt;&lt;span class="c1"&gt;# by label&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--to-label&lt;span class="w"&gt; &lt;/span&gt;reserved:world&lt;span class="w"&gt;                       &lt;/span&gt;&lt;span class="c1"&gt;# leaving the cluster&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--port&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;53&lt;/span&gt;&lt;span class="w"&gt;                                       &lt;/span&gt;&lt;span class="c1"&gt;# by port&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--verdict&lt;span class="w"&gt; &lt;/span&gt;DROPPED&lt;span class="w"&gt;                               &lt;/span&gt;&lt;span class="c1"&gt;# only drops&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--verdict&lt;span class="w"&gt; &lt;/span&gt;AUDIT&lt;span class="w"&gt;                                 &lt;/span&gt;&lt;span class="c1"&gt;# what audit mode would drop&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;-t&lt;span class="w"&gt; &lt;/span&gt;policy-verdict&lt;span class="w"&gt;                               &lt;/span&gt;&lt;span class="c1"&gt;# policy decisions&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;-t&lt;span class="w"&gt; &lt;/span&gt;l7&lt;span class="w"&gt;                                           &lt;/span&gt;&lt;span class="c1"&gt;# HTTP and DNS, needs an L7 rule&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--protocol&lt;span class="w"&gt; &lt;/span&gt;dns&lt;span class="w"&gt;                                  &lt;/span&gt;&lt;span class="c1"&gt;# DNS queries&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--http-status&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;5&lt;/span&gt;+&lt;span class="w"&gt;                                &lt;/span&gt;&lt;span class="c1"&gt;# HTTP 5xx responses&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--http-method&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;--http-path&lt;span class="w"&gt; &lt;/span&gt;/api&lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="c1"&gt;# by method and path&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--to-fqdn&lt;span class="w"&gt; &lt;/span&gt;api.example.com&lt;span class="w"&gt;                       &lt;/span&gt;&lt;span class="c1"&gt;# to an external name&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--not&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;kube-system&lt;span class="w"&gt;                            &lt;/span&gt;&lt;span class="c1"&gt;# everything but kube-system&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;--print-node-name&lt;span class="w"&gt;                               &lt;/span&gt;&lt;span class="c1"&gt;# the node that saw each flow&lt;/span&gt;
+hubble&lt;span class="w"&gt; &lt;/span&gt;observe&lt;span class="w"&gt; &lt;/span&gt;-o&lt;span class="w"&gt; &lt;/span&gt;json&lt;span class="w"&gt;                                         &lt;/span&gt;&lt;span class="c1"&gt;# JSON, for jq&lt;/span&gt;
+
+&lt;span class="c1"&gt;# verdicts   FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, TRANSLATED&lt;/span&gt;
+&lt;span class="c1"&gt;# -t types   drop, l7, policy-verdict, trace, trace-sock, capture&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;/section&gt;
 &lt;section id="references"&gt;
