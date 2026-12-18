@@ -78,7 +78,7 @@ Animated revision of the eBPF domain, with user space, kernel space, and hardwar
 | iptables versus eBPF | A linear list versus a hash lookup. The gap shows at scale |
 | L3/L4 versus L7 in eBPF | eBPF handles L3/L4. L7 goes to Envoy, and DNS to the agent's DNS proxy |
 | Kernel module versus eBPF | A module runs unchecked and needs a rebuild per kernel. eBPF is verified and needs neither |
-| Loading a program | Needs root or `CAP_BPF`. Nothing skips the verifier |
+| Loading a program | Needs root, or `CAP_BPF` plus `CAP_NET_ADMIN` for networking programs. Nothing skips the verifier |
 | Loops | Only bounded loops pass the verifier |
 | TC hook | After the skb exists, in both directions. Cilium's main hook |
 | Socket hook | Translates a Service at `connect()` with kube-proxy replacement |
@@ -134,7 +134,7 @@ Cilium has two [routing modes](https://docs.cilium.io/en/stable/network/concepts
 
 Cilium runs alongside kube-proxy by default. [Replacing it](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) takes [`kubeProxyReplacement: true`](https://docs.cilium.io/en/stable/helm-reference/), [`k8sServiceHost`](https://docs.cilium.io/en/stable/helm-reference/) and [`k8sServicePort`](https://docs.cilium.io/en/stable/helm-reference/) (the only way left to find the kube-apiserver), and deleting the kube-proxy DaemonSet and ConfigMap. Services then become eBPF hash lookups instead of iptables rules. More in [Back to Basics: How Kubernetes Services Work](/blog/2026/2026-12-13-kubernetes-services.md).
 
-An **endpoint** is a pod with its own IP and ID (`cilium endpoint list`). An **identity** is a number per set of labels, also scoped by namespace, service account, and cluster (`cilium identity list`). A new pod with the same labels gets a new IP but the same identity, so no policy changes.
+An **endpoint** is a pod with its own IP and ID (`cilium-dbg endpoint list`). An **identity** is a number per set of labels, also scoped by namespace, service account, and cluster (`cilium-dbg identity list`). A new pod with the same labels gets a new IP but the same identity, so no policy changes.
 
 On the way out, a packet leaves the pod's `eth0` and crosses a [veth pair](https://man7.org/linux/man-pages/man4/veth.4.html) to its other end on the node, the `lxc` interface. The eBPF program on `lxc` picks the destination pod and finds which node it lives on. In tunnel mode, `cilium_vxlan` then wraps the packet in an envelope with the node IPs, and the node's `eth0` sends it over the physical network. I needed a whole post for this path, [Cilium: A Deep Dive into Packet Flow in Kubernetes](/blog/2026/2026-12-10-cilium-packet-flow.md).
 
@@ -167,7 +167,7 @@ Animated revision of the Architecture domain across two nodes. The cilium-agent 
 | No CNI installed | Pods get no IP and nodes stay `NotReady` |
 | Where Envoy runs | The `cilium-envoy` DaemonSet by default, or embedded in the agent. Never one per pod |
 | Who talks to the Kubernetes etcd | Only the kube-apiserver. The agent watches the kube-apiserver, and only reads an etcd of its own (kvstore or Cluster Mesh) when one is configured |
-| Endpoint versus identity | An endpoint is a pod (`cilium endpoint list`). An identity is a number per label set (`cilium identity list`) |
+| Endpoint versus identity | An endpoint is a pod (`cilium-dbg endpoint list`). An identity is a number per label set (`cilium-dbg identity list`) |
 | Tunnel overhead | About 50 bytes per packet, which lowers the MTU |
 | Native routing settings | [`routingMode: native`](https://docs.cilium.io/en/stable/helm-reference/) and [`ipv4NativeRoutingCIDR`](https://docs.cilium.io/en/stable/helm-reference/). [`autoDirectNodeRoutes`](https://docs.cilium.io/en/stable/helm-reference/) on a shared L2 network |
 | BPF maps after a restart | Pinned under `/sys/fs/bpf`. They survive an agent restart, not a node reboot |
@@ -217,7 +217,7 @@ Animated revision of the Architecture domain across two nodes. The cilium-agent 
 (cca-installation)=
 ## Installation and Configuration: The CLI and Helm Install the Same Chart
 
-Cilium installs in two ways, and both use the same `cilium/cilium` Helm chart. The `cilium` CLI renders the chart without Helm, [detects the Kubernetes distribution](https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/) to pick its settings, and adds `cilium status` and `cilium connectivity test`. Helm gives full control over the values file and fits GitOps, with a tool such as Argo CD syncing the chart from Git.
+Cilium installs in two ways, and both use the same `cilium/cilium` Helm chart. The `cilium` CLI installs the chart as a Helm release without the `helm` binary, [detects the Kubernetes distribution](https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/) to pick its settings, and adds `cilium status` and `cilium connectivity test`. Helm gives full control over the values file and fits GitOps, with a tool such as Argo CD syncing the chart from Git.
 
 The CLI uses the current kubeconfig context, so check which cluster that is first.
 
@@ -256,7 +256,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 **Key Takeaways**
 
 - Cilium installs with the `cilium` CLI or with Helm, and both use the same `cilium/cilium` chart.
-- The CLI needs no Helm, detects the Kubernetes distribution, and installs into the current kubeconfig context.
+- The CLI creates a Helm release without the `helm` binary, detects the Kubernetes distribution, and installs into the current kubeconfig context.
 - Helm gives full control over the values file and fits GitOps tools such as Argo CD.
 - A default install puts the `cilium` and `cilium-envoy` DaemonSets, the `cilium-operator` Deployment, and `cilium-config` in kube-system, and the CRDs are cluster-wide.
 - The local `cilium` CLI checks the whole cluster, while `cilium-dbg` inside the agent pod debugs one node.
@@ -270,7 +270,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 | Main ConfigMap | `cilium-config` |
 | Which cluster the CLI targets | The current kubeconfig context |
 | `--wait` and `--dry-run` | `cilium status --wait` and `cilium install --dry-run` |
-| CLI versus Helm | The same chart. Repo `helm.cilium.io`, chart `cilium/cilium`, `helm show values` |
+| CLI versus Helm | The same chart, and `helm list` shows a CLI install too. Repo `helm.cilium.io`, chart `cilium/cilium`, `helm show values` |
 | `cilium config set` | Restarts the agents |
 | Debugging one node | `cilium-dbg` inside the agent pod |
 | Cilium CRDs | CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, CiliumIdentity |
@@ -331,7 +331,7 @@ spec:
               - method: GET  # anything else gets a 403
                 path: "/api/.*"
   ingressDeny:               # deny always wins
-    - fromEntities:          # places with no pod labels
+    - fromEntities:          # named peers, no labels or IPs
         - world              # outside the cluster
         # - host             # the local node
         # - remote-node      # the other nodes
@@ -358,8 +358,6 @@ spec:
               protocol: TCP
 ```
 
-**Draw It For Me**
-
 Besides pod labels, selectors can match labels the agent adds to every identity by itself, so `kubectl get pod --show-labels` doesn't list them.
 
 ```yaml
@@ -372,6 +370,8 @@ fromEndpoints:
 ```
 
 The namespace label isn't allowed in a CNP's `endpointSelector`. Most entities map to `reserved:` labels too, such as `reserved:world`, `reserved:host`, `reserved:health`, and `reserved:ingress` for the Envoy in front of an Ingress or Gateway.
+
+**Draw It For Me**
 
 ```{animation} /_static/2026/2026-12-17/cca-revision-network-policy/
 Animated revision of the Network Policy domain, with the policy YAML on the left, pods on the right, and hubble observe output at the bottom. In the default enforcement mode, policy is opt-in, so with no policy frontend and other both reach backend. A CiliumNetworkPolicy selects backend and allows only app=frontend, so the other pod is DROPPED. The agent turns labels into identities and writes a policy map for backend. An L7 rule on port 80 sends HTTP to the node's Envoy, where GET /api passes and POST gets a 403. An egress policy on frontend allows kube-dns on port 53 with a DNS rule, then reaches api.example.com through toFQDNs on port 443. A CiliumClusterwideNetworkPolicy with ingressDeny shows that deny wins and has no namespace. Another one allows all entities and denies world, so traffic from outside the cluster is dropped. Finally, audit mode lets the other pod through and Hubble marks the flow as AUDITED
@@ -400,7 +400,7 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 | Pod selected by no policy | Everything is allowed |
 | Native NetworkPolicy limits | No L7, FQDN, deny, or cluster scope. TCP, UDP, and SCTP only |
 | Egress policy and DNS | Any egress rule blocks DNS too. Allow kube-dns on port 53 with `protocol: ANY` |
-| `toFQDNs` | Needs an L7 `dns` rule to learn the IPs, plus its own rule with a port |
+| `toFQDNs` | Needs an L7 `dns` rule to learn the IPs, plus its own egress rule. The port is optional |
 | Selecting another namespace | `"k8s:io.kubernetes.pod.namespace": <ns>`, or `matchExpressions` with `operator: In` |
 | Entities | `world` (outside, `0.0.0.0/0`), `host` (local node), `remote-node` (other nodes), `cluster`, `kube-apiserver`, `all` (everything, `world` included) |
 | Audit mode for the cluster or one endpoint | [`policyAuditMode: true`](https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml) and a restart, or `cilium-dbg endpoint config <id> PolicyAuditMode=Enabled` |
@@ -418,7 +418,7 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 > *Yes, and Cilium enforces it with the same eBPF and the same identities. It still has no L7, DNS, or service account rules, because those fields don't exist in it. Both are enforced by identity in Cilium, so what separates them is what each one lets you write.*
 
 > **How does Calico compare?**
-> *Calico also has an agent per node (Felix) that watches the kube-apiserver, but its default iptables data plane turns labels into lists of IPs. With 100 frontend pods, Calico keeps 100 IPs in the rule on every node, while Cilium keeps one entry (identity X can reach the backend). A new pod only adds an ipcache entry.*
+> *Calico also has an agent per node (Felix) that watches the kube-apiserver, but its default iptables data plane turns labels into lists of IPs. With 100 frontend pods, Calico keeps 100 IPs in an IP set on each node that runs a backend, while Cilium keeps one entry (identity X can reach the backend). A new pod only adds an ipcache entry.*
 
 > **Can I run Cilium without Envoy?**
 > *Yes, with [`l7Proxy: false`](https://docs.cilium.io/en/stable/helm-reference/), but you lose L7 policy, Ingress, and Gateway API.*
@@ -503,7 +503,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 | How Relay finds the servers | The `hubble-peer` Service |
 | Verdicts | FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, TRANSLATED |
 | `hubble observe` filters | `--from-pod`, `--to-pod`, `--verdict DROPPED`, `-t policy-verdict`, and `-f` to follow |
-| Metrics ports | Agent 9962, operator 9963, Hubble 9965 |
+| Metrics ports | Agent 9962, operator 9963, Envoy 9964, Hubble 9965 |
 | Metrics path | From each agent straight to Prometheus, not through Relay |
 | Metrics by default | Only the operator (9963) and Envoy (9964). Agent and Hubble metrics are off, and Cilium doesn't install Prometheus |
 | `cilium hubble enable` | Deploys Relay by default. `--ui` adds the UI |
@@ -796,7 +796,7 @@ Animated revision of the BGP and External Networking domain, with two nodes, a p
 > *You configure it on an interface of the gateway node. On AWS, that's an extra private IP on the ENI plus an Elastic IP.*
 
 > **Does all the traffic get stuck on one node?**
-> *The traffic that matches the policy does. In the open source version, if the gateway node fails, that traffic stops, and high availability is an Enterprise feature.*
+> *The traffic that matches the policy does. The open source version can list several gateway nodes in `egressGateways`, but each pod still leaves through one of them, and pods only move when a matching node is added or removed, which breaks their open connections. Nothing moves them on a health check, so a failed gateway still stops that traffic, and failover is an Enterprise feature.*
 
 > **Do I have to mark the Service to use the pool?**
 > *Only if the pool has a `serviceSelector`. To request a specific IP, use the `lbipam.cilium.io/ips` annotation.*
@@ -1004,7 +1004,7 @@ cilium-bugtool                  # debug archive for this node
 | `service.cilium.io/lb-l7: enabled` | Service | Sends the traffic through Envoy for per-request load balancing (Beta), with [`loadBalancer.l7.backend=envoy`](https://docs.cilium.io/en/stable/helm-reference/) |
 | `service.cilium.io/lb-l7-algorithm` | Service | `round_robin`, `least_request`, or `random` for that Envoy load balancing. The default comes from [`loadBalancer.l7.algorithm`](https://docs.cilium.io/en/stable/helm-reference/) |
 | `service.cilium.io/type` | Service | Exposes only that type (`LoadBalancer` or `NodePort`), without the other frontends it normally brings along |
-| `service.cilium.io/node`, `service.cilium.io/node-selector` | Service | Exposes the Service only on nodes with a matching `service.cilium.io/node` label |
+| `service.cilium.io/node`, `service.cilium.io/node-selector` | Service | Exposes the Service only on some nodes. `node` matches the node label `service.cilium.io/node`, and `node-selector` takes any label selector |
 | `service.cilium.io/forwarding-mode` | Service | `dsr` or `snat` for this Service, with [`bpf.lbModeAnnotation=true`](https://docs.cilium.io/en/stable/helm-reference/). Set it when creating the Service |
 | `service.cilium.io/lb-algorithm` | Service | `random` or `maglev` for this Service, with [`bpf.lbAlgorithmAnnotation=true`](https://docs.cilium.io/en/stable/helm-reference/). Set it when creating the Service |
 | `service.cilium.io/src-ranges-policy` | Service | Makes `loadBalancerSourceRanges` an allow list (`allow`, the default) or a deny list (`deny`) |
