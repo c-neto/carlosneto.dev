@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, certification
+tags: kubernetes, certification, exam-revision
 date: "2027-01-01"
 category: Kubernetes
 author: Carlos Neto

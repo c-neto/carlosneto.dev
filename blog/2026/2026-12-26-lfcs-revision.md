@@ -1,5 +1,5 @@
 ---
-tags: systemd, terminal, certification
+tags: systemd, terminal, certification, exam-revision
 date: "2026-12-26"
 category: Linux
 author: Carlos Neto

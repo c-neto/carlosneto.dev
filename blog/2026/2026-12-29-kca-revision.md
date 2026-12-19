@@ -1,5 +1,5 @@
 ---
-tags: kyverno, kubernetes, certification
+tags: kyverno, kubernetes, certification, exam-revision
 date: "2026-12-29"
 category: Kubernetes
 author: Carlos Neto

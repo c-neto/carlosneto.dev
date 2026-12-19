@@ -1,5 +1,5 @@
 ---
-tags: istio, kubernetes, certification
+tags: istio, kubernetes, certification, exam-revision
 date: "2026-12-28"
 category: Kubernetes
 author: Carlos Neto
