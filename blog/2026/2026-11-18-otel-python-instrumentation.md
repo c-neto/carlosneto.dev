@@ -1,5 +1,5 @@
 ---
-tags: opentelemetry, python, prometheus
+tags: opentelemetry, python, prometheus, cncf
 date: "2026-11-18"
 category: Observability
 author: Carlos Neto
