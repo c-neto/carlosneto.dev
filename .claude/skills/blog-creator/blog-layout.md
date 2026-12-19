@@ -25,7 +25,7 @@ Do not create a new category without the author's approval. When a post fits two
 - Do not repeat the category as a tag. For example, an `Observability` post never gets an `observability` tag.
 - Reuse the vocabulary below. Add a new tag only when it will group at least two posts. Keep narrow concepts in the text, not in tags.
   - Tools: `opensearch`, `logstash`, `fluent-bit`, `opentelemetry`, `prometheus`, `kubernetes`, `helm`, `aws`, `gcp`, `azure`, `python`, `dynaconf`, `bash`, `zsh`, `readline`, `starship`, `fzf`, `vim`, `systemd`
-  - Subjects: `logs`, `metrics`, `sharding`, `terminal`, `certification`, `exam-revision` (every exam revision post, next to `certification`)
+  - Subjects: `logs`, `metrics`, `sharding`, `terminal`, `certification`, `exam-revision` (every exam revision post, next to `certification`), `cncf` (posts whose main subject is a CNCF project or certification, before `certification`)
 
 Format: `tags: opensearch, sharding, logs` (a comma-separated string).
 
