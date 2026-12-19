@@ -1,5 +1,5 @@
 ---
-tags: backstage, certification, exam-revision
+tags: backstage, cncf, certification, exam-revision
 date: "2026-12-31"
 category: Kubernetes
 author: Carlos Neto
