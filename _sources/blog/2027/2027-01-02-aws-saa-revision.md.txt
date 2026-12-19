@@ -1,5 +1,5 @@
 ---
-tags: aws, certification
+tags: aws, certification, exam-revision
 date: "2027-01-02"
 category: Cloud
 author: Carlos Neto

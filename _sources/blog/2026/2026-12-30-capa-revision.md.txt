@@ -1,5 +1,5 @@
 ---
-tags: argo, kubernetes, certification
+tags: argo, kubernetes, certification, exam-revision
 date: "2026-12-30"
 category: Kubernetes
 author: Carlos Neto

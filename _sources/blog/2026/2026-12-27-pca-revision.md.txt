@@ -1,5 +1,5 @@
 ---
-tags: prometheus, metrics, certification
+tags: prometheus, metrics, certification, exam-revision
 date: "2026-12-27"
 category: Observability
 author: Carlos Neto

@@ -1,5 +1,5 @@
 ---
-tags: opentelemetry, certification
+tags: opentelemetry, certification, exam-revision
 date: "2026-12-19"
 category: Observability
 author: Carlos Neto
