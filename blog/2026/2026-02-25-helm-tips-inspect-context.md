@@ -1,5 +1,5 @@
 ---
-tags: helm
+tags: helm, cncf
 date: "2026-02-25"
 category: Kubernetes
 author: Carlos Neto
