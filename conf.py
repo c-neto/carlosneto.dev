@@ -51,6 +51,14 @@ exclude_patterns = [
 if not os.environ.get("SPHINX_DRAFTS"):
     exclude_patterns.append("draft/**")
 
+# ABlog treats posts dated after today as drafts (it compares each date with
+# ablog.blog.TOMORROW). `make live` sets SPHINX_FUTURE_POSTS=1, so scheduled
+# posts render locally. The deploy (`make dirhtml`) keeps the default.
+if os.environ.get("SPHINX_FUTURE_POSTS"):
+    import ablog.blog
+
+    ablog.blog.TOMORROW = ablog.blog.FUTURE
+
 # -- HTML output -------------------------------------------------
 
 html_theme = "pydata_sphinx_theme"
