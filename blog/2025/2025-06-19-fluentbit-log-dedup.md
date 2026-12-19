@@ -1,5 +1,5 @@
 ---
-tags: fluent-bit, logs
+tags: fluent-bit, logs, cncf
 date: "2025-06-19"
 category: Observability
 author: Carlos Neto
