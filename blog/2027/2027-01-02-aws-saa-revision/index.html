@@ -1,0 +1,1029 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="My revision notes for the AWS Certified Solutions Architect Associate (SAA-C03) exam, one section per domain, from IAM and VPC security to Multi-AZ, caching, and storage classes, with exam cues for each domain." name="description" />
+<meta property="og:title" content="SAA Revision: The AWS Certified Solutions Architect Associate Exam, Domain by Domain" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://carlosneto.dev/blog/2027/2027-01-02-aws-saa-revision/" />
+<meta property="og:site_name" content="Carlos Neto" />
+<meta property="og:description" content="My revision notes for the AWS Certified Solutions Architect Associate (SAA-C03) exam, one section per domain, from IAM and VPC security to Multi-AZ, caching, and storage classes, with exam cues for each domain." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_previews/summary_blog_2027_2027-01-02-aws-saa-revision_ef2ee6cd.png" />
+<meta property="og:image:alt" content="Publication Date: 2027/01/02 This blog post covers my revision for the AWS Certified Solutions Architect Associate (SAA-C03) exam, with a short summary of every exam domain plus its key takeaways, ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>SAA Revision: The AWS Certified Solutions Architect Associate Exam, Domain by Domain &#8212; Carlos Neto&#39;s Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=9677db2c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=187304be"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script defer="defer" src="../../../_static/share.js?v=7ad2fd06"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2027/2027-01-02-aws-saa-revision';</script>
+    <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
+    <link rel="index" title="Index" href="../../../genindex/" />
+    <link rel="search" title="Search" href="../../../search/" /> 
+  
+  
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  <script data-goatcounter="https://c-neto.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var url = new URL(a.href, location.href);
+      if (!/^https?:$/.test(url.protocol)) return;
+      var host = url.hostname.replace(/^www\./, "");
+      var internal = url.origin === location.origin || host === "carlosneto.dev";
+      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
+        && a.closest("article")
+        && !a.closest(".ablog__prev-next")
+        && url.pathname !== location.pathname;
+      var isFeed = /\.xml$/i.test(url.pathname);
+      if (internal && !inPostText && !isFeed) {
+        a.removeAttribute("target");
+        return;
+      }
+      a.target = "_blank";
+      if (!a.relList.contains("noopener")) a.relList.add("noopener");
+    }, true);
+  </script> 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../../blog/atom.xml"
+  title="Carlos Neto"
+/>
+  
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this site..."
+         aria-label="Search this site..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Carlos Neto's Blog</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2027/01/02</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/19</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2027/2027-01-02-aws-saa-revision.md" target="_blank" rel="noopener" title="View history on GitHub">1</a></span></span><hr class="post-header__divider" />
+<div class="aor-tldr">
+  <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
+  <span class="aor-tldr__copy">
+    <strong>AI TL;DR</strong>
+    <span>Summarize with:</span>
+  </span>
+  <span class="aor-tldr__buttons">
+    <a class="aor-tldr__btn" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2027%2F2027-01-02-aws-saa-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a>
+    <a class="aor-tldr__btn" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2027%2F2027-01-02-aws-saa-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a>
+    <a class="aor-tldr__btn" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2027%2F2027-01-02-aws-saa-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a>
+  </span>
+</div>
+<hr class="post-header__divider" /><div class="aor-tldr aor-share" data-url="https://carlosneto.dev/blog/2027/2027-01-02-aws-saa-revision/"><span class="aor-tldr__copy"><strong>Share</strong><span>Send this post to someone:</span></span><span class="aor-share__anchor"><button type="button" class="aor-tldr__btn aor-share__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></svg><span>Share</span></button><span class="aor-share__menu" role="menu" hidden><a class="aor-share__item" role="menuitem" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2027%2F2027-01-02-aws-saa-revision%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg><span>LinkedIn</span></a><a class="aor-share__item" role="menuitem" href="https://wa.me/?text=SAA%20Revision%3A%20The%20AWS%20Certified%20Solutions%20Architect%20Associate%20Exam%2C%20Domain%20by%20Domain%20https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2027%2F2027-01-02-aws-saa-revision%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>WhatsApp</span></a><a class="aor-share__item" role="menuitem" href="https://t.me/share/url?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2027%2F2027-01-02-aws-saa-revision%2F&amp;text=SAA%20Revision%3A%20The%20AWS%20Certified%20Solutions%20Architect%20Associate%20Exam%2C%20Domain%20by%20Domain" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 496 512" fill="currentColor" aria-hidden="true"><path d="M248,8C111.033,8,0,119.033,0,256S111.033,504,248,504,496,392.967,496,256,384.967,8,248,8ZM362.952,176.66c-3.732,39.215-19.881,134.378-28.1,178.3-3.476,18.584-10.322,24.816-16.948,25.425-14.4,1.326-25.338-9.517-39.287-18.661-21.827-14.308-34.158-23.215-55.346-37.177-24.485-16.135-8.612-25,5.342-39.5,3.652-3.793,67.107-61.51,68.335-66.746.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608,69.142-14.845,10.194-26.894,9.934c-8.855-.191-25.888-5.006-38.551-9.123-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7,18.45-13.7,108.446-47.248,144.628-62.3c68.872-28.647,83.183-33.623,92.511-33.789,2.052-.034,6.639.474,9.61,2.885a10.452,10.452,0,0,1,3.53,6.716A43.765,43.765,0,0,1,362.952,176.66Z"/></svg><span>Telegram</span></a><button type="button" class="aor-share__item aor-share__copy" role="menuitem"><svg class="aor-share__icon" viewBox="0 0 640 512" fill="currentColor" aria-hidden="true"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg><span>Copy link</span></button></span></span></div></blockquote>
+<hr class="docutils post-header__rule" />
+<section id="saa-revision-the-aws-certified-solutions-architect-associate-exam-domain-by-domain">
+<h1>SAA Revision: The AWS Certified Solutions Architect Associate Exam, Domain by Domain<a class="headerlink" href="#saa-revision-the-aws-certified-solutions-architect-associate-exam-domain-by-domain" title="Link to this heading">#</a></h1>
+<p>This blog post covers my revision for the AWS Certified Solutions Architect Associate (SAA-C03) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#saa-secure">Design Secure Architectures (30%)</a></p></li>
+<li><p><a class="reference internal" href="#saa-resilient">Design Resilient Architectures (26%)</a></p></li>
+<li><p><a class="reference internal" href="#saa-performance">Design High-Performing Architectures (24%)</a></p></li>
+<li><p><a class="reference internal" href="#saa-cost">Design Cost-Optimized Architectures (20%)</a></p></li>
+</ul>
+</div>
+<section id="saa-secure">
+<span id="design-secure-architectures-30"></span><h2>Design Secure Architectures (30%)<a class="headerlink" href="#saa-secure" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>Least-Privilege IAM and Private Networks Come Before Any Other Design Choice</em></p>
+</div></blockquote>
+<p>The SAA is a multiple-choice exam about designing architectures on AWS. Most questions describe a scenario and ask for the most secure, resilient, performant, or cheapest option, so the skill is knowing which service fits which requirement. Security is the heaviest domain, and under the <a class="reference external" href="https://aws.amazon.com/compliance/shared-responsibility-model/">shared responsibility model</a>, AWS secures the cloud and you secure what you put in it.</p>
+<p><a class="reference external" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html">IAM</a> controls who can do what. Users and groups are for people, <strong>roles</strong> give temporary credentials to services, applications, and other accounts through STS, and <strong>policies</strong> list allowed and denied actions. An explicit deny always wins, and everything not allowed is denied. <a class="reference external" href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">Service control policies</a> (SCPs) in AWS Organizations cap what any identity in an account can do.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"s3:GetObject"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:s3:::reports-bucket/*"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deny"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3:*"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"Resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"Bool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"aws:SecureTransport"</span><span class="p">:</span><span class="w"> </span><span class="s2">"false"</span><span class="p">}}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>In a <a class="reference external" href="https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html">VPC</a>, public subnets route to an internet gateway, and private subnets reach the internet only outbound through a <strong>NAT gateway</strong>. <strong>Security groups</strong> are stateful, allow-only, and attached to instances, while <strong>network ACLs</strong> are stateless, allow and deny, apply to subnets, and are evaluated by rule number. <strong>VPC endpoints</strong> reach AWS services without the internet, gateway endpoints for S3 and DynamoDB, and interface endpoints (PrivateLink) for the rest.</p>
+<p>Data is encrypted at rest with <a class="reference external" href="https://docs.aws.amazon.com/kms/latest/developerguide/overview.html">KMS</a> keys and in transit with TLS certificates from ACM. <strong>Secrets Manager</strong> stores credentials with automatic rotation, and <strong>Parameter Store</strong> stores configuration. S3 Block Public Access and bucket policies protect buckets, and new objects are encrypted with SSE-S3 by default.</p>
+<p>Managed services detect and block threats. <strong>WAF</strong> filters HTTP requests on CloudFront and ALB, <strong>Shield</strong> protects against DDoS (Standard is free, Advanced is paid), <strong>GuardDuty</strong> detects threats from logs, <strong>Macie</strong> finds sensitive data in S3, and <strong>Inspector</strong> scans for vulnerabilities. <strong>Cognito</strong> handles sign-in for application users.</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>An explicit deny wins, and everything not allowed is denied.</p></li>
+<li><p>Roles give temporary credentials, and SCPs cap what an account can do.</p></li>
+<li><p>Security groups are stateful on instances, and NACLs are stateless on subnets.</p></li>
+<li><p>Private subnets go out through a NAT gateway, and VPC endpoints avoid the internet.</p></li>
+<li><p>KMS encrypts at rest, and Secrets Manager rotates credentials.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Credentials for EC2 or Lambda</p></td>
+<td><p>An IAM role, never access keys</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cross-account access</p></td>
+<td><p>Assume a role in the other account</p></td>
+</tr>
+<tr class="row-even"><td><p>Limit every identity in an account</p></td>
+<td><p>SCP in AWS Organizations</p></td>
+</tr>
+<tr class="row-odd"><td><p>Explicit deny versus allow</p></td>
+<td><p>Deny wins</p></td>
+</tr>
+<tr class="row-even"><td><p>Stateful, instance level, allow only</p></td>
+<td><p>Security group</p></td>
+</tr>
+<tr class="row-odd"><td><p>Stateless, subnet level, allow and deny</p></td>
+<td><p>Network ACL</p></td>
+</tr>
+<tr class="row-even"><td><p>Outbound internet from a private subnet</p></td>
+<td><p>NAT gateway in a public subnet</p></td>
+</tr>
+<tr class="row-odd"><td><p>S3 or DynamoDB without internet</p></td>
+<td><p>Gateway endpoint, free</p></td>
+</tr>
+<tr class="row-even"><td><p>Other services without internet</p></td>
+<td><p>Interface endpoint, PrivateLink</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rotate database credentials</p></td>
+<td><p>Secrets Manager</p></td>
+</tr>
+<tr class="row-even"><td><p>Encryption keys you control</p></td>
+<td><p>KMS customer managed keys</p></td>
+</tr>
+<tr class="row-odd"><td><p>SQL injection and XSS</p></td>
+<td><p>WAF</p></td>
+</tr>
+<tr class="row-even"><td><p>DDoS</p></td>
+<td><p>Shield</p></td>
+</tr>
+<tr class="row-odd"><td><p>Threat detection</p></td>
+<td><p>GuardDuty</p></td>
+</tr>
+<tr class="row-even"><td><p>Personal data in S3</p></td>
+<td><p>Macie</p></td>
+</tr>
+<tr class="row-odd"><td><p>Users of a mobile or web app</p></td>
+<td><p>Cognito</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="saa-resilient">
+<span id="design-resilient-architectures-26"></span><h2>Design Resilient Architectures (26%)<a class="headerlink" href="#saa-resilient" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>Multiple Availability Zones and Decoupled Components Survive a Failure</em></p>
+</div></blockquote>
+<p>Resilient architecture keeps working when a component, an Availability Zone, or a Region fails. A <a class="reference external" href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html">Region</a> has several isolated <strong>Availability Zones</strong> (AZs), so running across at least two AZs survives one going down, and running across Regions survives a regional outage.</p>
+<p>An <strong>Elastic Load Balancer</strong> spreads traffic across healthy targets in several AZs. The <strong>ALB</strong> works at layer 7 with path and host routing, the <strong>NLB</strong> at layer 4 with static IPs and very high throughput, and the <strong>GWLB</strong> inserts network appliances. An <strong>Auto Scaling group</strong> replaces unhealthy instances and keeps capacity across AZs.</p>
+<p><strong>RDS Multi-AZ</strong> keeps a synchronous standby in another AZ and fails over automatically, while <strong>read replicas</strong> are asynchronous copies that scale reads and can be promoted. <strong>Aurora</strong> keeps six copies across three AZs, and Aurora Global Database and DynamoDB global tables replicate across Regions.</p>
+<p><strong>Decoupling</strong> puts a queue or a topic between components, so one failing doesn't take down the other. <strong>SQS</strong> buffers messages, <strong>SNS</strong> fans one message out to many subscribers, and <strong>EventBridge</strong> routes events by rules. Let's see the disaster recovery strategies, from cheapest to fastest.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strategy</p></th>
+<th class="head"><p>RTO and RPO</p></th>
+<th class="head"><p>What runs in the DR Region</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Backup and restore</p></td>
+<td><p>Hours</p></td>
+<td><p>Only backups</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pilot light</p></td>
+<td><p>Tens of minutes</p></td>
+<td><p>Data replicated, core services off</p></td>
+</tr>
+<tr class="row-even"><td><p>Warm standby</p></td>
+<td><p>Minutes</p></td>
+<td><p>A scaled-down copy running</p></td>
+</tr>
+<tr class="row-odd"><td><p>Multi-site active-active</p></td>
+<td><p>Near zero</p></td>
+<td><p>A full copy serving traffic</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><a class="reference external" href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html">Route 53</a> routes DNS with health checks. The <strong>failover</strong> policy sends traffic to a secondary when the primary fails, <strong>weighted</strong> splits by percentage, <strong>latency</strong> picks the fastest Region, and <strong>geolocation</strong> picks by the user's location.</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>At least two AZs survive one failing, and multiple Regions survive a regional outage.</p></li>
+<li><p>ALB is layer 7, NLB is layer 4 with static IPs.</p></li>
+<li><p>RDS Multi-AZ is for availability, and read replicas are for read scaling.</p></li>
+<li><p>Queues and topics decouple components so failures don't cascade.</p></li>
+<li><p>DR strategies trade cost for RTO and RPO, from backup and restore to active-active.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>HTTP path or host routing</p></td>
+<td><p>ALB</p></td>
+</tr>
+<tr class="row-odd"><td><p>Static IP, TCP or UDP, millions of requests</p></td>
+<td><p>NLB</p></td>
+</tr>
+<tr class="row-even"><td><p>Automatic database failover</p></td>
+<td><p>RDS Multi-AZ, synchronous standby</p></td>
+</tr>
+<tr class="row-odd"><td><p>Scale database reads</p></td>
+<td><p>Read replicas, asynchronous</p></td>
+</tr>
+<tr class="row-even"><td><p>Aurora storage</p></td>
+<td><p>Six copies across three AZs</p></td>
+</tr>
+<tr class="row-odd"><td><p>Multi-Region database</p></td>
+<td><p>Aurora Global Database, DynamoDB global tables</p></td>
+</tr>
+<tr class="row-even"><td><p>Buffer between producers and consumers</p></td>
+<td><p>SQS</p></td>
+</tr>
+<tr class="row-odd"><td><p>One message to many consumers</p></td>
+<td><p>SNS fan-out, often to SQS queues</p></td>
+</tr>
+<tr class="row-even"><td><p>Strict order, no duplicates</p></td>
+<td><p>SQS FIFO</p></td>
+</tr>
+<tr class="row-odd"><td><p>SQS visibility timeout</p></td>
+<td><p>30s by default</p></td>
+</tr>
+<tr class="row-even"><td><p>SQS retention</p></td>
+<td><p>4 days by default, up to 14</p></td>
+</tr>
+<tr class="row-odd"><td><p>Messages that keep failing</p></td>
+<td><p>Dead-letter queue</p></td>
+</tr>
+<tr class="row-even"><td><p>Cheapest DR</p></td>
+<td><p>Backup and restore</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lowest RTO</p></td>
+<td><p>Multi-site active-active</p></td>
+</tr>
+<tr class="row-even"><td><p>DNS failover</p></td>
+<td><p>Route 53 failover policy with health checks</p></td>
+</tr>
+<tr class="row-odd"><td><p>S3 copy to another Region</p></td>
+<td><p>Cross-Region Replication, needs versioning</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="saa-performance">
+<span id="design-high-performing-architectures-24"></span><h2>Design High-Performing Architectures (24%)<a class="headerlink" href="#saa-performance" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>Pick the Service That Matches the Access Pattern, Then Cache in Front of It</em></p>
+</div></blockquote>
+<p>A high-performing architecture uses the compute, storage, database, and network option that matches how the workload accesses data, then adds caching where reads repeat. Most questions describe an access pattern, such as millions of small reads or a shared file system, and the answer is the service built for it.</p>
+<p>For compute, <strong>EC2</strong> instance families target workloads, such as C for compute, R for memory, I for storage I/O, and P or G for GPUs. <strong>Lambda</strong> runs functions up to 15 minutes, and <strong>ECS</strong>, <strong>EKS</strong>, and <strong>Fargate</strong> run containers, with Fargate removing the servers. <strong>Placement groups</strong> put instances close together (cluster) or apart (spread, partition).</p>
+<p>For storage, <strong>EBS</strong> is block storage for one instance in one AZ, with gp3 for general use, io2 for high IOPS, and st1 and sc1 HDDs for throughput and cold data. <strong>EFS</strong> is a shared NFS file system across AZs for Linux, <strong>FSx</strong> provides Windows File Server and Lustre for HPC, and <strong>S3</strong> is object storage, with multipart upload for large files and Transfer Acceleration for distant clients.</p>
+<p>For databases, <strong>RDS</strong> and <strong>Aurora</strong> are relational, <strong>DynamoDB</strong> is key-value with single-digit millisecond latency, <strong>Redshift</strong> is the data warehouse, <strong>OpenSearch</strong> searches, and <strong>Neptune</strong> handles graphs. <strong>ElastiCache</strong> (Redis or Memcached) caches any database, and <strong>DAX</strong> caches DynamoDB in microseconds.</p>
+<p>At the edge, <strong>CloudFront</strong> caches HTTP content near users, and <strong>Global Accelerator</strong> gives static anycast IPs that route TCP and UDP over the AWS network. <strong>Kinesis Data Streams</strong> ingests real-time streams, and <strong>Data Firehose</strong> delivers them to S3, Redshift, or OpenSearch.</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>Instance families match workloads, and Lambda runs short functions up to 15 minutes.</p></li>
+<li><p>EBS is one instance in one AZ, EFS is shared across AZs, and S3 is object storage.</p></li>
+<li><p>DynamoDB is key-value at single-digit milliseconds, and Redshift is the warehouse.</p></li>
+<li><p>ElastiCache and DAX cache reads, and CloudFront caches at the edge.</p></li>
+<li><p>Global Accelerator speeds up TCP and UDP without caching.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lambda maximum run time</p></td>
+<td><p>15 minutes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Containers without managing servers</p></td>
+<td><p>Fargate</p></td>
+</tr>
+<tr class="row-even"><td><p>Lowest latency between instances</p></td>
+<td><p>Cluster placement group</p></td>
+</tr>
+<tr class="row-odd"><td><p>Highest IOPS block storage</p></td>
+<td><p>EBS io2</p></td>
+</tr>
+<tr class="row-even"><td><p>Throughput HDD</p></td>
+<td><p>EBS st1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Shared file system for Linux across AZs</p></td>
+<td><p>EFS</p></td>
+</tr>
+<tr class="row-even"><td><p>Windows file shares</p></td>
+<td><p>FSx for Windows File Server</p></td>
+</tr>
+<tr class="row-odd"><td><p>HPC file system</p></td>
+<td><p>FSx for Lustre</p></td>
+</tr>
+<tr class="row-even"><td><p>Temporary, fastest local disk</p></td>
+<td><p>Instance store, lost on stop</p></td>
+</tr>
+<tr class="row-odd"><td><p>Large S3 uploads</p></td>
+<td><p>Multipart upload, required above 5 GB</p></td>
+</tr>
+<tr class="row-even"><td><p>Distant S3 uploads</p></td>
+<td><p>S3 Transfer Acceleration</p></td>
+</tr>
+<tr class="row-odd"><td><p>Key-value at any scale</p></td>
+<td><p>DynamoDB</p></td>
+</tr>
+<tr class="row-even"><td><p>Microsecond DynamoDB reads</p></td>
+<td><p>DAX</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cache for RDS</p></td>
+<td><p>ElastiCache</p></td>
+</tr>
+<tr class="row-even"><td><p>Analytics warehouse</p></td>
+<td><p>Redshift</p></td>
+</tr>
+<tr class="row-odd"><td><p>Static content near users</p></td>
+<td><p>CloudFront</p></td>
+</tr>
+<tr class="row-even"><td><p>Static IPs, non-HTTP, global</p></td>
+<td><p>Global Accelerator</p></td>
+</tr>
+<tr class="row-odd"><td><p>Real-time stream ingestion</p></td>
+<td><p>Kinesis Data Streams</p></td>
+</tr>
+<tr class="row-even"><td><p>Load streams into S3 or Redshift</p></td>
+<td><p>Data Firehose</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="saa-cost">
+<span id="design-cost-optimized-architectures-20"></span><h2>Design Cost-Optimized Architectures (20%)<a class="headerlink" href="#saa-cost" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>Commit to the Steady Load, Use Spot for the Flexible One, and Tier the Data</em></p>
+</div></blockquote>
+<p>A cost-optimized architecture pays only for what the workload needs, at the cheapest pricing model that fits how it runs. The answer usually combines the right EC2 purchase option, the right S3 storage class, and avoiding data transfer that isn't needed.</p>
+<p><strong>On-Demand</strong> has no commitment. <strong>Reserved Instances</strong> and <strong>Savings Plans</strong> cut the price for a one- or three-year commitment, with Compute Savings Plans applying across instance families, Regions, Fargate, and Lambda. <strong>Spot Instances</strong> use spare capacity at up to 90% off but can be reclaimed with a two-minute notice, so they fit fault-tolerant work. <strong>Dedicated Hosts</strong> serve per-socket licensing.</p>
+<p><a class="reference external" href="https://aws.amazon.com/s3/storage-classes/">S3 storage classes</a> trade access cost for storage cost, and lifecycle rules move objects between them by age.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Storage class</p></th>
+<th class="head"><p>When to use it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Standard</p></td>
+<td><p>Frequent access</p></td>
+</tr>
+<tr class="row-odd"><td><p>Intelligent-Tiering</p></td>
+<td><p>Unknown or changing access, moves objects automatically</p></td>
+</tr>
+<tr class="row-even"><td><p>Standard-IA<br>One Zone-IA</p></td>
+<td><p>Infrequent access, multi-AZ or one AZ</p></td>
+</tr>
+<tr class="row-odd"><td><p>Glacier Instant Retrieval</p></td>
+<td><p>Archive read in milliseconds, about once a quarter</p></td>
+</tr>
+<tr class="row-even"><td><p>Glacier Flexible Retrieval</p></td>
+<td><p>Archive read in minutes to hours</p></td>
+</tr>
+<tr class="row-odd"><td><p>Glacier Deep Archive</p></td>
+<td><p>Cheapest, read within 12 hours</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Data coming into AWS is free, and data going out to the internet, across Regions, and across AZs is charged. A NAT gateway also charges per GB processed, so S3 and DynamoDB traffic from private subnets is cheaper through gateway endpoints. <strong>Cost Explorer</strong>, <strong>Budgets</strong>, <strong>Compute Optimizer</strong>, and <strong>Trusted Advisor</strong> find waste, and cost allocation tags split the bill by team.</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>Steady load goes on Savings Plans or Reserved Instances, and interruptible load on Spot.</p></li>
+<li><p>S3 classes trade access cost for storage cost, and lifecycle rules move data between them.</p></li>
+<li><p>Inbound data is free, and outbound, cross-Region, and cross-AZ transfer is charged.</p></li>
+<li><p>Gateway endpoints avoid NAT gateway processing charges for S3 and DynamoDB.</p></li>
+<li><p>Cost Explorer, Budgets, and Compute Optimizer show where money goes.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Steady 24/7 workload</p></td>
+<td><p>Savings Plans or Reserved Instances</p></td>
+</tr>
+<tr class="row-odd"><td><p>Commitment flexible across services</p></td>
+<td><p>Compute Savings Plans, also Fargate and Lambda</p></td>
+</tr>
+<tr class="row-even"><td><p>Fault-tolerant batch jobs</p></td>
+<td><p>Spot Instances, up to 90% off</p></td>
+</tr>
+<tr class="row-odd"><td><p>Spot interruption notice</p></td>
+<td><p>Two minutes</p></td>
+</tr>
+<tr class="row-even"><td><p>Bring your own per-socket license</p></td>
+<td><p>Dedicated Hosts</p></td>
+</tr>
+<tr class="row-odd"><td><p>Unknown access pattern in S3</p></td>
+<td><p>Intelligent-Tiering</p></td>
+</tr>
+<tr class="row-even"><td><p>Infrequent, can be recreated</p></td>
+<td><p>One Zone-IA</p></td>
+</tr>
+<tr class="row-odd"><td><p>Archive retrieved in milliseconds</p></td>
+<td><p>Glacier Instant Retrieval</p></td>
+</tr>
+<tr class="row-even"><td><p>Cheapest archive</p></td>
+<td><p>Glacier Deep Archive, up to 12 hours to retrieve</p></td>
+</tr>
+<tr class="row-odd"><td><p>Move objects by age</p></td>
+<td><p>S3 lifecycle rules</p></td>
+</tr>
+<tr class="row-even"><td><p>Free data transfer</p></td>
+<td><p>Inbound from the internet</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cheaper S3 access from private subnets</p></td>
+<td><p>Gateway endpoint instead of NAT gateway</p></td>
+</tr>
+<tr class="row-even"><td><p>Spiky or idle workloads</p></td>
+<td><p>Serverless, Lambda and DynamoDB on-demand</p></td>
+</tr>
+<tr class="row-odd"><td><p>Alert on spend</p></td>
+<td><p>AWS Budgets</p></td>
+</tr>
+<tr class="row-even"><td><p>Right-size instances</p></td>
+<td><p>Compute Optimizer</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://aws.amazon.com/certification/certified-solutions-architect-associate/">AWS Certified Solutions Architect Associate (AWS)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/AWS-Solutions-Architect-Associate-Certification/index">AWS Solutions Architect Associate Certification (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/AWS-Solutions-Architect-Associate-Certification/Introduction/Solutions-Architecture-Exam-guide-What-to-focus-on/page">Solutions Architecture Exam Guide, What to Focus On (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/mcp">KodeKloud Notes MCP Server (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://aws.amazon.com/compliance/shared-responsibility-model/">Shared Responsibility Model (AWS)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">Policy Evaluation Logic (AWS IAM)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">Service Control Policies (AWS Organizations)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html">Compare Security Groups and Network ACLs (Amazon VPC)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html">Multi-AZ Deployments (Amazon RDS)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html">Disaster Recovery Options in the Cloud (AWS Whitepaper)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html">Choosing a Routing Policy (Amazon Route 53)</a></p></li>
+<li><p><a class="reference external" href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html">Amazon EBS Volume Types (Amazon EBS)</a></p></li>
+<li><p><a class="reference external" href="https://aws.amazon.com/s3/storage-classes/">Amazon S3 Storage Classes (AWS)</a></p></li>
+<li><p><a class="reference external" href="https://aws.amazon.com/ec2/pricing/">Amazon EC2 Pricing (AWS)</a></p></li>
+</ul>
+<hr class="docutils" />
+<blockquote>
+<div><p><em>I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on <a class="reference internal" href="../../../"><span class="std std-doc">my home page</span></a>. If you have questions or a different approach, contact me on <a class="reference external" href="https://www.linkedin.com/in/c-neto/">LinkedIn</a>.</em></p>
+</div></blockquote>
+<hr class="docutils" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "SAA Revision: The AWS Certified Solutions Architect Associate Exam, Domain by Domain",
+      "description": "My revision notes for the AWS Certified Solutions Architect Associate (SAA-C03) exam, one section per domain, from IAM and VPC security to Multi-AZ, caching, and storage classes, with exam cues for each domain.",
+      "datePublished": "2027-01-02",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2027/2027-01-02-aws-saa-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2027/2027-01-02-aws-saa-revision/",
+      "keywords": ["AWS", "SAA-C03", "AWS Certified Solutions Architect Associate", "Cloud Architecture", "Certification"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "SAA Revision: The AWS Certified Solutions Architect Associate Exam, Domain by Domain"}
+      ]
+    }
+  ]
+}
+</script></section>
+</section>
+</div>
+<!-- Add a comment box underneath the page's content -->
+<div class="giscus"></div>
+<script>
+  (function () {
+    // Follow the PyData theme (html[data-theme]), which defaults to light.
+    function giscusTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+    var s = document.createElement("script");
+    var attrs = {
+      "src": "https://giscus.app/client.js",
+      "data-repo": "c-neto/carlosneto.dev",
+      "data-repo-id": "R_kgDOKgwGNA",
+      "data-category": "General",
+      "data-category-id": "DIC_kwDOKgwGNM4CaKBI",
+      "data-mapping": "pathname",
+      "data-strict": "0",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "bottom",
+      "data-theme": giscusTheme(),
+      "data-lang": "en",
+      "crossorigin": "anonymous"
+    };
+    for (var k in attrs) s.setAttribute(k, attrs[k]);
+    s.async = true;
+    document.currentScript.after(s);
+
+    // Tell the Giscus iframe when the reader toggles light/dark.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme() } } },
+        "https://giscus.app"
+      );
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+</script>
+
+<div class="section ablog__blog_comments">
+       
+</div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2023, Carlos Neto.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

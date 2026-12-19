@@ -1,0 +1,1072 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain." name="description" />
+<meta property="og:title" content="KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-21-kcna-revision/" />
+<meta property="og:site_name" content="Carlos Neto" />
+<meta property="og:description" content="My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_previews/summary_blog_2026_2026-12-21-kcna-revision_4ce88f12.png" />
+<meta property="og:image:alt" content="Publication Date: 2026/12/21 This blog post covers my revision for the Kubernetes and Cloud Native Associate (KCNA) exam, with a short summary of every exam domain plus its key takeaways, examples,..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain &#8212; Carlos Neto&#39;s Blog</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=9677db2c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=187304be"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script defer="defer" src="../../../_static/share.js?v=7ad2fd06"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-12-21-kcna-revision';</script>
+    <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
+    <link rel="index" title="Index" href="../../../genindex/" />
+    <link rel="search" title="Search" href="../../../search/" /> 
+  
+  
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  <script data-goatcounter="https://c-neto.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var url = new URL(a.href, location.href);
+      if (!/^https?:$/.test(url.protocol)) return;
+      var host = url.hostname.replace(/^www\./, "");
+      var internal = url.origin === location.origin || host === "carlosneto.dev";
+      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
+        && a.closest("article")
+        && !a.closest(".ablog__prev-next")
+        && url.pathname !== location.pathname;
+      var isFeed = /\.xml$/i.test(url.pathname);
+      if (internal && !inPostText && !isFeed) {
+        a.removeAttribute("target");
+        return;
+      }
+      a.target = "_blank";
+      if (!a.relList.contains("noopener")) a.relList.add("noopener");
+    }, true);
+  </script> 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../../blog/atom.xml"
+  title="Carlos Neto"
+/>
+  
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this site..."
+         aria-label="Search this site..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Carlos Neto's Blog</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../">
+    Blog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contribution-list/">
+    Open Source Contributions
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">LinkedIn</span></a>
+        </li>
+        <li class="nav-item">
+            
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Analytics</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Blog RSS feed</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none"></div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/21</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/19</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-21-kcna-revision.md" target="_blank" rel="noopener" title="View history on GitHub">1</a></span></span><hr class="post-header__divider" />
+<div class="aor-tldr">
+  <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
+  <span class="aor-tldr__copy">
+    <strong>AI TL;DR</strong>
+    <span>Summarize with:</span>
+  </span>
+  <span class="aor-tldr__buttons">
+    <a class="aor-tldr__btn" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-21-kcna-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a>
+    <a class="aor-tldr__btn" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-21-kcna-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a>
+    <a class="aor-tldr__btn" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-21-kcna-revision%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a>
+  </span>
+</div>
+<hr class="post-header__divider" /><div class="aor-tldr aor-share" data-url="https://carlosneto.dev/blog/2026/2026-12-21-kcna-revision/"><span class="aor-tldr__copy"><strong>Share</strong><span>Send this post to someone:</span></span><span class="aor-share__anchor"><button type="button" class="aor-tldr__btn aor-share__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></svg><span>Share</span></button><span class="aor-share__menu" role="menu" hidden><a class="aor-share__item" role="menuitem" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-21-kcna-revision%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg><span>LinkedIn</span></a><a class="aor-share__item" role="menuitem" href="https://wa.me/?text=KCNA%20Revision%3A%20The%20Kubernetes%20and%20Cloud%20Native%20Associate%20Exam%2C%20Domain%20by%20Domain%20https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-21-kcna-revision%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>WhatsApp</span></a><a class="aor-share__item" role="menuitem" href="https://t.me/share/url?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-12-21-kcna-revision%2F&amp;text=KCNA%20Revision%3A%20The%20Kubernetes%20and%20Cloud%20Native%20Associate%20Exam%2C%20Domain%20by%20Domain" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 496 512" fill="currentColor" aria-hidden="true"><path d="M248,8C111.033,8,0,119.033,0,256S111.033,504,248,504,496,392.967,496,256,384.967,8,248,8ZM362.952,176.66c-3.732,39.215-19.881,134.378-28.1,178.3-3.476,18.584-10.322,24.816-16.948,25.425-14.4,1.326-25.338-9.517-39.287-18.661-21.827-14.308-34.158-23.215-55.346-37.177-24.485-16.135-8.612-25,5.342-39.5,3.652-3.793,67.107-61.51,68.335-66.746.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608,69.142-14.845,10.194-26.894,9.934c-8.855-.191-25.888-5.006-38.551-9.123-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7,18.45-13.7,108.446-47.248,144.628-62.3c68.872-28.647,83.183-33.623,92.511-33.789,2.052-.034,6.639.474,9.61,2.885a10.452,10.452,0,0,1,3.53,6.716A43.765,43.765,0,0,1,362.952,176.66Z"/></svg><span>Telegram</span></a><button type="button" class="aor-share__item aor-share__copy" role="menuitem"><svg class="aor-share__icon" viewBox="0 0 640 512" fill="currentColor" aria-hidden="true"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg><span>Copy link</span></button></span></span></div></blockquote>
+<hr class="docutils post-header__rule" />
+<section id="kcna-revision-the-kubernetes-and-cloud-native-associate-exam-domain-by-domain">
+<h1>KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain<a class="headerlink" href="#kcna-revision-the-kubernetes-and-cloud-native-associate-exam-domain-by-domain" title="Link to this heading">#</a></h1>
+<p>This blog post covers my revision for the Kubernetes and Cloud Native Associate (KCNA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</p>
+<div class="post-toc docutils container">
+<p><strong>Table of Contents:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#kcna-fundamentals">Kubernetes Fundamentals (44%)</a></p></li>
+<li><p><a class="reference internal" href="#kcna-orchestration">Container Orchestration (28%)</a></p></li>
+<li><p><a class="reference internal" href="#kcna-architecture">Cloud Native Architecture (12%)</a></p></li>
+<li><p><a class="reference internal" href="#kcna-delivery">Cloud Native Application Delivery (16%)</a></p></li>
+<li><p><a class="reference internal" href="#kcna-observability">Extra: Cloud Native Observability Cheatsheet</a></p></li>
+<li><p><a class="reference internal" href="#kcna-kubectl">Extra: kubectl Cheatsheet</a></p></li>
+</ul>
+</div>
+<section id="kcna-fundamentals">
+<span id="kubernetes-fundamentals-44"></span><h2>Kubernetes Fundamentals (44%)<a class="headerlink" href="#kcna-fundamentals" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>The Control Plane Decides and the Nodes Run Containers</em></p>
+</div></blockquote>
+<p>Kubernetes is a container orchestrator. It runs containers across a group of machines, keeps them in the state you declared, and replaces what fails, so you describe what you want and the cluster keeps it that way. The KCNA is the conceptual entry point to it, and where it fits in the certification path is in <a class="post-chip reference internal" href="../2026-11-15-kubestronaut-journey/" title="How I became a Kubestronaut: a year of procrastination, six focused months, failing the CKS by one point, and the study routine and exam order I recommend."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Kubestronaut: My Honest Journey (Including Procrastination and Retake)</span></a>.</p>
+<p>A container is a process isolated by Linux namespaces and limited by cgroups, sharing the host kernel. A virtual machine brings its own kernel, so containers start faster and weigh less. The <a class="reference external" href="https://opencontainers.org/">OCI</a> standardizes the image and runtime formats, so an image built with Docker runs on any compliant runtime.</p>
+<p>The <strong>control plane</strong> makes the decisions. The <a class="reference external" href="https://kubernetes.io/docs/concepts/architecture/#kube-apiserver">kube-apiserver</a> is the only entry point and the only component that talks to <strong>etcd</strong>, the key-value store of the whole cluster state. The <strong>kube-scheduler</strong> picks a node for each new pod, and the <strong>kube-controller-manager</strong> runs the loops that bring the current state to the desired one.</p>
+<p>Each <strong>node</strong> runs the workloads. The <strong>kubelet</strong> receives the pods assigned to its node and starts them through the container runtime, over the <a class="reference external" href="https://kubernetes.io/docs/concepts/architecture/cri/">CRI</a>. The <strong>kube-proxy</strong> programs the rules that make a Service reach its pods. Kubernetes 1.24 removed dockershim, so the runtime is containerd or CRI-O, and Docker-built images keep working.</p>
+<p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/pods/">Pod</a> is the smallest unit Kubernetes schedules, one or more containers that share the network and volumes. A <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/">ReplicaSet</a> keeps a number of identical pods running, and a <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Deployment</a> manages ReplicaSets to roll out new versions and roll them back.</p>
+<p>Let's see a Deployment in practice.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span><span class="w">                        </span><span class="c1"># group/version, kubectl explain shows it</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span><span class="w">                          </span><span class="c1"># default, kube-system, kube-public, kube-node-lease come built in</span>
+<span class="w">  </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span><span class="w">                              </span><span class="c1"># the ReplicaSet keeps three pods</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span><span class="w">                             </span><span class="c1"># must match the template labels</span>
+<span class="w">  </span><span class="nt">strategy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RollingUpdate</span><span class="w">                    </span><span class="c1"># the default, Recreate stops everything first</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx</span>
+<span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx:1.27</span>
+<span class="w">          </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span><span class="w">                    </span><span class="c1"># what the scheduler reserves</span>
+<span class="w">            </span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128Mi</span><span class="w">                </span><span class="c1"># over it, the container is OOM killed</span>
+</pre></div>
+</div>
+<p>The scheduler filters the nodes that fit the pod's requests and constraints, then scores them. A <a class="reference external" href="https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/">taint</a> on a node repels pods, and only pods with a matching toleration can land there. <a class="reference external" href="https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/">Node affinity</a> and <code class="docutils literal notranslate"><span class="pre">nodeSelector</span></code> attract a pod to nodes with certain labels, so taints keep pods out and affinity pulls them in.</p>
+<p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/">DaemonSet</a> runs one pod per node, for agents such as log collectors. A <a class="reference external" href="https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/">static pod</a> is created by the kubelet from a file in <code class="docutils literal notranslate"><span class="pre">/etc/kubernetes/manifests</span></code>, with no scheduler involved, which is how kubeadm runs the control plane.</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>The kube-apiserver is the only component that talks to etcd.</p></li>
+<li><p>The scheduler picks the node, and the kubelet starts the pod on it through the CRI.</p></li>
+<li><p>A Deployment manages ReplicaSets, and a ReplicaSet keeps the pod count.</p></li>
+<li><p>Taints repel pods, and node affinity attracts them.</p></li>
+<li><p>Requests drive scheduling, and limits cap what a container can use.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Who decides where a pod runs</p></td>
+<td><p>The kube-scheduler</p></td>
+</tr>
+<tr class="row-odd"><td><p>Who stores the cluster state</p></td>
+<td><p>etcd, reached only through the kube-apiserver</p></td>
+</tr>
+<tr class="row-even"><td><p>Who starts the containers on a node</p></td>
+<td><p>The kubelet, through the CRI</p></td>
+</tr>
+<tr class="row-odd"><td><p>Container versus VM</p></td>
+<td><p>A container shares the host kernel. A VM has its own</p></td>
+</tr>
+<tr class="row-even"><td><p>&quot;Kubernetes no longer runs Docker images&quot;</p></td>
+<td><p>False. Dockershim was removed in 1.24, but images are OCI and still run</p></td>
+</tr>
+<tr class="row-odd"><td><p>Smallest deployable unit</p></td>
+<td><p>The Pod</p></td>
+</tr>
+<tr class="row-even"><td><p>Deployment versus ReplicaSet</p></td>
+<td><p>The Deployment handles rollouts and rollbacks. The ReplicaSet keeps the count</p></td>
+</tr>
+<tr class="row-odd"><td><p>Default Deployment strategy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RollingUpdate</span></code>, with 25% max surge and 25% max unavailable</p></td>
+</tr>
+<tr class="row-even"><td><p>Built-in namespaces</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">kube-system</span></code>, <code class="docutils literal notranslate"><span class="pre">kube-public</span></code>, <code class="docutils literal notranslate"><span class="pre">kube-node-lease</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Taint effects</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NoSchedule</span></code>, <code class="docutils literal notranslate"><span class="pre">PreferNoSchedule</span></code>, <code class="docutils literal notranslate"><span class="pre">NoExecute</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>One pod per node</p></td>
+<td><p>DaemonSet</p></td>
+</tr>
+<tr class="row-odd"><td><p>Static pods</p></td>
+<td><p>Created by the kubelet from <code class="docutils literal notranslate"><span class="pre">/etc/kubernetes/manifests</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Requests versus limits</p></td>
+<td><p>Requests are reserved for scheduling. Limits are the ceiling</p></td>
+</tr>
+<tr class="row-odd"><td><p>Imperative versus declarative</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">create</span></code> versus <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">apply</span> <span class="pre">-f</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="kcna-orchestration">
+<span id="container-orchestration-28"></span><h2>Container Orchestration (28%)<a class="headerlink" href="#kcna-orchestration" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>Services, RBAC, and Volumes Turn Pods into Applications</em></p>
+</div></blockquote>
+<p>Container orchestration is everything the cluster adds around the pods so they work as an application. That means networking so they find each other, security so only the right identities act, storage that survives a pod, and a service mesh when traffic needs more than routing.</p>
+<p>Every pod gets its own IP, and every pod reaches every other pod without NAT. The <a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/">CNI</a> plugin, such as Calico, Cilium, or Flannel, implements that model. Pod IPs change when pods restart, so a <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/">Service</a> gives a group of pods one stable IP and DNS name.</p>
+<p>The Service types build on each other. <strong>ClusterIP</strong>, the default, is reachable only inside the cluster. <strong>NodePort</strong> opens a port from 30000 to 32767 on every node. <strong>LoadBalancer</strong> asks the cloud provider for an external load balancer. <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/">CoreDNS</a> resolves <code class="docutils literal notranslate"><span class="pre">web.shop.svc.cluster.local</span></code> to the ClusterIP, and an <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Ingress</a> routes HTTP by host and path to Services through an ingress controller.</p>
+<p>Every request to the kube-apiserver goes through authentication, authorization, and admission control. People authenticate with certificates or an identity provider, and pods with a <a class="reference external" href="https://kubernetes.io/docs/concepts/security/service-accounts/">ServiceAccount</a>. <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">RBAC</a> authorizes, with a Role scoped to a namespace, a ClusterRole for the whole cluster, and bindings that attach them to subjects.</p>
+<p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">NetworkPolicy</a> restricts traffic between pods by label, namespace, or IP. Without any policy, all traffic is allowed, and the CNI must support policies for them to work. A <a class="reference external" href="https://kubernetes.io/docs/tasks/configure-pod-container/security-context/">security context</a> sets the user, capabilities, and privileges of a container.</p>
+<p>Let's see RBAC for a ServiceAccount in practice.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span><span class="w">                                   </span><span class="c1"># namespaced, ClusterRole is cluster-wide</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pod-reader</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span>
+<span class="nt">rules</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiGroups</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">""</span><span class="p p-Indicator">]</span><span class="w">                          </span><span class="c1"># "" is the core group</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"pods"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">verbs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"get"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"list"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"watch"</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># nothing is allowed unless a rule says so</span>
+<span class="nn">---</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RoleBinding</span><span class="w">                            </span><span class="c1"># ClusterRoleBinding for cluster-wide grants</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read-pods</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span>
+<span class="nt">subjects</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ServiceAccount</span><span class="w">                     </span><span class="c1"># also User and Group</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span>
+<span class="nt">roleRef</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pod-reader</span>
+<span class="w">  </span><span class="nt">apiGroup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io</span>
+</pre></div>
+</div>
+<p>A volume in a pod lives as long as the pod. A <a class="reference external" href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">PersistentVolume</a> (PV) is storage in the cluster, a PersistentVolumeClaim (PVC) is a pod's request for it, and a <a class="reference external" href="https://kubernetes.io/docs/concepts/storage/storage-classes/">StorageClass</a> creates PVs on demand. The <a class="reference external" href="https://kubernetes-csi.github.io/docs/">CSI</a> lets storage vendors ship drivers outside the Kubernetes code.</p>
+<p>A <a class="reference external" href="https://istio.io/latest/about/service-mesh/">service mesh</a> adds mTLS, retries, traffic splitting, and telemetry between services without changing the code. Istio does it with an Envoy sidecar proxy in each pod, or without sidecars in ambient mode, and its control plane is <code class="docutils literal notranslate"><span class="pre">istiod</span></code>.</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>Every pod has its own IP, and a Service gives a group of pods a stable IP and name.</p></li>
+<li><p>ClusterIP is the default Service type, and NodePort and LoadBalancer build on it.</p></li>
+<li><p>Requests pass authentication, then RBAC authorization, then admission control.</p></li>
+<li><p>Without a NetworkPolicy, all pod traffic is allowed.</p></li>
+<li><p>A PVC requests storage, a PV provides it, and a StorageClass creates PVs on demand.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Default Service type</p></td>
+<td><p>ClusterIP</p></td>
+</tr>
+<tr class="row-odd"><td><p>NodePort range</p></td>
+<td><p>30000 to 32767</p></td>
+</tr>
+<tr class="row-even"><td><p>Service DNS name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Who resolves cluster names</p></td>
+<td><p>CoreDNS</p></td>
+</tr>
+<tr class="row-even"><td><p>Ingress</p></td>
+<td><p>HTTP routing by host and path, needs an ingress controller</p></td>
+</tr>
+<tr class="row-odd"><td><p>Who gives pods their network</p></td>
+<td><p>The CNI plugin</p></td>
+</tr>
+<tr class="row-even"><td><p>Role versus ClusterRole</p></td>
+<td><p>Namespace scope versus cluster scope</p></td>
+</tr>
+<tr class="row-odd"><td><p>Identity of a pod</p></td>
+<td><p>Its ServiceAccount</p></td>
+</tr>
+<tr class="row-even"><td><p>Request path in the API</p></td>
+<td><p>Authentication, authorization, admission control</p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;Pods are isolated by default&quot;</p></td>
+<td><p>False. Without a NetworkPolicy, everything is allowed</p></td>
+</tr>
+<tr class="row-even"><td><p>PV versus PVC</p></td>
+<td><p>The storage versus the request for it</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dynamic provisioning</p></td>
+<td><p>A StorageClass</p></td>
+</tr>
+<tr class="row-even"><td><p>Access modes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ReadWriteOnce</span></code>, <code class="docutils literal notranslate"><span class="pre">ReadOnlyMany</span></code>, <code class="docutils literal notranslate"><span class="pre">ReadWriteMany</span></code>, <code class="docutils literal notranslate"><span class="pre">ReadWriteOncePod</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Reclaim policy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Retain</span></code> keeps the data. <code class="docutils literal notranslate"><span class="pre">Delete</span></code> is the default for dynamic PVs</p></td>
+</tr>
+<tr class="row-even"><td><p>Sidecar proxy in Istio</p></td>
+<td><p>Envoy</p></td>
+</tr>
+<tr class="row-odd"><td><p>Istio control plane</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">istiod</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="kcna-architecture">
+<span id="cloud-native-architecture-12"></span><h2>Cloud Native Architecture (12%)<a class="headerlink" href="#kcna-architecture" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>Autoscaling and Open Standards Keep Workloads Portable</em></p>
+</div></blockquote>
+<p>Cloud native architecture is the way of building applications as small, loosely coupled services that scale, recover, and deploy on their own. Kubernetes supports it with autoscaling, open standards that keep each layer replaceable, and a community that governs the projects in the open.</p>
+<p>Kubernetes scales at three levels. The <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/">HorizontalPodAutoscaler</a> (HPA) adds or removes pods based on metrics such as CPU, read from the metrics-server. The <a class="reference external" href="https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler">VerticalPodAutoscaler</a> (VPA) changes the requests of the pods. The <a class="reference external" href="https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler">Cluster Autoscaler</a> adds nodes when pods are pending for lack of room and removes idle ones.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">autoscaling/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HorizontalPodAutoscaler</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">scaleTargetRef</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">  </span><span class="nt">minReplicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">maxReplicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="w">  </span><span class="nt">metrics</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Resource</span>
+<span class="w">      </span><span class="nt">resource</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpu</span>
+<span class="w">        </span><span class="nt">target</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Utilization</span>
+<span class="w">          </span><span class="nt">averageUtilization</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">70</span><span class="w">               </span><span class="c1"># percentage of the CPU request, so requests are required</span>
+</pre></div>
+</div>
+<p><strong>Serverless</strong> runs code on demand and scales it to zero, so you pay only while it runs. On Kubernetes, <a class="reference external" href="https://knative.dev/">Knative</a> provides it, and the <a class="reference external" href="https://cloudevents.io/">CloudEvents</a> specification standardizes the events that trigger functions.</p>
+<p>Open standards keep each layer replaceable. The OCI defines images and runtimes, the CRI connects the kubelet to the runtime, the CNI connects networking, and the CSI connects storage. Any compliant implementation plugs in without changing Kubernetes.</p>
+<p>The <a class="reference external" href="https://www.cncf.io/">CNCF</a> hosts the projects, and they mature from <strong>Sandbox</strong> to <strong>Incubating</strong> to <strong>Graduated</strong>. Kubernetes itself is organized in <a class="reference external" href="https://github.com/kubernetes/community/blob/master/sig-list.md">Special Interest Groups</a> (SIGs), and a change goes through a <a class="reference external" href="https://github.com/kubernetes/enhancements">Kubernetes Enhancement Proposal</a> (KEP). Features move from alpha to beta to stable (GA).</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>The HPA scales pods, the VPA resizes pods, and the Cluster Autoscaler scales nodes.</p></li>
+<li><p>The HPA needs the metrics-server and CPU requests on the pods.</p></li>
+<li><p>Serverless scales to zero, and Knative brings it to Kubernetes.</p></li>
+<li><p>OCI, CRI, CNI, and CSI keep runtimes, networking, and storage replaceable.</p></li>
+<li><p>CNCF projects go from Sandbox to Incubating to Graduated.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Scale the number of pods</p></td>
+<td><p>HPA</p></td>
+</tr>
+<tr class="row-odd"><td><p>Change pod requests</p></td>
+<td><p>VPA</p></td>
+</tr>
+<tr class="row-even"><td><p>Add nodes for pending pods</p></td>
+<td><p>Cluster Autoscaler</p></td>
+</tr>
+<tr class="row-odd"><td><p>HPA metric source</p></td>
+<td><p>metrics-server</p></td>
+</tr>
+<tr class="row-even"><td><p>Scale to zero</p></td>
+<td><p>Serverless, such as Knative</p></td>
+</tr>
+<tr class="row-odd"><td><p>Event format standard</p></td>
+<td><p>CloudEvents</p></td>
+</tr>
+<tr class="row-even"><td><p>CRI, CNI, CSI</p></td>
+<td><p>Runtime, networking, storage interfaces</p></td>
+</tr>
+<tr class="row-odd"><td><p>OCI</p></td>
+<td><p>Image and runtime specification</p></td>
+</tr>
+<tr class="row-even"><td><p>CNCF maturity levels</p></td>
+<td><p>Sandbox, Incubating, Graduated</p></td>
+</tr>
+<tr class="row-odd"><td><p>How Kubernetes changes are proposed</p></td>
+<td><p>KEP</p></td>
+</tr>
+<tr class="row-even"><td><p>Who owns an area of Kubernetes</p></td>
+<td><p>A SIG</p></td>
+</tr>
+<tr class="row-odd"><td><p>Feature stages</p></td>
+<td><p>Alpha, beta, stable (GA)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="kcna-delivery">
+<span id="cloud-native-application-delivery-16"></span><h2>Cloud Native Application Delivery (16%)<a class="headerlink" href="#kcna-delivery" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><em>GitOps Makes Git the Source of Truth and the Cluster Pulls From It</em></p>
+</div></blockquote>
+<p>Application delivery is the path from a code change to a running application, automated by CI/CD. CI builds and tests every change into an image, and CD deploys it. In cloud native delivery the deployment is declarative, so the target state lives in files rather than in scripts.</p>
+<p><a class="reference external" href="https://opengitops.dev/">GitOps</a> keeps that declared state in Git and lets an agent in the cluster apply it. Its four principles are that the state is <strong>declarative</strong>, <strong>versioned and immutable</strong>, <strong>pulled automatically</strong>, and <strong>continuously reconciled</strong>. A change happens through a commit, and the history of the repository is the audit log.</p>
+<p>Deployment is <strong>push</strong> or <strong>pull</strong>. In push, the CI pipeline runs <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> or <code class="docutils literal notranslate"><span class="pre">helm</span></code> against the cluster, so it needs credentials to it. In pull, an agent inside the cluster, such as <a class="reference external" href="https://argo-cd.readthedocs.io/">Argo CD</a> or <a class="reference external" href="https://fluxcd.io/">Flux</a>, watches the repository and applies changes, so no credential leaves the cluster and manual drift is reverted.</p>
+<p>Let's see an Argo CD Application in practice.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argoproj.io/v1alpha1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Application</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argocd</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">source</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">repoURL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/example/web-config</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">overlays/prod</span><span class="w">                       </span><span class="c1"># plain YAML, Helm, or Kustomize</span>
+<span class="w">    </span><span class="nt">targetRevision</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main</span>
+<span class="w">  </span><span class="nt">destination</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://kubernetes.default.svc</span><span class="w">    </span><span class="c1"># the cluster Argo CD runs in</span>
+<span class="w">    </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span>
+<span class="w">  </span><span class="nt">syncPolicy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">automated</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">prune</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                             </span><span class="c1"># deletes what was removed from Git</span>
+<span class="w">      </span><span class="nt">selfHeal</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                          </span><span class="c1"># reverts manual changes in the cluster</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="https://helm.sh/">Helm</a> packages Kubernetes manifests as charts with templated values, and <a class="reference external" href="https://kustomize.io/">Kustomize</a> patches plain YAML with overlays, built into <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">apply</span> <span class="pre">-k</span></code>. Both feed CD and GitOps tools.</p>
+<p><strong>Draw It For Me</strong></p>
+<TODO>
+<p><strong>Key Takeaways</strong></p>
+<ul class="simple">
+<li><p>CI builds and tests, and CD deploys.</p></li>
+<li><p>GitOps is declarative, versioned and immutable, pulled automatically, and continuously reconciled.</p></li>
+<li><p>Pull-based delivery keeps cluster credentials inside the cluster and reverts drift.</p></li>
+<li><p>Argo CD and Flux are the GitOps agents, and Helm and Kustomize package the manifests.</p></li>
+</ul>
+<p><strong>Exam Cue</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exam cue</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Four GitOps principles</p></td>
+<td><p>Declarative, versioned and immutable, pulled automatically, continuously reconciled</p></td>
+</tr>
+<tr class="row-odd"><td><p>Source of truth in GitOps</p></td>
+<td><p>The Git repository</p></td>
+</tr>
+<tr class="row-even"><td><p>Push versus pull</p></td>
+<td><p>The pipeline applies versus an agent in the cluster pulls</p></td>
+</tr>
+<tr class="row-odd"><td><p>GitOps tools</p></td>
+<td><p>Argo CD and Flux</p></td>
+</tr>
+<tr class="row-even"><td><p>Drift</p></td>
+<td><p>Manual change in the cluster, reverted by reconciliation</p></td>
+</tr>
+<tr class="row-odd"><td><p>Helm</p></td>
+<td><p>Charts with templated values</p></td>
+</tr>
+<tr class="row-even"><td><p>Kustomize</p></td>
+<td><p>Overlays on plain YAML, <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">apply</span> <span class="pre">-k</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Rollback in GitOps</p></td>
+<td><p>Revert the commit</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>My Doubts</strong></p>
+<TODO>
+</section>
+<section id="kcna-observability">
+<span id="extra-cloud-native-observability-cheatsheet"></span><h2>Extra: Cloud Native Observability Cheatsheet<a class="headerlink" href="#kcna-observability" title="Link to this heading">#</a></h2>
+<p>The KodeKloud course still covers observability, from the older curriculum:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>What to remember</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Three signals</p></td>
+<td><p>Logs, metrics, and traces</p></td>
+</tr>
+<tr class="row-odd"><td><p>Prometheus</p></td>
+<td><p>Pulls metrics over HTTP from <code class="docutils literal notranslate"><span class="pre">/metrics</span></code>, stores them as time series, queries with PromQL</p></td>
+</tr>
+<tr class="row-even"><td><p>Metric types</p></td>
+<td><p>Counter, gauge, histogram, summary</p></td>
+</tr>
+<tr class="row-odd"><td><p>Node Exporter</p></td>
+<td><p>Exposes host metrics, CPU, memory, disk</p></td>
+</tr>
+<tr class="row-even"><td><p>Alertmanager</p></td>
+<td><p>Groups, routes, and silences Prometheus alerts</p></td>
+</tr>
+<tr class="row-odd"><td><p>OpenTelemetry</p></td>
+<td><p>Vendor-neutral API, SDK, and Collector for the three signals</p></td>
+</tr>
+<tr class="row-even"><td><p>Jaeger</p></td>
+<td><p>Distributed tracing backend</p></td>
+</tr>
+<tr class="row-odd"><td><p>SLI, SLO, SLA</p></td>
+<td><p>The measurement, the internal target, the contract with a penalty</p></td>
+</tr>
+<tr class="row-even"><td><p>Cost management</p></td>
+<td><p>Right-size requests, autoscale, use spot or reserved instances</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="kcna-kubectl">
+<span id="extra-kubectl-cheatsheet"></span><h2>Extra: kubectl Cheatsheet<a class="headerlink" href="#kcna-kubectl" title="Link to this heading">#</a></h2>
+<p>The commands the course labs use:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>run<span class="w"> </span>nginx<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w">                         </span><span class="c1"># creates a pod</span>
+kubectl<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span><span class="w">  </span><span class="c1"># creates a Deployment</span>
+kubectl<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w">                 </span><span class="c1"># creates a ClusterIP Service</span>
+kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w">                                </span><span class="c1"># shows pod IPs and nodes</span>
+kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>nginx<span class="w">                              </span><span class="c1"># events and status</span>
+kubectl<span class="w"> </span>explain<span class="w"> </span>deployment.spec.strategy<span class="w">                </span><span class="c1"># documents any field</span>
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>web.yaml<span class="w">                               </span><span class="c1"># declarative create or update</span>
+kubectl<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/web<span class="w">                     </span><span class="c1"># rolls back to the previous ReplicaSet</span>
+kubectl<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>node1<span class="w"> </span><span class="nv">env</span><span class="o">=</span>prod:NoSchedule<span class="w">           </span><span class="c1"># adds a taint</span>
+kubectl<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>list<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>system:serviceaccount:shop:web<span class="w">  </span><span class="c1"># checks RBAC</span>
+</pre></div>
+</div>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/">Kubernetes and Cloud Native Associate (KCNA) (Linux Foundation)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/index">Kubernetes and Cloud Native Associate (KCNA) (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/mcp">KodeKloud Notes MCP Server (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Kubernetes-Fundamentals/Kubernetes-Architecture/page">Kubernetes Architecture (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Scheduling/Taints-and-Tolerations-vs-Node-Affinity/page">Taints and Tolerations vs Node Affinity (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Container-Orchestration-Networking/Pod-Networking/page">Pod Networking (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Container-Orchestration-Security/Role-Based-Access-Controls/page">Role Based Access Controls (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Container-Orchestration-Storage/Persistent-Volume-Claims/page">Persistent Volume Claims (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Container-Orchestration-Service-Mesh/Service-Mesh/page">Service Mesh (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Cloud-Native-Architecture/Horizontal-Pod-Autoscaler/page">Horizontal Pod Autoscaler (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Cloud-Native-Architecture/Open-Standards/page">Open Standards (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Cloud-Native-Application-Delivery/GitOps-Principles/page">GitOps Principles (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Kubernetes-and-Cloud-Native-Associate-KCNA/Cloud-Native-Application-Delivery/Push-vs-Pull-based-Deployments/page">Push vs Pull based Deployments (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/architecture/">Cluster Architecture (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/">Services (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">Using RBAC Authorization (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">Persistent Volumes (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/">Horizontal Pod Autoscaling (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://opengitops.dev/">OpenGitOps Principles (OpenGitOps)</a></p></li>
+</ul>
+<hr class="docutils" />
+<blockquote>
+<div><p><em>I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on <a class="reference internal" href="../../../"><span class="std std-doc">my home page</span></a>. If you have questions or a different approach, contact me on <a class="reference external" href="https://www.linkedin.com/in/c-neto/">LinkedIn</a>.</em></p>
+</div></blockquote>
+<hr class="docutils" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain",
+      "description": "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain.",
+      "datePublished": "2026-12-21",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-21-kcna-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-21-kcna-revision/",
+      "keywords": ["Kubernetes", "KCNA", "Kubernetes and Cloud Native Associate", "Cloud Native", "Certification"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain"}
+      ]
+    }
+  ]
+}
+</script></section>
+</section>
+</div>
+<!-- Add a comment box underneath the page's content -->
+<div class="giscus"></div>
+<script>
+  (function () {
+    // Follow the PyData theme (html[data-theme]), which defaults to light.
+    function giscusTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+    var s = document.createElement("script");
+    var attrs = {
+      "src": "https://giscus.app/client.js",
+      "data-repo": "c-neto/carlosneto.dev",
+      "data-repo-id": "R_kgDOKgwGNA",
+      "data-category": "General",
+      "data-category-id": "DIC_kwDOKgwGNM4CaKBI",
+      "data-mapping": "pathname",
+      "data-strict": "0",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "bottom",
+      "data-theme": giscusTheme(),
+      "data-lang": "en",
+      "crossorigin": "anonymous"
+    };
+    for (var k in attrs) s.setAttribute(k, attrs[k]);
+    s.async = true;
+    document.currentScript.after(s);
+
+    // Tell the Giscus iframe when the reader toggles light/dark.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (!frame) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme() } } },
+        "https://giscus.app"
+      );
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+</script>
+
+<div class="section ablog__blog_comments">
+       
+</div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2023, Carlos Neto.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
