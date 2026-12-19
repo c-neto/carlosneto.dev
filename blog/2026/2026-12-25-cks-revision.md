@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, certification, exam-revision
+tags: kubernetes, cncf, certification, exam-revision
 date: "2026-12-25"
 category: Kubernetes
 author: Carlos Neto
