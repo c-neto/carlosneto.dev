@@ -15,7 +15,7 @@ setup:
 	$(VENV)/bin/pre-commit install
 
 live:
-	$(VENV)/bin/sphinx-autobuild --ignore _build -b dirhtml . _build/dirhtml/
+	SPHINX_FUTURE_POSTS=1 $(VENV)/bin/sphinx-autobuild --ignore _build -b dirhtml . _build/dirhtml/
 
 build:
 	$(VENV)/bin/sphinx-build -b dirhtml . _build/dirhtml/
