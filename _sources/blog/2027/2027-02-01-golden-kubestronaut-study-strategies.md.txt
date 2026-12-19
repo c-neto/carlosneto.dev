@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, certification
-date: ""
+date: "2027-02-01"
 category: Kubernetes
 author: Carlos Neto
 title: "Golden Kubestronaut: How I Studied with a Personal AI Teacher"
@@ -12,9 +12,7 @@ og:title: "Golden Kubestronaut: How I Studied with a Personal AI Teacher"
 og:description: "The study strategy I used on the way to Golden Kubestronaut, an AI teacher built on the KodeKloud Notes MCP server, and why it pays off most on the theoretical exams."
 ---
 
-<!-- DRAFT: publish in February 2027, after completing Golden Kubestronaut. Before publishing, fill the TODOs, set the date in the frontmatter, the Publication Date line, the filename (blog/2027/2027-02-DD-golden-kubestronaut-study-strategies.md), and the JSON-LD. -->
-
-*__Publication Date:__ YYYY/MM/DD*
+*__Publication Date:__ 2027/02/01*
 
 ---
 
@@ -100,10 +98,10 @@ It also helps on hands-on exams, such as the CKA, CKAD, and CKS, but considerabl
       "@type": "BlogPosting",
       "headline": "Golden Kubestronaut: How I Studied with a Personal AI Teacher",
       "description": "The study strategy I used on the way to Golden Kubestronaut, an AI teacher built on the KodeKloud Notes MCP server, and why it pays off most on the theoretical exams.",
-      "datePublished": "YYYY-MM-DD",
+      "datePublished": "2027-02-01",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2027/YYYY-MM-DD-golden-kubestronaut-study-strategies/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2027/YYYY-MM-DD-golden-kubestronaut-study-strategies/",
+      "url": "https://carlosneto.dev/blog/2027/2027-02-01-golden-kubestronaut-study-strategies/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2027/2027-02-01-golden-kubestronaut-study-strategies/",
       "keywords": ["Golden Kubestronaut", "CNCF certifications", "KodeKloud", "AI study", "MCP"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
