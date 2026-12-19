@@ -1,5 +1,5 @@
 ---
-tags: cilium, ebpf, certification
+tags: cilium, ebpf, cncf, certification
 date: "2026-12-10"
 category: Kubernetes
 author: Carlos Neto

@@ -1,5 +1,5 @@
 ---
-tags: aws, certification
+tags: aws, cncf, certification
 date: "2026-12-13"
 category: Kubernetes
 author: Carlos Neto

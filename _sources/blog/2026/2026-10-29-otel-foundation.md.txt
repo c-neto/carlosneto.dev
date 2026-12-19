@@ -1,5 +1,5 @@
 ---
-tags: opentelemetry, prometheus, fluent-bit
+tags: opentelemetry, prometheus, fluent-bit, cncf
 date: "2026-10-29"
 category: Observability
 author: Carlos Neto

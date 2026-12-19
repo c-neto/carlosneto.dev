@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, fluent-bit, logs
+tags: kubernetes, fluent-bit, logs, cncf
 date: "2025-06-22"
 category: Observability
 author: Carlos Neto

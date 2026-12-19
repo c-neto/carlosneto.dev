@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, certification
+tags: kubernetes, cncf, certification
 date: "2026-11-15"
 category: Kubernetes
 author: Carlos Neto
