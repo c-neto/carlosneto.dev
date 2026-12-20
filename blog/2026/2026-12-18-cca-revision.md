@@ -87,7 +87,7 @@ Animated revision of the eBPF domain, with user space, kernel space, and hardwar
 **My Doubts**
 
 > **Can I run any program in the kernel?**
-> *No. eBPF is for small, specific logic, such as filtering, counting, redirecting, or recording. A program has to finish every time, has a size limit, can only call helpers, and can't open files or use the network the way an application does.*
+> *No. eBPF is for small, specific logic. A program has to finish, has a size limit, and can only call helpers, so it can't open files or use the network like an application.*
 
 > **Is the verifier a command I run?**
 > *No. It's part of the kernel and runs on its own when a program loads. It doesn't test whether the program works. It only makes sure the program can't break the kernel.*
@@ -99,7 +99,7 @@ Animated revision of the eBPF domain, with user space, kernel space, and hardwar
 > *No. It runs on kernel hooks, and the closest one to the hardware is XDP, in the driver.*
 
 > **If netfilter is already loaded, why eBPF? Is the comparison with a kernel module even fair?**
-> *They're two separate comparisons. The module comparison is about putting your own logic into the kernel, such as identities or a Service map, which without eBPF would mean writing your own module. The iptables comparison is about performance, sequential lists versus hash lookups. Netfilter works like a calculator with fixed buttons, while eBPF is programmable, with an inspector checking every program first.*
+> *They're two comparisons. Against a kernel module, eBPF puts your own logic (identities, a Service map) in the kernel safely. Against iptables, it swaps sequential lists for hash lookups.*
 
 > **What happens without XDP?**
 > *The TC hook catches the packet, a little later and in both directions. Socket hooks sit higher up, close to the application.*
@@ -111,7 +111,7 @@ Animated revision of the eBPF domain, with user space, kernel space, and hardwar
 > *A new Service or policy only updates maps. A new pod gets a program attached to its lxc, plus map entries. Most of the time the programs stay the same and only the maps change.*
 
 > **Why doesn't eBPF handle L7 itself?**
-> *Because of the verifier's limits, such as a small stack, bounded loops, and a maximum program size. Reassembling TCP streams, parsing variable-length HTTP, and decrypting TLS are too heavy and too risky for the kernel, so Cilium hands L7 to Envoy.*
+> *Because of the verifier's limits. Reassembling TCP, parsing HTTP, and decrypting TLS are too heavy for the kernel, so Cilium hands L7 to Envoy.*
 
 (cca-architecture)=
 ## Architecture (20%)
@@ -210,16 +210,22 @@ Animated revision of the Architecture domain, with the control plane on top, two
 > *They live in kernel memory, pinned under `/sys/fs/bpf`, a pseudo filesystem like `/proc`. They survive an agent restart but not a reboot, and the agent rebuilds them from the kube-apiserver when it starts.*
 
 > **If the agent goes down, does networking stop?**
-> *Existing traffic keeps flowing, because programs and maps stay in the kernel. New pods get no network, and policy changes aren't applied. The operator keeps a taint on a node until its agent is ready, so pods don't land there without networking.*
+> *Existing traffic keeps flowing, because programs and maps stay in the kernel. New pods get no network and policy changes aren't applied.*
 
 > **Do I need the operator if the agent already runs everywhere?**
-> *Yes, for what no single node should decide alone, such as splitting IP ranges, cleaning up identities, and Cluster Mesh. The operator gives each node a range, and the agent gives each pod its IP. If the operator goes down, networking continues, but a new node gets no range.*
+> *Yes, for what no single node should decide, such as splitting IP ranges, cleaning up identities, and Cluster Mesh. If it goes down, networking continues, but a new node gets no range.*
 
 > **What is the agent responsible for? Does it assign IPs and publish to the kvstore?**
-> *Yes to both. The agent gives each pod an IP from its node's range, loads the eBPF programs, allocates identities, and publishes its node, endpoints, and identities to the data store. That store is the CRDs by default, and an etcd kvstore only when one is configured. Splitting the ranges between nodes and cleaning up identities is the operator's job.*
+> *Yes to both. The agent gives each pod an IP, loads the eBPF programs, allocates identities, and publishes them to the data store (CRDs by default, etcd only if configured). Splitting ranges and cleaning up identities is the operator's job.*
 
 > **Is an endpoint the same as an EndpointSlice?**
 > *No. An EndpointSlice lists the pods behind a Service. A CiliumEndpoint exists for every pod and holds its identity and policy state.*
+
+> **Does Cilium exist without Kubernetes?**
+> *Not today. The agent depends on the kube-apiserver. Only Cilium 1.9 and older documented a [Docker setup](https://docs.cilium.io/en/v1.9/gettingstarted/docker/).*
+
+> **Can I use Cilium with Docker Swarm, Nomad, or another orchestrator?**
+> *Not as a documented setup. The documentation only covers Kubernetes, with no guide for Swarm or Nomad.*
 
 > **Does the identity decide where the packet goes?**
 > *No. Routing uses the IP to decide where it goes, and policy uses the identity to decide whether it may pass. eBPF does both.*
@@ -258,7 +264,7 @@ helm install cilium cilium/cilium -n kube-system -f values.yaml
 helm get manifest cilium -n kube-system   # check what was applied
 ```
 
-A default installation puts its workloads in kube-system. That's the `cilium` DaemonSet (the agent), the `cilium-envoy` DaemonSet, the `cilium-operator` Deployment, the `cilium-config` ConfigMap with the agent options, and one ServiceAccount per component with its RBAC. The CRDs, such as CiliumNetworkPolicy, CiliumNode, and CiliumIdentity, are cluster-wide.
+A default installation puts its workloads in kube-system. That's the `cilium` DaemonSet (the agent), the `cilium-envoy` DaemonSet, the `cilium-operator` Deployment, the `cilium-config` ConfigMap with the agent options, and one ServiceAccount per component with its RBAC. The CRDs, such as [CiliumNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy), CiliumNode, and CiliumIdentity, are cluster-wide.
 
 There are two tools named `cilium`. The local CLI installs Cilium, shows the overall status, and runs `cilium connectivity test`. Inside the agent pod, `cilium-dbg` (formerly `cilium`) asks that node's agent for details, with `status`, `endpoint list`, `identity list`, `service list`, and `bpf lb list`.
 
@@ -294,7 +300,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 | CLI versus Helm | The same chart, and `helm list` shows a CLI install too. Repo `helm.cilium.io`, chart `cilium/cilium`, `helm show values` |
 | `cilium config set` | Restarts the agents |
 | Debugging one node | `cilium-dbg` inside the agent pod |
-| Cilium CRDs | CiliumNetworkPolicy, CiliumClusterwideNetworkPolicy, CiliumEndpoint, CiliumNode, CiliumIdentity |
+| Cilium CRDs | [CiliumNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy), [CiliumClusterwideNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy), CiliumEndpoint, CiliumNode, CiliumIdentity |
 | Customizing a CLI install | `--helm-set key=value` or `--values values.yaml` |
 | Helm install | `helm install cilium cilium/cilium -n kube-system -f values.yaml` |
 | Checking the datapath | `cilium connectivity test` |
@@ -305,7 +311,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 **My Doubts**
 
 > **Are Helm and `cilium install` different things?**
-> *They're different commands, but `cilium install` generates its manifests from the Helm chart, which is why its flag is called `--helm-set`. An option such as native routing goes in as `--helm-set routingMode=native` or through `--values values.yaml`.*
+> *Different commands, but `cilium install` generates its manifests from the Helm chart, so options go in with `--helm-set` or `--values`.*
 
 > **What is `cilium-dbg` for if I already have the CLI?**
 > *The CLI sees the cluster from outside. `cilium-dbg` sees one node from inside, with its maps, identities, IPs, policy, and kube-proxy replacement status.*
@@ -327,7 +333,9 @@ Kubernetes only defines the API, and the CNI enforces it. Cilium enforces the na
 
 The Helm value [`policyEnforcementMode`](https://docs.cilium.io/en/stable/helm-reference/) decides when these policies apply ([enforcement modes](https://docs.cilium.io/en/stable/security/policy/intro/#policy-enforcement-modes)). In `default`, a pod is open until a policy selects it, and then only what the policy allows passes, per direction. In `always`, every pod starts in default deny, even with no policy, so all traffic needs an explicit allow. In `never`, Cilium ignores every policy and allows all traffic.
 
-Let's see a CiliumNetworkPolicy in practice. This one protects a `backend` pod, accepts only `GET` requests from the frontend, blocks traffic from outside the cluster, and lets the pod resolve and reach one external API.
+The [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) and [CCNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy) support `ingressDeny` and `egressDeny`, unlike the native [NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy). Native policies only allow traffic, and when several of them select the same pod, it accepts everything that any of them allows. So nothing stays blocked for sure, because another policy, from another team, can allow it. A deny rule always beats an allow rule, so it's the way to write something that must hold no matter what other policies say. For example, a [CCNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy) with an `ingressDeny` for the `world` entity keeps outside traffic away from every pod in the cluster, and no namespace's allow rule can undo it.
+
+Let's see a [CiliumNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) in practice. This one protects a `backend` pod, accepts only `GET` requests from the frontend, blocks traffic from outside the cluster, stops it from reaching the kube-apiserver, and lets it resolve and reach one external API.
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -361,6 +369,10 @@ spec:
         # - cluster          # the local cluster's endpoints
         # - kube-apiserver   # the API server
         # - all              # everything, world included
+  egressDeny:                # the same, for outgoing traffic
+    - toEntities:
+        - kube-apiserver     # the backend never calls the API server
+        # - host             # the local node
   egress:                    # blocks DNS too, unless allowed
     - toEndpoints:           # allow kube-dns
         - matchLabels:
@@ -392,12 +404,12 @@ fromEndpoints:
       io.cilium.k8s.policy.cluster: cluster-2        # its cluster in Cluster Mesh
 ```
 
-The namespace label isn't allowed in a CNP's `endpointSelector`. Most entities map to `reserved:` labels too, such as `reserved:world`, `reserved:host`, `reserved:health`, and `reserved:ingress` for the Envoy in front of an Ingress or Gateway.
+The namespace label isn't allowed in a [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy)'s `endpointSelector`. Most entities map to `reserved:` labels too, such as `reserved:world`, `reserved:host`, `reserved:health`, and `reserved:ingress` for the Envoy in front of an Ingress or Gateway.
 
 **Draw It For Me**
 
 ```{animation} /_static/2026/2026-12-18/cca-revision-network-policy/
-Animated revision of the Network Policy domain, with the policy YAML on the left, pods on the right, and hubble observe output at the bottom. A network policy decides which traffic reaches or leaves a pod. With no policy, every pod reaches backend. Kubernetes defines the API and the CNI enforces it. Cilium adds CNP and CCNP for L7, FQDNs, and deny. In default mode a pod is open until a policy selects it. always denies with no policy, never allows all. Back in default mode, this CNP selects backend and allows only app=frontend, so other is DROPPED. The agent turns labels into identities and writes backend's policy map, which eBPF checks per packet. An L7 rule on port 80 sends HTTP to the node's Envoy. GET /api passes, and anything else gets a 403. ingressDeny with the world entity drops traffic from outside the cluster, and deny always wins. An egress rule blocks DNS too, so allow kube-dns with a dns rule. toFQDNs then reaches api.example.com. Selectors can also match labels the agent adds to each identity, like namespace, ServiceAccount, cluster.
+Animated revision of the Network Policy domain, with the policy YAML on the left, pods on the right, and hubble observe output at the bottom. A network policy decides which traffic reaches or leaves a pod. With no policy, every pod reaches backend. The CNI enforces Kubernetes policies, which only allow. Cilium adds L7, FQDNs, and deny with CNP and CCNP. In default mode a pod is open until a policy selects it. always denies with no policy, never allows all. Back in default mode, this CNP selects backend and allows only app=frontend, so other is DROPPED. The agent turns labels into identities and writes backend's policy map, which eBPF checks per packet. An L7 rule on port 80 sends HTTP to the node's Envoy. GET /api passes, and anything else gets a 403. ingressDeny with the world entity drops traffic from outside the cluster, and deny always wins. egressDeny blocks the backend from the kube-apiserver. Deny beats every allow, and native has none. An egress rule blocks DNS too, so allow kube-dns with a dns rule. toFQDNs then reaches api.example.com. Selectors can also match labels the agent adds to each identity, like namespace, ServiceAccount, cluster.
 ```
 
 **Key Takeaways**
@@ -412,16 +424,17 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 
 | Exam cue | What to remember |
 | --- | --- |
-| Empty ingress rule | `ingress: [{}]` allows everything in a native NetworkPolicy. `ingress: - {}` in a CNP means default deny |
+| Empty ingress rule | `ingress: [{}]` allows everything in a native [NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy). `ingress: - {}` in a [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) means default deny |
 | `fromEndpoints: [{}]` | Every pod in the policy's namespace, not the whole cluster |
-| L7 rules | Only in CNP and CCNP, and always with a port |
-| Deny versus allow | Deny wins. A CCNP has no namespace |
+| L7 rules | Only in [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) and [CCNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy), and always with a port |
+| Deny versus allow | Deny wins. A [CCNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy) has no namespace |
 | L3/L4 block versus L7 block | A timeout (`DROPPED`) versus an HTTP 403 |
 | `telnet` says "connection refused" | The network let it through. A hang means it was blocked |
 | `kubectl get cnp` | Shows a `VALID` column |
 | Audit mode | Protects nothing |
 | Pod selected by no policy | Everything is allowed |
-| Native NetworkPolicy limits | No L7, FQDN, deny, or cluster scope. TCP, UDP, and SCTP only |
+| Native [NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy) limits | No L7, FQDN, deny, or cluster scope. TCP, UDP, and SCTP only |
+| `ingressDeny` and `egressDeny` | Only in [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) and [CCNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy). The native [NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy) has allow rules only |
 | Egress policy and DNS | Any egress rule blocks DNS too. Allow kube-dns on port 53 with `protocol: ANY` |
 | `toFQDNs` | Needs an L7 `dns` rule to learn the IPs, plus its own egress rule. The port is optional |
 | Selecting another namespace | `"k8s:io.kubernetes.pod.namespace": <ns>`, or `matchExpressions` with `operator: In` |
@@ -434,23 +447,23 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 
 **My Doubts**
 
-> **Can a CNP combine a service account and an L7 rule?**
+> **Can a [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) combine a service account and an L7 rule?**
 > *Yes. The service account goes into the "who", with the label `io.cilium.k8s.policy.serviceaccount` in `fromEndpoints`, and the L7 rule goes into the "what", with `rules` inside `toPorts`.*
 
-> **If Cilium is the CNI, can I still use the native NetworkPolicy?**
-> *Yes, and Cilium enforces it with the same eBPF and the same identities. It still has no L7, DNS, or service account rules, because those fields don't exist in it. Both are enforced by identity in Cilium, so what separates them is what each one lets you write.*
+> **If Cilium is the CNI, can I still use the native [NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy)?**
+> *Yes, and Cilium enforces it with the same eBPF and identities. It just has no L7, DNS, or service account rules, because those fields don't exist in it.*
 
 > **How does Calico compare?**
-> *Calico also has an agent per node (Felix) that watches the kube-apiserver, but its default iptables data plane turns labels into lists of IPs. With 100 frontend pods, Calico keeps 100 IPs in an IP set on each node that runs a backend, while Cilium keeps one entry (identity X can reach the backend). A new pod only adds an ipcache entry.*
+> *Calico's iptables data plane turns labels into lists of IPs, so 100 frontend pods mean 100 IPs in an IP set on each backend node. Cilium keeps one entry (identity X can reach the backend), and a new pod only adds an ipcache entry.*
 
 > **Can I run Cilium without Envoy?**
 > *Yes, with [`l7Proxy: false`](https://docs.cilium.io/en/stable/helm-reference/), but you lose L7 policy, Ingress, and Gateway API.*
 
 > **What about L7 policy over HTTPS?**
-> *Envoy can't see encrypted HTTP. Without interception, only L4 and the SNI are left. With TLS interception (`terminatingTLS` plus `originatingTLS`), Envoy terminates and re-originates TLS. The terminating side faces the pod, with a certificate signed by a CA the pod has to trust, and the originating side faces the real server, validated with public CAs. I don't expect this one on the exam.*
+> *Envoy can't see encrypted HTTP, so only L4 and the SNI are left. TLS interception (`terminatingTLS` plus `originatingTLS`) makes Envoy terminate and re-originate TLS, with a CA the pod trusts. Not expected on the exam.*
 
-> **Can a CNP label take the `k8s:` prefix, and is it mandatory?**
-> *It can, and it isn't mandatory. The prefix is the label source, and the docs list `k8s`, `reserved`, and `unspec`. A key without a prefix defaults to `any`, which matches every source. A key like `k8s:something.else: mateus` is valid and only matches the Kubernetes label `something.else=mateus`. YAML doesn't need quotes for it either.*
+> **Can a [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) label take the `k8s:` prefix, and is it mandatory?**
+> *It can, and it isn't mandatory. The prefix is the label source (`k8s`, `reserved`, `unspec`), and a key without one defaults to `any`, which matches every source.*
 
 > **Who is kube-dns?**
 > *It's the historical name of the cluster DNS Service and label. CoreDNS runs there today, and it kept the `k8s-app: kube-dns` label.*
@@ -462,10 +475,10 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 > *The pods it selects go into default deny for ingress, so only what the rule allows gets in. Egress stays open until a rule with an egress section selects them.*
 
 > **Does an L7 policy deploy an Envoy? Does it have to be enabled first?**
-> *No new Envoy starts. The agent programs eBPF to send that port's traffic to the Envoy already on the node, the `cilium-envoy` DaemonSet on new installations, which applies the HTTP rules. The L7 proxy is on by default ([`l7Proxy: true`](https://docs.cilium.io/en/stable/helm-reference/)), so it only needs attention if someone turned it off.*
+> *No new Envoy starts. The agent programs eBPF to send that port's traffic to the `cilium-envoy` already on the node. The L7 proxy is on by default ([`l7Proxy: true`](https://docs.cilium.io/en/stable/helm-reference/)).*
 
 > **Why use each entity?**
-> *`world` for anything outside the cluster, such as denying the internet to a database. `host` for the node the pod runs on, including the host-network pods there. `remote-node` for the other nodes and their host-network pods. `all` for everything, for example next to a deny rule.*
+> *`world` for anything outside the cluster, such as denying the internet to a database. `host` for the pod's own node. `remote-node` for the other nodes. `all` for everything, next to a deny rule.*
 
 (cca-network-observability)=
 ## Network Observability (10%)
@@ -497,7 +510,7 @@ hubble observe -t l7                                # HTTP and DNS requests
 
 The verdicts are FORWARDED, DROPPED, AUDIT, REDIRECTED, ERROR, TRACED, and TRANSLATED. AUDIT comes from policy audit mode, which evaluates [policies](#cca-network-policy) without dropping anything and marks would-be drops as `AUDITED`, so a policy can be tested before it's enforced. It's turned on cluster-wide with [`policyAuditMode: true`](https://github.com/cilium/cilium/blob/main/install/kubernetes/cilium/values.yaml) and a restart, or per endpoint with `cilium-dbg endpoint config <id> PolicyAuditMode=Enabled`.
 
-Those HTTP details only exist when the traffic goes through Envoy. The old pod annotation `policy.cilium.io/proxy-visibility` is [no longer supported](https://docs.cilium.io/en/v1.15/observability/visibility/), and the [current way](https://docs.cilium.io/en/stable/observability/visibility/) is a CNP with an L7 rule, like the one in [Network Policy](#cca-network-policy). `rules: http: [{}]` on a port allows every request and still shows each one. That policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.
+Those HTTP details only exist when the traffic goes through Envoy. The old pod annotation `policy.cilium.io/proxy-visibility` is [no longer supported](https://docs.cilium.io/en/v1.15/observability/visibility/), and the [current way](https://docs.cilium.io/en/stable/observability/visibility/) is a [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) with an L7 rule, like the one in [Network Policy](#cca-network-policy). `rules: http: [{}]` on a port allows every request and still shows each one. That policy also puts the pod in default deny for anything else in that direction, so it has to allow the rest of the pod's traffic too.
 
 Metrics are a separate path. Cilium only exports them, and your own Prometheus, such as kube-prometheus-stack, scrapes each agent directly, without Relay. Only the operator (port 9963) and Envoy (9964) metrics are on by default. [`prometheus.enabled`](https://docs.cilium.io/en/stable/helm-reference/) adds the agent (9962), and [`hubble.metrics.enabled`](https://docs.cilium.io/en/stable/helm-reference/) takes a list of metric families (dns, drop, tcp, flow, icmp, http) on port 9965.
 
@@ -523,7 +536,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 | UI | Port 12000, and it depends on Relay for the cluster view |
 | Metric versus flow | A metric is an aggregate number for Prometheus. A flow is each conversation, in Hubble |
 | HTTP in the flows | Only with an L7 rule |
-| L7 visibility annotation | `policy.cilium.io/proxy-visibility` on the pod, no longer supported. A CNP with `http: [{}]` replaces it |
+| L7 visibility annotation | `policy.cilium.io/proxy-visibility` on the pod, no longer supported. A [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) with `http: [{}]` replaces it |
 | Ring buffer | 4095 flows per node by default, in memory |
 | Hubble Helm values | [`hubble.enabled`](https://docs.cilium.io/en/stable/helm-reference/) (already on), [`hubble.relay.enabled`](https://docs.cilium.io/en/stable/helm-reference/), [`hubble.ui.enabled`](https://docs.cilium.io/en/stable/helm-reference/) |
 | How Relay finds the servers | The `hubble-peer` Service |
@@ -547,7 +560,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 > *No. It forwards them in real time, and the servers keep only the recent ones in memory. History means exporting them.*
 
 > **Why do I need Relay if I already have metrics?**
-> *A metric says that something is wrong, such as a rising rate of 500 errors. A flow says what went wrong, such as frontend to backend on port 80, DROPPED, denied by policy. Relay joins the flows from every node in one `hubble observe` and feeds the UI.*
+> *A metric says that something is wrong. A flow says what went wrong, such as frontend to backend on port 80, DROPPED by policy. Relay joins the flows of every node in one `hubble observe`.*
 
 > **Does eBPF store the flows?**
 > *No. It emits events into a ring buffer in the kernel. The agent reads them, enriches them with pod and identity information, and the Hubble server serves them. Envoy only adds the L7 details.*
@@ -556,10 +569,10 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 > *No. It only exposes the metrics endpoints.*
 
 > **Can Hubble be used without Cilium as the CNI?**
-> *Not without the Cilium agent, because the Hubble server is embedded in it and reads its eBPF events. Cilium doesn't have to be the only CNI, though. In [chaining mode](https://docs.cilium.io/en/stable/installation/cni-chaining/), it runs on top of another plugin and attaches eBPF to that plugin's devices for L3/L4 visibility and policy.*
+> *No, the Hubble server is embedded in the agent. Cilium doesn't have to be the only CNI, though. In [chaining mode](https://docs.cilium.io/en/stable/installation/cni-chaining/), it runs on top of another plugin.*
 
 > **What does Hubble show for HTTPS traffic?**
-> *Only L3/L4 (pods, identities, port 443, TCP flags, and the policy verdict), plus the DNS query when the policy has a `dns` rule. The HTTP method, path, and status disappear, because Envoy only gets encrypted bytes. Seeing them takes [TLS interception](https://docs.cilium.io/en/stable/security/tls-visibility/), with a CA the pod trusts. WireGuard and IPsec don't hide anything, since they encrypt between nodes after eBPF has seen the packet.*
+> *Only L3/L4 and the policy verdict, plus DNS when a policy has a `dns` rule. The HTTP method, path, and status need [TLS interception](https://docs.cilium.io/en/stable/security/tls-visibility/), because Envoy only gets encrypted bytes.*
 
 (cca-service-mesh)=
 ## Service Mesh (16%)
@@ -568,7 +581,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 
 A **service mesh** is an infrastructure layer that adds traffic management, security, and observability between services without touching app code. It usually puts proxies in the traffic path, configured by a control plane, as in Istio or Linkerd.
 
-The classic model is a sidecar, one proxy per pod, which costs resources in every pod and adds a network hop. Cilium is sidecarless. L3/L4 stays in eBPF, and only traffic that needs L7 goes to the node's Envoy. A sidecar still fits fine-grained L7 control per pod, and Cilium can run as the CNI under another mesh, such as Istio.
+The classic model is a sidecar, one proxy per pod, which costs resources in every pod and adds a network hop. Cilium is sidecarless. L3/L4 stays in eBPF, and only traffic that needs L7 goes to the node's Envoy, such as Ingress, Gateway API, and HTTP policies. Mutual authentication and encryption don't use it. A sidecar still fits fine-grained L7 control per pod, and Cilium can run as the CNI under another mesh, such as Istio.
 
 Cilium can be the [Ingress controller](https://docs.cilium.io/en/stable/network/servicemesh/ingress/), with class `cilium`, enabled by [`ingressController.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/) and kube-proxy replacement. In dedicated mode, each Ingress gets its own LoadBalancer Service, and in shared mode one `cilium-ingress` Service in kube-system serves all of them, with Envoy splitting traffic by `Host`. [`ingressController.loadbalancerMode`](https://docs.cilium.io/en/stable/helm-reference/) sets the default, and the `ingress.cilium.io/loadbalancer-mode` annotation overrides it.
 
@@ -636,7 +649,7 @@ cilium-dbg status | grep Encryption   # WireGuard, inside the agent pod
 
 The Cilium agent does the handshake, not the pod or Envoy. When eBPF sees a policy that requires authentication and finds no entry for the identity pair in the auth table, it drops the first packet and notifies the agent. The agents on both nodes authenticate each other with SVIDs over TCP 4250, and the next packets pass.
 
-It's enabled with [`authentication.mutual.spire.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), which also deploys SPIRE, since [`authentication.mutual.spire.install.enabled`](https://docs.cilium.io/en/stable/helm-reference/) is `true` by default. A CNP asks for it with `authentication.mode: required`, in a single direction.
+It's enabled with [`authentication.mutual.spire.enabled: true`](https://docs.cilium.io/en/stable/helm-reference/), which also deploys SPIRE, since [`authentication.mutual.spire.install.enabled`](https://docs.cilium.io/en/stable/helm-reference/) is `true` by default. A [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) asks for it with `authentication.mode: required`, in a single direction.
 
 **Draw It For Me**
 
@@ -690,7 +703,7 @@ Animated revision of the Service Mesh domain, from the sidecar comparison to Ing
 > *No. A LoadBalancer Service with no selector is created, and the Envoy on each node receives the traffic.*
 
 > **If the Service has no selector, how does the packet know where to go?**
-> *The destination isn't in the Service. From the CiliumEnvoyConfig, the agent has already programmed eBPF (the detour to Envoy) and Envoy (the routes). Envoy reads the `Host` header, matches the HTTPRoute, and opens a new connection to a pod behind the application's Service, which does have a selector.*
+> *The destination isn't in the Service. The agent already programmed the detour to Envoy, and Envoy matches the HTTPRoute by `Host` and connects to a pod behind the application's own Service.*
 
 > **Does the AWS load balancer end up with no targets?**
 > *Not with the instance target type. There, the targets are the nodes on the NodePort, and they all pass the health check. With the ip target type it breaks, because the controller would pick up the placeholder endpoint.*
@@ -705,7 +718,7 @@ Animated revision of the Service Mesh domain, from the sidecar comparison to Ing
 > *Only L7 configuration, meaning listeners, routes, clusters and backends, HTTP rules, and TLS certificates. L3/L4 stays in the BPF maps.*
 
 > **Does Envoy keep its configuration on disk?**
-> *No, only in memory. When Envoy restarts, it gets everything again from the agent. When the agent restarts in DaemonSet mode, Envoy keeps its last configuration. In embedded mode, both go down together, which is why the DaemonSet became the default.*
+> *No, only in memory. When Envoy restarts, it gets everything again from the agent. In embedded mode both go down together, which is why the DaemonSet became the default.*
 
 > **Why does the Gateway need kube-proxy replacement?**
 > *Because only Cilium's eBPF knows how to send the NodePort of a Service with no selector to Envoy. The docs list [`kubeProxyReplacement=true`](https://docs.cilium.io/en/stable/helm-reference/) as a prerequisite.*
@@ -720,19 +733,19 @@ Animated revision of the Service Mesh domain, from the sidecar comparison to Ing
 > *The spire-server creates its own CA and distributes the trust bundle (the `spire-bundle` ConfigMap). Using a company CA takes the UpstreamAuthority plugin. I don't expect this one on the exam either.*
 
 > **Two clusters with 5001 nodes each, IPsec or WireGuard?**
-> *Both fit, because IPsec's limit is 65535 nodes per cluster or Cluster Mesh, and 2 × 5001 is 10002. The docs don't pick one. WireGuard generates and distributes its own keys and can also encrypt node traffic. IPsec takes a key you create and rotate, lets you choose the algorithm, and decrypts on one CPU core per tunnel. At that size, what separates them is IPsec's single-core decryption per tunnel and manual key rotation, against WireGuard's automatic keys.*
+> *Both fit, because IPsec's limit is 65535 nodes and 2 × 5001 is 10002. The difference is IPsec's single-core decryption per tunnel and manual key rotation, against WireGuard's automatic keys.*
 
 > **Does WireGuard encrypt pod-to-pod? And node-to-pod?**
-> *Pod-to-pod across nodes, yes, by default. Pod-to-pod on the same node, no. Node-to-pod, pod-to-node, and node-to-node only with [`encryption.nodeEncryption: true`](https://docs.cilium.io/en/stable/helm-reference/), which is Beta.*
+> *Across nodes, yes, by default. On the same node, no. Node traffic needs [`encryption.nodeEncryption: true`](https://docs.cilium.io/en/stable/helm-reference/), which is Beta.*
 
 > **Which of these works out of the box in Cilium's service mesh, L7 load balancing for gRPC, API throttling, or fault injection?**
-> *L7 load balancing for gRPC. gRPC keeps one HTTP/2 connection open for many requests, and L4 load balancing picks a backend per connection, so Envoy has to balance per request. A GRPCRoute does it, and so does `service.cilium.io/lb-l7: enabled` on a Service (Beta). The docs don't list API throttling or fault injection among Cilium's features.*
+> *L7 load balancing for gRPC. gRPC keeps one HTTP/2 connection for many requests, so Envoy has to balance per request. The docs don't list API throttling or fault injection.*
 
 > **How is TLS terminated with Cilium's Gateway API, with an HTTPRoute or a TLSRoute?**
-> *An HTTPRoute. The Gateway's HTTPS listener terminates TLS with the certificate from `certificateRefs`, and the HTTPRoute routes the decrypted requests. A TLSRoute is for passthrough, when the backend terminates TLS and Envoy only routes by SNI.*
+> *An HTTPRoute. The Gateway's HTTPS listener terminates TLS with `certificateRefs`. A TLSRoute is for passthrough, when the backend terminates TLS.*
 
 > **What do Gateway API and Ingress have in common? Do both work at L7, and are both configured through annotations?**
-> *Both are served by the Envoy on each node behind a LoadBalancer Service, both terminate TLS, both need Cilium to handle NodePorts, and the backend sees `reserved:ingress` in both. Both route HTTP at L7, and Gateway API also routes TLS, TCP, and UDP. Annotations are the Ingress way, with `ingress.cilium.io/*` for things like `loadbalancer-mode` and `tls-passthrough`. Gateway API puts that in its own fields and passes annotations to its Service through `spec.infrastructure.annotations`.*
+> *Both use the Envoy on each node behind a LoadBalancer Service, terminate TLS, and show `reserved:ingress` to the backend. Annotations are the Ingress way, and Gateway API uses its own fields.*
 
 > **SPIFFE or SPIRE?**
 > *SPIFFE is the specification, which defines the SPIFFE ID and the SVID certificate. SPIRE is the software that implements it, with `spire-server` issuing SVIDs and `spire-agent` on each node handing them to the Cilium agent.*
@@ -820,13 +833,13 @@ Animated revision of the BGP and External Networking domain, with two nodes, a p
 **My Doubts**
 
 > **Where do SNAT and DNAT happen?**
-> *The Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at [`connect()`](https://man7.org/linux/man-pages/man2/connect.2.html) time (socket load balancing). Traffic from outside through a NodePort is translated on `eth0`. SNAT happens on the way out of the cluster, on `eth0`, either on the pod's node or only on the gateway node when an Egress Gateway is in use.*
+> *Service DNAT happens when the packet leaves the pod (eBPF on the lxc) or at [`connect()`](https://man7.org/linux/man-pages/man2/connect.2.html), and NodePort traffic is translated on `eth0`. SNAT happens on `eth0` on the way out of the cluster.*
 
 > **Where does the public IP live?**
 > *You configure it on an interface of the gateway node. On AWS, that's an extra private IP on the ENI plus an Elastic IP.*
 
 > **Does all the traffic get stuck on one node?**
-> *The traffic that matches the policy does. The open source version can list several gateway nodes in `egressGateways`, but each pod still leaves through one of them, and pods only move when a matching node is added or removed, which breaks their open connections. Nothing moves them on a health check, so a failed gateway still stops that traffic, and failover is an Enterprise feature.*
+> *The traffic that matches the policy does. Each pod leaves through one gateway node, and nothing moves it on a failed health check. Failover is an Enterprise feature.*
 
 > **Do I have to mark the Service to use the pool?**
 > *Only if the pool has a `serviceSelector`. To request a specific IP, use the `lbipam.cilium.io/ips` annotation.*
@@ -841,7 +854,7 @@ Animated revision of the BGP and External Networking domain, with two nodes, a p
 > *No. `egressIP` and `interface` are mutually exclusive, and Cilium ignores a policy that sets both. Set one of them, or neither, in which case Cilium picks the interface of the default route and its first IP.*
 
 > **What is masquerading in Cilium?**
-> *It's the SNAT of traffic leaving the cluster to the node's IP, because pod IPs usually aren't routable outside. It's on by default, skips destinations inside [`ipv4NativeRoutingCIDR`](https://docs.cilium.io/en/stable/helm-reference/), and runs in eBPF with [`bpf.masquerade: true`](https://docs.cilium.io/en/stable/helm-reference/) or in iptables as the legacy option.*
+> *It's the SNAT of traffic leaving the cluster to the node's IP, because pod IPs usually aren't routable outside. It's on by default and skips [`ipv4NativeRoutingCIDR`](https://docs.cilium.io/en/stable/helm-reference/).*
 
 (cca-cluster-mesh)=
 ## Cluster Mesh (10%)
@@ -960,7 +973,7 @@ Animated revision of the Cluster Mesh domain, with three clusters that each run 
 > *No. Failover comes with `global`, and `affinity` only sets the preference.*
 
 > **When does traffic to a global Service only reach the remote cluster?**
-> *When the local cluster has no healthy pods for it. The Service then fails over to the remote backends, as long as it also exists locally with `service.cilium.io/global: "true"`. With `service.cilium.io/affinity: "remote"`, traffic goes to the remote clusters even with local pods running, and only falls back to them when no remote pod is available. `shared: "false"` doesn't do this, because it only hides the local pods from the other clusters.*
+> *When the local cluster has no healthy pods for it. With `service.cilium.io/affinity: "remote"`, traffic prefers the remote clusters even with local pods running.*
 
 (cca-cli-cheatsheet)=
 ## Extra: Cilium CLI Cheatsheet
@@ -1049,7 +1062,7 @@ cilium-bugtool                  # debug archive for this node
 | `ingress.cilium.io/loadbalancer-mode` | Ingress | `dedicated` or `shared`, overriding [`ingressController.loadbalancerMode`](https://docs.cilium.io/en/stable/helm-reference/) |
 | `ingress.cilium.io/tls-passthrough` | Ingress | Passes TLS through to the backend instead of terminating it in Envoy |
 | `kubernetes.io/egress-bandwidth`, `kubernetes.io/ingress-bandwidth` | Pod | Rate limits such as `"10M"`, enforced by the [Bandwidth Manager](https://docs.cilium.io/en/stable/network/kubernetes/bandwidth-manager/) with [`bandwidthManager.enabled=true`](https://docs.cilium.io/en/stable/helm-reference/) |
-| `policy.cilium.io/proxy-visibility` | Pod | L7 visibility for Hubble, as `"<Ingress/80/TCP/HTTP>"`. No longer supported, and a CNP with an L7 rule replaces it |
+| `policy.cilium.io/proxy-visibility` | Pod | L7 visibility for Hubble, as `"<Ingress/80/TCP/HTTP>"`. No longer supported, and a [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) with an L7 rule replaces it |
 
 (cca-hubble-cheatsheet)=
 ## Extra: Hubble CLI Cheatsheet
