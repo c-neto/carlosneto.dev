@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, cncf, certification, exam-revision
-date: "2027-01-01"
+date: "2026-12-20"
 category: Kubernetes
 author: Carlos Neto
 title: "CNPA Revision: The Certified Cloud Native Platform Engineering Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CNPA Revision: The Certified Cloud Native Platform Engineering Associ
 og:description: "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2027/01/01*
+*__Publication Date:__ 2026/12/20*
 
 ---
 
@@ -314,10 +314,10 @@ Platform metrics add **adoption**, such as how many teams use the golden paths, 
       "@type": "BlogPosting",
       "headline": "CNPA Revision: The Certified Cloud Native Platform Engineering Associate Exam, Domain by Domain",
       "description": "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain.",
-      "datePublished": "2027-01-01",
+      "datePublished": "2026-12-20",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2027/2027-01-01-cnpa-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2027/2027-01-01-cnpa-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/",
       "keywords": ["Platform Engineering", "CNPA", "Certified Cloud Native Platform Engineering Associate", "Internal Developer Platform", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

@@ -2,11 +2,464 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-19T19:40:12.920112+00:00</updated>
+  <updated>2026-12-20T00:13:40.633970+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
   <subtitle>Kubernetes, CNCF, Cloud Native, DevOps, and Software Engineering</subtitle>
+  <entry>
+    <id>https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/</id>
+    <title>CNPA Revision: The Certified Cloud Native Platform Engineering Associate Exam, Domain by Domain</title>
+    <updated>2026-12-20T00:00:00+00:00</updated>
+    <author>
+      <name>Carlos Neto</name>
+    </author>
+    <content type="html">&lt;p&gt;&lt;em&gt;&lt;strong&gt;Publication Date:&lt;/strong&gt; 2026/12/20&lt;/em&gt;&lt;/p&gt;
+&lt;hr class="docutils" /&gt;
+&lt;section id="cnpa-revision-the-certified-cloud-native-platform-engineering-associate-exam-domain-by-domain"&gt;
+
+&lt;p&gt;This blog post covers my revision for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cnpa-fundamentals"&gt;Platform Engineering Core Fundamentals (36%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cnpa-developer-experience"&gt;IDPs and Developer Experience (8%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cnpa-platform-apis"&gt;Platform APIs and Provisioning Infrastructure (12%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cnpa-continuous-delivery"&gt;Continuous Delivery and Platform Engineering (16%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cnpa-observability-security"&gt;Platform Observability, Security, and Conformance (20%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#cnpa-measuring"&gt;Measuring Your Platform (8%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;section id="cnpa-fundamentals"&gt;
+&lt;span id="platform-engineering-core-fundamentals-36"&gt;&lt;/span&gt;&lt;h2&gt;Platform Engineering Core Fundamentals (36%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;A Platform Is a Product for Developers, and Golden Paths Are Its Features&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Platform engineering is the discipline of building and running an internal platform that gives application teams self-service access to the infrastructure and tools they need. It lowers their &lt;strong&gt;cognitive load&lt;/strong&gt;, so they ship features instead of learning every tool, while the platform team keeps security, cost, and reliability consistent behind the scenes.&lt;/p&gt;
+&lt;p&gt;The platform is treated as a &lt;strong&gt;product&lt;/strong&gt;. Its users are the developers, so the platform team does user research, keeps a roadmap, and measures adoption, and teams use it because it's the easiest path, not because it's mandatory. A &lt;strong&gt;golden path&lt;/strong&gt; is an opinionated, supported way to do a common task, such as creating a service, that stays optional.&lt;/p&gt;
+&lt;p&gt;The &lt;strong&gt;thinnest viable platform&lt;/strong&gt; starts as small as possible, even a wiki page of conventions, and grows with demand. &lt;a class="reference external" href="https://teamtopologies.com/key-concepts"&gt;Team Topologies&lt;/a&gt; names the teams around it. &lt;strong&gt;Stream-aligned&lt;/strong&gt; teams deliver features, the &lt;strong&gt;platform&lt;/strong&gt; team serves them &lt;strong&gt;as a service&lt;/strong&gt;, &lt;strong&gt;enabling&lt;/strong&gt; teams coach, and &lt;strong&gt;complicated-subsystem&lt;/strong&gt; teams own specialist areas.&lt;/p&gt;
+&lt;p&gt;The &lt;a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platforms/"&gt;CNCF Platforms White Paper&lt;/a&gt; describes the platform's capabilities, and the &lt;a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/"&gt;Platform Engineering Maturity Model&lt;/a&gt; rates five aspects, investment, adoption, interfaces, operations, and measurement, across four levels, &lt;strong&gt;Provisional&lt;/strong&gt;, &lt;strong&gt;Operational&lt;/strong&gt;, &lt;strong&gt;Scalable&lt;/strong&gt;, and &lt;strong&gt;Optimizing&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;Platforms are built on &lt;strong&gt;declarative&lt;/strong&gt; configuration, where you describe the desired state and a controller reconciles it, rather than imperative scripts that list steps. Kubernetes is the usual foundation, since its control loops reconcile any resource the platform defines.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;Platform engineering gives developers self-service and lowers their cognitive load.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;The platform is a product, with developers as its users.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Golden paths are supported defaults, not mandates.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Team Topologies separates stream-aligned, platform, enabling, and complicated-subsystem teams.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;The CNCF maturity model goes from Provisional to Operational, Scalable, and Optimizing.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Main goal of a platform&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Self-service that reduces developers' cognitive load&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Platform as a product&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Developers are customers, with research, roadmap, and feedback&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Golden path&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Opinionated, supported, optional way to do a common task&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&amp;quot;Developers must be forced to use the platform&amp;quot;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;False. Adoption should come from it being the easiest path&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Thinnest viable platform&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Start small and grow with demand&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Team that delivers features&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Stream-aligned&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Platform team interaction&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;X-as-a-Service&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Team that coaches others&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Enabling&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Maturity levels&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Provisional, Operational, Scalable, Optimizing&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Maturity aspects&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Investment, adoption, interfaces, operations, measurement&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Declarative versus imperative&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Desired state reconciled versus steps executed&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;DevOps versus platform engineering&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;A culture versus a team that productizes the shared tooling&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="cnpa-developer-experience"&gt;
+&lt;span id="idps-and-developer-experience-8"&gt;&lt;/span&gt;&lt;h2&gt;IDPs and Developer Experience (8%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;The Portal Is the Front Door, and the Platform Is the House Behind It&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;An &lt;strong&gt;internal developer platform&lt;/strong&gt; (IDP) is the full set of tools, APIs, and automation the platform team provides. An &lt;strong&gt;internal developer portal&lt;/strong&gt; is the user interface in front of it, where developers find services, documentation, and templates, with &lt;a class="reference internal" href="2026/2026-12-31-cba-revision/"&gt;&lt;span class="std std-doc"&gt;Backstage&lt;/span&gt;&lt;/a&gt; as the best-known example. A portal without a platform behind it is only a catalog.&lt;/p&gt;
+&lt;p&gt;Developer experience is how easy the platform is to use. Developers reach it through a portal, a CLI, or an API, the same capabilities through each interface. Good experience means fast onboarding, templates that create a working service in minutes, documentation next to the code, and fewer tickets waiting on another team.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;The platform is the capabilities, and the portal is the interface to them.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Backstage is the common portal framework.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Self-service works through a portal, a CLI, or an API.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Templates and docs-like-code shorten onboarding and remove tickets.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Internal developer platform&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;The capabilities, tools, and automation&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Internal developer portal&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;The UI in front of the platform&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Portal example&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Backstage&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Self-service interfaces&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Portal, CLI, API&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Ticket-based provisioning&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;The anti-pattern self-service replaces&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Faster onboarding&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Templates, golden paths, and documentation next to the code&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="cnpa-platform-apis"&gt;
+&lt;span id="platform-apis-and-provisioning-infrastructure-12"&gt;&lt;/span&gt;&lt;h2&gt;Platform APIs and Provisioning Infrastructure (12%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;Custom Resources Turn Infrastructure into an API the Platform Reconciles&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;A platform API is the contract developers use to ask for capabilities, such as a database or a namespace, without knowing how they're built. On Kubernetes, the API is a &lt;strong&gt;CustomResourceDefinition&lt;/strong&gt; (CRD), and a &lt;strong&gt;controller&lt;/strong&gt; or &lt;strong&gt;operator&lt;/strong&gt; reconciles each custom resource into real infrastructure, continuously correcting drift.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://docs.crossplane.io/"&gt;Crossplane&lt;/a&gt; builds these APIs for cloud infrastructure. A &lt;strong&gt;CompositeResourceDefinition&lt;/strong&gt; (XRD) defines the API, a &lt;strong&gt;Composition&lt;/strong&gt; maps it to provider resources, such as an RDS instance plus its security group, and developers create a claim or composite resource. Let's see a developer's request in practice.&lt;/p&gt;
+&lt;div class="highlight-yaml notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="nt"&gt;apiVersion&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;platform.example.com/v1alpha1&lt;/span&gt;
+&lt;span class="nt"&gt;kind&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;Database&lt;/span&gt;&lt;span class="w"&gt;                         &lt;/span&gt;&lt;span class="c1"&gt;# an API defined by the platform team's XRD&lt;/span&gt;
+&lt;span class="nt"&gt;metadata&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;orders-db&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;namespace&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;shop&lt;/span&gt;
+&lt;span class="nt"&gt;spec&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;engine&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;postgres&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;size&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;small&lt;/span&gt;&lt;span class="w"&gt;                          &lt;/span&gt;&lt;span class="c1"&gt;# the Composition decides what small means&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;writeConnectionSecretToRef&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;orders-db-conn&lt;/span&gt;&lt;span class="w"&gt;               &lt;/span&gt;&lt;span class="c1"&gt;# credentials land in a Secret for the app&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Terraform also provisions infrastructure as code, but it applies changes when someone runs it, while Crossplane and other controllers reconcile all the time. &lt;a class="reference external" href="https://cluster-api.sigs.k8s.io/"&gt;Cluster API&lt;/a&gt; applies the same idea to whole Kubernetes clusters, and GitOps tools apply these resources from Git, as covered in &lt;a class="reference internal" href="#cnpa-continuous-delivery"&gt;Continuous Delivery&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;A platform API hides how a capability is built behind a simple contract.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;On Kubernetes, CRDs define the API and controllers reconcile it.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Crossplane uses XRDs for the API and Compositions for the implementation.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Terraform applies on demand, and controllers reconcile continuously.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Cluster API manages clusters as Kubernetes resources.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Extend the Kubernetes API&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;CRD plus a controller&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Operator&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;A controller with domain knowledge for an application&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Crossplane API definition&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;CompositeResourceDefinition (XRD)&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Crossplane implementation&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Composition&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Crossplane cloud integration&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Providers&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Terraform versus Crossplane&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Run on demand versus continuous reconciliation&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Clusters as resources&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Cluster API&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Credentials for the app&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;A Secret written by the provisioning controller&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="cnpa-continuous-delivery"&gt;
+&lt;span id="continuous-delivery-and-platform-engineering-16"&gt;&lt;/span&gt;&lt;h2&gt;Continuous Delivery and Platform Engineering (16%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;GitOps Makes Every Change a Commit the Cluster Reconciles&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Continuous delivery is the automated path from a merged change to production, and the platform provides it as a golden path so teams don't build their own pipelines. CI builds and tests each change into an artifact, and CD deploys it through environments.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://opengitops.dev/"&gt;GitOps&lt;/a&gt; is the platform's usual CD model. The desired state is declarative, versioned and immutable in Git, pulled automatically by an agent such as &lt;a class="reference internal" href="2026/2026-12-30-capa-revision/"&gt;&lt;span class="std std-doc"&gt;Argo CD&lt;/span&gt;&lt;/a&gt; or Flux, and continuously reconciled, so drift is reverted and every change has an audit trail.&lt;/p&gt;
+&lt;p&gt;Deployment strategies reduce the risk of each release. &lt;strong&gt;Rolling&lt;/strong&gt; replaces pods gradually, &lt;strong&gt;blue/green&lt;/strong&gt; switches all traffic at once, and &lt;strong&gt;canary&lt;/strong&gt; shifts a small share first. &lt;strong&gt;Progressive delivery&lt;/strong&gt; automates canaries with metric analysis, through Argo Rollouts or Flagger, and &lt;strong&gt;feature flags&lt;/strong&gt;, standardized by &lt;a class="reference external" href="https://openfeature.dev/"&gt;OpenFeature&lt;/a&gt;, separate deploying code from releasing a feature. &lt;a class="reference external" href="https://tekton.dev/"&gt;Tekton&lt;/a&gt; runs CI pipelines as Kubernetes resources.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;CI produces tested artifacts, and CD deploys them through environments.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;GitOps is declarative, versioned and immutable, pulled automatically, and continuously reconciled.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Rolling, blue/green, and canary trade speed against risk.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Progressive delivery automates canaries with metrics.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Feature flags separate deploying from releasing.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;GitOps principles&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Declarative, versioned and immutable, pulled automatically, continuously reconciled&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;GitOps tools&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Argo CD, Flux&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Push versus pull deployment&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;CI applies to the cluster versus an agent pulls from Git&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Drift&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Reverted by reconciliation&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Switch all traffic at once&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Blue/green&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Small share first&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Canary&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Automated canary analysis&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Progressive delivery, Argo Rollouts or Flagger&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Deploy without releasing&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Feature flags, OpenFeature&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Kubernetes-native CI pipelines&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Tekton&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Rollback in GitOps&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Revert the commit&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="cnpa-observability-security"&gt;
+&lt;span id="platform-observability-security-and-conformance-20"&gt;&lt;/span&gt;&lt;h2&gt;Platform Observability, Security, and Conformance (20%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;Policy as Code and Built-In Telemetry Make Every Golden Path Safe by Default&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;This domain is making every workload on the platform observable and secure by default, and proving it complies. The platform bakes telemetry, security controls, and policies into its golden paths, so each team gets them without setting them up.&lt;/p&gt;
+&lt;p&gt;For observability, &lt;a class="reference internal" href="2026/2026-12-19-otca-revision/"&gt;&lt;span class="std std-doc"&gt;OpenTelemetry&lt;/span&gt;&lt;/a&gt; standardizes how traces, metrics, and logs are produced, and backends such as Prometheus store them. The four &lt;strong&gt;golden signals&lt;/strong&gt; are latency, traffic, errors, and saturation.&lt;/p&gt;
+&lt;p&gt;For security, &lt;strong&gt;policy as code&lt;/strong&gt; with &lt;a class="reference internal" href="2026/2026-12-29-kca-revision/"&gt;&lt;span class="std std-doc"&gt;Kyverno&lt;/span&gt;&lt;/a&gt; or OPA Gatekeeper enforces rules at admission, such as no privileged pods. The supply chain is protected with SBOMs, signatures from Sigstore, and SLSA levels. Secrets come from a manager such as Vault through the External Secrets Operator, and RBAC and namespaces separate tenants.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Conformance&lt;/strong&gt; is proving the platform meets a standard, such as the CIS Benchmark checked by kube-bench or the &lt;a class="reference external" href="https://www.cncf.io/training/certification/software-conformance/"&gt;Certified Kubernetes&lt;/a&gt; conformance program. Running these checks continuously, as code, is what turns compliance from an audit event into a property of the platform.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;The platform provides telemetry, security, and policy by default in its golden paths.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;OpenTelemetry standardizes signals, and the golden signals are latency, traffic, errors, and saturation.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Policy as code enforces rules at admission with Kyverno or Gatekeeper.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;SBOMs, Sigstore, and SLSA protect the supply chain.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Conformance is checked continuously, as code.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Golden signals&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Latency, traffic, errors, saturation&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Telemetry standard&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;OpenTelemetry&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Policy as code&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Kyverno, OPA Gatekeeper&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Where policies are enforced&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Admission control&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Software components list&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;SBOM&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Image signing&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Sigstore cosign&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Build integrity levels&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;SLSA&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Secrets from an external manager&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;External Secrets Operator with Vault or a cloud provider&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Tenant separation&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Namespaces, RBAC, NetworkPolicies, quotas&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Benchmark checks&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;CIS Benchmark with kube-bench&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Kubernetes conformance&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Certified Kubernetes program, Sonobuoy tests&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="cnpa-measuring"&gt;
+&lt;span id="measuring-your-platform-8"&gt;&lt;/span&gt;&lt;h2&gt;Measuring Your Platform (8%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;DORA Measures Delivery, and Adoption Measures Whether the Platform Is Wanted&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Measuring the platform is proving it delivers value, to developers and to the business. A platform that isn't measured can't show its return, and its roadmap is guesswork.&lt;/p&gt;
+&lt;p&gt;The &lt;a class="reference external" href="https://dora.dev/guides/dora-metrics/"&gt;DORA metrics&lt;/a&gt; measure software delivery. &lt;strong&gt;Deployment frequency&lt;/strong&gt; and &lt;strong&gt;lead time for changes&lt;/strong&gt; show speed, and &lt;strong&gt;change failure rate&lt;/strong&gt; and &lt;strong&gt;time to restore service&lt;/strong&gt; show stability. The &lt;a class="reference external" href="https://queue.acm.org/detail.cfm?id=3454124"&gt;SPACE framework&lt;/a&gt; measures developer productivity across satisfaction, performance, activity, communication and collaboration, and efficiency and flow.&lt;/p&gt;
+&lt;p&gt;Platform metrics add &lt;strong&gt;adoption&lt;/strong&gt;, such as how many teams use the golden paths, &lt;strong&gt;developer satisfaction&lt;/strong&gt; from surveys, time to onboard a new service, and SLOs for the platform's own services.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;DORA measures speed with deployment frequency and lead time, and stability with change failure rate and time to restore.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;SPACE measures developer productivity in five dimensions.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Adoption and satisfaction show whether developers want the platform.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;The platform's own services need SLOs.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;DORA speed metrics&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Deployment frequency, lead time for changes&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;DORA stability metrics&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Change failure rate, time to restore service&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;SPACE&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Satisfaction, performance, activity, communication and collaboration, efficiency and flow&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Is the platform wanted&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Adoption rate and developer satisfaction&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Onboarding metric&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Time to the first deployment of a new service&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Platform reliability&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;SLOs on the platform's services&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&amp;quot;More activity means more productivity&amp;quot;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;False. Activity alone is one of five SPACE dimensions&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="references"&gt;
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://training.linuxfoundation.org/certification/certified-cloud-native-platform-engineering-associate-cnpa/"&gt;Certified Cloud Native Platform Engineering Associate (CNPA) (Linux Foundation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Certified-Cloud-Native-Platform-Engineering-Associate-CNPA/index"&gt;Prep Course Certified Cloud Native Platform Engineering Associate (CNPA) (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Certified-Cloud-Native-Platform-Engineering-Associate-CNPA/Pre-requisites/CNPA-Exam-Blueprint/page"&gt;CNPA Exam Blueprint (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/mcp"&gt;KodeKloud Notes MCP Server (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platforms/"&gt;CNCF Platforms White Paper (CNCF TAG App Delivery)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/"&gt;Platform Engineering Maturity Model (CNCF TAG App Delivery)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://teamtopologies.com/key-concepts"&gt;Team Topologies Key Concepts (Team Topologies)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.crossplane.io/"&gt;Crossplane Concepts (Crossplane)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://opengitops.dev/"&gt;OpenGitOps Principles (OpenGitOps)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://openfeature.dev/"&gt;OpenFeature (OpenFeature)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://dora.dev/guides/dora-metrics/"&gt;DORA's Software Delivery Metrics (DORA)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://queue.acm.org/detail.cfm?id=3454124"&gt;The SPACE of Developer Productivity (ACM Queue)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr class="docutils" /&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on &lt;a class="reference internal" href="../"&gt;&lt;span class="std std-doc"&gt;my home page&lt;/span&gt;&lt;/a&gt;. If you have questions or a different approach, contact me on &lt;a class="reference external" href="https://www.linkedin.com/in/c-neto/"&gt;LinkedIn&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;hr class="docutils" /&gt;
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "CNPA Revision: The Certified Cloud Native Platform Engineering Associate Exam, Domain by Domain",
+      "description": "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain.",
+      "datePublished": "2026-12-20",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/",
+      "keywords": ["Platform Engineering", "CNPA", "Certified Cloud Native Platform Engineering Associate", "Internal Developer Platform", "Certification"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "CNPA Revision: The Certified Cloud Native Platform Engineering Associate Exam, Domain by Domain"}
+      ]
+    }
+  ]
+}
+&lt;/script&gt;&lt;/section&gt;
+&lt;/section&gt;
+</content>
+    <link href="https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/"/>
+    <summary>Publication Date: 2026/12/20This blog post covers my revision for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</summary>
+    <category term="certification" label="certification"/>
+    <category term="cncf" label="cncf"/>
+    <category term="exam-revision" label="exam-revision"/>
+    <category term="kubernetes" label="kubernetes"/>
+    <published>2026-12-20T00:00:00+00:00</published>
+  </entry>
   <entry>
     <id>https://carlosneto.dev/blog/2026/2026-12-19-otca-revision/</id>
     <title>OTCA Revision: The OpenTelemetry Certified Associate Exam, Domain by Domain</title>
