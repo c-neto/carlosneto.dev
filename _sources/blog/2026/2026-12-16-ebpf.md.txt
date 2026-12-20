@@ -27,7 +27,7 @@ This blog post covers what eBPF is and what it's for, with animated diagrams of 
 
 ## eBPF Runs Small Programs Inside the Kernel When Events Happen
 
-eBPF (originally _extended Berkeley Packet Filter_) is a Linux kernel technology that runs your own small programs in kernel space when an event happens, without changing the kernel's source code or loading a kernel module ([ebpf.io](https://ebpf.io/what-is-ebpf/)), such as [Falco's kernel module](https://falco.org/docs/concepts/event-sources/kernel/), which captures system calls instead of its default eBPF probe. It's used to see and control what happens on a machine, and it's fast because the program runs where the event happens, with no trip to user space.
+eBPF (_extended Berkeley Packet Filter_) is a Linux kernel technology that runs your own small programs in kernel space when an event happens, without changing the kernel's source code or loading a kernel module ([ebpf.io](https://ebpf.io/what-is-ebpf/)), such as [Falco's kernel module](https://falco.org/docs/concepts/event-sources/kernel/), which captures system calls instead of its default eBPF probe. It's used to see and control what happens on a machine, and it's fast because the program runs where the event happens, with no trip to user space.
 
 Its name still says "Packet Filter" because that's where it started, but its uses go well beyond networking. [Cilium](https://cilium.io/) filters and redirects network traffic with it and [Hubble](https://docs.cilium.io/en/stable/observability/hubble/) shows those flows, [bpftrace](https://bpftrace.org/) traces what processes do, [Tetragon](https://tetragon.io/) and [Falco](https://falco.org/) alert on suspicious system calls (Tetragon can also kill the process), and [Parca](https://www.parca.dev/) profiles CPU usage across a server.
 
@@ -113,7 +113,7 @@ At the other end, Cilium uses a [socket hook](https://docs.ebpf.io/linux/program
 | XDP, native | In the network driver, before the kernel network stack, ingress only | Dropping or redirecting packets fast, such as in DDoS mitigation |
 | XDP, generic | In the kernel, later in the path, for drivers without native XDP, ingress only | The same XDP programs, with lower performance |
 | XDP, offload | On the network card itself, instead of the host CPU, ingress only | Packet processing on SmartNICs |
-| tc | In the kernel, where the packet enters the stack on ingress and where it leaves on egress | Filtering, modifying, and redirecting traffic in both directions |
+| [tc](https://docs.ebpf.io/linux/program-type/BPF_PROG_TYPE_SCHED_CLS/) | In the kernel, where the packet enters the stack on ingress and where it leaves on egress | Filtering, modifying, and redirecting traffic in both directions |
 | Socket hooks | At the socket layer, close to the application, such as on [`connect()`](https://man7.org/linux/man-pages/man2/connect.2.html) | Cilium's translation of a Service IP to a backend pod at connect time |
 
 eBPF Service routing also scales better than iptables. [kube-proxy](https://kubernetes.io/docs/reference/networking/virtual-ips/) still defaults to [iptables](https://www.netfilter.org/projects/iptables/index.html) mode, where checking the first packet of each new connection against its rules takes longer as Services grow ([Kubernetes blog](https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/)), while eBPF looks the state up in hash maps in near-constant time. I haven't measured this myself, so it comes from the documentation. [Back to Basics: How Kubernetes Services Work](/blog/2026/2026-12-13-kubernetes-services.md) covers kube-proxy and Services if they're new to you.
@@ -149,7 +149,7 @@ Beyond that job, eBPF is a poor fit. The [Verifier](https://docs.kernel.org/bpf/
 - Compared with a kernel module, eBPF trades freedom for safety, since the Verifier checks every program before it runs.
 - A program gets information from the kernel, such as the current process, by calling the helper functions its program type allows.
 - BPF started in 1992 as a packet filter. Maps in Linux 3.18 and kprobes in Linux 4.1 turned it into an engine for networking, tracing, security, and profiling.
-- In the network path, XDP runs in the driver, tc runs on ingress and egress, and socket hooks act at [`connect()`](https://man7.org/linux/man-pages/man2/connect.2.html) time. Hash map lookups keep eBPF fast as the number of Services grows.
+- In the network path, XDP runs in the driver, [tc](https://docs.ebpf.io/linux/program-type/BPF_PROG_TYPE_SCHED_CLS/) runs on ingress and egress, and socket hooks act at [`connect()`](https://man7.org/linux/man-pages/man2/connect.2.html) time. Hash map lookups keep eBPF fast as the number of Services grows.
 - eBPF fits small, event-driven logic that has to run in the kernel. Heavy logic belongs in user space, and loading programs needs privileges.
 - eBPF won't retire iptables. kube-proxy still defaults to iptables, and eBPF only takes over Service routing when a CNI such as Cilium replaces kube-proxy.
 
