@@ -52,12 +52,26 @@ if not os.environ.get("SPHINX_DRAFTS"):
     exclude_patterns.append("draft/**")
 
 # ABlog treats posts dated after today as drafts (it compares each date with
-# ablog.blog.TOMORROW). `make live` sets SPHINX_FUTURE_POSTS=1, so scheduled
-# posts render locally. The deploy (`make dirhtml`) keeps the default.
-if os.environ.get("SPHINX_FUTURE_POSTS"):
-    import ablog.blog
+# ablog.blog.TOMORROW), but it takes "today" from the machine clock. The deploy
+# runner uses UTC, so a post dated the next day went live at 21:00 in Brasília.
+# "Today" is therefore computed in UTC-3 (Brazil has no daylight saving time),
+# without relying on tzdata being installed in the builder image.
+# ABlog only hides drafts from listings and still builds their pages, so posts
+# dated after today are also excluded from the build.
+# `make live` sets SPHINX_FUTURE_POSTS=1, so scheduled posts render locally.
+import ablog.blog
+from datetime import datetime, timedelta, timezone
 
+if os.environ.get("SPHINX_FUTURE_POSTS"):
     ablog.blog.TOMORROW = ablog.blog.FUTURE
+else:
+    _today = datetime.now(timezone(timedelta(hours=-3))).date()
+    ablog.blog.TOMORROW = datetime.combine(_today + timedelta(days=1), datetime.min.time())
+    _confdir = Path(__file__).resolve().parent
+    for _post in sorted((_confdir / "blog").glob("*/*.md")):
+        _date = re.search(r'^date:\s*"?(\d{4}-\d{2}-\d{2})', _post.read_text(encoding="utf-8"), re.M)
+        if _date and _date.group(1) > _today.isoformat():
+            exclude_patterns.append(_post.relative_to(_confdir).as_posix())
 
 # -- HTML output -------------------------------------------------
 
