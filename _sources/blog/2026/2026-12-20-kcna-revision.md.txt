@@ -35,9 +35,7 @@ If you like video courses, there are a few options I suggest. The [KodeKloud KCN
 
 > *Velocity + Scaling, Abstraction + Efficiency = Kubernetes*
 
-Kubernetes is an open source platform that orchestrates containerized applications, keeping distributed systems reliable, fault-tolerant, and scalable as usage grows.
-
-It was born at Google, out of the experience of running production workloads on [Borg](https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/), Google's internal cluster manager, as described in [Borg, Omega, and Kubernetes](https://queue.acm.org/detail.cfm?id=2898444), and became open source in 2014.
+Kubernetes is an open source platform that orchestrates containerized applications, keeping distributed systems reliable, fault-tolerant, and scalable as usage grows. It was born at Google, out of the experience of running production workloads on [Borg](https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/), Google's internal cluster manager, as described in [Borg, Omega, and Kubernetes](https://queue.acm.org/detail.cfm?id=2898444), and became open source in 2014.
 
 Kubernetes builds on a few fundamentals. With *immutable infrastructure*, you don't patch a running application. You build a new image and replace the container, and the old image stays around for a rollback. With [*declarative configuration*](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/), you describe the desired state, such as `replicas: 3`, usually in YAML files kept in source control, and Kubernetes makes the actual state match it. *Self-healing* comes from [controllers](https://kubernetes.io/docs/concepts/architecture/controller/) that keep reconciling the actual state with the desired one. [Health checks](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/), when configured, tell Kubernetes whether the application started correctly, whether it is ready to receive traffic, and whether it needs a restart, which keeps the service reliable while a new version rolls out.
 
@@ -51,9 +49,7 @@ Built on those fundamentals, Chapter 1 of *Kubernetes: Up and Running* lists fou
 
 - **Efficiency:** Kubernetes runs the same workloads on fewer machines. It packs containers from many teams onto the same servers, and developers share one test cluster split by [namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) instead of three machines each.
 
-Kubernetes is complex. It has a huge operational cost and needs specialists, so it has to pay for itself. It makes sense when the application has fluctuating scale, needs fault tolerance, and has to run 24/7.
-
-Thinking that any containerized application belongs on Kubernetes is a mistake, since it runs there but won't use what Kubernetes offers. A good test is [The Twelve-Factor App](https://12factor.net/), which asks for stateless processes, configuration in environment variables, fast startup and graceful shutdown, and logs as event streams.
+Kubernetes is complex. It has a huge operational cost and needs specialists, so it has to pay for itself. It makes sense when the application has fluctuating scale, needs fault tolerance, and has to run 24/7. Thinking that any containerized application belongs on Kubernetes is a mistake, since it runs there but won't use what Kubernetes offers. A good test is [The Twelve-Factor App](https://12factor.net/), which asks for stateless processes, configuration in environment variables, fast startup and graceful shutdown, and logs as event streams.
 
 **Draw It For Me**
 
