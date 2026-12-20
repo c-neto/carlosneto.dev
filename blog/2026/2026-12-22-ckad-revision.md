@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, cncf, certification, exam-revision
-date: "2026-12-23"
+date: "2026-12-22"
 category: Kubernetes
 author: Carlos Neto
 title: "CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CKAD Revision: The Certified Kubernetes Application Developer Exam, D
 og:description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, from multi-container pods to probes, with exam cues and the imperative commands that save time."
 ---
 
-*__Publication Date:__ 2026/12/23*
+*__Publication Date:__ 2026/12/22*
 
 ---
 
@@ -428,10 +428,10 @@ Vim and the workstation matter as much as the commands, and I covered them in [V
       "@type": "BlogPosting",
       "headline": "CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain",
       "description": "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, from multi-container pods to probes, with exam cues and the imperative commands that save time.",
-      "datePublished": "2026-12-23",
+      "datePublished": "2026-12-22",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-23-ckad-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-23-ckad-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-22-ckad-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-22-ckad-revision/",
       "keywords": ["Kubernetes", "CKAD", "Certified Kubernetes Application Developer", "kubectl", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

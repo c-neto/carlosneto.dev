@@ -1,6 +1,6 @@
 ---
 tags: istio, kubernetes, certification, exam-revision
-date: "2026-12-28"
+date: "2026-12-27"
 category: Kubernetes
 author: Carlos Neto
 title: "ICA Revision: The Istio Certified Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "ICA Revision: The Istio Certified Associate Exam, Domain by Domain"
 og:description: "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked."
 ---
 
-*__Publication Date:__ 2026/12/28*
+*__Publication Date:__ 2026/12/27*
 
 ---
 
@@ -406,10 +406,10 @@ The default ports the exam asks about:
       "@type": "BlogPosting",
       "headline": "ICA Revision: The Istio Certified Associate Exam, Domain by Domain",
       "description": "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked.",
-      "datePublished": "2026-12-28",
+      "datePublished": "2026-12-27",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-28-ica-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-28-ica-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-27-ica-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-27-ica-revision/",
       "keywords": ["Istio", "ICA", "Istio Certified Associate", "Service Mesh", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

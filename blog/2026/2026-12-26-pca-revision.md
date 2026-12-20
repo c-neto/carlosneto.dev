@@ -1,6 +1,6 @@
 ---
 tags: prometheus, metrics, certification, exam-revision
-date: "2026-12-27"
+date: "2026-12-26"
 category: Observability
 author: Carlos Neto
 title: "PCA Revision: The Prometheus Certified Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "PCA Revision: The Prometheus Certified Associate Exam, Domain by Doma
 og:description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/27*
+*__Publication Date:__ 2026/12/26*
 
 ---
 
@@ -388,10 +388,10 @@ The default ports the exam asks about:
       "@type": "BlogPosting",
       "headline": "PCA Revision: The Prometheus Certified Associate Exam, Domain by Domain",
       "description": "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain.",
-      "datePublished": "2026-12-27",
+      "datePublished": "2026-12-26",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-27-pca-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-27-pca-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-26-pca-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-26-pca-revision/",
       "keywords": ["Prometheus", "PCA", "Prometheus Certified Associate", "PromQL", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

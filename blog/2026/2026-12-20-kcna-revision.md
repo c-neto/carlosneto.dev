@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, cncf, certification, exam-revision
-date: "2026-12-21"
+date: "2026-12-20"
 category: Kubernetes
 author: Carlos Neto
 title: "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain
 og:description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/21*
+*__Publication Date:__ 2026/12/20*
 
 ---
 
@@ -398,10 +398,10 @@ kubectl auth can-i list pods --as=system:serviceaccount:shop:web  # checks RBAC
       "@type": "BlogPosting",
       "headline": "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain",
       "description": "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain.",
-      "datePublished": "2026-12-21",
+      "datePublished": "2026-12-20",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-21-kcna-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-21-kcna-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-20-kcna-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-20-kcna-revision/",
       "keywords": ["Kubernetes", "KCNA", "Kubernetes and Cloud Native Associate", "Cloud Native", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, cncf, certification, exam-revision
-date: "2026-12-25"
+date: "2026-12-24"
 category: Kubernetes
 author: Carlos Neto
 title: "CKS Revision: The Certified Kubernetes Security Specialist Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CKS Revision: The Certified Kubernetes Security Specialist Exam, Doma
 og:description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, from kube-bench and AppArmor to Trivy and Falco, with exam cues and the tool commands I needed."
 ---
 
-*__Publication Date:__ 2026/12/25*
+*__Publication Date:__ 2026/12/24*
 
 ---
 
@@ -110,7 +110,7 @@ metadata:
 automountServiceAccountToken: false    # pods can still override it in their spec
 ```
 
-Access to the API is restricted on the kube-apiserver, with `--anonymous-auth=false`, `--authorization-mode=Node,RBAC`, and the `NodeRestriction` admission plugin, which stops a kubelet from changing other nodes. Keeping Kubernetes upgraded closes known CVEs, and the upgrade path is the one from my [CKA revision](/blog/2026/2026-12-24-cka-revision.md).
+Access to the API is restricted on the kube-apiserver, with `--anonymous-auth=false`, `--authorization-mode=Node,RBAC`, and the `NodeRestriction` admission plugin, which stops a kubelet from changing other nodes. Keeping Kubernetes upgraded closes known CVEs, and the upgrade path is the one from my [CKA revision](/blog/2026/2026-12-23-cka-revision.md).
 
 **Draw It For Me**
 
@@ -426,10 +426,10 @@ crictl ps && crictl inspect <id>                                  # container on
       "@type": "BlogPosting",
       "headline": "CKS Revision: The Certified Kubernetes Security Specialist Exam, Domain by Domain",
       "description": "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, from kube-bench and AppArmor to Trivy and Falco, with exam cues and the tool commands I needed.",
-      "datePublished": "2026-12-25",
+      "datePublished": "2026-12-24",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-25-cks-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-25-cks-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-24-cks-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-24-cks-revision/",
       "keywords": ["Kubernetes", "CKS", "Certified Kubernetes Security Specialist", "Kubernetes Security", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

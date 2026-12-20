@@ -1,6 +1,6 @@
 ---
 tags: backstage, cncf, certification, exam-revision
-date: "2026-12-31"
+date: "2026-12-30"
 category: Kubernetes
 author: Carlos Neto
 title: "CBA Revision: The Certified Backstage Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CBA Revision: The Certified Backstage Associate Exam, Domain by Domai
 og:description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/31*
+*__Publication Date:__ 2026/12/30*
 
 ---
 
@@ -361,10 +361,10 @@ spec:
       "@type": "BlogPosting",
       "headline": "CBA Revision: The Certified Backstage Associate Exam, Domain by Domain",
       "description": "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain.",
-      "datePublished": "2026-12-31",
+      "datePublished": "2026-12-30",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-31-cba-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-31-cba-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-30-cba-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-30-cba-revision/",
       "keywords": ["Backstage", "CBA", "Certified Backstage Associate", "Developer Portal", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

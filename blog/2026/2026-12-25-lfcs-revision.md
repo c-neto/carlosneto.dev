@@ -1,6 +1,6 @@
 ---
 tags: systemd, terminal, certification, exam-revision
-date: "2026-12-26"
+date: "2026-12-25"
 category: Linux
 author: Carlos Neto
 title: "LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "LFCS Revision: The Linux Foundation Certified System Administrator Ex
 og:description: "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, from permissions and systemd to LVM and firewalls, with exam cues and the commands each task needs."
 ---
 
-*__Publication Date:__ 2026/12/26*
+*__Publication Date:__ 2026/12/25*
 
 ---
 
@@ -343,10 +343,10 @@ mkswap /dev/vdd && swapon /dev/vdd             # swap, add it to fstab too
       "@type": "BlogPosting",
       "headline": "LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain",
       "description": "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, from permissions and systemd to LVM and firewalls, with exam cues and the commands each task needs.",
-      "datePublished": "2026-12-26",
+      "datePublished": "2026-12-25",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-26-lfcs-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-26-lfcs-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-25-lfcs-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-25-lfcs-revision/",
       "keywords": ["Linux", "LFCS", "Linux Foundation Certified System Administrator", "systemd", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

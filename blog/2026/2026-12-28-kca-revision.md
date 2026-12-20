@@ -1,6 +1,6 @@
 ---
 tags: kyverno, kubernetes, certification, exam-revision
-date: "2026-12-29"
+date: "2026-12-28"
 category: Kubernetes
 author: Carlos Neto
 title: "KCA Revision: The Kyverno Certified Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "KCA Revision: The Kyverno Certified Associate Exam, Domain by Domain"
 og:description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/29*
+*__Publication Date:__ 2026/12/28*
 
 ---
 
@@ -454,10 +454,10 @@ kyverno create test                                           # scaffolds a test
       "@type": "BlogPosting",
       "headline": "KCA Revision: The Kyverno Certified Associate Exam, Domain by Domain",
       "description": "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain.",
-      "datePublished": "2026-12-29",
+      "datePublished": "2026-12-28",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-29-kca-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-29-kca-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-28-kca-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-28-kca-revision/",
       "keywords": ["Kyverno", "KCA", "Kyverno Certified Associate", "Kubernetes Policy", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

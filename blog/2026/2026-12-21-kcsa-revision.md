@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, cncf, certification, exam-revision
-date: "2026-12-22"
+date: "2026-12-21"
 category: Kubernetes
 author: Carlos Neto
 title: "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exa
 og:description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/22*
+*__Publication Date:__ 2026/12/21*
 
 ---
 
@@ -374,10 +374,10 @@ The component ports the exam asks about:
       "@type": "BlogPosting",
       "headline": "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam, Domain by Domain",
       "description": "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain.",
-      "datePublished": "2026-12-22",
+      "datePublished": "2026-12-21",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-22-kcsa-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-22-kcsa-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-21-kcsa-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-21-kcsa-revision/",
       "keywords": ["Kubernetes", "KCSA", "Kubernetes Security", "Cloud Native Security", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

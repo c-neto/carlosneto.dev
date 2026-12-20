@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, cncf, certification, exam-revision
-date: "2026-12-20"
+date: "2026-12-31"
 category: Kubernetes
 author: Carlos Neto
 title: "CNPA Revision: The Certified Cloud Native Platform Engineering Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CNPA Revision: The Certified Cloud Native Platform Engineering Associ
 og:description: "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/20*
+*__Publication Date:__ 2026/12/31*
 
 ---
 
@@ -76,7 +76,7 @@ Platforms are built on **declarative** configuration, where you describe the des
 
 > *The Portal Is the Front Door, and the Platform Is the House Behind It*
 
-An **internal developer platform** (IDP) is the full set of tools, APIs, and automation the platform team provides. An **internal developer portal** is the user interface in front of it, where developers find services, documentation, and templates, with [Backstage](/blog/2026/2026-12-31-cba-revision.md) as the best-known example. A portal without a platform behind it is only a catalog.
+An **internal developer platform** (IDP) is the full set of tools, APIs, and automation the platform team provides. An **internal developer portal** is the user interface in front of it, where developers find services, documentation, and templates, with [Backstage](/blog/2026/2026-12-30-cba-revision.md) as the best-known example. A portal without a platform behind it is only a catalog.
 
 Developer experience is how easy the platform is to use. Developers reach it through a portal, a CLI, or an API, the same capabilities through each interface. Good experience means fast onboarding, templates that create a working service in minutes, documentation next to the code, and fewer tickets waiting on another team.
 
@@ -166,7 +166,7 @@ Terraform also provisions infrastructure as code, but it applies changes when so
 
 Continuous delivery is the automated path from a merged change to production, and the platform provides it as a golden path so teams don't build their own pipelines. CI builds and tests each change into an artifact, and CD deploys it through environments.
 
-[GitOps](https://opengitops.dev/) is the platform's usual CD model. The desired state is declarative, versioned and immutable in Git, pulled automatically by an agent such as [Argo CD](/blog/2026/2026-12-30-capa-revision.md) or Flux, and continuously reconciled, so drift is reverted and every change has an audit trail.
+[GitOps](https://opengitops.dev/) is the platform's usual CD model. The desired state is declarative, versioned and immutable in Git, pulled automatically by an agent such as [Argo CD](/blog/2026/2026-12-29-capa-revision.md) or Flux, and continuously reconciled, so drift is reverted and every change has an audit trail.
 
 Deployment strategies reduce the risk of each release. **Rolling** replaces pods gradually, **blue/green** switches all traffic at once, and **canary** shifts a small share first. **Progressive delivery** automates canaries with metric analysis, through Argo Rollouts or Flagger, and **feature flags**, standardized by [OpenFeature](https://openfeature.dev/), separate deploying code from releasing a feature. [Tekton](https://tekton.dev/) runs CI pipelines as Kubernetes resources.
 
@@ -210,7 +210,7 @@ This domain is making every workload on the platform observable and secure by de
 
 For observability, [OpenTelemetry](/blog/2026/2026-12-19-otca-revision.md) standardizes how traces, metrics, and logs are produced, and backends such as Prometheus store them. The four **golden signals** are latency, traffic, errors, and saturation.
 
-For security, **policy as code** with [Kyverno](/blog/2026/2026-12-29-kca-revision.md) or OPA Gatekeeper enforces rules at admission, such as no privileged pods. The supply chain is protected with SBOMs, signatures from Sigstore, and SLSA levels. Secrets come from a manager such as Vault through the External Secrets Operator, and RBAC and namespaces separate tenants.
+For security, **policy as code** with [Kyverno](/blog/2026/2026-12-28-kca-revision.md) or OPA Gatekeeper enforces rules at admission, such as no privileged pods. The supply chain is protected with SBOMs, signatures from Sigstore, and SLSA levels. Secrets come from a manager such as Vault through the External Secrets Operator, and RBAC and namespaces separate tenants.
 
 **Conformance** is proving the platform meets a standard, such as the CIS Benchmark checked by kube-bench or the [Certified Kubernetes](https://www.cncf.io/training/certification/software-conformance/) conformance program. Running these checks continuously, as code, is what turns compliance from an audit event into a property of the platform.
 
@@ -314,10 +314,10 @@ Platform metrics add **adoption**, such as how many teams use the golden paths, 
       "@type": "BlogPosting",
       "headline": "CNPA Revision: The Certified Cloud Native Platform Engineering Associate Exam, Domain by Domain",
       "description": "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain.",
-      "datePublished": "2026-12-20",
+      "datePublished": "2026-12-31",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-20-cnpa-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-31-cnpa-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-31-cnpa-revision/",
       "keywords": ["Platform Engineering", "CNPA", "Certified Cloud Native Platform Engineering Associate", "Internal Developer Platform", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

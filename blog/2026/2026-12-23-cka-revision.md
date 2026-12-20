@@ -1,6 +1,6 @@
 ---
 tags: kubernetes, cncf, certification, exam-revision
-date: "2026-12-24"
+date: "2026-12-23"
 category: Kubernetes
 author: Carlos Neto
 title: "CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CKA Revision: The Certified Kubernetes Administrator Exam, Domain by 
 og:description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, from kubeadm upgrades and etcd backups to troubleshooting a broken control plane, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/24*
+*__Publication Date:__ 2026/12/23*
 
 ---
 
@@ -89,7 +89,7 @@ etcdutl snapshot restore /opt/backup.db --data-dir=/var/lib/etcd-restored   # ne
 
 > *The Scheduler Filters Nodes by Requests, Taints, and Affinity*
 
-Workloads and scheduling is running applications and controlling where they land. The workload side is Deployments, rollouts, ConfigMaps, Secrets, and autoscaling, covered in more depth in my [CKAD revision](/blog/2026/2026-12-23-ckad-revision.md). The CKA adds the scheduler and how to steer it.
+Workloads and scheduling is running applications and controlling where they land. The workload side is Deployments, rollouts, ConfigMaps, Secrets, and autoscaling, covered in more depth in my [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md). The CKA adds the scheduler and how to steer it.
 
 The [kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/) filters out nodes that can't fit a pod, then scores the rest. A node is filtered out when it lacks the requested CPU or memory, carries a [taint](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) the pod doesn't tolerate, or doesn't match the pod's `nodeSelector` or [node affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/).
 
@@ -393,10 +393,10 @@ My other preparation notes are in [Vim for Kubernetes Certification Exams](/blog
       "@type": "BlogPosting",
       "headline": "CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain",
       "description": "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, from kubeadm upgrades and etcd backups to troubleshooting a broken control plane, with exam cues for each domain.",
-      "datePublished": "2026-12-24",
+      "datePublished": "2026-12-23",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-24-cka-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-24-cka-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-23-cka-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-23-cka-revision/",
       "keywords": ["Kubernetes", "CKA", "Certified Kubernetes Administrator", "kubeadm", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },

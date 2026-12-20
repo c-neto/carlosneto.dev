@@ -1,6 +1,6 @@
 ---
 tags: argo, kubernetes, certification, exam-revision
-date: "2026-12-30"
+date: "2026-12-29"
 category: Kubernetes
 author: Carlos Neto
 title: "CAPA Revision: The Certified Argo Project Associate Exam, Domain by Domain"
@@ -12,7 +12,7 @@ og:title: "CAPA Revision: The Certified Argo Project Associate Exam, Domain by D
 og:description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
 ---
 
-*__Publication Date:__ 2026/12/30*
+*__Publication Date:__ 2026/12/29*
 
 ---
 
@@ -28,7 +28,7 @@ This blog post covers my revision for the Certified Argo Project Associate (CAPA
 
 > *The Cluster Pulls Its State from Git and Reverts Anything Else*
 
-[Argo CD](https://argo-cd.readthedocs.io/) is a GitOps continuous delivery tool for Kubernetes. It watches Git repositories and keeps the cluster in the state they declare, so a deployment is a commit, the cluster credentials never leave the cluster, and manual changes are detected and reverted. The four GitOps principles are in my [KCNA revision](/blog/2026/2026-12-21-kcna-revision.md).
+[Argo CD](https://argo-cd.readthedocs.io/) is a GitOps continuous delivery tool for Kubernetes. It watches Git repositories and keeps the cluster in the state they declare, so a deployment is a commit, the cluster credentials never leave the cluster, and manual changes are detected and reverted. The four GitOps principles are in my [KCNA revision](/blog/2026/2026-12-20-kcna-revision.md).
 
 Argo CD runs as a few components. The **API server** serves the UI, CLI, and API, the **repo server** clones repositories and renders manifests from plain YAML, Helm, Kustomize, or Jsonnet, and the **application controller** compares the rendered state with the cluster and syncs it. Redis caches, Dex handles SSO, and the ApplicationSet controller generates Applications.
 
@@ -456,10 +456,10 @@ argo cron list                                                # CronWorkflows
       "@type": "BlogPosting",
       "headline": "CAPA Revision: The Certified Argo Project Associate Exam, Domain by Domain",
       "description": "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain.",
-      "datePublished": "2026-12-30",
+      "datePublished": "2026-12-29",
       "inLanguage": "en",
-      "url": "https://carlosneto.dev/blog/2026/2026-12-30-capa-revision/",
-      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-30-capa-revision/",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-29-capa-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-29-capa-revision/",
       "keywords": ["Argo", "CAPA", "Certified Argo Project Associate", "GitOps", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
