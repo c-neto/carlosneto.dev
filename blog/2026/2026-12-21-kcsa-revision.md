@@ -38,7 +38,9 @@ Images are the main artifact. A private registry, image scanning, signing with [
 
 **Draw It For Me**
 
-<TODO>
+```{animation} /_static/2026/2026-12-21/kcsa-revision-overview/
+Animated revision of the Overview of Cloud Native Security domain, with the 4Cs nested on the left, the defense in depth controls of each layer on the right, and a box with what to remember below. Cloud native security protects every layer an app depends on, from the cloud account to the code. The 4Cs wrap each other, so a layer is only as secure as the layer around it. Defense in depth puts a control on every layer, so one failure doesn't expose everything. On the cloud layer, the provider secures the infrastructure, and you secure what runs on it. Containers share the host kernel. Namespaces isolate their processes and cgroups limit their resources. gVisor adds a user-space kernel and Kata a lightweight VM between the container and the host. Images are the main artifact. Scan them, sign them with cosign, and pin them by digest. On the code layer, secure coding, dependency scanning, and TLS between services close the model. An SBOM lists the components inside an artifact, so you know what an image contains.
+```
 
 **Key Takeaways**
 
@@ -95,7 +97,9 @@ On the client side, the [kubeconfig](https://kubernetes.io/docs/concepts/configu
 
 **Draw It For Me**
 
-<TODO>
+```{animation} /_static/2026/2026-12-21/kcsa-revision-components/
+Animated revision of the Kubernetes Cluster Component Security domain, with the clients on the left, the control plane in the middle, node-1 on the right, and a box with what to remember below. The kube-apiserver is the front door. It needs TLS, anonymous access off, and Node,RBAC authorization. Only the kube-apiserver reaches etcd, over mutual TLS on 2379. Peers talk on 2380. Secrets are only base64 in etcd until an EncryptionConfiguration turns on encryption at rest. The kubelet API on 10250 runs commands in pods, so it needs anonymous auth off and Webhook authorization. A hardened kubelet configuration does both and turns the read-only port 10255 off. The controller manager and the scheduler bind to 127.0.0.1 and turn profiling off. The container runtime socket is root on the node, so a pod that mounts it controls the host. A kubeconfig holds credentials, yours and kube-proxy's, so protect it like a password. kubectl proxy opens the API on 127.0.0.1:8001 with your credentials. Another address exposes them.
+```
 
 **Key Takeaways**
 
@@ -153,7 +157,9 @@ A [security context](https://kubernetes.io/docs/tasks/configure-pod-container/se
 
 **Draw It For Me**
 
-<TODO>
+```{animation} /_static/2026/2026-12-21/kcsa-revision-fundamentals/
+Animated revision of the Kubernetes Security Fundamentals domain, with the subjects on the left, the kube-apiserver stages in the middle, the shop namespace on the right, and a box with what to remember below. Every API request passes authentication, then authorization, then admission control. Kubernetes has no user objects. People use certificates or OIDC tokens, and pods ServiceAccount tokens. RBAC grants verbs on resources through Roles and bindings. Everything not granted is denied. Pod Security Standards are Privileged, Baseline, and Restricted, applied to a namespace with labels. With enforce baseline, a privileged pod is rejected. warn and audit only report Restricted violations. A security context makes the container non-root, read-only, and without extra capabilities. Without a NetworkPolicy all traffic is allowed. Once one selects db, only web reaches it. A ResourceQuota and a LimitRange cap what a namespace consumes, so one tenant can't starve the others. Secrets hold credentials as base64, which is an encoding, not encryption. Auditing records who did what on the API, with a level per rule from None to RequestResponse.
+```
 
 **Key Takeaways**
 
@@ -198,7 +204,9 @@ A **compromised container** tries to break out through privileged mode, host mou
 
 **Draw It For Me**
 
-<TODO>
+```{animation} /_static/2026/2026-12-21/kcsa-revision-threat-model/
+Animated revision of the Kubernetes Threat Model domain, with the outside of the cluster on the left, the control plane in the middle, node-1 on the right, the trust boundaries as dashed lines, and a box with what to remember below. A threat model maps what an attacker could do, where they would get in, and what they would go after. Trust boundaries are where privileges change, such as user to API, pod to node, or namespace to namespace. Persistence keeps access after a restart, through a malicious DaemonSet, a CronJob, or a static pod. Denial of service exhausts CPU, memory, or the API. Quotas, limits, and rate limits contain it. Malicious code execution comes from a vulnerable application or an untrusted image. A compromised container escapes through privileged mode, host mounts, or the runtime socket. An attacker on the network sniffs or spoofs traffic between pods. mTLS and NetworkPolicies stop it. Access to sensitive data goes after Secrets, etcd, and kubeconfig files. Privilege escalation turns a foothold into cluster admin, often through permission to create pods.
+```
 
 **Key Takeaways**
 
@@ -250,7 +258,9 @@ A service mesh such as Istio encrypts traffic between pods with mTLS, where both
 
 **Draw It For Me**
 
-<TODO>
+```{animation} /_static/2026/2026-12-21/kcsa-revision-platform/
+Animated revision of the Platform Security domain, with the images on the left, the kube-apiserver admission stages in the middle, node-1 on the right, and a box with what to remember below. Platform security protects what runs on the cluster, from images and admission to runtime and traffic. A minimal base image such as distroless or Alpine has fewer packages to attack. Trivy scans the image for known CVEs, and the private registry and signatures keep only checked images. Admission controllers run after authorization. Mutating ones change the object, then validating ones decide. Gatekeeper and Kyverno enforce policies through webhooks, such as only images from a trusted registry. Falco watches system calls at runtime and alerts on a shell in a container or a write to /etc. Istio encrypts traffic between pods with mTLS. Both sides present certificates, unlike one-way TLS. Kubernetes has its own PKI, and the certificates API signs client certificates through a CSR.
+```
 
 **Key Takeaways**
 
@@ -294,7 +304,9 @@ Supply chain compliance proves where software came from. An **SBOM** lists the c
 
 **Draw It For Me**
 
-<TODO>
+```{animation} /_static/2026/2026-12-21/kcsa-revision-compliance/
+Animated revision of the Compliance and Security Frameworks domain, with the rules on the left, the threat modeling frameworks in the middle, the supply chain on the right, and a box with what to remember below. Compliance proves the cluster follows a known set of rules, from a regulation or an industry benchmark. The CIS Kubernetes Benchmark lists hardening checks for every component, and kube-bench runs them. Regulations such as PCI DSS, HIPAA, and GDPR set the requirements, and NIST frameworks organize controls. STRIDE classifies threats in six categories, one for each letter. MITRE ATT&CK catalogs real attacker tactics and techniques, with a matrix for containers. An SBOM lists the components of an artifact, in SPDX or CycloneDX format. SLSA sets levels of build integrity, in-toto attests each pipeline step, and Sigstore signs the results.
+```
 
 **Key Takeaways**
 
