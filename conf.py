@@ -40,6 +40,7 @@ exclude_patterns = [
     ".nox/*",
     "venv/*",
     ".claude/**",
+    ".agents/**",
     "CLAUDE.md",
     "AGENTS.md",
     "README.md",
