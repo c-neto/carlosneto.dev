@@ -43,13 +43,13 @@ Kubernetes builds on a few fundamentals. With *immutable infrastructure*, you do
 
 Built on those fundamentals, Chapter 1 of *Kubernetes: Up and Running* lists four benefits of adopting Kubernetes, which are **velocity**, **scaling**, **abstracting the infrastructure**, and **efficiency**.
 
-> **Velocity:** Teams ship changes faster while the service stays available. A new version is a new image, and a [rolling update](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) replaces the pods gradually, sending traffic only to the ones that pass their readiness check.
+- **Velocity:** Teams ship changes faster while the service stays available. A new version is a new image, and a [rolling update](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) replaces the pods gradually, sending traffic only to the ones that pass their readiness check.
 
-> **Abstracting the infrastructure:** Kubernetes configuration describes how the application runs, such as its image, replicas, and ports, more than the machines underneath it. The same manifests run on clusters in AWS, Azure, or on-premises with a few environment-specific changes.
+- **Abstracting the infrastructure:** Kubernetes configuration describes how the application runs, such as its image, replicas, and ports, more than the machines underneath it. The same manifests run on clusters in AWS, Azure, or on-premises with a few environment-specific changes.
 
-> **Scaling:** Kubernetes lets the application scale on demand. A [HorizontalPodAutoscaler](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) changes the replica count from metrics such as CPU, and the [scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/), the *orchestrator* part of Kubernetes, decides which machines run the new replicas.
+- **Scaling:** Kubernetes lets the application scale on demand. A [HorizontalPodAutoscaler](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) changes the replica count from metrics such as CPU, and the [scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/), the *orchestrator* part of Kubernetes, decides which machines run the new replicas.
 
-> **Efficiency:** Kubernetes runs the same workloads on fewer machines. It packs containers from many teams onto the same servers, and developers share one test cluster split by [namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) instead of three machines each.
+- **Efficiency:** Kubernetes runs the same workloads on fewer machines. It packs containers from many teams onto the same servers, and developers share one test cluster split by [namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) instead of three machines each.
 
 Kubernetes is complex. It has a huge operational cost and needs specialists, so it has to pay for itself. It makes sense when the application has fluctuating scale, needs fault tolerance, and has to run 24/7.
 
