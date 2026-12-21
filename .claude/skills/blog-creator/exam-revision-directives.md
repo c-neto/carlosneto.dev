@@ -107,6 +107,8 @@ The Exam Cue is the cheat sheet of each domain and should be generous. Each row 
 
 My Doubts holds the questions the author really asked while studying, including the ones asked in the chat while editing the post (for example, how Hubble shows HTTPS traffic). Never invent a doubt.
 
+Add each doubt to the domain's My Doubts as soon as the author asks it in the chat, without being told to, in the domain it belongs to. Questions that only request a link or an edit are not doubts.
+
 Each question and its answer form one blockquote, with the question in bold and the answer in italics on the next line:
 
 ```markdown
@@ -114,7 +116,7 @@ Each question and its answer form one blockquote, with the question in bold and 
 > *Only unbounded ones. A loop with a limit is allowed.*
 ```
 
-Keep answers to a few sentences, and leave a blank line between blockquotes.
+Keep answers to one or two short sentences, and leave a blank line between blockquotes.
 
 ## Draw It For Me
 
