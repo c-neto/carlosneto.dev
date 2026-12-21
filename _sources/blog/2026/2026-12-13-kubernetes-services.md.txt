@@ -1,5 +1,5 @@
 ---
-tags: aws, cncf, certification
+tags: aws, cncf, certification, cilium
 date: "2026-12-13"
 category: Kubernetes
 author: Carlos Neto
