@@ -124,7 +124,7 @@ Cilium is more than a CNI. It provides a sidecarless [service mesh](#cca-service
 
 The Cilium main components are:
 
-**cilium-agent:** DaemonSet that watches the kube-apiserver, loads eBPF programs and writes their maps, assigns pod IPs and identities, and hosts the Hubble server ([Network Observability](#cca-network-observability)). Agents share nodes, pods, and identities as CRDs (`CiliumNode`, `CiliumEndpoint`, `CiliumIdentity`), or in an optional etcd kvstore.
+**cilium-agent:** DaemonSet that watches the kube-apiserver, loads eBPF programs and writes their maps, assigns pod IPs and identities, and hosts the Hubble server ([Network Observability](#cca-network-observability)). It also serves a [JSON API](https://docs.cilium.io/en/stable/api/) on a local unix socket, which `cilium-dbg` connects to. Agents share nodes, pods, and identities as CRDs (`CiliumNode`, `CiliumEndpoint`, `CiliumIdentity`), or in an optional etcd kvstore.
 
 ```bash
 k -n kube-system get ds cilium                                                    # one agent pod per node
@@ -145,7 +145,14 @@ k -n kube-system get deploy cilium-operator  # 2 replicas by default
 
 These are the main components, and a few more come with optional features. __Hubble Relay__ collects flows from every node and __Hubble UI__ shows them, covered in [Network Observability](#cca-network-observability). The __clustermesh-apiserver__, with its own etcd, shares a cluster's Services, identities, and nodes with the other clusters, covered in [Cluster Mesh](#cca-cluster-mesh).
 
-Each node gets a slice of the Pod CIDR for its pods. In the default **[cluster-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool/)** mode, the operator splits the slices into `CiliumNode`. In **[kubernetes](https://docs.cilium.io/en/stable/network/concepts/ipam/kubernetes/)** mode, kube-controller-manager does it and writes `Node.spec.podCIDR`. Other modes include **[multi-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)**, AWS ENI, and Azure, and the mode shouldn't change on a running cluster.
+**IPAM** (IP Address Management) is how Cilium gives each pod an IP, and its mode can't change on a running cluster. The main modes are the default **[cluster-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool/)**, where each node gets a [`CiliumNode`](https://docs.cilium.io/en/stable/crdlist/) object, created automatically by the agent and updated by the operator, that defines the node's pod IP range. In **[kubernetes](https://docs.cilium.io/en/stable/network/concepts/ipam/kubernetes/)** mode, kube-controller-manager assigns the range automatically in `Node.spec.podCIDR`. In **[multi-pool](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)** mode, you define the [`CiliumPodIPPool`](https://docs.cilium.io/en/stable/crdlist/) objects and each pod picks one with an annotation. The cloud modes, **[AWS ENI](https://docs.cilium.io/en/stable/network/concepts/ipam/eni/)** and **[Azure](https://docs.cilium.io/en/stable/network/concepts/ipam/azure/)**, take the IPs from the provider's network.
+
+| IPAM mode | Who allocates | Where the IPs come from | Who picks the range |
+| --- | --- | --- | --- |
+| cluster-pool (default) | Cilium operator | A `CiliumNode` per node, created by the agent and owned by the Node through an [`ownerReference`](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/). The range is in `spec.ipam.podCIDRs` | The operator, per node |
+| kubernetes | kube-controller-manager | `Node.spec.podCIDR`, assigned automatically when kube-controller-manager runs with `--allocate-node-cidrs`. | Kubernetes, per node |
+| multi-pool | Cilium operator | `CiliumPodIPPool` objects that you create, or that the operator creates if [`ipam.operator.autoCreateCiliumPodIPPools`](https://docs.cilium.io/en/stable/helm-reference/) is set | The pod, with the `ipam.cilium.io/ip-pool` annotation (the pool's name), or the pool's own selectors match the pod |
+| Cloud provider (AWS ENI, Azure) | Cilium operator, through the provider's API | AWS ENI IPs from the VPC, or Azure private IPs from the VNet | The operator, from the provider's API |
 
 Cilium has two [routing modes](https://docs.cilium.io/en/stable/network/concepts/routing/) for traffic between nodes. **[Tunnel](https://docs.cilium.io/en/stable/network/concepts/routing/#encapsulation)** mode, the default, wraps pod packets between node IPs with VXLAN (UDP 8472) or Geneve (UDP 6081), so the network only needs to know the nodes, at the cost of about 50 bytes of MTU. **[Native](https://docs.cilium.io/en/stable/network/concepts/routing/#native-routing)** routing ([`routingMode: native`](https://docs.cilium.io/en/stable/helm-reference/) plus [`ipv4NativeRoutingCIDR`](https://docs.cilium.io/en/stable/helm-reference/)) skips the envelope and its MTU cost, so the network needs routes to the pod ranges, from static routes, BGP, or [`autoDirectNodeRoutes`](https://docs.cilium.io/en/stable/helm-reference/).
 
@@ -236,6 +243,12 @@ Animated revision of the Architecture domain, with the control plane on top, two
 > **Why is the envelope UDP if the application uses TCP?**
 > *The pod's TCP travels intact inside UDP and still guarantees delivery. TCP inside TCP would make both layers retransmit at the same time.*
 
+> **In multi-pool, is it the pod that chooses its pool?**
+> *Yes. The pod, or its namespace, sets the `ipam.cilium.io/ip-pool` annotation with the pool's name. Without it, the pool's own selectors match the pod's labels.*
+
+> **Is `CiliumNode` a selector that matches a label on the Node?**
+> *No. The agent creates it with the node's name and an `ownerReference` to the Node, and the operator writes the IP slice into it. Nothing matches by label.*
+
 > **Is conntrack part of TCP, or skb metadata?**
 > *Neither. It's a BPF map on the node that tracks TCP, UDP, and ICMP. eBPF on the lxc creates the entry on the way out, and eBPF on `cilium_vxlan` reads it on the way back.*
 
@@ -305,7 +318,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 | Helm install | `helm install cilium cilium/cilium -n kube-system -f values.yaml` |
 | Checking the datapath | `cilium connectivity test` |
 | Reading the config | `cilium config view` shows `cilium-config` |
-| `cilium-dbg` | Formerly `cilium` inside the pod. A client of the local agent API |
+| `cilium-dbg` | Formerly `cilium` inside the pod. It connects to the local agent's JSON API |
 | Agent binary | `cilium-agent` |
 
 **My Doubts**
@@ -329,7 +342,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 
 A [network policy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) is a set of rules that defines which traffic can reach or leave a pod, by labels, namespaces, IP ranges, and ports. It isolates workloads, so each pod only talks to what it needs.
 
-Kubernetes only defines the API, and the CNI enforces it. Cilium enforces the native **[NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy)**, namespaced and L3/L4 only, and the **[ClusterNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#kubernetes-clusternetworkpolicy)**, its cluster-scoped counterpart. It adds the **[CiliumNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy)** (CNP), with L7 (HTTP, Kafka, DNS), FQDNs, entities, and deny rules, and the **[CiliumClusterwideNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy)** (CCNP) for the whole cluster. All of them become identities in a per-endpoint policy map that eBPF checks on every packet.
+Kubernetes only defines the API, and the CNI enforces it. Cilium enforces the native **[NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy)**, namespaced and L3/L4 only, and the **[ClusterNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#kubernetes-clusternetworkpolicy)**, its cluster-scoped counterpart. It adds the **[CiliumNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy)** (CNP), with L7 rules for HTTP and DNS (Kafka was beta and was [removed in 1.20](https://docs.cilium.io/en/stable/operations/upgrade/)), FQDNs, entities, and deny rules, and the **[CiliumClusterwideNetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumclusterwidenetworkpolicy)** (CCNP) for the whole cluster. All of them become identities in a per-endpoint policy map that eBPF checks on every packet.
 
 The Helm value [`policyEnforcementMode`](https://docs.cilium.io/en/stable/helm-reference/) decides when these policies apply ([enforcement modes](https://docs.cilium.io/en/stable/security/policy/intro/#policy-enforcement-modes)). In `default`, a pod is open until a policy selects it, and then only what the policy allows passes, per direction. In `always`, every pod starts in default deny, even with no policy, so all traffic needs an explicit allow. In `never`, Cilium ignores every policy and allows all traffic.
 
