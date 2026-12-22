@@ -44,7 +44,7 @@ The best way to reach me is on [LinkedIn](https://www.linkedin.com/in/c-neto/). 
 :::
 
 :::{grid-item-card}
-:link: https://github.com/c-neto/c-neto/blob/main/carlos-neto-cv.pdf
+:link: https://raw.githubusercontent.com/c-neto/c-neto/refs/heads/main/carlos-neto-cv-latex.pdf
 <i class="fa-solid fa-address-card"></i> Resume/CV
 :::
 
