@@ -258,10 +258,10 @@ Background scans never block, since the resource already exists, so their result
 [Policy reports](https://kyverno.io/docs/policy-reports/) are CRDs, a `PolicyReport` per namespace and a `ClusterPolicyReport` for cluster-scoped resources. Each result is `pass`, `fail`, `warn`, `error`, or `skip`, linked to the policy, rule, and resource.
 
 ```bash
-kubectl get policyreport -A                                   # one per namespace
-kubectl get clusterpolicyreport                               # cluster-scoped resources
-kubectl get policyreport -n shop -o yaml | grep -B3 'result: fail'   # failing results
-kubectl get events -n shop --field-selector reason=PolicyViolation   # violations as events
+k get policyreport -A                                   # one per namespace
+k get clusterpolicyreport                               # cluster-scoped resources
+k get policyreport -n shop -o yaml | grep -B3 'result: fail'   # failing results
+k get events -n shop --field-selector reason=PolicyViolation   # violations as events
 ```
 
 **Draw It For Me**
