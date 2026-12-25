@@ -662,9 +662,10 @@ html body .bd-content div.highlight span.cpf {
   font-weight: 400;
 }
 
-/* Multi-tag filter on the post lists (_static/tag_filter.js). The pills reuse
-   the look of the AI TL;DR and Share pills. On wide screens the sidebar tag
-   cloud is where tags are picked, so the row keeps only the selected ones. */
+/* Multi-tag filter on the tag index, /blog/tag/?tags=a,b (_static/tag_filter.js).
+   The pills reuse the look of the AI TL;DR and Share pills. On wide screens the
+   sidebar tag cloud is where tags are picked, so the row keeps only the
+   selected ones. */
 .tag-filter {
   display: flex;
   flex-wrap: wrap;
@@ -736,7 +737,18 @@ html body .bd-content div.highlight span.cpf {
   }
 }
 
-/* Sidebar tag cloud while filtering. */
+/* Sidebar tag cloud while filtering, and the current category in the
+   categories sidebar (ABlog links the current page to "#"). */
+.ablog__categories ul a[href="#"] {
+  display: inline-block;
+  padding: 0.05em 0.6em;
+  border-radius: 999px;
+  background: var(--pst-color-primary, #4078c0);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .ablog__tagcloud a.tag-filter--selected {
   padding: 0 0.35em;
   border-radius: 999px;
@@ -749,6 +761,81 @@ html body .bd-content div.highlight span.cpf {
   opacity: 0.35;
 }
 
-.ablog__collection .ablog-post[hidden] {
+.ablog__catalog_header[hidden],
+.tag-filter__results > [hidden] {
   display: none;
+}
+
+/* Post previews on the list pages (All Posts, tags, categories, and the tag
+   filter): the date, category, and tags on one line, and the excerpt
+   in a smaller font. The excerpt wrapper is a div (scripts/post_list). */
+.ablog-post .ablog-post-title {
+  margin-bottom: 0.25rem;
+}
+
+.ablog-post ul.ablog-archive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1.1rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--pst-color-text-muted, #6b7280);
+}
+
+.ablog-post ul.ablog-archive .ablog__postcard2 {
+  display: contents;
+}
+
+.ablog-post ul.ablog-archive li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  float: none;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.ablog-post ul.ablog-archive li > span {
+  display: inline-flex;
+}
+
+/* Every post has the same author, so the list leaves the name out. */
+.ablog-post ul.ablog-archive li[id~="ablog__author"] {
+  display: none;
+}
+
+.ablog-post div.ablog-post-excerpt {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ablog-post div.ablog-post-excerpt p {
+  margin: 0;
+}
+
+.ablog-post p.ablog-post-expand {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+
+.ablog-post hr {
+  margin: 1rem 0;
+}
+
+/* "Posts tagged ..." on tag pages (_templates/ablog/collection.html): off
+   screen, still read by screen readers and search engines. */
+.ablog__title--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
