@@ -661,3 +661,94 @@ html body .bd-content div.highlight span.cpf {
   font-style: italic;
   font-weight: 400;
 }
+
+/* Multi-tag filter on the post lists (_static/tag_filter.js). The pills reuse
+   the look of the AI TL;DR and Share pills. On wide screens the sidebar tag
+   cloud is where tags are picked, so the row keeps only the selected ones. */
+.tag-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.tag-filter__label {
+  margin-right: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tag-filter__hint,
+.tag-filter__status {
+  font-size: 0.75rem;
+  color: var(--pst-color-text-muted, #6b7280);
+}
+
+.tag-filter__pill,
+.tag-filter__clear {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--pst-color-border, #e5e7eb);
+  border-radius: 999px;
+  background: var(--pst-color-background, #fff);
+  color: var(--pst-color-text-base, #374151);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.tag-filter__pill:hover,
+.tag-filter__clear:hover {
+  border-color: var(--pst-color-primary, #4078c0);
+  color: var(--pst-color-primary, #4078c0);
+}
+
+.tag-filter__pill[aria-pressed="true"],
+.tag-filter__pill[aria-pressed="true"]:hover {
+  border-color: var(--pst-color-primary, #4078c0);
+  background: var(--pst-color-primary, #4078c0);
+  color: #fff;
+}
+
+.tag-filter__clear {
+  border-style: dashed;
+}
+
+.tag-filter__pill[hidden],
+.tag-filter__clear[hidden],
+.tag-filter__hint[hidden] {
+  display: none;
+}
+
+/* The sidebar shows from 960px (pydata-sphinx-theme's lg breakpoint). */
+@media (min-width: 960px) {
+  .tag-filter--with-cloud .tag-filter__pill--option {
+    display: none;
+  }
+}
+
+@media (max-width: 959.98px) {
+  .tag-filter__hint {
+    display: none;
+  }
+}
+
+/* Sidebar tag cloud while filtering. */
+.ablog__tagcloud a.tag-filter--selected {
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--pst-color-primary, #4078c0);
+  color: #fff;
+  text-decoration: none;
+}
+
+.ablog__tagcloud a.tag-filter--unavailable {
+  opacity: 0.35;
+}
+
+.ablog__collection .ablog-post[hidden] {
+  display: none;
+}

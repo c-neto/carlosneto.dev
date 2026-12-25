@@ -227,3 +227,5 @@ def setup(app):
     app.connect("html-page-context", add_giscus, priority=900)
     app.add_css_file("custom.css")
     app.add_css_file("tldr_ai.css")
+    # Multi-tag filter on the post lists (All Posts, tag and category pages).
+    app.add_js_file("tag_filter.js", loading_method="defer")
