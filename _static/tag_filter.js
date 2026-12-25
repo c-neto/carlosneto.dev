@@ -1,50 +1,143 @@
 /*
- * Multi-tag filter for the ABlog post lists (All Posts, tag and category pages).
+ * Multi-tag filter on the tag index, /blog/tag/?tags=a,b.
  *
+ * ABlog's tag index lists every tag with its posts. This script replaces that
+ * catalog with one list of post previews, newest first, the same as a tag page
+ * (the previews are taken from All Posts). With no tag selected the list has
+ * every post, and with ?tags= in the URL only the posts that have every
+ * listed tag.
  * Clicking a tag in the left sidebar's tag cloud adds it to the filter, and
- * clicking it again removes it, without leaving the page. Only the posts that
- * have every selected tag stay listed. On a tag page its own tag counts as
- * selected, and clicking it opens All Posts with the other tags still applied.
- * A tag that no listed post has is dimmed and keeps its normal link.
+ * clicking it again removes it, without leaving the page. A tag that no
+ * matching post has is dimmed and keeps its normal link to its own page.
  *
- * A row under the page title shows the selected tags, a "Clear" button, and
- * how many posts are left. On narrow screens, where the sidebar is folded
- * away, the row also lists every tag as a pill. The selection lives in the
- * URL (?tags=a,b), so a filtered list can be shared. Without JavaScript the
- * page lists every post and the tags are plain links, as before.
+ * On a tag page, /blog/tag/<tag>/, clicking another tag in the sidebar opens
+ * /blog/tag/?tags=<tag>,<other>, so every combination lives at one address.
+ * The old form /blog/tag/<tag>/?tags=<other> redirects there too.
+ *
+ * A row above the list shows the selected tags, a "Clear" button, and the
+ * number of posts. On narrow screens, where the sidebar is folded away, the
+ * row also lists every tag as a pill. Without JavaScript the pages and links
+ * work as plain ABlog pages.
  */
 (function () {
   "use strict";
 
-  function init() {
-    var list = document.querySelector(".ablog__collection");
-    if (!list || list.querySelector(".tag-filter")) return;
-    var posts = Array.prototype.slice.call(list.querySelectorAll(".ablog-post"));
-    if (!posts.length) return;
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
-    // ABlog puts a post's tag links in <li id="ablog-sidebar-item tags ablog__tags">.
-    var tagsOf = posts.map(function (post) {
-      var links = post.querySelectorAll('[id~="ablog__tags"] a');
-      return Array.prototype.map.call(links, function (a) { return a.textContent.trim(); });
+  function cloudLinks() {
+    var links = {};
+    each(document.querySelectorAll(".ablog__tagcloud ul.ablog-cloud a"), function (a) {
+      links[a.textContent.trim()] = a;
     });
+    return links;
+  }
 
+  function query(tags) {
+    return tags.length ? "?tags=" + tags.map(encodeURIComponent).join(",") : "";
+  }
+
+  function urlTags() {
+    var raw = new URLSearchParams(location.search).get("tags") || "";
+    return raw.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+
+  function plainClick(e) {
+    return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
+  }
+
+  // Dim the cloud tags that no post in `posts` has, and mark the selected ones.
+  function paintCloud(cloud, counts, selected) {
+    Object.keys(cloud).forEach(function (tag) {
+      var a = cloud[tag];
+      var on = selected.indexOf(tag) !== -1;
+      var count = counts[tag] || 0;
+      a.classList.toggle("tag-filter--selected", on);
+      a.classList.toggle("tag-filter--unavailable", !on && count === 0);
+      a.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) a.title = "Remove from the filter";
+      else if (count) a.title = "Add to the filter (" + count + (count === 1 ? " post)" : " posts)");
+      else a.title = "No post has this tag together with the selected ones. Opens its page";
+    });
+  }
+
+  // /blog/tag/<tag>/: the next tag clicked opens the index with both.
+  function initTagPage(root) {
+    var cloud = cloudLinks();
+    var own = document.querySelector('.ablog__tagcloud ul.ablog-cloud a[href="#"]');
+    if (!own) return;
+    var pageTag = own.textContent.trim();
+
+    var extra = urlTags().filter(function (t) { return t !== pageTag; });
+    if (extra.length) {
+      location.replace(root + query([pageTag].concat(extra)));
+      return;
+    }
+
+    var counts = {};
+    each(document.querySelectorAll(".ablog__collection .ablog-post"), function (post) {
+      each(post.querySelectorAll('[id~="ablog__tags"] a'), function (a) {
+        var tag = a.textContent.trim();
+        counts[tag] = (counts[tag] || 0) + 1;
+      });
+    });
+    paintCloud(cloud, counts, [pageTag]);
+    own.title = "Show every tag";
+
+    Object.keys(cloud).forEach(function (tag) {
+      cloud[tag].addEventListener("click", function (e) {
+        if (!plainClick(e)) return;
+        var a = cloud[tag];
+        if (tag === pageTag) {
+          e.preventDefault();
+          location.href = root;
+        } else if (!a.classList.contains("tag-filter--unavailable")) {
+          e.preventDefault();
+          location.href = root + query([pageTag, tag]);
+        }
+      });
+    });
+  }
+
+  // /blog/tag/: the catalog of every tag, filtered by ?tags=.
+  function initIndex(root) {
+    var article = document.querySelector(".bd-article");
+    var sections = Array.prototype.slice.call(document.querySelectorAll(".ablog__catalog_header"));
+    if (!article || !sections.length) return;
+
+    // Each post shows up once under each of its tags.
+    var posts = {};
+    sections.forEach(function (section) {
+      var link = section.querySelector("h2 a");
+      if (!link) return;
+      var tag = link.textContent.trim();
+      each(section.querySelectorAll(".ablog__catalog_post"), function (entry) {
+        var a = entry.querySelector("a[href]");
+        if (!a) return;
+        var post = posts[a.href];
+        if (!post) {
+          var when = entry.querySelector("span");
+          post = posts[a.href] = {
+            url: a.href,
+            tags: [],
+            entry: entry,
+            time: Date.parse(when ? when.textContent.trim() : "") || 0,
+          };
+        }
+        if (post.tags.indexOf(tag) === -1) post.tags.push(tag);
+      });
+    });
+    var list = Object.keys(posts).map(function (url) { return posts[url]; });
     var total = {};
-    tagsOf.forEach(function (tags) {
-      tags.forEach(function (tag) { total[tag] = (total[tag] || 0) + 1; });
+    list.forEach(function (post) {
+      post.tags.forEach(function (tag) { total[tag] = (total[tag] || 0) + 1; });
+    });
+    var tags = Object.keys(total).sort(function (a, b) {
+      return total[b] - total[a] || a.localeCompare(b);
     });
 
-    // On a tag page ABlog links the page's own tag to "#" in every post.
-    var own = posts[0].querySelector('[id~="ablog__tags"] a[href="#"]');
-    var pageTag = /\/tag\/[^/]+\/?$/.test(location.pathname) && own ? own.textContent.trim() : null;
-
-    // Tags that can narrow this list, the most used first.
-    var tags = Object.keys(total)
-      .filter(function (tag) { return tag !== pageTag; })
-      .sort(function (a, b) { return total[b] - total[a] || a.localeCompare(b); });
-
-    var fromUrl = (new URLSearchParams(location.search).get("tags") || "").split(",");
-    var selected = fromUrl.filter(function (tag, i) {
-      return tags.indexOf(tag) !== -1 && fromUrl.indexOf(tag) === i;
+    var selected = [];
+    urlTags().forEach(function (tag) {
+      if (total[tag] && selected.indexOf(tag) === -1) selected.push(tag);
     });
 
     function toggle(tag) {
@@ -53,12 +146,7 @@
       render();
     }
 
-    function allPostsUrl() {
-      var base = location.pathname.replace(/tag\/[^/]+\/?$/, "");
-      return base + (selected.length ? "?tags=" + selected.map(encodeURIComponent).join(",") : "");
-    }
-
-    // The row under the title.
+    // The row above the list.
     var bar = document.createElement("div");
     bar.className = "tag-filter";
     bar.setAttribute("role", "group");
@@ -99,85 +187,109 @@
     status.setAttribute("aria-live", "polite");
     bar.appendChild(status);
 
-    // The sidebar tag cloud. Without it, as on category pages, the pills in the
-    // row are the only way to filter, so they show on every screen size.
-    var cloud = {};
-    Array.prototype.forEach.call(document.querySelectorAll(".ablog__tagcloud ul.ablog-cloud a"), function (a) {
-      var tag = a.textContent.trim();
-      cloud[tag] = a;
-      a.addEventListener("click", function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        if (tag === pageTag) {
-          e.preventDefault();
-          location.href = allPostsUrl();
-        } else if (!a.classList.contains("tag-filter--unavailable")) {
-          e.preventDefault();
-          toggle(tag);
-        }
-      });
-    });
-    if (Object.keys(cloud).length) bar.classList.add("tag-filter--with-cloud");
-    else hint.remove();
-    if (pageTag && cloud[pageTag]) {
-      cloud[pageTag].classList.add("tag-filter--selected");
-      cloud[pageTag].title = "Remove this tag (opens All Posts)";
+    // The filtered list, in the same markup as a tag page: the row, then the
+    // post previews. The selected tags show in the row, so there is no title.
+    var results = document.createElement("div");
+    results.className = "section ablog__collection tag-filter__results";
+    results.appendChild(bar);
+    var entries = document.createElement("div");
+    results.appendChild(entries);
+
+    // The previews (date, author, tags, excerpt) come from All Posts, which
+    // lists every post. Until it loads, or if it fails, the list shows the
+    // catalog's date and title lines.
+    var previews = null;
+    var loading = false;
+    function loadPreviews() {
+      if (previews || loading || !window.fetch || !window.DOMParser) return;
+      loading = true;
+      var source = new URL(root.replace(/tag\/$/, ""), location.href).href;
+      fetch(source)
+        .then(function (response) {
+          if (!response.ok) throw new Error(response.status);
+          return response.text();
+        })
+        .then(function (text) {
+          var doc = new DOMParser().parseFromString(text, "text/html");
+          var map = {};
+          each(doc.querySelectorAll(".ablog__collection .ablog-post"), function (post) {
+            // Links and images in the fetched page are relative to All Posts.
+            each(post.querySelectorAll("[href], [src]"), function (el) {
+              ["href", "src"].forEach(function (attr) {
+                var value = el.getAttribute(attr);
+                if (value && value.charAt(0) !== "#") el.setAttribute(attr, new URL(value, source).href);
+              });
+            });
+            var link = post.querySelector(".ablog-post-title a");
+            if (link) map[link.getAttribute("href")] = document.importNode(post, true);
+          });
+          previews = map;
+          render();
+        })
+        .catch(function () { loading = false; });
     }
 
-    function render() {
-      var visible = 0;
-      var left = {};
-      posts.forEach(function (post, i) {
-        var show = selected.every(function (tag) { return tagsOf[i].indexOf(tag) !== -1; });
-        post.hidden = !show;
-        if (!show) return;
-        visible += 1;
-        tagsOf[i].forEach(function (tag) { left[tag] = (left[tag] || 0) + 1; });
+    var cloud = cloudLinks();
+    if (Object.keys(cloud).length) bar.classList.add("tag-filter--with-cloud");
+    else hint.remove();
+    Object.keys(cloud).forEach(function (tag) {
+      cloud[tag].addEventListener("click", function (e) {
+        if (!plainClick(e) || !total[tag]) return;
+        if (cloud[tag].classList.contains("tag-filter--unavailable")) return;
+        e.preventDefault();
+        toggle(tag);
       });
+    });
 
-      Object.keys(cloud).forEach(function (tag) {
-        if (tag === pageTag) return;
-        var on = selected.indexOf(tag) !== -1;
-        var count = left[tag] || 0;
-        var a = cloud[tag];
-        a.classList.toggle("tag-filter--selected", on);
-        a.classList.toggle("tag-filter--unavailable", !on && count === 0);
-        if (on) a.title = "Remove from the filter";
-        else if (count) a.title = "Add to the filter (" + count + (count === 1 ? " post)" : " posts)");
-        else a.title = "No listed post has this tag. Opens its page";
-        a.setAttribute("aria-pressed", on ? "true" : "false");
+    function render() {
+      var matches = list.filter(function (post) {
+        return selected.every(function (tag) { return post.tags.indexOf(tag) !== -1; });
+      }).sort(function (a, b) { return b.time - a.time; });
+
+      var counts = {};
+      matches.forEach(function (post) {
+        post.tags.forEach(function (tag) { counts[tag] = (counts[tag] || 0) + 1; });
       });
+      paintCloud(cloud, counts, selected);
 
       tags.forEach(function (tag) {
         var on = selected.indexOf(tag) !== -1;
-        var count = left[tag] || 0;
         var pill = pills[tag];
+        var count = counts[tag] || 0;
         pill.textContent = on ? tag + " \u00d7" : tag + " (" + count + ")";
         pill.setAttribute("aria-pressed", on ? "true" : "false");
         pill.classList.toggle("tag-filter__pill--option", !on);
-        // A tag no visible post has would empty the list, so it is hidden.
         pill.hidden = !on && count === 0;
       });
 
-      hint.hidden = selected.length > 0;
-      clear.hidden = !selected.length;
-      status.textContent = selected.length
-        ? "Showing " + visible + " of " + posts.length + " posts"
-        : "";
+      // With no tag selected, every post is listed, in the same view.
+      var filtering = selected.length > 0;
+      hint.hidden = filtering;
+      clear.hidden = !filtering;
+      status.textContent = matches.length + (matches.length === 1 ? " post" : " posts");
 
-      // Built by hand so the commas stay readable instead of %2C.
-      var params = new URLSearchParams(location.search);
-      params.delete("tags");
-      var query = params.toString();
-      if (selected.length) {
-        query += (query ? "&" : "") + "tags=" + selected.map(encodeURIComponent).join(",");
-      }
-      history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+      entries.textContent = "";
+      matches.forEach(function (post) {
+        var preview = previews && previews[post.url];
+        entries.appendChild((preview || post.entry).cloneNode(true));
+      });
+      loadPreviews();
+
+      history.replaceState(null, "", location.pathname + query(selected) + location.hash);
     }
 
-    var title = list.querySelector("h1");
-    if (title) title.insertAdjacentElement("afterend", bar);
-    else list.insertBefore(bar, list.firstChild);
+    // The catalog stays in the page for readers without JavaScript.
+    sections.forEach(function (section) { section.hidden = true; });
+    article.insertBefore(results, sections[0]);
     render();
+  }
+
+  function init() {
+    var path = location.pathname;
+    var tagPage = path.match(/^(.*\/blog\/tag\/)[^/]+\/?(?:index\.html)?$/);
+    var index = path.match(/^(.*\/blog\/tag\/)(?:index\.html)?$/);
+    if (index) initIndex(index[1]);
+    else if (tagPage) initTagPage(tagPage[1]);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
