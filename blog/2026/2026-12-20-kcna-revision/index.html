@@ -427,7 +427,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/20</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/20</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-20-kcna-revision.md" target="_blank" rel="noopener" title="View history on GitHub">9</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/20</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-20-kcna-revision.md" target="_blank" rel="noopener" title="View history on GitHub">10</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -465,7 +465,7 @@
 <section id="kcna-fundamentals">
 <span id="kubernetes-fundamentals-44"></span><h2>Kubernetes Fundamentals (44%)<a class="headerlink" href="#kcna-fundamentals" title="Link to this heading">#</a></h2>
 <blockquote>
-<div><p><em>Velocity + Scaling, Abstraction + Efficiency = Kubernetes</em></p>
+<div><p><em>Velocity + Scaling + Abstraction + Efficiency = Kubernetes</em></p>
 </div></blockquote>
 <p>Kubernetes is an open source platform that orchestrates containerized applications, keeping distributed systems reliable, fault-tolerant, and scalable as usage grows. It was born at Google, out of the experience of running production workloads on <a class="reference external" href="https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/">Borg</a>, Google's internal cluster manager, as described in <a class="reference external" href="https://queue.acm.org/detail.cfm?id=2898444">Borg, Omega, and Kubernetes</a>, and became open source in 2014.</p>
 <p>Kubernetes builds on a few fundamentals. With <em>immutable infrastructure</em>, you don't patch a running application. You build a new image and replace the container, and the old image stays around for a rollback. With <a class="reference external" href="https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/"><em>declarative configuration</em></a>, you describe the desired state, such as <code class="docutils literal notranslate"><span class="pre">replicas:</span> <span class="pre">3</span></code>, usually in YAML files kept in source control, and Kubernetes makes the actual state match it. <em>Self-healing</em> comes from <a class="reference external" href="https://kubernetes.io/docs/concepts/architecture/controller/">controllers</a> that keep reconciling the actual state with the desired one. <a class="reference external" href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">Health checks</a>, when configured, tell Kubernetes whether the application started correctly, whether it is ready to receive traffic, and whether it needs a restart, which keeps the service reliable while a new version rolls out.</p>
@@ -969,16 +969,16 @@
 <section id="kcna-kubectl">
 <span id="extra-kubectl-cheatsheet"></span><h2>Extra: kubectl Cheatsheet<a class="headerlink" href="#kcna-kubectl" title="Link to this heading">#</a></h2>
 <p>The kubectl commands that cover the concepts in this post:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kubectl<span class="w"> </span>run<span class="w"> </span>nginx<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w">                         </span><span class="c1"># creates a pod</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span><span class="w">  </span><span class="c1"># creates a Deployment</span>
-kubectl<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w">                 </span><span class="c1"># creates a ClusterIP Service</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w">                                </span><span class="c1"># shows pod IPs and nodes</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>nginx<span class="w">                              </span><span class="c1"># events and status</span>
-kubectl<span class="w"> </span>explain<span class="w"> </span>deployment.spec.strategy<span class="w">                </span><span class="c1"># documents any field</span>
-kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>web.yaml<span class="w">                               </span><span class="c1"># declarative create or update</span>
-kubectl<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/web<span class="w">                     </span><span class="c1"># rolls back to the previous ReplicaSet</span>
-kubectl<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>node1<span class="w"> </span><span class="nv">env</span><span class="o">=</span>prod:NoSchedule<span class="w">           </span><span class="c1"># adds a taint</span>
-kubectl<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>list<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>system:serviceaccount:shop:web<span class="w">  </span><span class="c1"># checks RBAC</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>k<span class="w"> </span>run<span class="w"> </span>nginx<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w">                                   </span><span class="c1"># creates a pod</span>
+k<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span><span class="w">          </span><span class="c1"># creates a Deployment</span>
+k<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w">                           </span><span class="c1"># creates a ClusterIP Service</span>
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w">                                          </span><span class="c1"># shows pod IPs and nodes</span>
+k<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>nginx<span class="w">                                        </span><span class="c1"># events and status</span>
+k<span class="w"> </span>explain<span class="w"> </span>deployment.spec.strategy<span class="w">                          </span><span class="c1"># documents any field</span>
+k<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>web.yaml<span class="w">                                         </span><span class="c1"># declarative create or update</span>
+k<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/web<span class="w">                               </span><span class="c1"># rolls back to the previous ReplicaSet</span>
+k<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>node1<span class="w"> </span><span class="nv">env</span><span class="o">=</span>prod:NoSchedule<span class="w">                     </span><span class="c1"># adds a taint</span>
+k<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>list<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>system:serviceaccount:shop:web<span class="w">  </span><span class="c1"># checks RBAC</span>
 </pre></div>
 </div>
 </section>

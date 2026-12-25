@@ -426,7 +426,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/22</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/24</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-22-ckad-revision.md" target="_blank" rel="noopener" title="View history on GitHub">6</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/22</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-22-ckad-revision.md" target="_blank" rel="noopener" title="View history on GitHub">7</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -467,43 +467,43 @@
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># print the YAML instead of creating</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">x</span><span class="o">=</span><span class="s2">"--dry-run=client -o yaml"</span>
 
-<span class="c1"># pod YAML, edit it, then kubectl apply -f pod.yaml</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>pod.yaml
+<span class="c1"># pod YAML, edit it, then k apply -f pod.yaml</span>
+k<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>pod.yaml
 
 <span class="c1"># pod that runs sleep 3600 as args</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>busy<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--<span class="w"> </span>sleep<span class="w"> </span><span class="m">3600</span>
+k<span class="w"> </span>run<span class="w"> </span>busy<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--<span class="w"> </span>sleep<span class="w"> </span><span class="m">3600</span>
 
 <span class="c1"># pod that runs sleep 3600 as command</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>busy<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--command<span class="w"> </span>--<span class="w"> </span>sleep<span class="w"> </span><span class="m">3600</span>
+k<span class="w"> </span>run<span class="w"> </span>busy<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--command<span class="w"> </span>--<span class="w"> </span>sleep<span class="w"> </span><span class="m">3600</span>
 
 <span class="c1"># Deployment YAML, the container is named nginx</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx:1.27<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span><span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>web.yaml
+k<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx:1.27<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span><span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>web.yaml
 
 <span class="c1"># Job YAML, then add completions, parallelism, and backoffLimit</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>job<span class="w"> </span>pi<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'echo done'</span><span class="w"> </span>&gt;<span class="w"> </span>job.yaml
+k<span class="w"> </span>create<span class="w"> </span>job<span class="w"> </span>pi<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'echo done'</span><span class="w"> </span>&gt;<span class="w"> </span>job.yaml
 
 <span class="c1"># CronJob YAML that runs every 5 minutes</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>cronjob<span class="w"> </span>hello<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--schedule<span class="o">=</span><span class="s2">"*/5 * * * *"</span><span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--<span class="w"> </span>date<span class="w"> </span>&gt;<span class="w"> </span>cj.yaml
+k<span class="w"> </span>create<span class="w"> </span>cronjob<span class="w"> </span>hello<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--schedule<span class="o">=</span><span class="s2">"*/5 * * * *"</span><span class="w"> </span><span class="nv">$x</span><span class="w"> </span>--<span class="w"> </span>date<span class="w"> </span>&gt;<span class="w"> </span>cj.yaml
 
 <span class="c1"># run a CronJob once to test it</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>job<span class="w"> </span>hello-now<span class="w"> </span>--from<span class="o">=</span>cronjob/hello
+k<span class="w"> </span>create<span class="w"> </span>job<span class="w"> </span>hello-now<span class="w"> </span>--from<span class="o">=</span>cronjob/hello
 </pre></div>
 </div>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/">DaemonSet</a> runs one pod per node and has no <code class="docutils literal notranslate"><span class="pre">create</span></code> command. The fastest path is a generated Deployment with the kind changed.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># start from a Deployment</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>agent<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>ds.yaml
+k<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>agent<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>ds.yaml
 
 <span class="c1"># change to kind: DaemonSet, delete replicas, strategy, and status</span>
 vim<span class="w"> </span>ds.yaml
 </pre></div>
 </div>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/">StatefulSet</a> gives each replica a stable name (<code class="docutils literal notranslate"><span class="pre">web-0</span></code>, <code class="docutils literal notranslate"><span class="pre">web-1</span></code>) and its own volume through <code class="docutils literal notranslate"><span class="pre">volumeClaimTemplates</span></code>. It has no <code class="docutils literal notranslate"><span class="pre">create</span></code> command either. Copy the <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#components">Components example</a>, which already brings the headless Service, and change the name, labels, image, replicas, and <code class="docutils literal notranslate"><span class="pre">storageClassName</span></code>.</p>
-<p>An <code class="docutils literal notranslate"><span class="pre">emptyDir</span></code> volume lives as long as the pod and shares files between its containers. A <a class="reference external" href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">PersistentVolumeClaim</a> asks for storage that outlives the pod, bound to a PersistentVolume made by hand or by a StorageClass. Neither has a <code class="docutils literal notranslate"><span class="pre">create</span></code> command, so copy the PV, PVC, and pod from <a class="reference external" href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/">Configure a Pod to Use a PersistentVolume for Storage</a> and edit the size, <code class="docutils literal notranslate"><span class="pre">accessModes</span></code>, and <code class="docutils literal notranslate"><span class="pre">storageClassName</span></code>.</p>
+<p>An <code class="docutils literal notranslate"><span class="pre">emptyDir</span></code> volume lives as long as the pod and shares files between its containers. A <a class="reference external" href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">PersistentVolumeClaim</a> asks for storage that outlives the pod, bound to a PersistentVolume made by hand or by a StorageClass. Neither has a <code class="docutils literal notranslate"><span class="pre">create</span></code> command, so copy the PV, PVC, and pod from <a class="reference external" href="https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/">Configure a Pod to Use a PersistentVolume for Storage</a> and edit the size, <code class="docutils literal notranslate"><span class="pre">accessModes</span></code>, and <code class="docutils literal notranslate"><span class="pre">storageClassName</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># PV and PVC status, Bound means the claim found a volume</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pv,pvc
+k<span class="w"> </span>get<span class="w"> </span>pv,pvc
 
 <span class="c1"># storage classes, (default) is used when the PVC sets no class</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>storageclass
+k<span class="w"> </span>get<span class="w"> </span>storageclass
 </pre></div>
 </div>
 <p>A pod can hold more than one container, sharing the network and volumes. An <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/pods/init-containers/">init container</a> runs to completion before the app starts, such as waiting for a database. A <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/">sidecar</a> runs next to the app for its whole life, such as a log shipper. Generate the pod with <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">run</span></code>, then copy the container block and edit it into this.</p>
@@ -609,49 +609,49 @@ podman<span class="w"> </span>save<span class="w"> </span>--format<span class="w
 </div></blockquote>
 <p>Application deployment is getting a new version into the cluster and back out if it fails. A Deployment creates a new ReplicaSet for each change and keeps the old one, so a rollback is one command.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># container names, needed by set image</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>web<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.template.spec.containers[*].name}'</span>
+k<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>web<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.template.spec.containers[*].name}'</span>
 
 <span class="c1"># change the container's image, which starts a rollout</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>image<span class="w"> </span>deployment/web<span class="w"> </span><span class="nv">nginx</span><span class="o">=</span>nginx:1.28
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>image<span class="w"> </span>deployment/web<span class="w"> </span><span class="nv">nginx</span><span class="o">=</span>nginx:1.28
 
 <span class="c1"># record the reason, shown in rollout history</span>
-kubectl<span class="w"> </span>annotate<span class="w"> </span>deployment/web<span class="w"> </span>kubernetes.io/change-cause<span class="o">=</span><span class="s2">"nginx 1.28"</span>
+k<span class="w"> </span>annotate<span class="w"> </span>deployment/web<span class="w"> </span>kubernetes.io/change-cause<span class="o">=</span><span class="s2">"nginx 1.28"</span>
 
 <span class="c1"># wait until the rollout finishes</span>
-kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/web
+k<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/web
 
 <span class="c1"># what revision 2 ran</span>
-kubectl<span class="w"> </span>rollout<span class="w"> </span><span class="nb">history</span><span class="w"> </span>deployment/web<span class="w"> </span>--revision<span class="o">=</span><span class="m">2</span>
+k<span class="w"> </span>rollout<span class="w"> </span><span class="nb">history</span><span class="w"> </span>deployment/web<span class="w"> </span>--revision<span class="o">=</span><span class="m">2</span>
 
 <span class="c1"># back to revision 1</span>
-kubectl<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/web<span class="w"> </span>--to-revision<span class="o">=</span><span class="m">1</span>
+k<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/web<span class="w"> </span>--to-revision<span class="o">=</span><span class="m">1</span>
 
 <span class="c1"># new pods with the same spec</span>
-kubectl<span class="w"> </span>rollout<span class="w"> </span>restart<span class="w"> </span>deployment/web
+k<span class="w"> </span>rollout<span class="w"> </span>restart<span class="w"> </span>deployment/web
 
 <span class="c1"># scale to 5 replicas</span>
-kubectl<span class="w"> </span>scale<span class="w"> </span>deployment/web<span class="w"> </span>--replicas<span class="o">=</span><span class="m">5</span>
+k<span class="w"> </span>scale<span class="w"> </span>deployment/web<span class="w"> </span>--replicas<span class="o">=</span><span class="m">5</span>
 </pre></div>
 </div>
 <p><strong>RollingUpdate</strong>, the default strategy, replaces pods gradually within <code class="docutils literal notranslate"><span class="pre">maxSurge</span></code> and <code class="docutils literal notranslate"><span class="pre">maxUnavailable</span></code> (25% each by default). <strong>Recreate</strong> stops every old pod before starting new ones, with downtime. Neither has a flag, so change <code class="docutils literal notranslate"><span class="pre">spec.strategy</span></code> with <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">edit</span> <span class="pre">deployment</span> <span class="pre">web</span></code>, and delete the <code class="docutils literal notranslate"><span class="pre">rollingUpdate</span></code> block when switching to Recreate.</p>
 <p>A <strong>blue/green</strong> release runs two Deployments and switches the Service selector from one to the other at once. A <strong>canary</strong> runs a second Deployment whose pods carry the label the Service selects, so traffic splits by replica count, such as 4 old pods and 1 new pod for about 20%.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># green Deployment, its pods get app=web-green</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web-green<span class="w"> </span>--image<span class="o">=</span>nginx:1.28<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span>
+k<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web-green<span class="w"> </span>--image<span class="o">=</span>nginx:1.28<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span>
 
 <span class="c1"># blue/green, point the Service at green and all traffic switches at once</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>selector<span class="w"> </span>service<span class="w"> </span>web<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web-green
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>selector<span class="w"> </span>service<span class="w"> </span>web<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web-green
 
 <span class="c1"># canary Deployment YAML</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web-canary<span class="w"> </span>--image<span class="o">=</span>nginx:1.28<span class="w"> </span>--replicas<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>canary.yaml
+k<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web-canary<span class="w"> </span>--image<span class="o">=</span>nginx:1.28<span class="w"> </span>--replicas<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">$x</span><span class="w"> </span>&gt;<span class="w"> </span>canary.yaml
 
 <span class="c1"># set selector and pod labels to app: web plus track: canary</span>
 vim<span class="w"> </span>canary.yaml
 
 <span class="c1"># 4 old and 1 canary, about 20% of the traffic</span>
-kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--replicas<span class="o">=</span><span class="m">4</span>
+k<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--replicas<span class="o">=</span><span class="m">4</span>
 
 <span class="c1"># Endpoints lists pods from both versions</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>service<span class="w"> </span>web
+k<span class="w"> </span>describe<span class="w"> </span>service<span class="w"> </span>web
 </pre></div>
 </div>
 <p><a class="reference external" href="https://helm.sh/docs/">Helm</a> installs packaged applications as charts, and each install is a release with its own revisions. The question gives the repository and the chart, and <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">show</span> <span class="pre">values</span></code> finds the name of the value to change.</p>
@@ -693,10 +693,10 @@ helm<span class="w"> </span>get<span class="w"> </span>values<span class="w"> </
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># render the manifests to check</span>
-kubectl<span class="w"> </span>kustomize<span class="w"> </span>overlays/prod
+k<span class="w"> </span>kustomize<span class="w"> </span>overlays/prod
 
 <span class="c1"># apply the kustomization</span>
-kubectl<span class="w"> </span>apply<span class="w"> </span>-k<span class="w"> </span>overlays/prod
+k<span class="w"> </span>apply<span class="w"> </span>-k<span class="w"> </span>overlays/prod
 </pre></div>
 </div>
 <p><strong>Exam Cue</strong></p>
@@ -752,28 +752,28 @@ kubectl<span class="w"> </span>apply<span class="w"> </span>-k<span class="w"> <
 <p>This domain is everything an application needs from the cluster besides the image, such as its configuration, credentials, permissions, resource budget, and security settings. It has the largest weight on the exam.</p>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/configuration/configmap/">ConfigMap</a> holds plain configuration and a <a class="reference external" href="https://kubernetes.io/docs/concepts/configuration/secret/">Secret</a> holds credentials, base64 encoded. Both have <code class="docutils literal notranslate"><span class="pre">create</span></code> commands, and <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">set</span> <span class="pre">env</span></code> puts them into a Deployment as one variable per key.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># ConfigMap from a literal and a file (key app.conf, its content as value)</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>cfg<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">MODE</span><span class="o">=</span>prod<span class="w"> </span>--from-file<span class="o">=</span>app.conf
+k<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>cfg<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">MODE</span><span class="o">=</span>prod<span class="w"> </span>--from-file<span class="o">=</span>app.conf
 
 <span class="c1"># ConfigMap with one key per KEY=value line</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>cfg2<span class="w"> </span>--from-env-file<span class="o">=</span>app.env
+k<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>cfg2<span class="w"> </span>--from-env-file<span class="o">=</span>app.env
 
 <span class="c1"># Secret from a literal</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>db<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span>s3cr3t
+k<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>db<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span>s3cr3t
 
 <span class="c1"># TLS Secret from a certificate and key</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>web-tls<span class="w"> </span>--cert<span class="o">=</span>tls.crt<span class="w"> </span>--key<span class="o">=</span>tls.key
+k<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>web-tls<span class="w"> </span>--cert<span class="o">=</span>tls.crt<span class="w"> </span>--key<span class="o">=</span>tls.key
 
 <span class="c1"># decode one value of a Secret</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>db<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.password}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
+k<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>db<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.password}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
 
 <span class="c1"># every ConfigMap key as a variable in a Deployment</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>env<span class="w"> </span>deployment/web<span class="w"> </span>--from<span class="o">=</span>configmap/cfg
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>env<span class="w"> </span>deployment/web<span class="w"> </span>--from<span class="o">=</span>configmap/cfg
 
 <span class="c1"># only one key of a Secret</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>env<span class="w"> </span>deployment/web<span class="w"> </span>--from<span class="o">=</span>secret/db<span class="w"> </span>--keys<span class="o">=</span>password
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>env<span class="w"> </span>deployment/web<span class="w"> </span>--from<span class="o">=</span>secret/db<span class="w"> </span>--keys<span class="o">=</span>password
 
 <span class="c1"># pod with a literal variable</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>api<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--env<span class="o">=</span><span class="nv">MODE</span><span class="o">=</span>prod<span class="w"> </span><span class="nv">$x</span>
+k<span class="w"> </span>run<span class="w"> </span>api<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--env<span class="o">=</span><span class="nv">MODE</span><span class="o">=</span>prod<span class="w"> </span><span class="nv">$x</span>
 </pre></div>
 </div>
 <p>For a pod, or when the question asks for <code class="docutils literal notranslate"><span class="pre">envFrom</span></code> or files, edit the generated YAML. Files from a volume update when the object changes, and variables only on restart. The volume version is in <a class="reference external" href="https://kubernetes.io/docs/concepts/configuration/configmap/#using-configmaps-as-files-from-a-pod">Using ConfigMaps as files from a Pod</a>.</p>
@@ -812,22 +812,22 @@ kubectl<span class="w"> </span>run<span class="w"> </span>api<span class="w"> </
 </div>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/security/service-accounts/">ServiceAccount</a> is the pod's identity, and a Role and RoleBinding give it permissions in a namespace (ClusterRole and ClusterRoleBinding for the whole cluster). Every request goes through authentication, then authorization (RBAC), then <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/">admission control</a>, which can still change or reject it.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># create the ServiceAccount</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>serviceaccount<span class="w"> </span>api<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>create<span class="w"> </span>serviceaccount<span class="w"> </span>api<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># use it in a Deployment, the pods restart with the new identity</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>serviceaccount<span class="w"> </span>deployment/web<span class="w"> </span>api<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>serviceaccount<span class="w"> </span>deployment/web<span class="w"> </span>api<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># Role that reads pods</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span>--resource<span class="o">=</span>pods<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span>--resource<span class="o">=</span>pods<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># bind the Role to the ServiceAccount</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>api-read<span class="w"> </span>--role<span class="o">=</span>pod-reader<span class="w"> </span>--serviceaccount<span class="o">=</span>shop:api<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>api-read<span class="w"> </span>--role<span class="o">=</span>pod-reader<span class="w"> </span>--serviceaccount<span class="o">=</span>shop:api<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># check the permission, answers yes or no</span>
-kubectl<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>list<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>system:serviceaccount:shop:api<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>list<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>system:serviceaccount:shop:api<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># short-lived token for the ServiceAccount</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>token<span class="w"> </span>api<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>create<span class="w"> </span>token<span class="w"> </span>api<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># list the enabled admission plugins</span>
 grep<span class="w"> </span>admission<span class="w"> </span>/etc/kubernetes/manifests/kube-apiserver.yaml
@@ -836,31 +836,31 @@ grep<span class="w"> </span>admission<span class="w"> </span>/etc/kubernetes/man
 <p>A <a class="reference external" href="https://kubernetes.io/docs/tasks/configure-pod-container/security-context/">security context</a> sets the user, group, and privileges, and a container-level setting overrides the pod-level one. It has no flag, so copy the fields from that page or find them with <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">explain</span> <span class="pre">pod.spec.containers.securityContext</span></code>.</p>
 <p>Requests and limits set each container's budget. <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">set</span> <span class="pre">resources</span></code> writes them into a Deployment, and with <code class="docutils literal notranslate"><span class="pre">--local</span></code> into a generated pod.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># requests and limits in a Deployment</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>resources<span class="w"> </span>deployment/web<span class="w"> </span>--requests<span class="o">=</span><span class="nv">cpu</span><span class="o">=</span>250m,memory<span class="o">=</span>128Mi<span class="w"> </span>--limits<span class="o">=</span><span class="nv">memory</span><span class="o">=</span>256Mi
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>resources<span class="w"> </span>deployment/web<span class="w"> </span>--requests<span class="o">=</span><span class="nv">cpu</span><span class="o">=</span>250m,memory<span class="o">=</span>128Mi<span class="w"> </span>--limits<span class="o">=</span><span class="nv">memory</span><span class="o">=</span>256Mi
 
 <span class="c1"># requests and limits in a pod's YAML</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span><span class="nv">$x</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>resources<span class="w"> </span>--local<span class="w"> </span>-f<span class="w"> </span>-<span class="w"> </span>--limits<span class="o">=</span><span class="nv">cpu</span><span class="o">=</span>500m,memory<span class="o">=</span>256Mi<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>pod.yaml
+k<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span><span class="nv">$x</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>resources<span class="w"> </span>--local<span class="w"> </span>-f<span class="w"> </span>-<span class="w"> </span>--limits<span class="o">=</span><span class="nv">cpu</span><span class="o">=</span>500m,memory<span class="o">=</span>256Mi<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>pod.yaml
 
 <span class="c1"># quota for the namespace</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>quota<span class="w"> </span>shop-quota<span class="w"> </span>--hard<span class="o">=</span>requests.cpu<span class="o">=</span><span class="m">2</span>,requests.memory<span class="o">=</span>4Gi,limits.memory<span class="o">=</span>8Gi,pods<span class="o">=</span><span class="m">10</span><span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>create<span class="w"> </span>quota<span class="w"> </span>shop-quota<span class="w"> </span>--hard<span class="o">=</span>requests.cpu<span class="o">=</span><span class="m">2</span>,requests.memory<span class="o">=</span>4Gi,limits.memory<span class="o">=</span>8Gi,pods<span class="o">=</span><span class="m">10</span><span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># quota used versus hard</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>quota<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>describe<span class="w"> </span>quota<span class="w"> </span>-n<span class="w"> </span>shop
 </pre></div>
 </div>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/policy/limit-range/">LimitRange</a> sets defaults and bounds per container in a namespace, and a <a class="reference external" href="https://kubernetes.io/docs/concepts/policy/resource-quotas/">ResourceQuota</a> caps the namespace total. With a quota on CPU or memory, a pod that doesn't declare them is rejected, unless a LimitRange fills the defaults. LimitRange has no <code class="docutils literal notranslate"><span class="pre">create</span></code> command, so copy it from <a class="reference external" href="https://kubernetes.io/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/">Configure Default Memory Requests and Limits for a Namespace</a>.</p>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">CustomResourceDefinition</a> (CRD) adds a new kind to the API, and an operator is a controller that acts on it. The CKAD only asks you to find and use them.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># installed custom kinds</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>crd
+k<span class="w"> </span>get<span class="w"> </span>crd
 
 <span class="c1"># short name, group, and whether it's namespaced</span>
-kubectl<span class="w"> </span>api-resources<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>crontab
+k<span class="w"> </span>api-resources<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>crontab
 
 <span class="c1"># fields to fill in a custom object</span>
-kubectl<span class="w"> </span>explain<span class="w"> </span>crontab.spec
+k<span class="w"> </span>explain<span class="w"> </span>crontab.spec
 
 <span class="c1"># custom objects in every namespace</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>crontabs<span class="w"> </span>-A
+k<span class="w"> </span>get<span class="w"> </span>crontabs<span class="w"> </span>-A
 </pre></div>
 </div>
 <p><strong>Exam Cue</strong></p>
@@ -927,47 +927,47 @@ kubectl<span class="w"> </span>get<span class="w"> </span>crontabs<span class="w
 </div></blockquote>
 <p>Services and networking is how an application is reached, inside and outside the cluster, and who is allowed to reach it. A <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/">Service</a> gives a set of pods one stable name and IP, selected by label, and <code class="docutils literal notranslate"><span class="pre">targetPort</span></code> is the port the container listens on. <strong>ClusterIP</strong>, the default, works only inside the cluster, and <strong>NodePort</strong> opens a port from 30000 to 32767 on every node.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># ClusterIP Service, selector copied from the Deployment</span>
-kubectl<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--target-port<span class="o">=</span><span class="m">8080</span>
+k<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--target-port<span class="o">=</span><span class="m">8080</span>
 
 <span class="c1"># NodePort Service with a random port</span>
-kubectl<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--target-port<span class="o">=</span><span class="m">8080</span><span class="w"> </span>--type<span class="o">=</span>NodePort<span class="w"> </span>--name<span class="o">=</span>web-np
+k<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--target-port<span class="o">=</span><span class="m">8080</span><span class="w"> </span>--type<span class="o">=</span>NodePort<span class="w"> </span>--name<span class="o">=</span>web-np
 
 <span class="c1"># NodePort Service with a fixed port, selector app=web</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>service<span class="w"> </span>nodeport<span class="w"> </span>web<span class="w"> </span>--tcp<span class="o">=</span><span class="m">80</span>:8080<span class="w"> </span>--node-port<span class="o">=</span><span class="m">30080</span><span class="w"> </span><span class="nv">$x</span>
+k<span class="w"> </span>create<span class="w"> </span>service<span class="w"> </span>nodeport<span class="w"> </span>web<span class="w"> </span>--tcp<span class="o">=</span><span class="m">80</span>:8080<span class="w"> </span>--node-port<span class="o">=</span><span class="m">30080</span><span class="w"> </span><span class="nv">$x</span>
 
 <span class="c1"># pod and Service in one line</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--expose
+k<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--expose
 
 <span class="c1"># test the Service from inside the cluster</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>wget<span class="w"> </span>-qO-<span class="w"> </span>-T<span class="w"> </span><span class="m">2</span><span class="w"> </span>web.shop:80
+k<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>wget<span class="w"> </span>-qO-<span class="w"> </span>-T<span class="w"> </span><span class="m">2</span><span class="w"> </span>web.shop:80
 </pre></div>
 </div>
 <p>A Service with no endpoints usually has a selector that doesn't match the pod labels, or a <code class="docutils literal notranslate"><span class="pre">targetPort</span></code> the container doesn't listen on.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># empty Endpoints means no pod matches</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>service<span class="w"> </span>web
+k<span class="w"> </span>describe<span class="w"> </span>service<span class="w"> </span>web
 
 <span class="c1"># compare with the Service selector</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--show-labels
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--show-labels
 
 <span class="c1"># fix the pod labels</span>
-kubectl<span class="w"> </span>label<span class="w"> </span>pod<span class="w"> </span>web-abc<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web<span class="w"> </span>--overwrite
+k<span class="w"> </span>label<span class="w"> </span>pod<span class="w"> </span>web-abc<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web<span class="w"> </span>--overwrite
 
 <span class="c1"># or fix the Service selector</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>selector<span class="w"> </span>service<span class="w"> </span>web<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>selector<span class="w"> </span>service<span class="w"> </span>web<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web
 </pre></div>
 </div>
 <p>An <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Ingress</a> routes HTTP by host and path to Services through an ingress controller. <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">create</span> <span class="pre">ingress</span></code> writes it in one line, and a path ending in <code class="docutils literal notranslate"><span class="pre">*</span></code> becomes <code class="docutils literal notranslate"><span class="pre">pathType:</span> <span class="pre">Prefix</span></code>, otherwise <code class="docutils literal notranslate"><span class="pre">Exact</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># ingress classes, the value for --class</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>ingressclass
+k<span class="w"> </span>get<span class="w"> </span>ingressclass
 
 <span class="c1"># Ingress with Prefix /</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>ingress<span class="w"> </span>web<span class="w"> </span>--class<span class="o">=</span>nginx<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/*=web:80"</span>
+k<span class="w"> </span>create<span class="w"> </span>ingress<span class="w"> </span>web<span class="w"> </span>--class<span class="o">=</span>nginx<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/*=web:80"</span>
 
 <span class="c1"># Ingress with a Prefix path and an Exact path</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>ingress<span class="w"> </span>api<span class="w"> </span>--class<span class="o">=</span>nginx<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/api*=api:8080"</span><span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/health=web:80"</span>
+k<span class="w"> </span>create<span class="w"> </span>ingress<span class="w"> </span>api<span class="w"> </span>--class<span class="o">=</span>nginx<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/api*=api:8080"</span><span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/health=web:80"</span>
 
 <span class="c1"># Ingress with TLS from a Secret</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>ingress<span class="w"> </span>web-tls<span class="w"> </span>--class<span class="o">=</span>nginx<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/*=web:80,tls=web-tls"</span>
+k<span class="w"> </span>create<span class="w"> </span>ingress<span class="w"> </span>web-tls<span class="w"> </span>--class<span class="o">=</span>nginx<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"shop.example.com/*=web:80,tls=web-tls"</span>
 </pre></div>
 </div>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">NetworkPolicy</a> selects pods by label and lists the traffic allowed. Once a pod is selected for a direction, everything not listed in that direction is denied. There's no <code class="docutils literal notranslate"><span class="pre">create</span></code> command, so copy the <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/network-policies/#networkpolicy-resource">NetworkPolicy resource</a> example and delete what the question doesn't ask for.</p>
@@ -997,10 +997,10 @@ kubectl<span class="w"> </span>create<span class="w"> </span>ingress<span class=
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># from a pod with the allowed label, it connects</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>api<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">2</span><span class="w"> </span>db<span class="w"> </span><span class="m">5432</span>
+k<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>api<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">2</span><span class="w"> </span>db<span class="w"> </span><span class="m">5432</span>
 
 <span class="c1"># from a pod without it, it times out</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">2</span><span class="w"> </span>db<span class="w"> </span><span class="m">5432</span>
+k<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">2</span><span class="w"> </span>db<span class="w"> </span><span class="m">5432</span>
 </pre></div>
 </div>
 <p><strong>Exam Cue</strong></p>
@@ -1082,53 +1082,53 @@ kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">logs</span></code> shows a container's output, and <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">top</span></code> shows CPU and memory when the metrics-server is installed. When the question asks for the result in a file, redirect the command's output.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># logs of one container of the pod</span>
-kubectl<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>-c<span class="w"> </span>app
+k<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>-c<span class="w"> </span>app
 
 <span class="c1"># logs of the container that crashed</span>
-kubectl<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>--previous
+k<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>--previous
 
 <span class="c1"># last 50 lines of every container in one pod of the Deployment</span>
-kubectl<span class="w"> </span>logs<span class="w"> </span>deploy/web<span class="w"> </span>--all-containers<span class="w"> </span>--tail<span class="o">=</span><span class="m">50</span>
+k<span class="w"> </span>logs<span class="w"> </span>deploy/web<span class="w"> </span>--all-containers<span class="w"> </span>--tail<span class="o">=</span><span class="m">50</span>
 
 <span class="c1"># save to the file the question names</span>
-kubectl<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>&gt;<span class="w"> </span>/opt/web.log
+k<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>&gt;<span class="w"> </span>/opt/web.log
 
 <span class="c1"># pods by CPU, highest first</span>
-kubectl<span class="w"> </span>top<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>--sort-by<span class="o">=</span>cpu
+k<span class="w"> </span>top<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>--sort-by<span class="o">=</span>cpu
 
 <span class="c1"># the pod using the most memory</span>
-kubectl<span class="w"> </span>top<span class="w"> </span>pod<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span>memory<span class="w"> </span>--no-headers<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
+k<span class="w"> </span>top<span class="w"> </span>pod<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span>memory<span class="w"> </span>--no-headers<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">describe</span></code> and the events explain why a pod is <code class="docutils literal notranslate"><span class="pre">Pending</span></code>, in <code class="docutils literal notranslate"><span class="pre">ImagePullBackOff</span></code>, or in <code class="docutils literal notranslate"><span class="pre">CrashLoopBackOff</span></code>. When the image has no shell, <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">debug</span></code> adds an ephemeral container next to it.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># pod details, Events come last</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>web<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+k<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>web<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 
 <span class="c1"># events, newest last</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp
+k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp
 
 <span class="c1"># shell in the container</span>
-kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>web<span class="w"> </span>--<span class="w"> </span>sh
+k<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>web<span class="w"> </span>--<span class="w"> </span>sh
 
 <span class="c1"># ephemeral container that shares the app's processes</span>
-kubectl<span class="w"> </span>debug<span class="w"> </span>-it<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--target<span class="o">=</span>app
+k<span class="w"> </span>debug<span class="w"> </span>-it<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--target<span class="o">=</span>app
 
 <span class="c1"># reach the Service from the terminal</span>
-kubectl<span class="w"> </span>port-forward<span class="w"> </span>svc/web<span class="w"> </span><span class="m">8080</span>:80
+k<span class="w"> </span>port-forward<span class="w"> </span>svc/web<span class="w"> </span><span class="m">8080</span>:80
 </pre></div>
 </div>
 <p><a class="reference external" href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/">Deprecated APIs</a> are removed in later versions, so a manifest on an old <code class="docutils literal notranslate"><span class="pre">apiVersion</span></code> stops applying. Find the current version, change <code class="docutils literal notranslate"><span class="pre">apiVersion</span></code>, and fix the fields that changed with it.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># current API version of a kind, in the APIVERSION column</span>
-kubectl<span class="w"> </span>api-resources<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>ingress
+k<span class="w"> </span>api-resources<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>ingress
 
 <span class="c1"># GROUP and VERSION of a kind</span>
-kubectl<span class="w"> </span>explain<span class="w"> </span>ingress<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
+k<span class="w"> </span>explain<span class="w"> </span>ingress<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
 
 <span class="c1"># check whether the cluster still accepts it</span>
-kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>old.yaml<span class="w"> </span>--dry-run<span class="o">=</span>server
+k<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>old.yaml<span class="w"> </span>--dry-run<span class="o">=</span>server
 
 <span class="c1"># rewrite to a new version, plugin only if installed</span>
-kubectl<span class="w"> </span>convert<span class="w"> </span>-f<span class="w"> </span>old.yaml<span class="w"> </span>--output-version<span class="w"> </span>networking.k8s.io/v1
+k<span class="w"> </span>convert<span class="w"> </span>-f<span class="w"> </span>old.yaml<span class="w"> </span>--output-version<span class="w"> </span>networking.k8s.io/v1
 </pre></div>
 </div>
 <p><strong>Exam Cue</strong></p>
@@ -1189,37 +1189,37 @@ kubectl<span class="w"> </span>convert<span class="w"> </span>-f<span class="w">
 <span id="extra-kubectl-exam-workflow-cheatsheet"></span><h2>Extra: kubectl Exam Workflow Cheatsheet<a class="headerlink" href="#ckad-cli-cheatsheet" title="Link to this heading">#</a></h2>
 <p>The commands that save time in every question, whatever the domain:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># switch context, each question gives one, run it first</span>
-kubectl<span class="w"> </span>config<span class="w"> </span>use-context<span class="w"> </span>&lt;context&gt;
+k<span class="w"> </span>config<span class="w"> </span>use-context<span class="w"> </span>&lt;context&gt;
 
 <span class="c1"># default namespace, stop typing -n</span>
-kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>shop
+k<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>--current<span class="w"> </span>--namespace<span class="o">=</span>shop
 
-<span class="c1"># print YAML, as in kubectl run web --image=nginx $x &gt; pod.yaml</span>
+<span class="c1"># print YAML, as in k run web --image=nginx $x &gt; pod.yaml</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">x</span><span class="o">=</span><span class="s2">"--dry-run=client -o yaml"</span>
 
-<span class="c1"># delete at once, as in kubectl delete pod web $now</span>
+<span class="c1"># delete at once, as in k delete pod web $now</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">now</span><span class="o">=</span><span class="s2">"--force --grace-period=0"</span>
 
 <span class="c1"># field names without opening the docs</span>
-kubectl<span class="w"> </span>explain<span class="w"> </span>pod.spec.containers<span class="w"> </span>--recursive<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
+k<span class="w"> </span>explain<span class="w"> </span>pod.spec.containers<span class="w"> </span>--recursive<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
 
 <span class="c1"># back up before changing</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>web<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>web.yaml
+k<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>web<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>web.yaml
 
 <span class="c1"># edit, an immutable field saves a copy in /tmp</span>
-kubectl<span class="w"> </span>edit<span class="w"> </span>pod<span class="w"> </span>web
+k<span class="w"> </span>edit<span class="w"> </span>pod<span class="w"> </span>web
 
 <span class="c1"># recreate the pod from that copy</span>
-kubectl<span class="w"> </span>replace<span class="w"> </span>--force<span class="w"> </span>-f<span class="w"> </span>/tmp/kubectl-edit-123.yaml
+k<span class="w"> </span>replace<span class="w"> </span>--force<span class="w"> </span>-f<span class="w"> </span>/tmp/kubectl-edit-123.yaml
 
 <span class="c1"># throwaway pod for tests</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>sh
+k<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>sh
 
 <span class="c1"># answer into a file</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[*].metadata.name}'</span><span class="w"> </span>&gt;<span class="w"> </span>/opt/pods.txt
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[*].metadata.name}'</span><span class="w"> </span>&gt;<span class="w"> </span>/opt/pods.txt
 
 <span class="c1"># name and image of each pod</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span>NAME:.metadata.name,IMAGE:.spec.containers<span class="o">[</span><span class="m">0</span><span class="o">]</span>.image
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span>NAME:.metadata.name,IMAGE:.spec.containers<span class="o">[</span><span class="m">0</span><span class="o">]</span>.image
 </pre></div>
 </div>
 <p>The kinds without a <code class="docutils literal notranslate"><span class="pre">create</span></code> command, and where to copy them from:</p>
@@ -1237,7 +1237,7 @@ kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> <
 <td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#components">StatefulSet Components example</a></p></td>
 </tr>
 <tr class="row-even"><td><p>PersistentVolume and PVC</p></td>
-<td><p><a class="reference external" href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/">Configure a Pod to Use a PersistentVolume for Storage</a></p></td>
+<td><p><a class="reference external" href="https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/">Configure a Pod to Use a PersistentVolume for Storage</a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Sidecar container</p></td>
 <td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/">Sidecar Containers example</a></p></td>
@@ -1271,7 +1271,7 @@ kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> <
 <li><p><a class="reference external" href="https://kubernetes.io/docs/reference/kubectl/quick-reference/">kubectl Quick Reference (Kubernetes)</a></p></li>
 <li><p><a class="reference external" href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/">kubectl create (Kubernetes)</a></p></li>
 <li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/">StatefulSets (Kubernetes)</a></p></li>
-<li><p><a class="reference external" href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/">Configure a Pod to Use a PersistentVolume for Storage (Kubernetes)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/">Configure a Pod to Use a PersistentVolume for Storage (Kubernetes)</a></p></li>
 <li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/">Sidecar Containers (Kubernetes)</a></p></li>
 <li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/pods/init-containers/">Init Containers (Kubernetes)</a></p></li>
 <li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/job/">Jobs (Kubernetes)</a></p></li>

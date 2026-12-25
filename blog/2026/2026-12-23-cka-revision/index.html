@@ -426,7 +426,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/23</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/24</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-23-cka-revision.md" target="_blank" rel="noopener" title="View history on GitHub">5</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/23</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-23-cka-revision.md" target="_blank" rel="noopener" title="View history on GitHub">6</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -471,13 +471,13 @@ kubeadm<span class="w"> </span>init<span class="w"> </span>--pod-network-cidr<sp
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$HOME</span>/.kube<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>/etc/kubernetes/admin.conf<span class="w"> </span><span class="nv">$HOME</span>/.kube/config
 
 <span class="c1"># install the CNI, the manifest comes from the question or the CNI documentation</span>
-kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>&lt;cni-manifest.yaml&gt;
+k<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>&lt;cni-manifest.yaml&gt;
 
 <span class="c1"># join command for a new node, the token expires after 24 hours</span>
 kubeadm<span class="w"> </span>token<span class="w"> </span>create<span class="w"> </span>--print-join-command
 
 <span class="c1"># run the join command on the worker, then check from the control plane</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>nodes
+k<span class="w"> </span>get<span class="w"> </span>nodes
 </pre></div>
 </div>
 <p>For a <a class="reference external" href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/">high availability</a> control plane, <code class="docutils literal notranslate"><span class="pre">kubeadm</span> <span class="pre">init</span></code> gets a load balancer address and uploads the certificates, and the other control plane nodes join with the certificate key.</p>
@@ -499,14 +499,14 @@ kubeadm<span class="w"> </span>upgrade<span class="w"> </span>plan
 kubeadm<span class="w"> </span>upgrade<span class="w"> </span>apply<span class="w"> </span>v1.37.1
 
 <span class="c1"># evict the pods before touching the kubelet</span>
-kubectl<span class="w"> </span>drain<span class="w"> </span>cp01<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--delete-emptydir-data
+k<span class="w"> </span>drain<span class="w"> </span>cp01<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--delete-emptydir-data
 
 <span class="c1"># upgrade the kubelet and kubectl, then restart the kubelet</span>
 apt-mark<span class="w"> </span>unhold<span class="w"> </span>kubelet<span class="w"> </span>kubectl<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span><span class="nv">kubelet</span><span class="o">=</span><span class="m">1</span>.37.1-1.1<span class="w"> </span><span class="nv">kubectl</span><span class="o">=</span><span class="m">1</span>.37.1-1.1<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-mark<span class="w"> </span>hold<span class="w"> </span>kubelet<span class="w"> </span>kubectl
 systemctl<span class="w"> </span>daemon-reload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>kubelet
 
 <span class="c1"># put the node back</span>
-kubectl<span class="w"> </span>uncordon<span class="w"> </span>cp01
+k<span class="w"> </span>uncordon<span class="w"> </span>cp01
 </pre></div>
 </div>
 <p><strong>etcd</strong> holds the whole cluster state, so a <a class="reference external" href="https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/">backup</a> is a snapshot taken with <code class="docutils literal notranslate"><span class="pre">etcdctl</span></code> and the etcd certificates. A restore writes the snapshot to a new data directory, and the etcd static pod manifest is changed to point to it.</p>
@@ -532,15 +532,15 @@ vim<span class="w"> </span>/etc/kubernetes/manifests/etcd.yaml
 </div>
 <p><a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">RBAC</a> grants access with Roles and ClusterRoles bound to users, groups, or ServiceAccounts, and all four have <code class="docutils literal notranslate"><span class="pre">create</span></code> commands. A new user needs a client certificate, which has no <code class="docutils literal notranslate"><span class="pre">create</span></code> command. Copy the CertificateSigningRequest from <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/">Certificate Signing Requests</a>, set <code class="docutils literal notranslate"><span class="pre">signerName:</span> <span class="pre">kubernetes.io/kube-apiserver-client</span></code> and <code class="docutils literal notranslate"><span class="pre">usages:</span> <span class="pre">[&quot;client</span> <span class="pre">auth&quot;]</span></code>, and paste the base64 request.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Role and binding in a namespace</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span>--resource<span class="o">=</span>pods<span class="w"> </span>-n<span class="w"> </span>shop
-kubectl<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>jane-read<span class="w"> </span>--role<span class="o">=</span>pod-reader<span class="w"> </span>--user<span class="o">=</span>jane<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span>--resource<span class="o">=</span>pods<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>jane-read<span class="w"> </span>--role<span class="o">=</span>pod-reader<span class="w"> </span>--user<span class="o">=</span>jane<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># ClusterRole and binding for the whole cluster</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>clusterrole<span class="w"> </span>node-reader<span class="w"> </span>--verb<span class="o">=</span>get,list<span class="w"> </span>--resource<span class="o">=</span>nodes
-kubectl<span class="w"> </span>create<span class="w"> </span>clusterrolebinding<span class="w"> </span>jane-nodes<span class="w"> </span>--clusterrole<span class="o">=</span>node-reader<span class="w"> </span>--user<span class="o">=</span>jane
+k<span class="w"> </span>create<span class="w"> </span>clusterrole<span class="w"> </span>node-reader<span class="w"> </span>--verb<span class="o">=</span>get,list<span class="w"> </span>--resource<span class="o">=</span>nodes
+k<span class="w"> </span>create<span class="w"> </span>clusterrolebinding<span class="w"> </span>jane-nodes<span class="w"> </span>--clusterrole<span class="o">=</span>node-reader<span class="w"> </span>--user<span class="o">=</span>jane
 
 <span class="c1"># check what a user can do</span>
-kubectl<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>list<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>jane<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>list<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>jane<span class="w"> </span>-n<span class="w"> </span>shop
 
 <span class="c1"># key and certificate request for the user, the CN is the user name</span>
 openssl<span class="w"> </span>genrsa<span class="w"> </span>-out<span class="w"> </span>jane.key<span class="w"> </span><span class="m">2048</span>
@@ -550,24 +550,24 @@ openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> <
 base64<span class="w"> </span>-w0<span class="w"> </span>jane.csr
 
 <span class="c1"># approve it and extract the signed certificate</span>
-kubectl<span class="w"> </span>certificate<span class="w"> </span>approve<span class="w"> </span>jane
-kubectl<span class="w"> </span>get<span class="w"> </span>csr<span class="w"> </span>jane<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.certificate}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d<span class="w"> </span>&gt;<span class="w"> </span>jane.crt
+k<span class="w"> </span>certificate<span class="w"> </span>approve<span class="w"> </span>jane
+k<span class="w"> </span>get<span class="w"> </span>csr<span class="w"> </span>jane<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.certificate}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d<span class="w"> </span>&gt;<span class="w"> </span>jane.crt
 
 <span class="c1"># add the user to the kubeconfig</span>
-kubectl<span class="w"> </span>config<span class="w"> </span>set-credentials<span class="w"> </span>jane<span class="w"> </span>--client-certificate<span class="o">=</span>jane.crt<span class="w"> </span>--client-key<span class="o">=</span>jane.key<span class="w"> </span>--embed-certs<span class="o">=</span><span class="nb">true</span>
-kubectl<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>jane<span class="w"> </span>--cluster<span class="o">=</span>kubernetes<span class="w"> </span>--user<span class="o">=</span>jane
+k<span class="w"> </span>config<span class="w"> </span>set-credentials<span class="w"> </span>jane<span class="w"> </span>--client-certificate<span class="o">=</span>jane.crt<span class="w"> </span>--client-key<span class="o">=</span>jane.key<span class="w"> </span>--embed-certs<span class="o">=</span><span class="nb">true</span>
+k<span class="w"> </span>config<span class="w"> </span>set-context<span class="w"> </span>jane<span class="w"> </span>--cluster<span class="o">=</span>kubernetes<span class="w"> </span>--user<span class="o">=</span>jane
 </pre></div>
 </div>
 <p><a class="reference external" href="https://helm.sh/docs/">Helm</a> and <a class="reference external" href="https://kubectl.docs.kubernetes.io/references/kustomize/">Kustomize</a> install cluster components with the commands in the <a class="post-chip reference internal" href="../2026-12-22-ckad-revision/" title="My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, with the fastest kubectl command or documentation example for each task."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">CKAD revision</span></a>. A <a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">CRD</a> adds a kind to the API and an operator acts on it, and the CNI, CSI, and CRI interfaces plug in networking, storage, and runtimes.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># custom kinds and the fields of one of them</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>crd
-kubectl<span class="w"> </span>explain<span class="w"> </span>crontab.spec
+k<span class="w"> </span>get<span class="w"> </span>crd
+k<span class="w"> </span>explain<span class="w"> </span>crontab.spec
 
 <span class="c1"># CNI configuration and binaries on the node</span>
 ls<span class="w"> </span>/etc/cni/net.d<span class="w"> </span>/opt/cni/bin
 
 <span class="c1"># CSI drivers and the container runtime in use</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>csidrivers
+k<span class="w"> </span>get<span class="w"> </span>csidrivers
 crictl<span class="w"> </span>info<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
 </pre></div>
 </div>
@@ -639,21 +639,21 @@ crictl<span class="w"> </span>info<span class="w"> </span><span class="p">|</spa
 <p>Workloads and scheduling is running applications and controlling where they land. Deployments, rollouts, ConfigMaps, and Secrets have their commands in the <a class="post-chip reference internal" href="../2026-12-22-ckad-revision/" title="My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, with the fastest kubectl command or documentation example for each task."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">CKAD revision</span></a>. The CKA adds the <a class="reference external" href="https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/">kube-scheduler</a>, which filters out the nodes that can't fit a pod and scores the rest.</p>
 <p>A node is filtered out when it lacks the requested CPU or memory, carries a <a class="reference external" href="https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/">taint</a> the pod doesn't tolerate, or doesn't match the pod's <code class="docutils literal notranslate"><span class="pre">nodeSelector</span></code> or <a class="reference external" href="https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/">node affinity</a>. Taints and labels have commands, and the pod side has no flag.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># taint a node, a trailing - removes it</span>
-kubectl<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>node01<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>gpu:NoSchedule
-kubectl<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>node01<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>gpu:NoSchedule-
+k<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>node01<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>gpu:NoSchedule
+k<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>node01<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>gpu:NoSchedule-
 
 <span class="c1"># label a node, then check the labels</span>
-kubectl<span class="w"> </span>label<span class="w"> </span>nodes<span class="w"> </span>node01<span class="w"> </span><span class="nv">disktype</span><span class="o">=</span>ssd
-kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>--show-labels
+k<span class="w"> </span>label<span class="w"> </span>nodes<span class="w"> </span>node01<span class="w"> </span><span class="nv">disktype</span><span class="o">=</span>ssd
+k<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>--show-labels
 
 <span class="c1"># taints and allocated resources of a node</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>node01<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Taints|Allocated"</span><span class="w"> </span>-A5
+k<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>node01<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Taints|Allocated"</span><span class="w"> </span>-A5
 
 <span class="c1"># pod YAML, then add nodeSelector, affinity, or tolerations</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--dry-run<span class="o">=</span>client<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>pod.yaml
+k<span class="w"> </span>run<span class="w"> </span>web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--dry-run<span class="o">=</span>client<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>pod.yaml
 
 <span class="c1"># which node each pod landed on</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide
 </pre></div>
 </div>
 <p>Affinity and tolerations have no flag, so copy them from the pages linked above and edit the keys and values.</p>
@@ -692,26 +692,26 @@ kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> <
 grep<span class="w"> </span>staticPodPath<span class="w"> </span>/var/lib/kubelet/config.yaml
 
 <span class="c1"># static pod, the node name is appended to the pod name</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>static-web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--dry-run<span class="o">=</span>client<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>/etc/kubernetes/manifests/static-web.yaml
+k<span class="w"> </span>run<span class="w"> </span>static-web<span class="w"> </span>--image<span class="o">=</span>nginx<span class="w"> </span>--dry-run<span class="o">=</span>client<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>/etc/kubernetes/manifests/static-web.yaml
 
 <span class="c1"># PriorityClass, then priorityClassName in the pod spec</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>priorityclass<span class="w"> </span>high<span class="w"> </span>--value<span class="o">=</span><span class="m">1000000</span><span class="w"> </span>--description<span class="o">=</span><span class="s2">"critical apps"</span>
+k<span class="w"> </span>create<span class="w"> </span>priorityclass<span class="w"> </span>high<span class="w"> </span>--value<span class="o">=</span><span class="m">1000000</span><span class="w"> </span>--description<span class="o">=</span><span class="s2">"critical apps"</span>
 
 <span class="c1"># make a node unschedulable, drain also evicts the pods</span>
-kubectl<span class="w"> </span>cordon<span class="w"> </span>node01
-kubectl<span class="w"> </span>drain<span class="w"> </span>node01<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--delete-emptydir-data
-kubectl<span class="w"> </span>uncordon<span class="w"> </span>node01
+k<span class="w"> </span>cordon<span class="w"> </span>node01
+k<span class="w"> </span>drain<span class="w"> </span>node01<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--delete-emptydir-data
+k<span class="w"> </span>uncordon<span class="w"> </span>node01
 </pre></div>
 </div>
 <p>The <a class="reference external" href="https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/">HorizontalPodAutoscaler</a> scales replicas from metrics-server data, and it only works when the pods declare CPU requests.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># scale between 2 and 10 replicas at 70% of the CPU request</span>
-kubectl<span class="w"> </span>autoscale<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--cpu-percent<span class="o">=</span><span class="m">70</span><span class="w"> </span>--min<span class="o">=</span><span class="m">2</span><span class="w"> </span>--max<span class="o">=</span><span class="m">10</span>
+k<span class="w"> </span>autoscale<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--cpu-percent<span class="o">=</span><span class="m">70</span><span class="w"> </span>--min<span class="o">=</span><span class="m">2</span><span class="w"> </span>--max<span class="o">=</span><span class="m">10</span>
 
 <span class="c1"># current and target usage</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>hpa
+k<span class="w"> </span>get<span class="w"> </span>hpa
 
 <span class="c1"># requests and limits for a Deployment</span>
-kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </span>resources<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--requests<span class="o">=</span><span class="nv">cpu</span><span class="o">=</span>250m,memory<span class="o">=</span>128Mi<span class="w"> </span>--limits<span class="o">=</span><span class="nv">memory</span><span class="o">=</span>256Mi
+k<span class="w"> </span><span class="nb">set</span><span class="w"> </span>resources<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--requests<span class="o">=</span><span class="nv">cpu</span><span class="o">=</span>250m,memory<span class="o">=</span>128Mi<span class="w"> </span>--limits<span class="o">=</span><span class="nv">memory</span><span class="o">=</span>256Mi
 </pre></div>
 </div>
 <p><strong>Exam Cue</strong></p>
@@ -772,15 +772,15 @@ kubectl<span class="w"> </span><span class="nb">set</span><span class="w"> </spa
 </div></blockquote>
 <p>Services and networking is how pods reach each other and how traffic reaches them from outside. Every pod gets an IP from the CNI plugin, a <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/service/">Service</a> gives a group of pods a stable virtual IP, <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/">CoreDNS</a> gives it a name, and kube-proxy programs the node so that IP reaches a pod.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># pod and node IPs</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span>wide
-kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>-o<span class="w"> </span>wide
+k<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide
 
 <span class="c1"># service CIDR and pod CIDR, set on the control plane components</span>
 grep<span class="w"> </span>service-cluster-ip-range<span class="w"> </span>/etc/kubernetes/manifests/kube-apiserver.yaml
 grep<span class="w"> </span>cluster-cidr<span class="w"> </span>/etc/kubernetes/manifests/kube-controller-manager.yaml
 
 <span class="c1"># kube-proxy mode, empty means iptables</span>
-kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>cm<span class="w"> </span>kube-proxy<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>mode
+k<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>cm<span class="w"> </span>kube-proxy<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>mode
 
 <span class="c1"># rules kube-proxy wrote for a Service</span>
 iptables-save<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>web
@@ -788,24 +788,24 @@ iptables-save<span class="w"> </span><span class="p">|</span><span class="w"> </
 </div>
 <p><strong>ClusterIP</strong> is the default and internal, <strong>NodePort</strong> opens a port on every node, and <strong>LoadBalancer</strong> asks the cloud for an external IP. A headless Service (<code class="docutils literal notranslate"><span class="pre">clusterIP:</span> <span class="pre">None</span></code>) returns the pod IPs directly from DNS, and a Service without a selector needs its EndpointSlices created by hand.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Service for a Deployment, the selector is copied from it</span>
-kubectl<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--target-port<span class="o">=</span><span class="m">8080</span>
+k<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span>--target-port<span class="o">=</span><span class="m">8080</span>
 
 <span class="c1"># NodePort with a fixed port</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>service<span class="w"> </span>nodeport<span class="w"> </span>web<span class="w"> </span>--tcp<span class="o">=</span><span class="m">80</span>:8080<span class="w"> </span>--node-port<span class="o">=</span><span class="m">30080</span>
+k<span class="w"> </span>create<span class="w"> </span>service<span class="w"> </span>nodeport<span class="w"> </span>web<span class="w"> </span>--tcp<span class="o">=</span><span class="m">80</span>:8080<span class="w"> </span>--node-port<span class="o">=</span><span class="m">30080</span>
 
 <span class="c1"># headless Service</span>
-kubectl<span class="w"> </span>create<span class="w"> </span>service<span class="w"> </span>clusterip<span class="w"> </span>web-headless<span class="w"> </span>--clusterip<span class="o">=</span>None<span class="w"> </span>--tcp<span class="o">=</span><span class="m">80</span>:8080
+k<span class="w"> </span>create<span class="w"> </span>service<span class="w"> </span>clusterip<span class="w"> </span>web-headless<span class="w"> </span>--clusterip<span class="o">=</span>None<span class="w"> </span>--tcp<span class="o">=</span><span class="m">80</span>:8080
 
 <span class="c1"># empty endpoints mean the selector matches no pod</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>endpointslices
-kubectl<span class="w"> </span>describe<span class="w"> </span>service<span class="w"> </span>web
+k<span class="w"> </span>get<span class="w"> </span>endpointslices
+k<span class="w"> </span>describe<span class="w"> </span>service<span class="w"> </span>web
 
 <span class="c1"># DNS test, busybox 1.28 has a working nslookup</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox:1.28<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nslookup<span class="w"> </span>web.shop.svc.cluster.local
+k<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox:1.28<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nslookup<span class="w"> </span>web.shop.svc.cluster.local
 
 <span class="c1"># CoreDNS configuration and restart</span>
-kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>cm<span class="w"> </span>coredns<span class="w"> </span>-o<span class="w"> </span>yaml
-kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>rollout<span class="w"> </span>restart<span class="w"> </span>deployment<span class="w"> </span>coredns
+k<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>cm<span class="w"> </span>coredns<span class="w"> </span>-o<span class="w"> </span>yaml
+k<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>rollout<span class="w"> </span>restart<span class="w"> </span>deployment<span class="w"> </span>coredns
 </pre></div>
 </div>
 <p>An <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Ingress</a> routes HTTP by host and path with an ingress controller, and <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">create</span> <span class="pre">ingress</span> <span class="pre">web</span> <span class="pre">--class=nginx</span> <span class="pre">--rule=&quot;shop.example.com/*=web:80&quot;</span></code> writes it in one line. The <a class="reference external" href="https://gateway-api.sigs.k8s.io/">Gateway API</a> is its successor and has no <code class="docutils literal notranslate"><span class="pre">create</span></code> command, so copy the Gateway and HTTPRoute from the <a class="reference external" href="https://gateway-api.sigs.k8s.io/guides/http-routing/">HTTP routing guide</a> and edit the names. The operator owns the Gateway, with listeners and TLS, and the application team owns the HTTPRoute, with hostnames, paths, and backends.</p>
@@ -815,7 +815,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class=
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">public-gw</span>
 <span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra</span>
 <span class="nt">spec</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">gatewayClassName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx</span><span class="w">              </span><span class="c1"># kubectl get gatewayclass</span>
+<span class="w">  </span><span class="nt">gatewayClassName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx</span><span class="w">              </span><span class="c1"># k get gatewayclass</span>
 <span class="w">  </span><span class="nt">listeners</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https</span>
 <span class="w">      </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HTTPS</span>
@@ -854,8 +854,8 @@ kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class=
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># what exists and whether the route was accepted</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>gatewayclass,gateway,httproute<span class="w"> </span>-A
-kubectl<span class="w"> </span>describe<span class="w"> </span>httproute<span class="w"> </span>web<span class="w"> </span>-n<span class="w"> </span>shop
+k<span class="w"> </span>get<span class="w"> </span>gatewayclass,gateway,httproute<span class="w"> </span>-A
+k<span class="w"> </span>describe<span class="w"> </span>httproute<span class="w"> </span>web<span class="w"> </span>-n<span class="w"> </span>shop
 </pre></div>
 </div>
 <p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">NetworkPolicy</a> restricts pod traffic by label, namespace, and IP block, and works only with a CNI that enforces it. It has no <code class="docutils literal notranslate"><span class="pre">create</span></code> command, so copy the example from the page and use the YAML in the <a class="post-chip reference internal" href="../2026-12-22-ckad-revision/" title="My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, with the fastest kubectl command or documentation example for each task."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">CKAD revision</span></a> as a base.</p>
@@ -945,19 +945,19 @@ kubectl<span class="w"> </span>describe<span class="w"> </span>httproute<span cl
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># volumes, claims, and classes, Bound means the claim found a volume</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pv,pvc,sc
+k<span class="w"> </span>get<span class="w"> </span>pv,pvc,sc
 
 <span class="c1"># why a claim is Pending</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>pvc<span class="w"> </span>data
+k<span class="w"> </span>describe<span class="w"> </span>pvc<span class="w"> </span>data
 
 <span class="c1"># make a class the default</span>
-kubectl<span class="w"> </span>patch<span class="w"> </span>storageclass<span class="w"> </span>fast<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'</span>
+k<span class="w"> </span>patch<span class="w"> </span>storageclass<span class="w"> </span>fast<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'</span>
 
 <span class="c1"># grow a claim, needs allowVolumeExpansion on the class</span>
-kubectl<span class="w"> </span>patch<span class="w"> </span>pvc<span class="w"> </span>data<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"spec":{"resources":{"requests":{"storage":"20Gi"}}}}'</span>
+k<span class="w"> </span>patch<span class="w"> </span>pvc<span class="w"> </span>data<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"spec":{"resources":{"requests":{"storage":"20Gi"}}}}'</span>
 
 <span class="c1"># keep the data after the claim is deleted</span>
-kubectl<span class="w"> </span>patch<span class="w"> </span>pv<span class="w"> </span>pv-data<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'</span>
+k<span class="w"> </span>patch<span class="w"> </span>pv<span class="w"> </span>pv-data<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'</span>
 </pre></div>
 </div>
 <p><strong>Exam Cue</strong></p>
@@ -1010,8 +1010,8 @@ kubectl<span class="w"> </span>patch<span class="w"> </span>pv<span class="w"> <
 <p>Troubleshooting is the largest domain, and it means finding why a node, a control plane component, a workload, or a Service doesn't work, and fixing it fast. The exam breaks something on purpose, such as a wrong flag in a static pod manifest, a stopped kubelet, or a Service with the wrong selector. My Killer Shell result was 37 out of 73, which showed how much faster I needed to be in this domain.</p>
 <p>A node goes <code class="docutils literal notranslate"><span class="pre">NotReady</span></code> when its <strong>kubelet</strong> stops reporting. On the node, <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">status</span> <span class="pre">kubelet</span></code> and <code class="docutils literal notranslate"><span class="pre">journalctl</span> <span class="pre">-u</span> <span class="pre">kubelet</span></code> show why, usually a wrong path or option in <code class="docutils literal notranslate"><span class="pre">/var/lib/kubelet/config.yaml</span></code> or a missing certificate. Fix it, then <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">daemon-reload</span></code> and <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">restart</span> <span class="pre">kubelet</span></code> bring it back.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># which node is NotReady and why</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>nodes
-kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>node01<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A10<span class="w"> </span>Conditions
+k<span class="w"> </span>get<span class="w"> </span>nodes
+k<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>node01<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A10<span class="w"> </span>Conditions
 
 <span class="c1"># on the node, the kubelet state and its last errors</span>
 ssh<span class="w"> </span>node01
@@ -1028,8 +1028,8 @@ systemctl<span class="w"> </span>daemon-reload<span class="w"> </span><span clas
 </div>
 <p>The control plane components are static pods, so when the kube-apiserver is down, <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> stops working. Then you work on the node, with <code class="docutils literal notranslate"><span class="pre">crictl</span></code> for the containers, logs under <code class="docutils literal notranslate"><span class="pre">/var/log/pods</span></code>, and the manifests in <code class="docutils literal notranslate"><span class="pre">/etc/kubernetes/manifests</span></code>. The kubelet recreates a static pod a few seconds after its manifest is saved.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># control plane pods and their logs, while the API still answers</span>
-kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>pods
-kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>logs<span class="w"> </span>kube-apiserver-cp01
+k<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>pods
+k<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>logs<span class="w"> </span>kube-apiserver-cp01
 
 <span class="c1"># with the API down, containers straight from the runtime</span>
 crictl<span class="w"> </span>ps<span class="w"> </span>-a
@@ -1046,35 +1046,35 @@ kubeadm<span class="w"> </span>certs<span class="w"> </span>renew<span class="w"
 </div>
 <p>For workloads, <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">describe</span></code> and the events explain <code class="docutils literal notranslate"><span class="pre">Pending</span></code>, <code class="docutils literal notranslate"><span class="pre">ImagePullBackOff</span></code>, and <code class="docutils literal notranslate"><span class="pre">CrashLoopBackOff</span></code>, and <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">logs</span> <span class="pre">--previous</span></code> shows the crashed container. A <code class="docutils literal notranslate"><span class="pre">Pending</span></code> pod with no events points to a stopped kube-scheduler, and a Deployment that doesn't scale points to the kube-controller-manager.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># why a pod doesn't run</span>
-kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>web
-kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp
+k<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>web
+k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp
 
 <span class="c1"># logs of the crashed container and of a specific one</span>
-kubectl<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>--previous
-kubectl<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>-c<span class="w"> </span>app
+k<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>--previous
+k<span class="w"> </span>logs<span class="w"> </span>web<span class="w"> </span>-c<span class="w"> </span>app
 
 <span class="c1"># everything that isn't running</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--field-selector<span class="o">=</span>status.phase!<span class="o">=</span>Running
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--field-selector<span class="o">=</span>status.phase!<span class="o">=</span>Running
 
 <span class="c1"># shell on a node through the API, the host filesystem is under /host</span>
-kubectl<span class="w"> </span>debug<span class="w"> </span>node/node01<span class="w"> </span>-it<span class="w"> </span>--image<span class="o">=</span>busybox
+k<span class="w"> </span>debug<span class="w"> </span>node/node01<span class="w"> </span>-it<span class="w"> </span>--image<span class="o">=</span>busybox
 
 <span class="c1"># CPU and memory, needs the metrics-server</span>
-kubectl<span class="w"> </span>top<span class="w"> </span>nodes
-kubectl<span class="w"> </span>top<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span>memory
+k<span class="w"> </span>top<span class="w"> </span>nodes
+k<span class="w"> </span>top<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--sort-by<span class="o">=</span>memory
 </pre></div>
 </div>
 <p>For Services, the order is endpoints, selector, <code class="docutils literal notranslate"><span class="pre">targetPort</span></code>, then DNS, as in <a class="reference external" href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/">Debug Services</a>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># no endpoints means the selector matches no pod</span>
-kubectl<span class="w"> </span>get<span class="w"> </span>endpointslices
-kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--show-labels
+k<span class="w"> </span>get<span class="w"> </span>endpointslices
+k<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--show-labels
 
 <span class="c1"># DNS and connectivity from inside the cluster</span>
-kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox:1.28<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nslookup<span class="w"> </span>web
-kubectl<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>wget<span class="w"> </span>-qO-<span class="w"> </span>-T<span class="w"> </span><span class="m">2</span><span class="w"> </span>web:80
+k<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox:1.28<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>nslookup<span class="w"> </span>web
+k<span class="w"> </span>run<span class="w"> </span>tmp<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span>--<span class="w"> </span>wget<span class="w"> </span>-qO-<span class="w"> </span>-T<span class="w"> </span><span class="m">2</span><span class="w"> </span>web:80
 
 <span class="c1"># CoreDNS itself</span>
-kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span>k8s-app<span class="o">=</span>kube-dns
+k<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span>k8s-app<span class="o">=</span>kube-dns
 </pre></div>
 </div>
 <p><strong>Exam Cue</strong></p>

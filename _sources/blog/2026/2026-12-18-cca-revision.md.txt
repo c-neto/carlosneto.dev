@@ -282,7 +282,7 @@ A default installation puts its workloads in kube-system. That's the `cilium` Da
 There are two tools named `cilium`. The local CLI installs Cilium, shows the overall status, and runs `cilium connectivity test`. Inside the agent pod, `cilium-dbg` (formerly `cilium`) asks that node's agent for details, with `status`, `endpoint list`, `identity list`, `service list`, and `bpf lb list`.
 
 ```bash
-kubectl -n kube-system exec ds/cilium -- cilium-dbg status
+k -n kube-system exec ds/cilium -- cilium-dbg status
 ```
 
 `cilium config view` shows the `cilium-config` ConfigMap, and `cilium config set debug true` changes it and restarts the agents, since they only read their configuration at startup. Debug mode shouldn't stay on in production.
@@ -1016,7 +1016,7 @@ cilium sysdump                                       # logs and state from every
 Inside an agent pod, where cilium-dbg talks to the agent over `/var/run/cilium/cilium.sock`:
 
 ```bash
-kubectl -n kube-system exec -it ds/cilium -c cilium-agent -- bash
+k -n kube-system exec -it ds/cilium -c cilium-agent -- bash
 cilium-dbg status --verbose     # health, KubeProxyReplacement, IPAM, proxy
 cilium-dbg monitor --type drop  # live drops on this node
 cilium-dbg endpoint list        # local endpoints
