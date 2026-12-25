@@ -657,7 +657,7 @@ docker run -p 4317:4317 -p 4318:4318 -p 13133:13133 \
   otel/opentelemetry-collector-contrib                         # contrib image, the core one has no -contrib
 journalctl -u otelcol-contrib -f                               # internal logs on a host
 docker logs -f <container>                                     # internal logs in Docker
-kubectl logs -f deploy/<collector>                             # internal logs in Kubernetes
+k logs -f deploy/<collector>                                   # internal logs in Kubernetes
 curl -s localhost:8888/metrics | grep otelcol_exporter         # internal metrics
 curl -s localhost:13133/                                       # health check, 200 OK and a JSON status
 curl -s localhost:55679/debug/pipelinez                        # zPages, the running pipelines
