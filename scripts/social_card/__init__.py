@@ -1,28 +1,33 @@
-"""Draw the social preview card (og:image) of every page.
+"""Draw the social preview card (og:image) of every page, posts and lists alike.
 
 LinkedIn, WhatsApp, Telegram and X show this 1200x630 PNG when a link is
-shared. sphinxext-opengraph draws a generic card from the page text, which
-puts the "Publication Date" line in the description and the Sphinx logo in the
-corner. This extension draws its own card from the frontmatter instead.
+shared. Every page gets one card in the same editorial layout: an off-white
+background, a header with the author's photo, name and site and a kicker on
+the right, a black rule, the title, and a hairline rule above a footer line.
+The only color is the site's teal, on the kicker.
 
-The card has a dark background with soft blue and violet glows and a faint dot
-grid. The left column holds the category, the title (split at its colon into a
-title and a subtitle), and the description. The right column holds the
-author's photo in a gradient ring, with the name and the site under it. The
-bottom row shows the tags as pills, and the publish date with the reading time.
+Pages with a source document (posts, the home page) get the card through the
+page's ``og:image`` field, so sphinxext-opengraph still writes every other tag
+and skips its own card. A post's card shows its category, the title (split at
+its colon into a title and a subtitle), the description, the publish date,
+the reading time, and the tags.
 
-It runs before sphinxext-opengraph on ``html-page-context`` and hands it the
-image through the page's ``og:image`` field, so that extension still writes
-every other tag and skips its own card.
+The list pages ABlog generates (All Posts, tag and category pages, the tag and
+category indexes) have no source document, and sphinxext-opengraph writes no
+tags for them at all. This extension writes their tags itself, and their card
+lists the newest posts, or for an index the most used tags or categories. The
+tag filter's addresses (/blog/tag/?tags=a,b) share the HTML of /blog/tag/, so
+they show the tag index card.
 """
 import hashlib
+import html
 import math
 import re
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 from sphinx.application import Sphinx
 from sphinx.util import logging
 
@@ -30,16 +35,13 @@ logger = logging.getLogger(__name__)
 
 WIDTH, HEIGHT = 1200, 630
 PAD = 72
-COLUMN = 720  # width of the text column
 
-BG = (9, 13, 26)
-BLUE = (64, 120, 192)  # the site's primary color (#4078c0)
-CYAN = (88, 196, 255)
-VIOLET = (139, 92, 246)
-TITLE = (255, 255, 255)
-SUBTITLE = (150, 205, 255)
-TEXT = (168, 182, 204)
-MUTED = (122, 138, 164)
+PAPER = (250, 249, 246)
+INK = (20, 20, 20)
+BODY = (64, 64, 64)
+MUTED = (118, 118, 118)
+RULE = (214, 210, 202)
+ACCENT = (10, 125, 145)  # the theme's primary teal (#0a7d91)
 
 AVATAR = "_static/profile-color-circle.png"
 AUTHOR = "Carlos Neto"
@@ -50,7 +52,7 @@ WORDS_PER_MINUTE = 200
 _POST_RE = re.compile(r"^blog/\d{4}/[^/]+$")
 _TAG_RE = re.compile(r"<[^>]+>")
 # Bump to redraw every card when the design changes.
-VERSION = "2"
+VERSION = "3"
 
 
 def _font_path() -> Path:
@@ -102,214 +104,241 @@ def _fit(draw, text, sizes, weight, width, max_lines):
     return font, _wrap(draw, text, font, width, max_lines)
 
 
-def _glow(img, center, radius, color, alpha):
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    x, y = center
-    ImageDraw.Draw(layer).ellipse([x - radius, y - radius, x + radius, y + radius], fill=color + (alpha,))
-    img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(radius * 0.45)))
-
-
-@lru_cache(maxsize=1)
-def _background() -> Image.Image:
-    img = Image.new("RGBA", (WIDTH, HEIGHT), BG + (255,))
-    _glow(img, (1010, 120), 330, BLUE, 150)
-    _glow(img, (1150, 560), 240, VIOLET, 90)
-    _glow(img, (40, 640), 260, BLUE, 60)
-
-    # Dot grid, fading out toward the left so the text stays clean.
-    dots = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(dots)
-    for x in range(24, WIDTH, 28):
-        alpha = round(10 + 34 * (x / WIDTH) ** 1.5)
-        for y in range(24, HEIGHT, 28):
-            draw.ellipse([x - 1.3, y - 1.3, x + 1.3, y + 1.3], fill=(200, 220, 255, alpha))
-    img.alpha_composite(dots)
-
-    # Gradient line along the top edge.
-    line = Image.new("RGBA", (WIDTH, 6), (0, 0, 0, 0))
-    ldraw = ImageDraw.Draw(line)
-    for x in range(WIDTH):
-        t = x / (WIDTH - 1)
-        color = tuple(round(a + (b - a) * t) for a, b in zip(CYAN, VIOLET))
-        ldraw.line([(x, 0), (x, 5)], fill=color + (255,))
-    img.alpha_composite(line, (0, 0))
-    return img
+def _clip(draw, text, font, width):
+    """Cut text to one line of width, with an ellipsis."""
+    if draw.textlength(text, font=font) <= width:
+        return text
+    while text and draw.textlength(text + "…", font=font) > width:
+        text = text[:-1]
+    return text.rstrip(" ,·") + "…"
 
 
 @lru_cache(maxsize=2)
 def _avatar(srcdir: str, size: int) -> Image.Image:
-    """The author's photo in a circle with a cyan-to-violet ring and a glow."""
-    ring = 7
-    gap = 6
-    full = size + 2 * (ring + gap)
     scale = 4
-    big = full * scale
-
-    # Gradient ring, drawn large and scaled down for smooth edges.
-    grad = Image.new("RGBA", (big, big))
-    for i in range(big):
-        t = i / (big - 1)
-        color = tuple(round(a + (b - a) * t) for a, b in zip(CYAN, VIOLET))
-        ImageDraw.Draw(grad).line([(0, i), (big, i)], fill=color + (255,))
-    grad = grad.rotate(35, resample=Image.BICUBIC, expand=False)
-    mask = Image.new("L", (big, big), 0)
-    mdraw = ImageDraw.Draw(mask)
-    mdraw.ellipse([0, 0, big - 1, big - 1], fill=255)
-    inner = ring * scale
-    mdraw.ellipse([inner, inner, big - 1 - inner, big - 1 - inner], fill=0)
-    out = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    out.paste(grad, (0, 0), mask)
-
     photo = Image.open(Path(srcdir) / AVATAR).convert("RGBA")
-    inner_size = size * scale
-    photo = photo.resize((inner_size, inner_size), Image.LANCZOS)
-    pmask = Image.new("L", (inner_size, inner_size), 0)
-    ImageDraw.Draw(pmask).ellipse([0, 0, inner_size - 1, inner_size - 1], fill=255)
-    offset = (ring + gap) * scale
-    out.paste(photo, (offset, offset), pmask)
-    return out.resize((full, full), Image.LANCZOS)
+    photo = photo.resize((size * scale, size * scale), Image.LANCZOS)
+    mask = Image.new("L", photo.size, 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, photo.size[0] - 1, photo.size[1] - 1], fill=255)
+    photo.putalpha(mask)
+    return photo.resize((size, size), Image.LANCZOS)
 
 
-def _pill(img, x, y, text, font):
-    """A translucent pill, drawn on its own layer so its alpha blends."""
-    pad_x, height = 16, 40
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    width = round(draw.textlength(text, font=font)) + 2 * pad_x
-    draw.rounded_rectangle([x, y, x + width, y + height], radius=height // 2,
-                           fill=(120, 170, 255, 28), outline=(120, 180, 255, 120), width=2)
-    draw.text((x + pad_x, y + height / 2), text, font=font, fill=(196, 222, 255, 255), anchor="lm")
-    img.alpha_composite(layer)
-    return width
-
-
-def draw_card(srcdir, title, description, category, tags, date_text, read_text) -> Image.Image:
-    img = _background().copy()
+def draw_card(srcdir, kicker, title, description, items, footer_left, footer_right) -> Image.Image:
+    """The card. items is a list of (left, right) rows, such as dated post titles."""
+    img = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     draw = ImageDraw.Draw(img)
+    width = WIDTH - 2 * PAD
 
-    # Right column: photo, name, site.
-    avatar = _avatar(str(srcdir), 220)
-    ax = 1200 - PAD - avatar.width + 10
-    ay = 96
-    _glow(img, (ax + avatar.width // 2, ay + avatar.height // 2), avatar.width // 2 + 20, CYAN, 70)
-    draw = ImageDraw.Draw(img)
-    img.alpha_composite(avatar, (ax, ay))
-    cx = ax + avatar.width // 2
-    draw.text((cx, ay + avatar.height + 26), AUTHOR, font=_font(30, "Bold"), fill=TITLE, anchor="mt")
-    draw.text((cx, ay + avatar.height + 66), SITE, font=_font(23, "Medium"), fill=MUTED, anchor="mt")
+    # Header: photo, name, site, and the kicker on the right.
+    avatar = _avatar(str(srcdir), 48)
+    img.paste(avatar, (PAD, 58), avatar)
+    draw.text((PAD + 64, 82), AUTHOR, font=_font(26, "SemiBold"), fill=INK, anchor="lm")
+    name_end = PAD + 64 + draw.textlength(AUTHOR, font=_font(26, "SemiBold"))
+    draw.text((name_end + 14, 82), SITE, font=_font(26), fill=MUTED, anchor="lm")
+    if kicker:
+        draw.text((WIDTH - PAD, 82), kicker.upper(), font=_font(22, "Bold"), fill=ACCENT, anchor="rm")
+    draw.rectangle([PAD, 126, WIDTH - PAD, 129], fill=INK)
 
-    # Bottom row: tags on the left, date and reading time on the right.
-    row_y = HEIGHT - PAD - 40
-    x = PAD
-    pill_font = _font(21, "SemiBold")
-    for tag in tags:
-        text = "#" + tag
-        if x + draw.textlength(text, font=pill_font) + 32 > PAD + COLUMN:
-            break
-        x += _pill(img, x, row_y, text, pill_font) + 10
-    meta = "  ·  ".join(p for p in (date_text, read_text) if p)
-    if meta:
-        draw.text((WIDTH - PAD, row_y + 20), meta, font=_font(23, "Medium"), fill=TEXT, anchor="rm")
-    bottom = row_y - 30
+    # Footer: hairline, then one line on each side.
+    footer_y = HEIGHT - 66
+    draw.line([(PAD, footer_y - 34), (WIDTH - PAD, footer_y - 34)], fill=RULE, width=2)
+    if footer_left:
+        draw.text((PAD, footer_y), footer_left, font=_font(24, "Medium"), fill=BODY, anchor="lm")
+    if footer_right:
+        left_w = draw.textlength(footer_left or "", font=_font(24, "Medium"))
+        room = width - left_w - 40
+        text = _clip(draw, footer_right, _font(24), room)
+        draw.text((WIDTH - PAD, footer_y), text, font=_font(24), fill=MUTED, anchor="rm")
+    bottom = footer_y - 34 - 24
 
-    # Left column: category, title, subtitle, description.
-    y = 64
-    if category:
-        font = _font(22, "Bold")
-        draw.rounded_rectangle([PAD, y + 4, PAD + 6, y + 26], radius=3, fill=CYAN)
-        draw.text((PAD + 18, y), category.upper(), font=font, fill=CYAN)
-        y += 52
-    else:
-        y += 20
-
+    # Title, split at its colon into a title and a subtitle.
+    y = 162
     main, _, sub = title.partition(": ")
-    font, lines = _fit(draw, main, (84, 76, 68, 60, 54), "ExtraBold", COLUMN, 2 if sub else 3)
+    font, lines = _fit(draw, main, (76, 68, 60, 54), "Bold", width, 2 if sub else 3)
     for line in lines:
-        draw.text((PAD, y), line, font=font, fill=TITLE)
+        draw.text((PAD, y), line, font=font, fill=INK)
         y += round(font.size * 1.12)
-
     if sub:
-        y += 8
-        font, lines = _fit(draw, sub, (38, 34, 31, 28), "SemiBold", COLUMN, 2)
+        y += 6
+        font, lines = _fit(draw, sub, (38, 34, 31), "Regular", width, 2)
         for line in lines:
-            draw.text((PAD, y), line, font=font, fill=SUBTITLE)
-            y += round(font.size * 1.25)
+            draw.text((PAD, y), line, font=font, fill=BODY)
+            y += round(font.size * 1.28)
 
-    if description:
-        y += 16
-        font = _font(24)
+    # Rows (newest posts, most used tags), or else the description.
+    y += 22
+    if items:
+        font_l, font_r = _font(27, "Medium"), _font(23)
+        step = 44
+        for left, right in items[: max(0, (bottom - y) // step)]:
+            right_w = draw.textlength(right, font=font_r) if right else 0
+            draw.text((PAD, y), _clip(draw, left, font_l, width - right_w - 32), font=font_l, fill=INK)
+            if right:
+                draw.text((WIDTH - PAD, y + 3), right, font=font_r, fill=MUTED, anchor="ra")
+            y += step
+    elif description:
+        font = _font(27)
         step = round(font.size * 1.42)
         room = max(0, (bottom - y) // step)
-        for line in _wrap(draw, description, font, COLUMN, min(room, 3)) if room else []:
-            draw.text((PAD, y), line, font=font, fill=TEXT)
+        for line in _wrap(draw, description, font, width, min(room, 3)) if room else []:
+            draw.text((PAD, y), line, font=font, fill=BODY)
             y += step
 
-    return img.convert("RGB")
+    return img
 
 
 def _plain(text) -> str:
-    return re.sub(r"\s+", " ", _TAG_RE.sub("", str(text or ""))).strip()
+    return re.sub(r"\s+", " ", _TAG_RE.sub("", html.unescape(str(text or "")))).strip()
 
 
-def _card_fields(app: Sphinx, pagename: str, context: dict, doctree):
-    meta = context.get("meta") or {}
-    title = _plain(context.get("title") or meta.get("title"))
-    if not title:
+def _short(title: str) -> str:
+    return _plain(title).partition(": ")[0]
+
+
+def _join(names) -> str:
+    names = list(names)
+    if len(names) < 3:
+        return " and ".join(names)
+    return ", ".join(names[:-1]) + ", and " + names[-1]
+
+
+def _plural(n: int, word: str) -> str:
+    if n == 1:
+        return f"{n} {word}"
+    return f"{n} {word[:-1]}ies" if word.endswith("y") else f"{n} {word}s"
+
+
+def _post_card(meta, doctree):
+    """Card fields of a post: kicker, description, footer left and right."""
+    category = _plain(meta.get("category"))
+    tags = [t.strip() for t in str(meta.get("tags") or "").split(",") if t.strip()]
+    raw = str(meta.get("date") or "").strip('"')
+    try:
+        when = date.fromisoformat(raw).strftime("%b %d, %Y")
+    except ValueError:
+        when = ""
+    words = len(doctree.astext().split())
+    read = f"{max(1, math.ceil(words / WORDS_PER_MINUTE))} min read"
+    left = "  ·  ".join(p for p in (when, read) if p)
+    return category, left, ", ".join(tags)
+
+
+def _collection_card(app, pagename, context):
+    """Card and description of an ABlog list page, or None."""
+    collection = context.get("collection")
+    catalog = context.get("catalog")
+    title = _plain(context.get("title"))
+    if pagename.endswith("/drafts") or not (collection or catalog):
         return None
-    description = _plain(meta.get("description") or meta.get("og:description"))
 
-    category, tags, date_text, read_text = "", (), "", ""
-    if _POST_RE.match(pagename):
-        category = _plain(meta.get("category"))
-        tags = tuple(
-            t.strip() for t in str(meta.get("tags") or "").split(",")
-            if t.strip() and t.strip().lower() != category.lower()
-        )
-        raw = str(meta.get("date") or "").strip('"')
-        try:
-            date_text = date.fromisoformat(raw).strftime("%b %d, %Y")
-        except ValueError:
-            date_text = ""
-        words = len(doctree.astext().split())
-        read_text = f"{max(1, math.ceil(words / WORDS_PER_MINUTE))} min read"
-    elif not description:
-        # Pages without a description, such as the home page, get the site's tagline.
-        description = _plain(getattr(app.config, "blog_feed_subtitle", ""))
-    return title, description, category, tags, date_text, read_text
+    if collection is not None:
+        posts = [p for p in collection if getattr(p, "published", True)]
+        posts.sort(key=lambda p: p.date or date.min, reverse=True)
+        name = _plain(str(collection)) if pagename != app.config.blog_path else ""
+        if "/tag/" in f"/{pagename}/" and name:
+            kicker, heading = "Tag", name
+            what = f"tagged {name}"
+        elif "/category/" in f"/{pagename}/" and name:
+            kicker, heading = "Category", name
+            what = f"in {name}"
+        elif re.match(r"^blog/\d{4}$", pagename) and name:
+            kicker, heading = "Archive", title or name
+            what = f"from {name}"
+        else:
+            kicker, heading, what = "Blog", title or "All Posts", ""
+        items = [(_short(p.title), p.date.strftime("%b %Y") if p.date else "") for p in posts[:4]]
+        names = _join(_short(p.title) for p in posts[:3])
+        description = f"{_plural(len(posts), 'post')} {what}".strip()
+        description += f", including {names}." if names else "."
+        footer = _plural(len(posts), "post") + (" · newest first" if posts else "")
+        return kicker, heading, description, items, footer
+
+    # Only published posts count, not the ones scheduled for later.
+    groups = [(_plain(str(c)), sum(1 for p in c if getattr(p, "published", True))) for c in catalog]
+    groups = sorted((g for g in groups if g[1]), key=lambda g: (-g[1], g[0]))
+    is_tags = "tag" in pagename.rsplit("/", 1)[-1]
+    heading = "Tags" if is_tags else title or "Categories"
+    items = [(name, _plural(count, "post")) for name, count in groups[:4]]
+    if is_tags:
+        description = "Combine tags to filter the posts, such as " + _join(
+            name for name, _ in groups[:3]) + "."
+    else:
+        description = _join(name for name, _ in groups) + "."
+    footer = _plural(len(groups), "tag" if is_tags else "category")
+    return "Blog", heading, description, items, footer
 
 
-def add_social_card(app: Sphinx, pagename, templatename, context, doctree):
-    if app.builder.format != "html" or doctree is None:
-        return
-    meta = context.get("meta") or {}
-    if "og:image" in meta:
-        return
-    fields = _card_fields(app, pagename, context, doctree)
-    if not fields:
-        return
-
+def _save(app, pagename, fields) -> str:
+    """Draw the card once and return its absolute URL."""
     key = hashlib.sha1((repr(fields) + VERSION).encode()).hexdigest()[:8]
     relpath = OUT_DIR / f"{pagename.replace('/', '_')}_{key}.png"
     outpath = Path(app.outdir) / relpath
     if not outpath.exists():
         outpath.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            draw_card(Path(app.srcdir), *fields).save(outpath, optimize=True)
-        except OSError as err:
-            logger.warning("social_card: %s: %s", pagename, err)
+        draw_card(Path(app.srcdir), *fields).save(outpath, optimize=True)
+    baseurl = (app.config.ogp_site_url or "").rstrip("/")
+    return f"{baseurl}/{relpath.as_posix()}"
+
+
+def _tag(prop: str, content: str, kind: str = "property") -> str:
+    return f'<meta {kind}="{prop}" content="{html.escape(content, quote=True)}" />\n'
+
+
+def add_social_card(app: Sphinx, pagename, templatename, context, doctree):
+    if app.builder.format != "html" or "redirect" in context:
+        return
+    meta = context.get("meta") or {}
+    if "og:image" in meta:
+        return
+
+    try:
+        if doctree is not None:
+            title = _plain(context.get("title") or meta.get("title"))
+            if not title:
+                return
+            description = _plain(meta.get("description") or meta.get("og:description"))
+            if _POST_RE.match(pagename):
+                kicker, left, right = _post_card(meta, doctree)
+            else:
+                kicker, left, right = "", "", ""
+                description = description or _plain(getattr(app.config, "blog_feed_subtitle", ""))
+            url = _save(app, pagename, (kicker, title, description, [], left, right))
+            # A copy, so the page's stored metadata stays untouched.
+            context["meta"] = dict(meta)
+            context["meta"]["og:image"] = url
+            context["meta"]["og:image:alt"] = f"{title}. {description}".strip(". ") if description else title
+            context["meta"]["og:image:width"] = str(WIDTH)
+            context["meta"]["og:image:height"] = str(HEIGHT)
+            context["metatags"] = context.get("metatags", "") + _tag(
+                "twitter:card", "summary_large_image", "name")
             return
 
-    baseurl = (app.config.ogp_site_url or "").rstrip("/")
-    title, description = fields[0], fields[1]
-    # A copy, so the page's stored metadata stays untouched.
-    context["meta"] = dict(meta)
-    context["meta"]["og:image"] = f"{baseurl}/{relpath.as_posix()}"
-    context["meta"]["og:image:alt"] = f"{title}. {description}".strip(". ") if description else title
-    context["meta"]["og:image:width"] = str(WIDTH)
-    context["meta"]["og:image:height"] = str(HEIGHT)
-    context["metatags"] = context.get("metatags", "") + (
-        '<meta name="twitter:card" content="summary_large_image" />\n'
-    )
+        card = _collection_card(app, pagename, context)
+        if not card:
+            return
+        kicker, heading, description, items, footer = card
+        url = _save(app, pagename, (kicker, heading, "", items, footer, ""))
+    except OSError as err:
+        logger.warning("social_card: %s: %s", pagename, err)
+        return
+
+    # sphinxext-opengraph writes nothing for pages without a doctree.
+    site = (app.config.ogp_site_url or "").rstrip("/")
+    page_title = f"{heading} · {app.config.project}"
+    context["metatags"] = context.get("metatags", "") + "".join([
+        _tag("og:title", page_title),
+        _tag("og:type", "website"),
+        _tag("og:url", f"{site}/{app.builder.get_target_uri(pagename)}"),
+        _tag("og:site_name", app.config.project),
+        _tag("og:description", description),
+        _tag("og:image", url),
+        _tag("og:image:width", str(WIDTH)),
+        _tag("og:image:height", str(HEIGHT)),
+        _tag("og:image:alt", f"{heading}. {description}"),
+        _tag("description", description, "name"),
+        _tag("twitter:card", "summary_large_image", "name"),
+    ])
 
 
 def setup(app: Sphinx):
