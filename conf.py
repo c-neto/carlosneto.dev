@@ -29,6 +29,7 @@ extensions = [
     "post_toc",
     "share",
     "social_card",
+    "post_list",
 ]
 
 templates_path = ["_templates"]
