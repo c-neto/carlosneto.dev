@@ -715,19 +715,38 @@ touch /nfs/terminal/share/test
 (lfcs-cheatsheet)=
 ## Extra: LFCS Commands Cheatsheet
 
-The commands that save time in every question, and where to find the syntax of each configuration file without leaving the terminal.
+The commands that save time in every question, and where to find the syntax of each command and configuration file without leaving the terminal.
+
+Most commands on the server carry their own help, so a forgotten flag takes seconds to look up. `--help` prints the options and is the fastest, piped into `grep` for the word you need. `man` has the full manual, where `/` searches inside the page and `n` jumps to the next match. When only a keyword comes to mind, `man -k` (the same as `apropos`) lists the pages that mention it.
+
+The number before a page name picks the section, with 1 for commands, 5 for file formats, and 8 for admin commands, so `man 5 crontab` shows the file and `man crontab` the command. Shell builtins such as `ulimit` and `export` usually have no man page of their own, and `help ulimit` shows them instead. `/usr/share/doc/<package>` keeps READMEs and examples, and `ip` prints its own syntax with `ip route help`.
 
 ```bash
 # connect to the server the task names, then become root
 ssh data-001
 sudo -i
 
-# find a man page by keyword, then the file format section
+# the options of a command, filtered to the word you need
+docker run --help | grep -i memory
+tar --help | grep -i exclude
+
+# the full manual, /word searches, n goes to the next match, q quits
+man find
+
+# pages that mention a keyword, then the file format section of one
 man -k timesync
 man 5 crontab
 
-# the options of a command
-docker run --help | grep -i memory
+# help for a shell builtin, and whether a name is a builtin or a binary
+help ulimit
+type ulimit
+
+# syntax of an ip object, and an existing unit file to copy from
+ip route help
+systemctl cat ssh
+
+# READMEs and examples shipped with a package
+ls /usr/share/doc/<package>
 
 # check a configuration before applying it
 visudo -c
@@ -752,6 +771,11 @@ cp app.log app.log.bak
 | Nginx site | An existing file in `/etc/nginx/sites-available` |
 | iptables match and target options | `man iptables-extensions` |
 | Netplan | `man netplan` |
+| Unit file options | `man systemd.service`, or `systemctl cat <unit>` for one that exists |
+| Regex syntax for `grep -E` and `sed -E` | `man 7 regex` |
+| A shell builtin such as `ulimit` | `help <builtin>` |
+| Options of an `ip` object | `ip <object> help`, such as `ip addr help` |
+| Package examples | `/usr/share/doc/<package>` |
 
 ## References
 
