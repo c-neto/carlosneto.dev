@@ -18,7 +18,7 @@ og:description: "My revision notes for the Linux Foundation Certified System Adm
 
 # LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain
 
-This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks that practice exams such as the [killer.sh simulator](https://killer.sh/lfcs) ask, with the fastest command or configuration example to solve each one and a cheat sheet of exam cues for each domain.
+This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks the exam asks, with the fastest command or configuration example to solve each one and a cheat sheet of exam cues for each domain.
 
 ```{toc}
 ```
@@ -30,7 +30,7 @@ This blog post covers my revision for the Linux Foundation Certified System Admi
 
 Each task names the server to solve it on, so the first command is the `ssh` to it, and `sudo -i` before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value.
 
-**Task: Write kernel and system information into files**
+**» Task: Write kernel and system information into files**
 
 ```bash
 # kernel release
@@ -44,7 +44,7 @@ date +%Z
 timedatectl show -p Timezone --value
 ```
 
-**Task: Repack an archive with another compression and prove both have the same files**
+**» Task: Repack an archive with another compression and prove both have the same files**
 
 A `.tar.bz2` is a tar archive compressed with bzip2, so decompressing it leaves the plain `.tar`, and gzip compresses that again. `-k` keeps the original, which the task usually says not to touch.
 
@@ -63,7 +63,7 @@ diff backup.tar.bz2_list backup.tar.gz_list
 
 To pack a directory with a chosen level in one step, `tar -I 'gzip -9' -cf new.tar.gz -C dir .` passes the compressor and its options to `tar`.
 
-**Task: Find files by date, size, and permission and act on them**
+**» Task: Find files by date, size, and permission and act on them**
 
 `find` searches by time, size, owner, and permission, and `-exec` runs a command on each result. List first, count with `wc -l`, and only then add the action. `-size` rounds the file size up to the unit, so `-size -3k` matches only files up to 2 KiB, and `-size -3072c` is the exact "smaller than 3 KiB".
 
@@ -82,7 +82,7 @@ find /srv/backup -maxdepth 1 -type f -perm 777 -exec mv {} /srv/backup/compromis
 find / -perm -4000 -type f 2>/dev/null
 ```
 
-**Task: Redirect a program's output and record its exit code**
+**» Task: Redirect a program's output and record its exit code**
 
 `>` sends `stdout`, `2>` sends `stderr`, and `&>` sends both. `$?` holds the exit code of the last command only, so read it right after the program finishes, with nothing run in between.
 
@@ -99,7 +99,7 @@ report-gen; echo $? > /var/report/4.out
 report-gen 2>&1 | wc -l
 ```
 
-**Task: Extract log lines with a regex and replace lines in place**
+**» Task: Extract log lines with a regex and replace lines in place**
 
 Two separate `grep` filters also match lines where both words appear in the wrong field. One `grep -E` with `.*` between them keeps their order, and `^` and `$` anchor the start and end. `sed` replaces with the same regex, and `-i.bak` edits the file while keeping a backup.
 
@@ -117,7 +117,7 @@ sed -i.bak -E 's/^worker\..*Failed.*retry$/LINE REMOVED/' app.log
 
 `awk` splits a line into fields, and `cut`, `sort`, and `uniq` reshape them, such as `awk '{print $1}' access.log | sort | uniq -c | sort -rn | head` for the top client IPs.
 
-**Task: Find the branch with a setting, merge it, and commit an empty directory**
+**» Task: Find the branch with a setting, merge it, and commit an empty directory**
 
 `git grep` searches other branches without switching to them, which finds the right one in a single command. Git doesn't track empty directories, so an empty `.keep` file makes the directory part of the commit.
 
@@ -136,7 +136,7 @@ git add logs
 git commit -m "add logs directory"
 ```
 
-**Task: Set special permissions and links**
+**» Task: Set special permissions and links**
 
 Permissions are read (4), write (2), and execute (1) for user, group, and others. **SUID** (4000) runs a program as its owner, **SGID** (2000) makes new files in a directory inherit its group, and the **sticky bit** (1000) lets only the owner delete files in a shared directory such as `/tmp`. A **hard link** shares the inode and can't cross filesystems, and a **soft link** points to a path and breaks when it moves.
 
@@ -184,7 +184,7 @@ ln -s /etc/nginx/nginx.conf nginx.conf
 
 Accounts live in `/etc/passwd`, password hashes and expiry in `/etc/shadow`, and groups in `/etc/group`. They're changed through `useradd`, `usermod`, and `groupadd` rather than by hand.
 
-**Task: Change a user's primary group and home, and create a user with groups**
+**» Task: Change a user's primary group and home, and create a user with groups**
 
 `-g` sets the primary group and `-G` the supplementary ones. Without `-a`, `usermod -G` replaces the other groups instead of adding to them.
 
@@ -201,7 +201,7 @@ id user2
 grep user2 /etc/passwd
 ```
 
-**Task: Let a user run one command with sudo and no password**
+**» Task: Let a user run one command with sudo and no password**
 
 `sudo` rules live in `/etc/sudoers`, and `visudo` checks the syntax before saving, so a typo can't lock everyone out of root. A file in `/etc/sudoers.d/` keeps the rule separate, and the command needs its full path, as `which` prints it.
 
@@ -217,7 +217,7 @@ sudo -l -U user2
 su - user2 -c "sudo bash /root/maintenance.sh"
 ```
 
-**Task: Turn a soft process limit into a hard one and limit logins per group**
+**» Task: Turn a soft process limit into a hard one and limit logins per group**
 
 A `ulimit` line in `.bashrc` only sets a soft limit, which the user can raise again. A hard limit in [`/etc/security/limits.conf`](https://man7.org/linux/man-pages/man5/limits.conf.5.html) can't be raised by the user, and a `@` before a name means a group.
 
@@ -235,7 +235,7 @@ echo "@operators hard maxlogins 1" >> /etc/security/limits.conf
 su - jackie -c "ulimit -Hu"
 ```
 
-**Task: Lock an account, set its expiry, and grant access to one file**
+**» Task: Lock an account, set its expiry, and grant access to one file**
 
 [ACLs](https://man7.org/linux/man-pages/man1/setfacl.1.html) grant permissions to extra users or groups on a single file, without changing its owner or group.
 
@@ -278,7 +278,7 @@ getfacl report.txt
 
 Operations deployment is keeping a server's services, scheduled jobs, packages, and processes running the way you want.
 
-**Task: Move a system-wide cron job to a user and add a new one**
+**» Task: Move a system-wide cron job to a user and add a new one**
 
 Lines in `/etc/crontab` have a user field between the time and the command, and a user's crontab doesn't. The comments at the top of `/etc/crontab` list the five time fields, which saves a trip to `man 5 crontab`.
 
@@ -297,7 +297,7 @@ crontab -u assets -l
 
 `1,4` and `mon,thu` both mean Monday and Thursday, and `*/15` in the minute field means every 15 minutes. `at` runs a job once, and `anacron` runs missed daily jobs on machines that aren't always on.
 
-**Task: Write a script with a local variable and an exported one**
+**» Task: Write a script with a local variable and an exported one**
 
 A variable set without `export` exists only in the current shell, and `export` passes it to child processes too. A script runs in its own shell, so nothing it sets reaches the terminal that started it.
 
@@ -312,7 +312,7 @@ export VAR3="${VAR1}-extended"
 echo $VAR3
 ```
 
-**Task: Stop, inspect, and run Docker containers**
+**» Task: Stop, inspect, and run Docker containers**
 
 `docker inspect` returns the container's configuration as JSON, and `-f` with a Go template picks one field. The options of `docker run` are all in `docker run --help`.
 
@@ -329,7 +329,7 @@ docker run -d --name web3 --memory 30m -p 1234:80 nginx:alpine
 curl -s localhost:1234 | head -3
 ```
 
-**Task: Build and install a program from source with given options**
+**» Task: Build and install a program from source with given options**
 
 The usual sequence is `./configure`, `make`, and `make install`. The options are specific to each program, so read them in `./configure --help`. `--prefix=/usr` puts the binaries in `/usr/bin`.
 
@@ -348,7 +348,7 @@ which links
 links -version
 ```
 
-**Task: Find the process that calls a forbidden system call and remove it**
+**» Task: Find the process that calls a forbidden system call and remove it**
 
 `strace` attaches to a running process by PID and prints its system calls, and `-e trace=kill` shows only one of them. The binary path is in `ps` or in `/proc/<pid>/exe`.
 
@@ -364,7 +364,7 @@ kill <pid>
 rm /usr/local/bin/collector2
 ```
 
-**Task: Run a program as a systemd service and persist a kernel parameter**
+**» Task: Run a program as a systemd service and persist a kernel parameter**
 
 [systemd](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html) starts every service as a unit, and a unit file in `/etc/systemd/system` defines what it runs and when.
 
@@ -437,7 +437,7 @@ Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by defaul
 
 Networking is configuring how the server gets addresses, resolves names, reaches other networks, and which traffic it accepts.
 
-**Task: Close, redirect, and restrict ports on an interface with iptables**
+**» Task: Close, redirect, and restrict ports on an interface with iptables**
 
 `iptables -A` appends a rule, and the first rule that matches decides, so an `ACCEPT` for one source goes before the `DROP` for everyone else. A redirect lives in the `nat` table's `PREROUTING` chain. Test from another server, since local traffic doesn't come in on `eth0` and skips both the filter and the redirect.
 
@@ -465,7 +465,7 @@ curl -m 3 data-002:5000
 
 [UFW](https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html) is Ubuntu's simpler front end for allowing and denying ports, and `iptables` rules are lost on reboot unless saved with `netfilter-persistent save`.
 
-**Task: Set the NTP servers and poll intervals of systemd-timesyncd**
+**» Task: Set the NTP servers and poll intervals of systemd-timesyncd**
 
 The settings go under `[Time]` in `/etc/systemd/timesyncd.conf`, and [`man timesyncd.conf`](https://www.freedesktop.org/software/systemd/man/latest/timesyncd.conf.html) has every option name.
 
@@ -484,7 +484,7 @@ timedatectl timesync-status
 timedatectl show-timesync --all
 ```
 
-**Task: Put a load balancer and a redirect in front of two apps with Nginx**
+**» Task: Put a load balancer and a redirect in front of two apps with Nginx**
 
 An existing site in `/etc/nginx/sites-available` is the quickest template. `proxy_pass` forwards a port to one URL, and an `upstream` block with several servers spreads requests across them, in round robin unless another method is set.
 
@@ -522,7 +522,7 @@ nginx -t && systemctl reload nginx
 for i in 1 2 3 4; do curl -s web-srv1:8000; done
 ```
 
-**Task: Change sshd settings for everyone and for some users**
+**» Task: Change sshd settings for everyone and for some users**
 
 sshd uses the first value it finds for each keyword, so drop-in files in `/etc/ssh/sshd_config.d/` override the main file. A `Match User` block changes settings for some users, and everything after it belongs to that block, so `Match` blocks go at the end, in a file that loads last. [`man sshd_config`](https://man7.org/linux/man-pages/man5/sshd_config.5.html) lists which keywords `Match` accepts.
 
@@ -547,7 +547,7 @@ systemctl restart ssh
 ssh cilla@data-002
 ```
 
-**Task: Configure a static address that survives a reboot**
+**» Task: Configure a static address that survives a reboot**
 
 `ip addr` and `ip route` show and change the live state, which is lost on reboot, while [Netplan](https://netplan.readthedocs.io/) on Ubuntu or `nmcli` on Red Hat systems make it permanent. Names resolve through `/etc/hosts` first and then DNS, shown by `resolvectl status`.
 
@@ -603,7 +603,7 @@ network:
 
 Storage is turning disks into usable, persistent filesystems. `lsblk -f` shows each disk with its filesystem and mount point, and `df -h` shows how full each one is.
 
-**Task: Format and mount a disk, and clean up the fullest one**
+**» Task: Format and mount a disk, and clean up the fullest one**
 
 ```bash
 # disks, filesystems, and mount points
@@ -622,7 +622,7 @@ find /mnt/data1/.trash -mindepth 1 -delete
 
 An entry in `/etc/fstab`, by the UUID from `blkid`, keeps the mount after reboot, and `mount -a` tests it without rebooting.
 
-**Task: Unmount a disk that a process is holding**
+**» Task: Unmount a disk that a process is holding**
 
 `umount` fails with "target is busy" while a process has a file open on that filesystem, including the binary it runs from. `lsof` or `fuser` names the process, and stopping it frees the disk.
 
@@ -639,7 +639,7 @@ kill <pid>
 umount /mnt/app-01
 ```
 
-**Task: Move a disk to a new volume group and create a logical volume**
+**» Task: Move a disk to a new volume group and create a logical volume**
 
 [LVM](https://man7.org/linux/man-pages/man8/lvm.8.html) adds a layer between disks and filesystems. Physical volumes (PVs) join into a volume group (VG), and logical volumes (LVs) are cut from it. A PV leaves its VG with `vgreduce` only when no LV uses it, and `pvmove` moves the data off first if one does.
 
@@ -661,7 +661,7 @@ mkfs.ext4 /dev/vol2/p1
 lvextend -r -L 70M /dev/vol2/p1
 ```
 
-**Task: Mount a remote directory over SSHFS and share one over NFS**
+**» Task: Mount a remote directory over SSHFS and share one over NFS**
 
 SSHFS mounts a directory from another server over SSH, and `allow_other` lets every user on the machine use it, not only the one who mounted it. NFS shares are declared in `/etc/exports`, whose comments show the syntax, and `exportfs -ra` applies them without restarting the server.
 
@@ -756,7 +756,6 @@ cp app.log app.log.bak
 ## References
 
 - [Linux Foundation Certified System Administrator (LFCS) (Linux Foundation)](https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/)
-- [LFCS Simulator (killer.sh)](https://killer.sh/lfcs)
 - [Prep Course Linux Foundation Certified System Administrator (LFCS) (KodeKloud)](https://notes.kodekloud.com/docs/Prep-Course-Linux-Foundation-Certified-System-Administrator-LFCS-Certification/index)
 - [Prerequisites, Exam Objectives and Details (KodeKloud)](https://notes.kodekloud.com/docs/Prep-Course-Linux-Foundation-Certified-System-Administrator-LFCS-Certification/Introduction/Prerequisites-Exam-Objectives-and-Details/page)
 - [KodeKloud Notes MCP Server (KodeKloud)](https://notes.kodekloud.com/mcp)
