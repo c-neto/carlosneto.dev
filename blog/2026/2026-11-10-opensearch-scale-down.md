@@ -331,7 +331,7 @@ Do not proceed until all shards have moved off the blue nodes and cluster health
 Once all data is on the green nodes, delete the old (blue) StatefulSet:
 
 ```bash
-kubectl delete sts <blue-statefulset-name>
+k delete sts <blue-statefulset-name>
 ```
 
 This terminates every blue pod at once. That is safe for empty data-only nodes, but see the cluster-manager note in Pattern 1 if the blue nodes have other roles.
