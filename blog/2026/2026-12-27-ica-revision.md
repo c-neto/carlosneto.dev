@@ -38,10 +38,10 @@ A namespace joins the mesh with a label. Sidecars only reach pods created after 
 
 ```bash
 istioctl install --set profile=default --set meshConfig.accessLogFile=/dev/stdout -y   # Envoy access logs
-kubectl label namespace shop istio-injection=enabled                     # sidecar mode, default revision
-kubectl label namespace shop istio.io/rev=1-27                           # sidecar mode, a specific revision
-kubectl label namespace shop istio.io/dataplane-mode=ambient             # ambient mode, no restart needed
-kubectl rollout restart deployment -n shop                               # sidecars only reach new pods
+k label namespace shop istio-injection=enabled                                         # sidecar mode, default revision
+k label namespace shop istio.io/rev=1-27                                               # sidecar mode, a specific revision
+k label namespace shop istio.io/dataplane-mode=ambient                                 # ambient mode, no restart needed
+k rollout restart deployment -n shop                                                   # sidecars only reach new pods
 ```
 
 A [canary upgrade](https://istio.io/latest/docs/setup/upgrade/canary/) installs the new version as a second **revision**, such as `--revision 1-27`, next to the old one. Namespaces move to it by changing their `istio.io/rev` label and restarting pods, and the old revision is removed at the end. **Revision tags**, such as `prod`, point to a revision, so namespaces keep one label while the tag moves. An in-place upgrade replaces the control plane directly with `istioctl upgrade`.
@@ -312,8 +312,8 @@ istioctl proxy-config clusters deploy/web -n shop --fqdn reviews.shop.svc.cluste
 istioctl proxy-config endpoints deploy/web -n shop           # healthy endpoints per cluster
 istioctl proxy-config secret deploy/web -n shop              # mTLS certificates
 istioctl x describe pod web-6d8f9 -n shop                    # which rules apply to a pod
-kubectl logs deploy/web -n shop -c istio-proxy               # Envoy access log and errors
-kubectl logs -n istio-system ds/ztunnel                      # ambient L4 traffic
+k logs deploy/web -n shop -c istio-proxy                     # Envoy access log and errors
+k logs -n istio-system ds/ztunnel                            # ambient L4 traffic
 ```
 
 **Draw It For Me**
