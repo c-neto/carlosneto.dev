@@ -82,8 +82,8 @@ An Ingress with TLS takes the certificate from a `kubernetes.io/tls` Secret, and
 openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout tls.key -out tls.crt -subj "/CN=shop.example.com"
 
 # TLS Secret, then the Ingress that uses it
-kubectl create secret tls web-tls --cert=tls.crt --key=tls.key -n shop
-kubectl create ingress web --class=nginx --rule="shop.example.com/*=web:80,tls=web-tls" -n shop
+k create secret tls web-tls --cert=tls.crt --key=tls.key -n shop
+k create ingress web --class=nginx --rule="shop.example.com/*=web:80,tls=web-tls" -n shop
 ```
 
 Kubernetes binaries are verified against the published checksum before use, since a modified `kubelet` or `kubectl` owns the node. GUI access, such as the Kubernetes Dashboard, stays off or behind authentication, never exposed with a privileged ServiceAccount.
@@ -118,31 +118,31 @@ Cluster hardening is reducing what an identity can do to the API. [RBAC](https:/
 
 ```bash
 # who is bound to what, look for system:anonymous, system:unauthenticated, and wide subjects
-kubectl get clusterrolebindings,rolebindings -A -o wide | grep -E "anonymous|unauthenticated|system:authenticated"
+k get clusterrolebindings,rolebindings -A -o wide | grep -E "anonymous|unauthenticated|system:authenticated"
 
 # what a ServiceAccount can do
-kubectl auth can-i --list --as=system:serviceaccount:shop:web -n shop
+k auth can-i --list --as=system:serviceaccount:shop:web -n shop
 
 # remove a verb or a resource from a Role
-kubectl edit role web-role -n shop
+k edit role web-role -n shop
 
 # a least-privilege Role and its binding
-kubectl create role web-role --verb=get,list --resource=configmaps -n shop
-kubectl create rolebinding web-bind --role=web-role --serviceaccount=shop:web -n shop
+k create role web-role --verb=get,list --resource=configmaps -n shop
+k create rolebinding web-bind --role=web-role --serviceaccount=shop:web -n shop
 ```
 
 Every pod gets a [ServiceAccount](https://kubernetes.io/docs/concepts/security/service-accounts/) token mounted by default. Pods that don't call the API set `automountServiceAccountToken: false`, and each application gets its own ServiceAccount instead of `default`.
 
 ```bash
 # own ServiceAccount without the token mount
-kubectl create serviceaccount web -n shop
-kubectl patch serviceaccount web -n shop -p '{"automountServiceAccountToken": false}'
+k create serviceaccount web -n shop
+k patch serviceaccount web -n shop -p '{"automountServiceAccountToken": false}'
 
 # use it in a Deployment, the pods restart
-kubectl set serviceaccount deployment/web web -n shop
+k set serviceaccount deployment/web web -n shop
 
 # for a bare pod, add serviceAccountName and automountServiceAccountToken: false to the YAML
-kubectl run web --image=nginx --dry-run=client -o yaml > pod.yaml
+k run web --image=nginx --dry-run=client -o yaml > pod.yaml
 ```
 
 Access to the API is restricted on the kube-apiserver, with `--anonymous-auth=false`, `--authorization-mode=Node,RBAC`, and the `NodeRestriction` admission plugin, which stops a kubelet from changing other nodes. The kubelet has its own settings in `/var/lib/kubelet/config.yaml`, with `authentication.anonymous.enabled: false` and `authorization.mode: Webhook`.
@@ -205,7 +205,7 @@ aa-status
 apparmor_parser -q /etc/apparmor.d/k8s-deny-write
 
 # check from inside the container
-kubectl exec web -- cat /proc/1/attr/current
+k exec web -- cat /proc/1/attr/current
 ```
 
 [seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) restricts which system calls a container can make. `RuntimeDefault` uses the runtime's profile, and `Localhost` loads one from `/var/lib/kubelet/seccomp`. Copy the `audit.json` profile from the tutorial into that directory on the node where the pod runs.
@@ -231,7 +231,7 @@ spec:
 
 ```bash
 # 2 means a seccomp filter is active, 0 means none
-kubectl exec web -- grep Seccomp /proc/1/status
+k exec web -- grep Seccomp /proc/1/status
 
 # on the node, the profile directory
 ls /var/lib/kubelet/seccomp/profiles
@@ -276,13 +276,13 @@ This domain is limiting what a compromised pod can do and what pods are allowed 
 
 ```bash
 # enforce the restricted profile, existing pods keep running
-kubectl label namespace shop pod-security.kubernetes.io/enforce=restricted --overwrite
+k label namespace shop pod-security.kubernetes.io/enforce=restricted --overwrite
 
 # preview which existing pods would break, nothing changes
-kubectl label namespace shop pod-security.kubernetes.io/enforce=restricted --overwrite --dry-run=server
+k label namespace shop pod-security.kubernetes.io/enforce=restricted --overwrite --dry-run=server
 
 # modes besides enforce only warn or audit
-kubectl label namespace shop pod-security.kubernetes.io/warn=restricted pod-security.kubernetes.io/audit=restricted
+k label namespace shop pod-security.kubernetes.io/warn=restricted pod-security.kubernetes.io/audit=restricted
 ```
 
 A pod that passes the Restricted profile sets these fields. They have no flags, so generate the pod and add them, or copy from the [security context page](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).
@@ -307,13 +307,13 @@ For rules that Pod Security doesn't cover, [OPA Gatekeeper](https://open-policy-
 
 ```bash
 # install the template first, then the constraint that uses it
-kubectl apply -f template.yaml
-kubectl apply -f constraint.yaml
+k apply -f template.yaml
+k apply -f constraint.yaml
 
 # templates and constraints, and the violations of one constraint
-kubectl get constrainttemplates
-kubectl get constraints
-kubectl describe k8sallowedrepos allowed-repos
+k get constrainttemplates
+k get constraints
+k describe k8sallowedrepos allowed-repos
 ```
 
 A [RuntimeClass](https://kubernetes.io/docs/concepts/containers/runtime-class/) runs pods in a sandbox, [gVisor](https://gvisor.dev/) (`runsc`) or [Kata Containers](https://katacontainers.io/), so a kernel exploit doesn't reach the host. The handler has to be configured in the node's container runtime first.
@@ -338,11 +338,11 @@ spec:
 
 ```bash
 # classes available and the pod's class
-kubectl get runtimeclass
-kubectl get pod untrusted -o jsonpath='{.spec.runtimeClassName}'
+k get runtimeclass
+k get pod untrusted -o jsonpath='{.spec.runtimeClassName}'
 
 # inside gVisor, dmesg shows gVisor's own boot messages instead of the host's
-kubectl exec untrusted -- dmesg | head -3
+k exec untrusted -- dmesg | head -3
 ```
 
 [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) get [encryption at rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/) with an `EncryptionConfiguration` file, which has no `create` command, so copy it from that page. Pod-to-pod traffic gets mTLS from a service mesh such as Istio or Cilium.
@@ -365,7 +365,7 @@ resources:
 vim /etc/kubernetes/manifests/kube-apiserver.yaml
 
 # rewrite every Secret so it's stored encrypted
-kubectl get secrets -A -o json | kubectl replace -f -
+k get secrets -A -o json | k replace -f -
 
 # the value in etcd must start with k8s:enc:aescbc:v1:
 ETCDCTL_API=3 etcdctl get /registry/secrets/default/db \
@@ -402,7 +402,7 @@ Supply chain security is making sure the cluster only runs images that were buil
 
 ```bash
 # images in use by every pod, then scan each one
-kubectl get pods -A -o jsonpath='{..image}' | tr -s '[[:space:]]' '\n' | sort -u
+k get pods -A -o jsonpath='{..image}' | tr -s '[[:space:]]' '\n' | sort -u
 
 # only the severities the question asks for
 trivy image --severity HIGH,CRITICAL nginx:1.27
@@ -423,11 +423,11 @@ Images are restricted to trusted registries with an admission policy such as the
 
 ```bash
 # pull Secret for a private registry, attached to the ServiceAccount the pods use
-kubectl create secret docker-registry regcred --docker-server=registry.example.com --docker-username=<user> --docker-password=<password> -n shop
-kubectl patch serviceaccount default -n shop -p '{"imagePullSecrets":[{"name":"regcred"}]}'
+k create secret docker-registry regcred --docker-server=registry.example.com --docker-username=<user> --docker-password=<password> -n shop
+k patch serviceaccount default -n shop -p '{"imagePullSecrets":[{"name":"regcred"}]}'
 
 # run a Deployment by digest instead of tag
-kubectl set image deployment/web nginx=nginx@sha256:<digest> -n shop
+k set image deployment/web nginx=nginx@sha256:<digest> -n shop
 
 # sign and verify
 cosign generate-key-pair
@@ -486,7 +486,7 @@ Runtime security is detecting and limiting what happens after a pod starts. [Fal
 ```bash
 # alerts as they happen, then trigger one from a pod
 journalctl -u falco -f
-kubectl exec web -- sh
+k exec web -- sh
 
 # apply a rule change
 vim /etc/falco/falco_rules.local.yaml
@@ -500,10 +500,10 @@ An **immutable** container can't change at runtime, with `readOnlyRootFilesystem
 
 ```bash
 # pods that run privileged
-kubectl get pods -A -o json | jq -r '.items[] | select(.spec.containers[].securityContext.privileged==true) | .metadata.namespace + "/" + .metadata.name'
+k get pods -A -o json | jq -r '.items[] | select(.spec.containers[].securityContext.privileged==true) | .metadata.namespace + "/" + .metadata.name'
 
 # containers without a read-only root filesystem
-kubectl get pods -A -o json | jq -r '.items[] | select(.spec.containers[].securityContext.readOnlyRootFilesystem != true) | .metadata.name'
+k get pods -A -o json | jq -r '.items[] | select(.spec.containers[].securityContext.readOnlyRootFilesystem != true) | .metadata.name'
 
 # find a pod's container on the node
 crictl ps | grep web
