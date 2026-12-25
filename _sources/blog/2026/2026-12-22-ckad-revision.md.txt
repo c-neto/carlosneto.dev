@@ -18,9 +18,9 @@ og:description: "My revision notes for the Certified Kubernetes Application Deve
 
 # CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain
 
-This blog post covers my revision for the Certified Kubernetes Application Developer (CKAD) exam, organized by domain around the tasks that practice exams such as the [killer.sh simulator](https://killer.sh/ckad) ask, with the fastest kubectl command or documentation example to solve each one and a cheat sheet of exam cues for each domain.
+This blog post covers my revision for the Certified Kubernetes Application Developer (CKAD) exam, organized by domain around the tasks the exam asks, with the fastest kubectl command or documentation example to solve each one and a cheat sheet of exam cues for each domain.
 
-> _For more details and tips on the CNCF exams, I recommend my other posts [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md), [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md), and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md)._
+Every task in these exams is done on a remote node over SSH, so much of the work is editing YAML and config files in Vim. Before the domains, I recommend [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md), with the minimal configuration and the editing techniques I use in the exam. For more details and tips on the CNCF exams, see also [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md) and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md).
 
 ```{toc}
 ```
@@ -32,7 +32,7 @@ This blog post covers my revision for the Certified Kubernetes Application Devel
 
 A pod comes from `kubectl run`, and a [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), a [Job](https://kubernetes.io/docs/concepts/workloads/controllers/job/), and a [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/) come from `kubectl create`. With `--dry-run=client -o yaml` they print the YAML instead of creating, and every field without a flag goes into that file.
 
-**Task: Create a pod with a given container name**
+**» Task: Create a pod with a given container name**
 
 `kubectl run` names the container after the pod, so a different container name means generating the YAML and editing it.
 
@@ -54,7 +54,7 @@ k run busy --image=busybox $x -- sleep 3600
 k run busy --image=busybox $x --command -- sh -c 'touch /tmp/ready && sleep 1d'
 ```
 
-**Task: Run a Job a set number of times, some in parallel**
+**» Task: Run a Job a set number of times, some in parallel**
 
 A Job runs pods until enough of them succeed. `completions`, `parallelism`, `backoffLimit`, and the label of the Job's pods have no flag, so they go into the generated file, saved where the question asks.
 
@@ -79,7 +79,7 @@ k create cronjob hello --image=busybox --schedule="*/5 * * * *" $x -- date > cj.
 k create job hello-now --from=cronjob/hello
 ```
 
-**Task: Build an image with Docker and Podman, push it, and run it**
+**» Task: Build an image with Docker and Podman, push it, and run it**
 
 The question points to a directory with a `Dockerfile` and usually asks for a change first, such as an `ENV` line. Podman takes the same arguments as Docker, and both need `sudo` when the task says to run them as root.
 
@@ -105,7 +105,7 @@ sudo podman save registry.example.com:5000/app:v1-podman -o /opt/app.tar
 sudo podman save --format oci-archive registry.example.com:5000/app:v1-podman -o /opt/app-oci.tar
 ```
 
-**Task: Add an init container and a log sidecar to a Deployment**
+**» Task: Add an init container and a log sidecar to a Deployment**
 
 An [init container](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/) runs to completion before the app starts, such as writing a file into a shared volume. A [sidecar](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) runs next to the app for the pod's whole life, and the native form is an init container with `restartPolicy: Always`. A sidecar that runs `tail -f` on a log file puts it in `kubectl logs`, the [streaming sidecar](https://kubernetes.io/docs/concepts/cluster-administration/logging/#streaming-sidecar-container) pattern.
 
@@ -170,7 +170,7 @@ spec:
               mountPath: /var/log/nginx               # same volume, the sidecar reads the log
 ```
 
-**Task: Mount a PersistentVolume in a Deployment**
+**» Task: Mount a PersistentVolume in a Deployment**
 
 A [PersistentVolumeClaim](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) asks for storage that outlives the pod, and it binds to a PersistentVolume with a matching size, access mode, and class. Neither has a `create` command, so copy them from [Configure a Pod to Use a PersistentVolume for Storage](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/).
 
@@ -230,7 +230,7 @@ The Deployment's pod template gets the claim as a volume and mounts it.
               mountPath: /tmp/project-data
 ```
 
-**Task: Create a StorageClass and a claim that waits for it**
+**» Task: Create a StorageClass and a claim that waits for it**
 
 A [StorageClass](https://kubernetes.io/docs/concepts/storage/storage-classes/) names the provisioner that creates volumes on demand. When the provisioner doesn't exist yet, the claim stays `Pending`, and the question may ask for the event message as proof.
 
@@ -263,7 +263,7 @@ k describe pvc big-claim -n shop | grep -A4 Events
 k get events -n shop --field-selector involvedObject.name=big-claim -o jsonpath='{.items[*].message}' > /opt/pvc-reason
 ```
 
-**Task: Run one pod per node, or replicas with stable names**
+**» Task: Run one pod per node, or replicas with stable names**
 
 A [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) runs one pod per node and has no `create` command, so generate a Deployment and change the kind. A [StatefulSet](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) gives each replica a stable name (`web-0`, `web-1`) and its own volume. Copy its [Components example](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#components), which already brings the headless Service.
 
@@ -302,7 +302,7 @@ vim ds.yaml
 
 Application deployment is getting a new version into the cluster and back out if it fails. A Deployment creates a new ReplicaSet for each change and keeps the old one, so a rollback is one command.
 
-**Task: Update the image and record why**
+**» Task: Update the image and record why**
 
 ```bash
 # container names, needed by set image
@@ -324,7 +324,7 @@ k scale deployment/web --replicas=5
 
 **RollingUpdate**, the default strategy, replaces pods gradually within `maxSurge` and `maxUnavailable` (25% each by default). **Recreate** stops every old pod before starting new ones, with downtime. Neither has a flag, so change `spec.strategy` with `kubectl edit deployment web`, and delete the `rollingUpdate` block when switching to Recreate.
 
-**Task: Find the broken revision, roll back, and say what went wrong**
+**» Task: Find the broken revision, roll back, and say what went wrong**
 
 A rollout that never comes online leaves a new ReplicaSet whose pods don't start, usually in `ImagePullBackOff` from a typo in the image. The ReplicaSets show the image of each revision, and the pod's events show the error to report.
 
@@ -350,7 +350,7 @@ k rollout undo deploy api -n shop --to-revision=2
 k get deploy api -n shop
 ```
 
-**Task: Turn a single pod into a Deployment**
+**» Task: Turn a single pod into a Deployment**
 
 A Deployment's pod template is the pod's `metadata` and `spec`, so the fastest path is a generated Deployment with the pod's spec pasted under `template`. The selector must match the template labels, and extra fields such as a security context go into the container.
 
@@ -390,7 +390,7 @@ spec:
             privileged: false
 ```
 
-**Task: Move a pod to another namespace**
+**» Task: Move a pod to another namespace**
 
 A pod can't change namespace, so export it, change `metadata.namespace`, and create it again. Delete `status`, `uid`, `resourceVersion`, `creationTimestamp`, and `nodeName`, plus the `kube-api-access` volume and its mount, which the new pod gets back on its own.
 
@@ -407,7 +407,7 @@ k apply -f web-3.yaml
 k delete pod web-3 -n old --force --grace-period=0
 ```
 
-**Task: Label and annotate pods selected by label**
+**» Task: Label and annotate pods selected by label**
 
 `kubectl label` and `kubectl annotate` take a label selector, including the set-based form for "this or that".
 
@@ -422,7 +422,7 @@ k label pod -n shop -l 'type in (worker,runner)' protected=true
 k annotate pod -n shop -l protected=true protected="do not delete this pod"
 ```
 
-**Task: Release with blue/green or a canary**
+**» Task: Release with blue/green or a canary**
 
 A **blue/green** release runs two Deployments and switches the Service selector from one to the other at once. A **canary** runs a second Deployment whose pods carry the label the Service selects, so traffic splits by replica count, such as 4 old pods and 1 new pod for about 20%.
 
@@ -446,7 +446,7 @@ k scale deployment web --replicas=4
 k describe service web
 ```
 
-**Task: Manage Helm releases**
+**» Task: Manage Helm releases**
 
 [Helm](https://helm.sh/docs/) installs packaged applications as charts, and each install is a release with its own revisions. A typical question removes one release, upgrades another, installs a third with a custom value, and cleans up a release stuck in `pending-install`.
 
@@ -475,7 +475,7 @@ helm history api -n web
 helm rollback api 1 -n web
 ```
 
-**Task: Apply a Kustomize overlay**
+**» Task: Apply a Kustomize overlay**
 
 [Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) patches plain YAML through a `kustomization.yaml`, and it's built into kubectl. Nothing generates the file, so write it or copy it from that page.
 
@@ -524,7 +524,7 @@ k apply -k overlays/prod
 
 This domain is everything an application needs from the cluster besides the image, such as its configuration, credentials, permissions, resource budget, and security settings. It has the largest weight on the exam.
 
-**Task: Create ConfigMaps and Secrets**
+**» Task: Create ConfigMaps and Secrets**
 
 A [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) holds plain configuration and a [Secret](https://kubernetes.io/docs/concepts/configuration/secret/) holds credentials, base64 encoded. Both have `create` commands, and `kubectl set env` puts them into a Deployment as one variable per key.
 
@@ -554,7 +554,7 @@ k set env deployment/web --from=configmap/cfg
 k set env deployment/web --from=secret/db --keys=password
 ```
 
-**Task: Serve a file from a ConfigMap under a fixed name**
+**» Task: Serve a file from a ConfigMap under a fixed name**
 
 A ConfigMap mounted as a volume becomes one file per key, so the key decides the file name. `--from-file=<key>=<path>` sets the key when it must differ from the original file name, such as `index.html` for nginx. Pods that mount a ConfigMap that doesn't exist stay in `ContainerCreating` with a `FailedMount` event until it does.
 
@@ -572,7 +572,7 @@ k rollout restart deploy site -n shop
 k run tmp --image=nginx:alpine --rm -i --restart=Never -- curl -s <pod-ip>
 ```
 
-**Task: Expose Secret keys as renamed variables and mount another Secret**
+**» Task: Expose Secret keys as renamed variables and mount another Secret**
 
 `envFrom` keeps the key names, so variables with other names need `env` with `secretKeyRef` or `configMapKeyRef`, one entry each. Files from a volume update when the object changes, and variables only on restart. The volume version is in [Using ConfigMaps as files from a Pod](https://kubernetes.io/docs/concepts/configuration/configmap/#using-configmaps-as-files-from-a-pod).
 
@@ -641,7 +641,7 @@ spec:
       emptyDir: {}                           # scratch space for the read-only container
 ```
 
-**Task: Read a ServiceAccount's token from its Secret**
+**» Task: Read a ServiceAccount's token from its Secret**
 
 Kubernetes no longer creates a token Secret for each [ServiceAccount](https://kubernetes.io/docs/concepts/security/service-accounts/), but one can be created by hand with the annotation `kubernetes.io/service-account.name`. That annotation is how to find it, and `describe` already shows the token decoded.
 
@@ -653,7 +653,7 @@ k get secret -n shop -o yaml | grep -B8 'service-account.name: api'
 k get secret api-token -n shop -o jsonpath='{.data.token}' | base64 -d > /opt/token
 ```
 
-**Task: Run a Deployment under a ServiceAccount with requests and limits**
+**» Task: Run a Deployment under a ServiceAccount with requests and limits**
 
 Requests and limits set each container's budget. `kubectl set` writes both the ServiceAccount and the resources into an existing Deployment, and `-c` picks the container.
 
@@ -672,7 +672,7 @@ k set resources deployment/api -n shop -c=httpd --requests=memory=20Mi --limits=
 k run web --image=nginx $x | k set resources --local -f - --limits=cpu=500m,memory=256Mi -o yaml > pod.yaml
 ```
 
-**Task: Give a ServiceAccount permissions**
+**» Task: Give a ServiceAccount permissions**
 
 A Role and RoleBinding give a ServiceAccount permissions in a namespace (ClusterRole and ClusterRoleBinding for the whole cluster). Every request goes through authentication, then authorization (RBAC), then [admission control](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/), which can still change or reject it.
 
@@ -696,7 +696,7 @@ k create token api -n shop
 grep admission /etc/kubernetes/manifests/kube-apiserver.yaml
 ```
 
-**Task: Harden the container's security context**
+**» Task: Harden the container's security context**
 
 A [security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) sets the user, group, and privileges, and a container-level setting overrides the pod-level one. It has no flag, so copy the fields from that page or find them with `kubectl explain`. The pod YAML above has the usual ones, including a read-only root filesystem with one writable `emptyDir`.
 
@@ -708,7 +708,7 @@ k explain pod.spec.containers.securityContext
 k exec api -n shop -- touch /test
 ```
 
-**Task: Limit a namespace with a quota or a LimitRange**
+**» Task: Limit a namespace with a quota or a LimitRange**
 
 A [LimitRange](https://kubernetes.io/docs/concepts/policy/limit-range/) sets defaults and bounds per container in a namespace, and a [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) caps the namespace total. With a quota on CPU or memory, a pod that doesn't declare them is rejected, unless a LimitRange fills the defaults. LimitRange has no `create` command, so copy it from [Configure Default Memory Requests and Limits for a Namespace](https://kubernetes.io/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/).
 
@@ -720,7 +720,7 @@ k create quota shop-quota --hard=requests.cpu=2,requests.memory=4Gi,limits.memor
 k describe quota -n shop
 ```
 
-**Task: Find and use a custom resource**
+**» Task: Find and use a custom resource**
 
 A [CustomResourceDefinition](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) (CRD) adds a new kind to the API, and an operator is a controller that acts on it. The CKAD only asks you to find and use them.
 
@@ -771,7 +771,7 @@ k get crontabs -A
 
 Services and networking is how an application is reached, inside and outside the cluster, and who is allowed to reach it. A [Service](https://kubernetes.io/docs/concepts/services-networking/service/) gives a set of pods one stable name and IP, selected by label, and `targetPort` is the port the container listens on. **ClusterIP**, the default, works only inside the cluster, and **NodePort** opens a port from 30000 to 32767 on every node.
 
-**Task: Expose a pod and test the Service from inside the cluster**
+**» Task: Expose a pod and test the Service from inside the cluster**
 
 `kubectl expose` copies the selector from the pod or Deployment, so it's faster than `kubectl create service`, which needs the selector fixed by hand. From another namespace, the Service name needs the namespace after it, as in `api-svc.shop`.
 
@@ -795,7 +795,7 @@ k logs api -n shop > /opt/svc-test.log
 k expose deployment web -n shop --name=web-svc --port=9999 --target-port=80
 ```
 
-**Task: Fix a Service that has no endpoints**
+**» Task: Fix a Service that has no endpoints**
 
 A Service with no endpoints usually has a selector that doesn't match the pod labels, or a `targetPort` the container doesn't listen on. A Service selects pods, never the Deployment, so its selector must match the labels under the pod template. Connecting to a pod IP directly proves the pods work and the Service is the problem.
 
@@ -816,7 +816,7 @@ k edit service api-svc -n shop
 k get endpointslice -n shop
 ```
 
-**Task: Change a ClusterIP Service to NodePort on a fixed port**
+**» Task: Change a ClusterIP Service to NodePort on a fixed port**
 
 A NodePort Service sits on top of the ClusterIP one, so the cluster IP keeps working and every node also answers on the node port, whichever node runs the pod. `kubectl create service nodeport` takes `--node-port`, but an existing Service only changes with `kubectl edit`.
 
@@ -835,7 +835,7 @@ curl <node-internal-ip>:30100
 k create service nodeport web --tcp=80:8080 --node-port=30080 $x
 ```
 
-**Task: Restrict a Deployment's egress to one app, keeping DNS**
+**» Task: Restrict a Deployment's egress to one app, keeping DNS**
 
 A [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) selects pods by label and lists the traffic allowed. Once a pod is selected for a direction, everything not listed in that direction is denied, DNS included. There's no `create` command, so copy the [NetworkPolicy resource](https://kubernetes.io/docs/concepts/services-networking/network-policies/#networkpolicy-resource) example and delete what the question doesn't ask for.
 
@@ -873,7 +873,7 @@ k exec -n shop deploy/frontend -- wget -O- -T 5 www.example.com
 
 For ingress rules, `podSelector` and `namespaceSelector` in the same `from` item mean AND, and in separate items they mean OR. A namespace is selected by name with the label `kubernetes.io/metadata.name`.
 
-**Task: Route HTTP with an Ingress**
+**» Task: Route HTTP with an Ingress**
 
 An [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) routes HTTP by host and path to Services through an ingress controller. `kubectl create ingress` writes it in one line, and a path ending in `*` becomes `pathType: Prefix`, otherwise `Exact`.
 
@@ -921,7 +921,7 @@ k create ingress web-tls --class=nginx --rule="shop.example.com/*=web:80,tls=web
 
 Observability and maintenance is keeping an application healthy after it's deployed. That means probes so Kubernetes reacts to failures, logs and metrics to see what happens, debugging when a pod doesn't work, and manifests on API versions the cluster still serves.
 
-**Task: Add a readiness or a liveness probe**
+**» Task: Add a readiness or a liveness probe**
 
 [Probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/) are checks the kubelet runs. A **liveness** probe restarts the container when it fails, a **readiness** probe removes the pod from the Service endpoints while it fails, and a **startup** probe holds the other two until the application has started. kubectl has no command for probes, so copy the block from [Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) and edit the check and the timings.
 
@@ -955,7 +955,7 @@ k get pod ready
 k describe pod ready | grep -E 'Liveness|Readiness'
 ```
 
-**Task: Find why a Service stopped after a rollout**
+**» Task: Find why a Service stopped after a rollout**
 
 Pods that are `Running` but `0/1` in `READY` fail their readiness probe, so the Service has endpoints that aren't ready and the connection times out. A wrong probe port or path after a rollout is the usual cause, and the question asks for the reason in a file.
 
@@ -973,7 +973,7 @@ k edit deploy web -n shop
 echo "readinessProbe checked port 82 instead of 80" > /opt/ticket.txt
 ```
 
-**Task: Write a list or a status command into a file**
+**» Task: Write a list or a status command into a file**
 
 Some questions only ask for output in a file, or for a command someone else runs later. A script file runs in a new shell without the `k` alias, so it must say `kubectl`.
 
@@ -991,7 +991,7 @@ echo 'kubectl -n shop get deployment web' > /opt/deploy-status.sh
 sh /opt/pod-status.sh
 ```
 
-**Task: Read logs and resource usage**
+**» Task: Read logs and resource usage**
 
 `kubectl logs` shows a container's output, and `kubectl top` shows CPU and memory when the metrics-server is installed. When the question asks for the result in a file, redirect the command's output.
 
@@ -1012,7 +1012,7 @@ k top pod -n shop --sort-by=cpu
 k top pod -A --sort-by=memory --no-headers | head -1
 ```
 
-**Task: Debug a pod that doesn't start**
+**» Task: Debug a pod that doesn't start**
 
 `kubectl describe` and the events explain why a pod is `Pending`, in `ImagePullBackOff`, or in `CrashLoopBackOff`. When the image has no shell, `kubectl debug` adds an ephemeral container next to it.
 
@@ -1033,7 +1033,7 @@ k debug -it web --image=busybox --target=app
 k port-forward svc/web 8080:80
 ```
 
-**Task: Update a manifest to a current API version**
+**» Task: Update a manifest to a current API version**
 
 [Deprecated APIs](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) are removed in later versions, so a manifest on an old `apiVersion` stops applying. Find the current version, change `apiVersion`, and fix the fields that changed with it.
 
@@ -1135,7 +1135,6 @@ The kinds without a `create` command, and where to copy them from:
 ## References
 
 - [Certified Kubernetes Application Developer (CKAD) (Linux Foundation)](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/)
-- [CKAD Simulator (killer.sh)](https://killer.sh/ckad)
 - [Certified Kubernetes Application Developer (CKAD) (KodeKloud)](https://notes.kodekloud.com/docs/Certified-Kubernetes-Application-Developer-CKAD/index)
 - [Ultimate CKAD Mock Exam Series (KodeKloud)](https://notes.kodekloud.com/docs/Ultimate-Certified-Kubernetes-Application-Developer-CKAD-Mock-Exam-Series/index)
 - [KodeKloud Notes MCP Server (KodeKloud)](https://notes.kodekloud.com/mcp)

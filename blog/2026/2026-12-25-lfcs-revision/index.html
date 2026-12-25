@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
 <meta property="og:image" content="https://carlosneto.dev/_images/social_previews/summary_blog_2026_2026-12-25-lfcs-revision_84f7fb35.png" />
-<meta property="og:image:alt" content="Publication Date: 2026/12/25 This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks that practice exams such as ..." />
+<meta property="og:image:alt" content="Publication Date: 2026/12/25 This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks the exam asks, with the fast..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain &#8212; Carlos Neto&#39;s Blog</title>
@@ -426,7 +426,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-25-lfcs-revision.md" target="_blank" rel="noopener" title="View history on GitHub">5</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-25-lfcs-revision.md" target="_blank" rel="noopener" title="View history on GitHub">6</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -443,7 +443,7 @@
 <hr class="docutils post-header__rule" />
 <section id="lfcs-revision-the-linux-foundation-certified-system-administrator-exam-domain-by-domain">
 <h1>LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain<a class="headerlink" href="#lfcs-revision-the-linux-foundation-certified-system-administrator-exam-domain-by-domain" title="Link to this heading">#</a></h1>
-<p>This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks that practice exams such as the <a class="reference external" href="https://killer.sh/lfcs">killer.sh simulator</a> ask, with the fastest command or configuration example to solve each one and a cheat sheet of exam cues for each domain.</p>
+<p>This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks the exam asks, with the fastest command or configuration example to solve each one and a cheat sheet of exam cues for each domain.</p>
 <div class="post-toc docutils container">
 <p><strong>Table of Contents:</strong></p>
 <ul class="simple">
@@ -461,7 +461,7 @@
 <div><p><em>Permissions, Links, and find Solve Most File Tasks</em></p>
 </div></blockquote>
 <p>Each task names the server to solve it on, so the first command is the <code class="docutils literal notranslate"><span class="pre">ssh</span></code> to it, and <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">-i</span></code> before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value.</p>
-<p><strong>Task: Write kernel and system information into files</strong></p>
+<p><strong>» Task: Write kernel and system information into files</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># kernel release</span>
 uname<span class="w"> </span>-r<span class="w"> </span>&gt;<span class="w"> </span>/opt/kernel
 
@@ -473,7 +473,7 @@ date<span class="w"> </span>+%Z
 timedatectl<span class="w"> </span>show<span class="w"> </span>-p<span class="w"> </span>Timezone<span class="w"> </span>--value
 </pre></div>
 </div>
-<p><strong>Task: Repack an archive with another compression and prove both have the same files</strong></p>
+<p><strong>» Task: Repack an archive with another compression and prove both have the same files</strong></p>
 <p>A <code class="docutils literal notranslate"><span class="pre">.tar.bz2</span></code> is a tar archive compressed with bzip2, so decompressing it leaves the plain <code class="docutils literal notranslate"><span class="pre">.tar</span></code>, and gzip compresses that again. <code class="docutils literal notranslate"><span class="pre">-k</span></code> keeps the original, which the task usually says not to touch.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># .tar.bz2 to .tar, keeping the original</span>
 bunzip2<span class="w"> </span>-k<span class="w"> </span>backup.tar.bz2
@@ -488,7 +488,7 @@ diff<span class="w"> </span>backup.tar.bz2_list<span class="w"> </span>backup.ta
 </pre></div>
 </div>
 <p>To pack a directory with a chosen level in one step, <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-I</span> <span class="pre">'gzip</span> <span class="pre">-9'</span> <span class="pre">-cf</span> <span class="pre">new.tar.gz</span> <span class="pre">-C</span> <span class="pre">dir</span> <span class="pre">.</span></code> passes the compressor and its options to <code class="docutils literal notranslate"><span class="pre">tar</span></code>.</p>
-<p><strong>Task: Find files by date, size, and permission and act on them</strong></p>
+<p><strong>» Task: Find files by date, size, and permission and act on them</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">find</span></code> searches by time, size, owner, and permission, and <code class="docutils literal notranslate"><span class="pre">-exec</span></code> runs a command on each result. List first, count with <code class="docutils literal notranslate"><span class="pre">wc</span> <span class="pre">-l</span></code>, and only then add the action. <code class="docutils literal notranslate"><span class="pre">-size</span></code> rounds the file size up to the unit, so <code class="docutils literal notranslate"><span class="pre">-size</span> <span class="pre">-3k</span></code> matches only files up to 2 KiB, and <code class="docutils literal notranslate"><span class="pre">-size</span> <span class="pre">-3072c</span></code> is the exact &quot;smaller than 3 KiB&quot;.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># modified before a date, list, count, then delete</span>
 find<span class="w"> </span>/srv/backup<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>!<span class="w"> </span>-newermt<span class="w"> </span><span class="s2">"2020-01-01"</span>
@@ -504,7 +504,7 @@ find<span class="w"> </span>/srv/backup<span class="w"> </span>-maxdepth<span cl
 find<span class="w"> </span>/<span class="w"> </span>-perm<span class="w"> </span>-4000<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span><span class="m">2</span>&gt;/dev/null
 </pre></div>
 </div>
-<p><strong>Task: Redirect a program's output and record its exit code</strong></p>
+<p><strong>» Task: Redirect a program's output and record its exit code</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">&gt;</span></code> sends <code class="docutils literal notranslate"><span class="pre">stdout</span></code>, <code class="docutils literal notranslate"><span class="pre">2&gt;</span></code> sends <code class="docutils literal notranslate"><span class="pre">stderr</span></code>, and <code class="docutils literal notranslate"><span class="pre">&amp;&gt;</span></code> sends both. <code class="docutils literal notranslate"><span class="pre">$?</span></code> holds the exit code of the last command only, so read it right after the program finishes, with nothing run in between.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># stdout, stderr, and both</span>
 report-gen<span class="w"> </span>&gt;<span class="w"> </span>/var/report/1.out
@@ -518,7 +518,7 @@ report-gen<span class="p">;</span><span class="w"> </span><span class="nb">echo<
 report-gen<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
 </pre></div>
 </div>
-<p><strong>Task: Extract log lines with a regex and replace lines in place</strong></p>
+<p><strong>» Task: Extract log lines with a regex and replace lines in place</strong></p>
 <p>Two separate <code class="docutils literal notranslate"><span class="pre">grep</span></code> filters also match lines where both words appear in the wrong field. One <code class="docutils literal notranslate"><span class="pre">grep</span> <span class="pre">-E</span></code> with <code class="docutils literal notranslate"><span class="pre">.*</span></code> between them keeps their order, and <code class="docutils literal notranslate"><span class="pre">^</span></code> and <code class="docutils literal notranslate"><span class="pre">$</span></code> anchor the start and end. <code class="docutils literal notranslate"><span class="pre">sed</span></code> replaces with the same regex, and <code class="docutils literal notranslate"><span class="pre">-i.bak</span></code> edits the file while keeping a backup.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># URL first, then the user agent, in that order on the line</span>
 grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'"GET /api/orders[^"]*".*"scanner/2\.0"'</span><span class="w"> </span>access.log<span class="w"> </span>&gt;<span class="w"> </span>access.log.extracted
@@ -532,7 +532,7 @@ sed<span class="w"> </span>-i.bak<span class="w"> </span>-E<span class="w"> </sp
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">awk</span></code> splits a line into fields, and <code class="docutils literal notranslate"><span class="pre">cut</span></code>, <code class="docutils literal notranslate"><span class="pre">sort</span></code>, and <code class="docutils literal notranslate"><span class="pre">uniq</span></code> reshape them, such as <code class="docutils literal notranslate"><span class="pre">awk</span> <span class="pre">'{print</span> <span class="pre">$1}'</span> <span class="pre">access.log</span> <span class="pre">|</span> <span class="pre">sort</span> <span class="pre">|</span> <span class="pre">uniq</span> <span class="pre">-c</span> <span class="pre">|</span> <span class="pre">sort</span> <span class="pre">-rn</span> <span class="pre">|</span> <span class="pre">head</span></code> for the top client IPs.</p>
-<p><strong>Task: Find the branch with a setting, merge it, and commit an empty directory</strong></p>
+<p><strong>» Task: Find the branch with a setting, merge it, and commit an empty directory</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">grep</span></code> searches other branches without switching to them, which finds the right one in a single command. Git doesn't track empty directories, so an empty <code class="docutils literal notranslate"><span class="pre">.keep</span></code> file makes the directory part of the commit.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># clone, then search the file in each remote branch</span>
 git<span class="w"> </span>clone<span class="w"> </span>/srv/repos/web<span class="w"> </span>~/repos/web<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/repos/web
@@ -548,7 +548,7 @@ git<span class="w"> </span>add<span class="w"> </span>logs
 git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"add logs directory"</span>
 </pre></div>
 </div>
-<p><strong>Task: Set special permissions and links</strong></p>
+<p><strong>» Task: Set special permissions and links</strong></p>
 <p>Permissions are read (4), write (2), and execute (1) for user, group, and others. <strong>SUID</strong> (4000) runs a program as its owner, <strong>SGID</strong> (2000) makes new files in a directory inherit its group, and the <strong>sticky bit</strong> (1000) lets only the owner delete files in a shared directory such as <code class="docutils literal notranslate"><span class="pre">/tmp</span></code>. A <strong>hard link</strong> shares the inode and can't cross filesystems, and a <strong>soft link</strong> points to a path and breaks when it moves.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># SGID on a shared directory, then the sticky bit on another</span>
 chmod<span class="w"> </span><span class="m">2775</span><span class="w"> </span>/srv/shared
@@ -643,7 +643,7 @@ ln<span class="w"> </span>-s<span class="w"> </span>/etc/nginx/nginx.conf<span c
 <div><p><em>Users, Groups, and sudo Rules Live in a Handful of Files</em></p>
 </div></blockquote>
 <p>Accounts live in <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code>, password hashes and expiry in <code class="docutils literal notranslate"><span class="pre">/etc/shadow</span></code>, and groups in <code class="docutils literal notranslate"><span class="pre">/etc/group</span></code>. They're changed through <code class="docutils literal notranslate"><span class="pre">useradd</span></code>, <code class="docutils literal notranslate"><span class="pre">usermod</span></code>, and <code class="docutils literal notranslate"><span class="pre">groupadd</span></code> rather than by hand.</p>
-<p><strong>Task: Change a user's primary group and home, and create a user with groups</strong></p>
+<p><strong>» Task: Change a user's primary group and home, and create a user with groups</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">-g</span></code> sets the primary group and <code class="docutils literal notranslate"><span class="pre">-G</span></code> the supplementary ones. Without <code class="docutils literal notranslate"><span class="pre">-a</span></code>, <code class="docutils literal notranslate"><span class="pre">usermod</span> <span class="pre">-G</span></code> replaces the other groups instead of adding to them.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># primary group and home directory, -m moves the old home's files</span>
 usermod<span class="w"> </span>-g<span class="w"> </span>dev<span class="w"> </span>-d<span class="w"> </span>/home/accounts/user1<span class="w"> </span>-m<span class="w"> </span>user1
@@ -657,7 +657,7 @@ id<span class="w"> </span>user2
 grep<span class="w"> </span>user2<span class="w"> </span>/etc/passwd
 </pre></div>
 </div>
-<p><strong>Task: Let a user run one command with sudo and no password</strong></p>
+<p><strong>» Task: Let a user run one command with sudo and no password</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">sudo</span></code> rules live in <code class="docutils literal notranslate"><span class="pre">/etc/sudoers</span></code>, and <code class="docutils literal notranslate"><span class="pre">visudo</span></code> checks the syntax before saving, so a typo can't lock everyone out of root. A file in <code class="docutils literal notranslate"><span class="pre">/etc/sudoers.d/</span></code> keeps the rule separate, and the command needs its full path, as <code class="docutils literal notranslate"><span class="pre">which</span></code> prints it.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># a separate file, edited with syntax checking</span>
 visudo<span class="w"> </span>-f<span class="w"> </span>/etc/sudoers.d/user2
@@ -670,7 +670,7 @@ sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>
 su<span class="w"> </span>-<span class="w"> </span>user2<span class="w"> </span>-c<span class="w"> </span><span class="s2">"sudo bash /root/maintenance.sh"</span>
 </pre></div>
 </div>
-<p><strong>Task: Turn a soft process limit into a hard one and limit logins per group</strong></p>
+<p><strong>» Task: Turn a soft process limit into a hard one and limit logins per group</strong></p>
 <p>A <code class="docutils literal notranslate"><span class="pre">ulimit</span></code> line in <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code> only sets a soft limit, which the user can raise again. A hard limit in <a class="reference external" href="https://man7.org/linux/man-pages/man5/limits.conf.5.html"><code class="docutils literal notranslate"><span class="pre">/etc/security/limits.conf</span></code></a> can't be raised by the user, and a <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> before a name means a group.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># the current limit and where it came from</span>
 su<span class="w"> </span>-<span class="w"> </span>jackie<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ulimit -u"</span>
@@ -685,7 +685,7 @@ vim<span class="w"> </span>/home/jackie/.bashrc
 su<span class="w"> </span>-<span class="w"> </span>jackie<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ulimit -Hu"</span>
 </pre></div>
 </div>
-<p><strong>Task: Lock an account, set its expiry, and grant access to one file</strong></p>
+<p><strong>» Task: Lock an account, set its expiry, and grant access to one file</strong></p>
 <p><a class="reference external" href="https://man7.org/linux/man-pages/man1/setfacl.1.html">ACLs</a> grant permissions to extra users or groups on a single file, without changing its owner or group.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># lock the account, then expiry date and max password age</span>
 passwd<span class="w"> </span>-l<span class="w"> </span>john
@@ -765,7 +765,7 @@ getfacl<span class="w"> </span>report.txt
 <div><p><em>systemd Starts Everything, and journalctl Explains Why It Didn't</em></p>
 </div></blockquote>
 <p>Operations deployment is keeping a server's services, scheduled jobs, packages, and processes running the way you want.</p>
-<p><strong>Task: Move a system-wide cron job to a user and add a new one</strong></p>
+<p><strong>» Task: Move a system-wide cron job to a user and add a new one</strong></p>
 <p>Lines in <code class="docutils literal notranslate"><span class="pre">/etc/crontab</span></code> have a user field between the time and the command, and a user's crontab doesn't. The comments at the top of <code class="docutils literal notranslate"><span class="pre">/etc/crontab</span></code> list the five time fields, which saves a trip to <code class="docutils literal notranslate"><span class="pre">man</span> <span class="pre">5</span> <span class="pre">crontab</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># the system-wide job, then remove its line</span>
 grep<span class="w"> </span>generate<span class="w"> </span>/etc/crontab
@@ -780,7 +780,7 @@ crontab<span class="w"> </span>-u<span class="w"> </span>assets<span class="w"> 
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">1,4</span></code> and <code class="docutils literal notranslate"><span class="pre">mon,thu</span></code> both mean Monday and Thursday, and <code class="docutils literal notranslate"><span class="pre">*/15</span></code> in the minute field means every 15 minutes. <code class="docutils literal notranslate"><span class="pre">at</span></code> runs a job once, and <code class="docutils literal notranslate"><span class="pre">anacron</span></code> runs missed daily jobs on machines that aren't always on.</p>
-<p><strong>Task: Write a script with a local variable and an exported one</strong></p>
+<p><strong>» Task: Write a script with a local variable and an exported one</strong></p>
 <p>A variable set without <code class="docutils literal notranslate"><span class="pre">export</span></code> exists only in the current shell, and <code class="docutils literal notranslate"><span class="pre">export</span></code> passes it to child processes too. A script runs in its own shell, so nothing it sets reaches the terminal that started it.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 <span class="c1"># only in this script</span>
@@ -792,7 +792,7 @@ crontab<span class="w"> </span>-u<span class="w"> </span>assets<span class="w"> 
 <span class="nb">echo</span><span class="w"> </span><span class="nv">$VAR3</span>
 </pre></div>
 </div>
-<p><strong>Task: Stop, inspect, and run Docker containers</strong></p>
+<p><strong>» Task: Stop, inspect, and run Docker containers</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">inspect</span></code> returns the container's configuration as JSON, and <code class="docutils literal notranslate"><span class="pre">-f</span></code> with a Go template picks one field. The options of <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span></code> are all in <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span> <span class="pre">--help</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># stop one container</span>
 docker<span class="w"> </span>stop<span class="w"> </span>web1
@@ -806,7 +806,7 @@ docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </sp
 curl<span class="w"> </span>-s<span class="w"> </span>localhost:1234<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
 </pre></div>
 </div>
-<p><strong>Task: Build and install a program from source with given options</strong></p>
+<p><strong>» Task: Build and install a program from source with given options</strong></p>
 <p>The usual sequence is <code class="docutils literal notranslate"><span class="pre">./configure</span></code>, <code class="docutils literal notranslate"><span class="pre">make</span></code>, and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code>. The options are specific to each program, so read them in <code class="docutils literal notranslate"><span class="pre">./configure</span> <span class="pre">--help</span></code>. <code class="docutils literal notranslate"><span class="pre">--prefix=/usr</span></code> puts the binaries in <code class="docutils literal notranslate"><span class="pre">/usr/bin</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># extract and read the options</span>
 tar<span class="w"> </span>xjf<span class="w"> </span>links-2.30.tar.bz2<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>links-2.30
@@ -822,7 +822,7 @@ which<span class="w"> </span>links
 links<span class="w"> </span>-version
 </pre></div>
 </div>
-<p><strong>Task: Find the process that calls a forbidden system call and remove it</strong></p>
+<p><strong>» Task: Find the process that calls a forbidden system call and remove it</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">strace</span></code> attaches to a running process by PID and prints its system calls, and <code class="docutils literal notranslate"><span class="pre">-e</span> <span class="pre">trace=kill</span></code> shows only one of them. The binary path is in <code class="docutils literal notranslate"><span class="pre">ps</span></code> or in <code class="docutils literal notranslate"><span class="pre">/proc/&lt;pid&gt;/exe</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># PIDs and binary paths of the candidates</span>
 ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>collector
@@ -835,7 +835,7 @@ strace<span class="w"> </span>-f<span class="w"> </span>-p<span class="w"> </spa
 rm<span class="w"> </span>/usr/local/bin/collector2
 </pre></div>
 </div>
-<p><strong>Task: Run a program as a systemd service and persist a kernel parameter</strong></p>
+<p><strong>» Task: Run a program as a systemd service and persist a kernel parameter</strong></p>
 <p><a class="reference external" href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemd</a> starts every service as a unit, and a unit file in <code class="docutils literal notranslate"><span class="pre">/etc/systemd/system</span></code> defines what it runs and when.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Unit]</span>
 <span class="na">Description</span><span class="o">=</span><span class="s">My API</span>
@@ -959,7 +959,7 @@ sysctl<span class="w"> </span>--system
 <div><p><em>ip Shows the State, and Netplan or nmcli Make It Permanent</em></p>
 </div></blockquote>
 <p>Networking is configuring how the server gets addresses, resolves names, reaches other networks, and which traffic it accepts.</p>
-<p><strong>Task: Close, redirect, and restrict ports on an interface with iptables</strong></p>
+<p><strong>» Task: Close, redirect, and restrict ports on an interface with iptables</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">iptables</span> <span class="pre">-A</span></code> appends a rule, and the first rule that matches decides, so an <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code> for one source goes before the <code class="docutils literal notranslate"><span class="pre">DROP</span></code> for everyone else. A redirect lives in the <code class="docutils literal notranslate"><span class="pre">nat</span></code> table's <code class="docutils literal notranslate"><span class="pre">PREROUTING</span></code> chain. Test from another server, since local traffic doesn't come in on <code class="docutils literal notranslate"><span class="pre">eth0</span></code> and skips both the filter and the redirect.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># current rules of the filter and nat tables</span>
 iptables<span class="w"> </span>-L<span class="w"> </span>-n<span class="w"> </span>--line-numbers
@@ -983,7 +983,7 @@ curl<span class="w"> </span>-m<span class="w"> </span><span class="m">3</span><s
 </pre></div>
 </div>
 <p><a class="reference external" href="https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html">UFW</a> is Ubuntu's simpler front end for allowing and denying ports, and <code class="docutils literal notranslate"><span class="pre">iptables</span></code> rules are lost on reboot unless saved with <code class="docutils literal notranslate"><span class="pre">netfilter-persistent</span> <span class="pre">save</span></code>.</p>
-<p><strong>Task: Set the NTP servers and poll intervals of systemd-timesyncd</strong></p>
+<p><strong>» Task: Set the NTP servers and poll intervals of systemd-timesyncd</strong></p>
 <p>The settings go under <code class="docutils literal notranslate"><span class="pre">[Time]</span></code> in <code class="docutils literal notranslate"><span class="pre">/etc/systemd/timesyncd.conf</span></code>, and <a class="reference external" href="https://www.freedesktop.org/software/systemd/man/latest/timesyncd.conf.html"><code class="docutils literal notranslate"><span class="pre">man</span> <span class="pre">timesyncd.conf</span></code></a> has every option name.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Time]</span>
 <span class="na">NTP</span><span class="o">=</span><span class="s">0.pool.ntp.org 1.pool.ntp.org</span><span class="w">                 </span><span class="c1"># main servers, space separated</span>
@@ -998,7 +998,7 @@ timedatectl<span class="w"> </span>timesync-status
 timedatectl<span class="w"> </span>show-timesync<span class="w"> </span>--all
 </pre></div>
 </div>
-<p><strong>Task: Put a load balancer and a redirect in front of two apps with Nginx</strong></p>
+<p><strong>» Task: Put a load balancer and a redirect in front of two apps with Nginx</strong></p>
 <p>An existing site in <code class="docutils literal notranslate"><span class="pre">/etc/nginx/sites-available</span></code> is the quickest template. <code class="docutils literal notranslate"><span class="pre">proxy_pass</span></code> forwards a port to one URL, and an <code class="docutils literal notranslate"><span class="pre">upstream</span></code> block with several servers spreads requests across them, in round robin unless another method is set.</p>
 <div class="highlight-nginx notranslate"><div class="highlight"><pre><span></span><span class="k">upstream</span><span class="w"> </span><span class="s">backend</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kn">server</span><span class="w"> </span><span class="n">192.168.10.60</span><span class="p">:</span><span class="mi">1111</span><span class="p">;</span><span class="w">          </span><span class="c1"># round robin by default</span>
@@ -1032,7 +1032,7 @@ nginx<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp
 <span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>web-srv1:8000<span class="p">;</span><span class="w"> </span><span class="k">done</span>
 </pre></div>
 </div>
-<p><strong>Task: Change sshd settings for everyone and for some users</strong></p>
+<p><strong>» Task: Change sshd settings for everyone and for some users</strong></p>
 <p>sshd uses the first value it finds for each keyword, so drop-in files in <code class="docutils literal notranslate"><span class="pre">/etc/ssh/sshd_config.d/</span></code> override the main file. A <code class="docutils literal notranslate"><span class="pre">Match</span> <span class="pre">User</span></code> block changes settings for some users, and everything after it belongs to that block, so <code class="docutils literal notranslate"><span class="pre">Match</span></code> blocks go at the end, in a file that loads last. <a class="reference external" href="https://man7.org/linux/man-pages/man5/sshd_config.5.html"><code class="docutils literal notranslate"><span class="pre">man</span> <span class="pre">sshd_config</span></code></a> lists which keywords <code class="docutils literal notranslate"><span class="pre">Match</span></code> accepts.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># global settings, then the per-user ones at the end</span>
 vim<span class="w"> </span>/etc/ssh/sshd_config.d/99-custom.conf
@@ -1054,7 +1054,7 @@ systemctl<span class="w"> </span>restart<span class="w"> </span>ssh
 ssh<span class="w"> </span>cilla@data-002
 </pre></div>
 </div>
-<p><strong>Task: Configure a static address that survives a reboot</strong></p>
+<p><strong>» Task: Configure a static address that survives a reboot</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">addr</span></code> and <code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">route</span></code> show and change the live state, which is lost on reboot, while <a class="reference external" href="https://netplan.readthedocs.io/">Netplan</a> on Ubuntu or <code class="docutils literal notranslate"><span class="pre">nmcli</span></code> on Red Hat systems make it permanent. Names resolve through <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> first and then DNS, shown by <code class="docutils literal notranslate"><span class="pre">resolvectl</span> <span class="pre">status</span></code>.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># /etc/netplan/01-static.yaml, applied with netplan apply</span>
 <span class="nt">network</span><span class="p">:</span>
@@ -1165,7 +1165,7 @@ ssh<span class="w"> </span>cilla@data-002
 <div><p><em>LVM Lets a Filesystem Grow Without a New Partition</em></p>
 </div></blockquote>
 <p>Storage is turning disks into usable, persistent filesystems. <code class="docutils literal notranslate"><span class="pre">lsblk</span> <span class="pre">-f</span></code> shows each disk with its filesystem and mount point, and <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">-h</span></code> shows how full each one is.</p>
-<p><strong>Task: Format and mount a disk, and clean up the fullest one</strong></p>
+<p><strong>» Task: Format and mount a disk, and clean up the fullest one</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># disks, filesystems, and mount points</span>
 lsblk<span class="w"> </span>-f
 df<span class="w"> </span>-h
@@ -1181,7 +1181,7 @@ find<span class="w"> </span>/mnt/data1/.trash<span class="w"> </span>-mindepth<s
 </pre></div>
 </div>
 <p>An entry in <code class="docutils literal notranslate"><span class="pre">/etc/fstab</span></code>, by the UUID from <code class="docutils literal notranslate"><span class="pre">blkid</span></code>, keeps the mount after reboot, and <code class="docutils literal notranslate"><span class="pre">mount</span> <span class="pre">-a</span></code> tests it without rebooting.</p>
-<p><strong>Task: Unmount a disk that a process is holding</strong></p>
+<p><strong>» Task: Unmount a disk that a process is holding</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">umount</span></code> fails with &quot;target is busy&quot; while a process has a file open on that filesystem, including the binary it runs from. <code class="docutils literal notranslate"><span class="pre">lsof</span></code> or <code class="docutils literal notranslate"><span class="pre">fuser</span></code> names the process, and stopping it frees the disk.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># the process using more memory, RSS and VSZ in KiB</span>
 ps<span class="w"> </span>-eo<span class="w"> </span>pid,rss,vsz,args<span class="w"> </span>--sort<span class="o">=</span>-rss<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>dark-matter
@@ -1195,7 +1195,7 @@ lsof<span class="w"> </span>/mnt/app-01
 umount<span class="w"> </span>/mnt/app-01
 </pre></div>
 </div>
-<p><strong>Task: Move a disk to a new volume group and create a logical volume</strong></p>
+<p><strong>» Task: Move a disk to a new volume group and create a logical volume</strong></p>
 <p><a class="reference external" href="https://man7.org/linux/man-pages/man8/lvm.8.html">LVM</a> adds a layer between disks and filesystems. Physical volumes (PVs) join into a volume group (VG), and logical volumes (LVs) are cut from it. A PV leaves its VG with <code class="docutils literal notranslate"><span class="pre">vgreduce</span></code> only when no LV uses it, and <code class="docutils literal notranslate"><span class="pre">pvmove</span></code> moves the data off first if one does.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># which disks belong to which VG</span>
 pvs
@@ -1214,7 +1214,7 @@ mkfs.ext4<span class="w"> </span>/dev/vol2/p1
 lvextend<span class="w"> </span>-r<span class="w"> </span>-L<span class="w"> </span>70M<span class="w"> </span>/dev/vol2/p1
 </pre></div>
 </div>
-<p><strong>Task: Mount a remote directory over SSHFS and share one over NFS</strong></p>
+<p><strong>» Task: Mount a remote directory over SSHFS and share one over NFS</strong></p>
 <p>SSHFS mounts a directory from another server over SSH, and <code class="docutils literal notranslate"><span class="pre">allow_other</span></code> lets every user on the machine use it, not only the one who mounted it. NFS shares are declared in <code class="docutils literal notranslate"><span class="pre">/etc/exports</span></code>, whose comments show the syntax, and <code class="docutils literal notranslate"><span class="pre">exportfs</span> <span class="pre">-ra</span></code> applies them without restarting the server.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># read-write SSHFS mount open to every user</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/app-srv1/data
@@ -1382,7 +1382,6 @@ cp<span class="w"> </span>app.log<span class="w"> </span>app.log.bak
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/">Linux Foundation Certified System Administrator (LFCS) (Linux Foundation)</a></p></li>
-<li><p><a class="reference external" href="https://killer.sh/lfcs">LFCS Simulator (killer.sh)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Linux-Foundation-Certified-System-Administrator-LFCS-Certification/index">Prep Course Linux Foundation Certified System Administrator (LFCS) (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Linux-Foundation-Certified-System-Administrator-LFCS-Certification/Introduction/Prerequisites-Exam-Objectives-and-Details/page">Prerequisites, Exam Objectives and Details (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/mcp">KodeKloud Notes MCP Server (KodeKloud)</a></p></li>

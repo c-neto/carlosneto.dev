@@ -18,9 +18,9 @@ og:description: "My revision notes for the Certified Kubernetes Security Special
 
 # CKS Revision: The Certified Kubernetes Security Specialist Exam, Domain by Domain
 
-This blog post covers my revision for the Certified Kubernetes Security Specialist (CKS) exam, organized by domain around the tasks that practice exams such as the [killer.sh simulator](https://killer.sh/cks) ask, with the fastest command or documentation example to apply or check each security control and a cheat sheet of exam cues for each domain.
+This blog post covers my revision for the Certified Kubernetes Security Specialist (CKS) exam, organized by domain around the tasks the exam asks, with the fastest command or documentation example to apply or check each security control and a cheat sheet of exam cues for each domain.
 
-> _For more details and tips on the CNCF exams, I recommend my other posts [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md), [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md), and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md)._
+Every task in these exams is done on a remote node over SSH, so much of the work is editing YAML and config files in Vim. Before the domains, I recommend [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md), with the minimal configuration and the editing techniques I use in the exam. For more details and tips on the CNCF exams, see also [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md) and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md).
 
 ```{toc}
 ```
@@ -32,7 +32,7 @@ This blog post covers my revision for the Certified Kubernetes Security Speciali
 
 Each CKS task runs on its own instance, so the first command is the `ssh` the question gives, and `sudo -i` before touching a node file. Most tasks end with a file to write, so redirect the output instead of copying it by hand.
 
-**Task: Isolate a namespace with a default deny and block the metadata endpoint**
+**» Task: Isolate a namespace with a default deny and block the metadata endpoint**
 
 A **default-deny** [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) blocks all traffic, and specific policies open only what is needed. NetworkPolicy has no `create` command, so copy the [default deny example](https://kubernetes.io/docs/concepts/services-networking/network-policies/#default-deny-all-ingress-and-egress-traffic) and set the namespace. A second policy blocks `169.254.169.254`, the cloud metadata endpoint that hands out node credentials.
 
@@ -61,7 +61,7 @@ spec:
             except: ["169.254.169.254/32"]   # node credentials live there
 ```
 
-**Task: Let a client reach a protected API without changing the API's namespace**
+**» Task: Let a client reach a protected API without changing the API's namespace**
 
 When the question forbids changes to the server side, read its ingress policy and give the clients the labels it expects. The labels go in the Deployment's pod template, since labels added to the running pods are lost on the next rollout. The client side then gets an egress policy that only allows the API's namespace, through the `kubernetes.io/metadata.name` label every namespace has.
 
@@ -95,7 +95,7 @@ spec:
               kubernetes.io/metadata.name: api   # label set on every namespace
 ```
 
-**Task: Deny, block ICMP, or require authentication with a CiliumNetworkPolicy**
+**» Task: Deny, block ICMP, or require authentication with a CiliumNetworkPolicy**
 
 A [CiliumNetworkPolicy](https://docs.cilium.io/en/stable/security/policy/language/) selects pods with `endpointSelector` and adds what a NetworkPolicy lacks. `egressDeny` and `ingressDeny` win over any allow rule, `icmps` matches ICMP types, and `authentication.mode: required` turns on [mutual authentication](https://docs.cilium.io/en/stable/network/servicemesh/mutual-authentication/mutual-authentication/). Each item under `egress` or `egressDeny` is a separate rule joined by OR, and the selectors inside one item are joined by AND.
 
@@ -157,7 +157,7 @@ k -n shop exec deploy/web -- curl -s -m 2 169.254.169.254
 k -n shop exec deploy/web -- ping -w 2 <db-pod-ip>
 ```
 
-**Task: Fix the findings kube-bench reports for the control plane and a node**
+**» Task: Fix the findings kube-bench reports for the control plane and a node**
 
 [kube-bench](https://github.com/aquasecurity/kube-bench) runs the [CIS Kubernetes Benchmark](https://www.cisecurity.org/benchmark/kubernetes) and prints each failed check with its fix. A task names the settings, so search for the setting, read the check number, apply the remediation, and run that check again until it shows `[PASS]`.
 
@@ -184,7 +184,7 @@ systemctl restart kubelet
 kube-bench run --targets=node | grep 4.1.9
 ```
 
-**Task: Serve an existing Ingress with a given certificate**
+**» Task: Serve an existing Ingress with a given certificate**
 
 An Ingress takes its certificate from a `kubernetes.io/tls` Secret in the same namespace. The Secret has a `create` command, and the `tls` block goes into the Ingress with `k edit`.
 
@@ -201,7 +201,7 @@ curl -kv https://shop.example.com:31443/ 2>&1 | grep -E "subject|issuer"
 
 For a new Ingress, `k create ingress web --class=nginx --rule="shop.example.com/*=web:80,tls=web-tls"` writes the rule and the TLS block at once.
 
-**Task: Delete the Kubernetes binaries that don't match a given checksum**
+**» Task: Delete the Kubernetes binaries that don't match a given checksum**
 
 A modified `kubelet` or `kube-apiserver` owns the node, so binaries are checked against the published hash. Comparing 128 characters by eye misses a single changed character, so let `sha512sum --check` compare them.
 
@@ -249,7 +249,7 @@ GUI access, such as the Kubernetes Dashboard, stays off or behind authentication
 
 [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) grants the smallest set of verbs and resources. Permissions such as `create pods`, `list secrets`, `escalate`, `bind`, and `impersonate` count as admin, since each leads to more access.
 
-**Task: Make sure a user can never read Secret values**
+**» Task: Make sure a user can never read Secret values**
 
 `list` on Secrets returns the values too, since `k get secrets -o yaml` only needs `list`. So `auth can-i get secrets` saying `no` proves nothing while `list` is still granted.
 
@@ -263,7 +263,7 @@ k auth can-i list secrets --as auditor -A
 k auth can-i get secrets --as auditor -A
 ```
 
-**Task: Find how a limited identity can still read Secrets**
+**» Task: Find how a limited identity can still read Secrets**
 
 When the context itself can't read Secrets, the pods it can `exec` into often can. A Secret can be mounted as a file or set as an environment variable, and the pod's ServiceAccount token may be allowed to read it from the API.
 
@@ -283,7 +283,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" https://kubernetes.default/api/v1/nam
 
 The values come base64 encoded, so `echo <value> | base64 -d > /opt/secret1` writes the plain text the task asks for.
 
-**Task: Grant an operator only the permissions its logs ask for**
+**» Task: Grant an operator only the permissions its logs ask for**
 
 A crashing operator prints the exact denial, with the verb, the resource, and whether it's namespaced or cluster scope. Create that permission, delete the pod, and read the next error, until the logs show no `Forbidden`.
 
@@ -306,7 +306,7 @@ k -n shop delete pod cert-bot-0
 
 Approving [CertificateSigningRequests](https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/) needs `update` on the `certificatesigningrequests/approval` subresource and `approve` on the `signers` resource for the signer name. A subresource has no flag in `create clusterrole`, so add the rule with `k edit clusterrole cert-bot`, copying the approver example from that page.
 
-**Task: Let a user create pods and Deployments in several namespaces**
+**» Task: Let a user create pods and Deployments in several namespaces**
 
 One ClusterRole and a RoleBinding in each namespace give the same permissions in every namespace listed. A new namespace later only needs one more RoleBinding.
 
@@ -322,7 +322,7 @@ k -n shop auth can-i create deployments --as dev
 k -n default auth can-i create deployments --as dev
 ```
 
-**Task: Mount a short-lived ServiceAccount token at a custom path**
+**» Task: Mount a short-lived ServiceAccount token at a custom path**
 
 Every pod gets a [ServiceAccount](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) token by default. `automountServiceAccountToken: false` stops it, and a `projected` volume mounts a token with its own path and `expirationSeconds`, at least 600. The volume has no flag, so copy the token projection example from that page into the pod template.
 
@@ -367,7 +367,7 @@ k -n shop get pod -l app=api -o yaml | grep -A3 volumeMounts
 k -n shop edit sa api
 ```
 
-**Task: Approve, deny, and write a CertificateSigningRequest**
+**» Task: Approve, deny, and write a CertificateSigningRequest**
 
 A CSR object carries the base64 of a `.csr` file, and its name in the task is usually the CN of that file. The YAML template is on the CSR page.
 
@@ -389,7 +389,7 @@ base64 -w0 < new.csr
 k diff -f new-csr.yaml
 ```
 
-**Task: Restrict how the API server is reached**
+**» Task: Restrict how the API server is reached**
 
 API server settings are flags in its static pod manifest. Back it up outside `/etc/kubernetes/manifests`, since the kubelet would run a copy left in that directory as a second pod. The flags are in the [kube-apiserver reference](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/).
 
@@ -411,7 +411,7 @@ curl --tls-max 1.2 https://127.0.0.1:6443 &> /opt/curl.log
 
 If the API server doesn't come back, its logs are in `/var/log/pods/kube-system_kube-apiserver-*`, and a flag written with a space instead of `=` is a common cause. Other flags to know are `--authorization-mode=Node,RBAC` and the `NodeRestriction` admission plugin, which stops a kubelet from changing other nodes. The kubelet has its own settings in `/var/lib/kubelet/config.yaml`, with `authentication.anonymous.enabled: false` and `authorization.mode: Webhook`.
 
-**Task: Change the kubelet configuration the kubeadm way, on every node**
+**» Task: Change the kubelet configuration the kubeadm way, on every node**
 
 On a kubeadm cluster, the `kubelet-config` ConfigMap in `kube-system` is the source for new nodes and upgrades, and each node keeps a copy in `/var/lib/kubelet/config.yaml`. The [reconfigure page](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure/) has the steps.
 
@@ -462,7 +462,7 @@ Keeping Kubernetes upgraded closes known CVEs. One of my CKS tasks was a cluster
 
 System hardening is reducing what the node and the containers on it can do. On the host that means removing packages, stopping services, closing ports, and giving IAM roles only what they need. For containers it means kernel-level profiles that limit files, capabilities, and system calls.
 
-**Task: Kill a process listening on a port and delete its binary**
+**» Task: Kill a process listening on a port and delete its binary**
 
 The question gives a port, not a node, so check each node. `/proc/<pid>/exe` points to the binary that started the process.
 
@@ -488,7 +488,7 @@ systemctl disable --now <service>
 apt-get purge -y <package>
 ```
 
-**Task: Load an AppArmor profile on a node and run a Deployment with it**
+**» Task: Load an AppArmor profile on a node and run a Deployment with it**
 
 [AppArmor](https://kubernetes.io/docs/tutorials/security/apparmor/) profiles are loaded on each node by `apparmor_parser`, and a pod that references a profile its node doesn't have fails to start. The pod refers to the name declared inside the file, after `profile`, not to the file name.
 
@@ -530,7 +530,7 @@ k logs deploy/web > /opt/web.log
 crictl inspect <container-id> | grep -i apparmor
 ```
 
-**Task: Restrict the system calls of a container with seccomp**
+**» Task: Restrict the system calls of a container with seccomp**
 
 [seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) restricts which system calls a container can make. `RuntimeDefault` uses the runtime's profile, and `Localhost` loads one from `/var/lib/kubelet/seccomp`. Copy the `audit.json` profile from the tutorial into that directory on the node where the pod runs.
 
@@ -557,7 +557,7 @@ k exec web -- grep Seccomp /proc/1/status
 ls /var/lib/kubelet/seccomp/profiles
 ```
 
-**Task: Change the Docker daemon configuration and run containers with it**
+**» Task: Change the Docker daemon configuration and run containers with it**
 
 Docker on a CKS node is often installed next to containerd without being the Kubernetes runtime, so changing it doesn't touch the cluster. The daemon reads [`/etc/docker/daemon.json`](https://docs.docker.com/reference/cli/dockerd/), and `"icc": false` stops containers on the default bridge from reaching each other.
 
@@ -617,7 +617,7 @@ ss -tlnp | grep dockerd
 
 This domain is limiting what a compromised pod can do and what pods are allowed to run at all.
 
-**Task: Apply Pod Security Standards to a namespace and record what they block**
+**» Task: Apply Pod Security Standards to a namespace and record what they block**
 
 [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/) applies the Privileged, Baseline, or Restricted [standard](https://kubernetes.io/docs/concepts/security/pod-security-standards/) per namespace through labels. `enforce` rejects the pod, `warn` prints a warning and lets it in, and `audit` only writes an audit event. Checks happen at creation, so running pods keep running until they're recreated.
 
@@ -654,7 +654,7 @@ spec:
           drop: ["ALL"]
 ```
 
-**Task: Make a Deployment's filesystem read-only except for one directory**
+**» Task: Make a Deployment's filesystem read-only except for one directory**
 
 An **immutable** container can't change its own files at runtime, so a hijacked process can't drop a binary or rewrite a config. `readOnlyRootFilesystem: true` locks the root filesystem, and an `emptyDir` mounted on the one path the app writes to keeps it working. The full example is in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md).
 
@@ -683,7 +683,7 @@ k exec deploy/web -- touch /tmp/test
           emptyDir: {}
 ```
 
-**Task: Run a pod in the gVisor sandbox on a given node**
+**» Task: Run a pod in the gVisor sandbox on a given node**
 
 A [RuntimeClass](https://kubernetes.io/docs/concepts/containers/runtime-class/) runs pods in a sandbox, [gVisor](https://gvisor.dev/) (`runsc`) or [Kata Containers](https://katacontainers.io/), so a kernel exploit doesn't reach the host. The handler has to be configured in the node's container runtime first, which the task usually states.
 
@@ -720,7 +720,7 @@ spec:
 k -n shop exec sandbox -- dmesg > /opt/sandbox-dmesg
 ```
 
-**Task: Rotate an immutable Secret, move a Secret, and turn a ConfigMap into a Secret**
+**» Task: Rotate an immutable Secret, move a Secret, and turn a ConfigMap into a Secret**
 
 A [Secret](https://kubernetes.io/docs/concepts/configuration/secret/) with `immutable: true` refuses `k edit` and `k apply`, so it can only be deleted and recreated. The docs recommend recreating the pods that use it, since they keep the old one mounted. Scaling the Deployment to 0 and back makes sure no old pod remains.
 
@@ -759,7 +759,7 @@ k -n shop edit deploy web
 k -n shop delete cm app-data
 ```
 
-**Task: Read a Secret straight from etcd, then encrypt Secrets at rest**
+**» Task: Read a Secret straight from etcd, then encrypt Secrets at rest**
 
 Without encryption at rest, etcd stores Secrets as plain bytes under `/registry/secrets/<namespace>/<name>`. `etcdctl` connects with the client certificate the API server already uses, so copy the paths from its manifest.
 
@@ -803,7 +803,7 @@ k -n shop get secrets -o json | k replace -f -
 ETCDCTL_API=3 etcdctl ... get /registry/secrets/shop/db | hexdump -C | head
 ```
 
-**Task: Inject the Istio sidecar into every pod of a namespace**
+**» Task: Inject the Istio sidecar into every pod of a namespace**
 
 [Istio](https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/) adds its proxy at pod creation, through a mutating webhook that watches a namespace label. Existing pods only get it after a restart, and mTLS between two services needs the proxy on both sides.
 
@@ -863,7 +863,7 @@ k describe k8sallowedrepos allowed-repos
 
 Supply chain security is making sure the cluster only runs images that were built safely, scanned, and come from a trusted source.
 
-**Task: Find which images are free of given CVEs**
+**» Task: Find which images are free of given CVEs**
 
 [Trivy](https://trivy.dev/) scans an image against public vulnerability databases. A loop with `grep -q` writes only the images where none of the CVEs appear.
 
@@ -883,7 +883,7 @@ trivy image --severity HIGH,CRITICAL nginx:1.27
 k get pods -A -o jsonpath='{..image}' | tr -s '[[:space:]]' '\n' | sort -u
 ```
 
-**Task: Generate SBOMs and scan one for vulnerabilities**
+**» Task: Generate SBOMs and scan one for vulnerabilities**
 
 An SBOM lists the packages in an image, in the SPDX or CycloneDX format. [bom](https://github.com/kubernetes-sigs/bom) writes SPDX, and [Trivy](https://trivy.dev/latest/docs/supply-chain/sbom/) writes both and also scans an existing SBOM.
 
@@ -899,7 +899,7 @@ trivy image --format spdx-json --output /opt/sbom3.json nginx:1.27
 trivy sbom --format json --output /opt/sbom-result.json /opt/sbom-check.json
 ```
 
-**Task: Review Dockerfiles and manifests for exposed credentials**
+**» Task: Review Dockerfiles and manifests for exposed credentials**
 
 A manual review looks for secrets that end up readable by someone who shouldn't see them. In a `Dockerfile`, every `COPY` and `RUN` adds a layer, so a token copied in one step and deleted in a later one is still in the image. In a manifest, a password written in `env.value` is visible to anyone who can read the Deployment, and a command that echoes a Secret's variables prints them to the logs.
 
@@ -920,7 +920,7 @@ kube-linter lint pod.yaml
 trivy config .
 ```
 
-**Task: Reduce an image's attack surface and roll it out**
+**» Task: Reduce an image's attack surface and roll it out**
 
 A smaller image has fewer packages and fewer CVEs. The usual edits are a pinned or smaller base image, removing packages the app doesn't need, a version constraint on the ones it does, and a non-root `USER`. When the task says not to add lines, change the existing ones.
 
@@ -947,7 +947,7 @@ k -n shop exec deploy/app -- whoami
 k -n shop exec deploy/app -- nginx -v
 ```
 
-**Task: Enable the ImagePolicyWebhook admission plugin**
+**» Task: Enable the ImagePolicyWebhook admission plugin**
 
 The `ImagePolicyWebhook` plugin asks an external service whether each image is allowed. It needs three edits on the API server manifest, which are the plugin added to `--enable-admission-plugins`, the `--admission-control-config-file` flag, and a hostPath volume for the directory with the configuration and the webhook kubeconfig. The `AdmissionConfiguration` is in the [admission controllers page](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook).
 
@@ -978,7 +978,7 @@ k run test2 --image=nginx:1.27
 
 With `defaultAllow: false`, a webhook that can't be reached blocks every new pod, including control plane pods. With `true`, the same failure lets every image through, so a passing test doesn't prove the webhook is being called. The webhook's own logs show each request it received.
 
-**Task: Pull from a private registry, pin by digest, and verify signatures**
+**» Task: Pull from a private registry, pin by digest, and verify signatures**
 
 A private registry needs a [pull Secret](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/), and pinning an image by digest fixes the exact content. Signatures made with [Sigstore cosign](https://docs.sigstore.dev/) let admission verify the origin.
 
@@ -1027,7 +1027,7 @@ cosign verify --key cosign.pub registry.example.com/app:1.0
 
 Runtime security is detecting and limiting what happens after a pod starts.
 
-**Task: Find the pod behind a Falco alert and scale its Deployment to zero**
+**» Task: Find the pod behind a Falco alert and scale its Deployment to zero**
 
 [Falco](https://falco.org/) watches system calls and raises alerts from rules. Run it in the foreground on the node and filter its output to find the alert. The alert has a container ID, and `crictl` turns that into a pod name and namespace.
 
@@ -1044,7 +1044,7 @@ k get pod -A | grep <pod-name>
 k -n <ns> scale deploy <deployment> --replicas 0
 ```
 
-**Task: Write or change a Falco rule and save its output**
+**» Task: Write or change a Falco rule and save its output**
 
 Rules live in `/etc/falco/falco_rules.yaml` and the `rules.d` directory, and local changes go in `falco_rules.local.yaml`, so copy a default rule there and edit it. A rule needs `rule`, `desc`, `condition`, `output`, and `priority`, and the field names are in the [supported fields](https://falco.org/docs/reference/rules/supported-fields/) page, or in `falco --list`.
 
@@ -1074,7 +1074,7 @@ systemctl restart falco
 
 Startup warnings such as `LOAD_NO_EVTTYPE` mean a condition matches too many event types, which costs performance but still works. Adding `evt.type in (...)` to the condition removes it.
 
-**Task: Find the process that calls a forbidden system call**
+**» Task: Find the process that calls a forbidden system call**
 
 Container processes are regular processes on the node, so `strace` attaches to them by PID. `crictl inspect` gives the PID of a pod's container, and `-e trace=kill` shows only that call.
 
@@ -1092,7 +1092,7 @@ strace -f -p <pid> -e trace=kill
 k -n shop scale deploy collector1 --replicas 0
 ```
 
-**Task: Change the audit policy and the log rotation**
+**» Task: Change the audit policy and the log rotation**
 
 [Audit logs](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/) record who did what on the API. A policy sets the level per rule, and the first matching rule wins. It has no `create` command, so copy the policy from the page and edit the rules.
 
@@ -1125,7 +1125,7 @@ mv /etc/kubernetes/kube-apiserver.yaml /etc/kubernetes/manifests/
 grep '"resource":"secrets"' /var/log/kubernetes/audit/audit.log | grep -v '"level":"Metadata"' | wc -l
 ```
 
-**Task: Find which Secrets an identity read, from the audit log**
+**» Task: Find which Secrets an identity read, from the audit log**
 
 Each audit entry is one JSON line, with the user, the verb, and the object. `jq` filters them down to the names, and those are the Secrets to rotate.
 
@@ -1139,7 +1139,7 @@ k -n shop edit secret <name>
 
 An audit policy that logs Secrets at `RequestResponse` stores their values in the log, so Secrets are usually logged at `Metadata`.
 
-**Task: Find privileged or writable pods on the cluster**
+**» Task: Find privileged or writable pods on the cluster**
 
 A container that runs privileged or as root isn't immutable, since it can change the host or its own filesystem.
 
@@ -1235,7 +1235,6 @@ k get --raw /api/v1/nodes/<node>/proxy/configz
 ## References
 
 - [Certified Kubernetes Security Specialist (CKS) (Linux Foundation)](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/)
-- [CKS Simulator (killer.sh)](https://killer.sh/cks)
 - [Certified Kubernetes Security Specialist (CKS) (KodeKloud)](https://notes.kodekloud.com/docs/Certified-Kubernetes-Security-Specialist-CKS/index)
 - [Ultimate CKS Mock Exam Series (KodeKloud)](https://notes.kodekloud.com/docs/Ultimate-Certified-Kubernetes-Security-Specialist-CKS-Mock-Exam-Series/index)
 - [KodeKloud Notes MCP Server (KodeKloud)](https://notes.kodekloud.com/mcp)
