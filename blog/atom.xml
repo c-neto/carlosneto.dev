@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-25T18:55:10.301903+00:00</updated>
+  <updated>2026-12-25T19:04:58.364083+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -891,17 +891,34 @@ touch&lt;span class="w"&gt; &lt;/span&gt;/nfs/terminal/share/test
 &lt;/section&gt;
 &lt;section id="lfcs-cheatsheet"&gt;
 &lt;span id="extra-lfcs-commands-cheatsheet"&gt;&lt;/span&gt;&lt;h2&gt;Extra: LFCS Commands Cheatsheet&lt;/h2&gt;
-&lt;p&gt;The commands that save time in every question, and where to find the syntax of each configuration file without leaving the terminal.&lt;/p&gt;
+&lt;p&gt;The commands that save time in every question, and where to find the syntax of each command and configuration file without leaving the terminal.&lt;/p&gt;
+&lt;p&gt;Most commands on the server carry their own help, so a forgotten flag takes seconds to look up. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--help&lt;/span&gt;&lt;/code&gt; prints the options and is the fastest, piped into &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;grep&lt;/span&gt;&lt;/code&gt; for the word you need. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt;&lt;/code&gt; has the full manual, where &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/&lt;/span&gt;&lt;/code&gt; searches inside the page and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;n&lt;/span&gt;&lt;/code&gt; jumps to the next match. When only a keyword comes to mind, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;-k&lt;/span&gt;&lt;/code&gt; (the same as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;apropos&lt;/span&gt;&lt;/code&gt;) lists the pages that mention it.&lt;/p&gt;
+&lt;p&gt;The number before a page name picks the section, with 1 for commands, 5 for file formats, and 8 for admin commands, so &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;5&lt;/span&gt; &lt;span class="pre"&gt;crontab&lt;/span&gt;&lt;/code&gt; shows the file and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;crontab&lt;/span&gt;&lt;/code&gt; the command. Shell builtins such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ulimit&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;export&lt;/span&gt;&lt;/code&gt; usually have no man page of their own, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;help&lt;/span&gt; &lt;span class="pre"&gt;ulimit&lt;/span&gt;&lt;/code&gt; shows them instead. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/usr/share/doc/&amp;lt;package&amp;gt;&lt;/span&gt;&lt;/code&gt; keeps READMEs and examples, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt;&lt;/code&gt; prints its own syntax with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt; &lt;span class="pre"&gt;route&lt;/span&gt; &lt;span class="pre"&gt;help&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# connect to the server the task names, then become root&lt;/span&gt;
 ssh&lt;span class="w"&gt; &lt;/span&gt;data-001
 sudo&lt;span class="w"&gt; &lt;/span&gt;-i
 
-&lt;span class="c1"&gt;# find a man page by keyword, then the file format section&lt;/span&gt;
+&lt;span class="c1"&gt;# the options of a command, filtered to the word you need&lt;/span&gt;
+docker&lt;span class="w"&gt; &lt;/span&gt;run&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;memory
+tar&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;exclude
+
+&lt;span class="c1"&gt;# the full manual, /word searches, n goes to the next match, q quits&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;find
+
+&lt;span class="c1"&gt;# pages that mention a keyword, then the file format section of one&lt;/span&gt;
 man&lt;span class="w"&gt; &lt;/span&gt;-k&lt;span class="w"&gt; &lt;/span&gt;timesync
 man&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;5&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;crontab
 
-&lt;span class="c1"&gt;# the options of a command&lt;/span&gt;
-docker&lt;span class="w"&gt; &lt;/span&gt;run&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;memory
+&lt;span class="c1"&gt;# help for a shell builtin, and whether a name is a builtin or a binary&lt;/span&gt;
+&lt;span class="nb"&gt;help&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;ulimit&lt;/span&gt;
+&lt;span class="nb"&gt;type&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;ulimit&lt;/span&gt;
+
+&lt;span class="c1"&gt;# syntax of an ip object, and an existing unit file to copy from&lt;/span&gt;
+ip&lt;span class="w"&gt; &lt;/span&gt;route&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;help&lt;/span&gt;
+systemctl&lt;span class="w"&gt; &lt;/span&gt;cat&lt;span class="w"&gt; &lt;/span&gt;ssh
+
+&lt;span class="c1"&gt;# READMEs and examples shipped with a package&lt;/span&gt;
+ls&lt;span class="w"&gt; &lt;/span&gt;/usr/share/doc/&amp;lt;package&amp;gt;
 
 &lt;span class="c1"&gt;# check a configuration before applying it&lt;/span&gt;
 visudo&lt;span class="w"&gt; &lt;/span&gt;-c
@@ -948,6 +965,21 @@ cp&lt;span class="w"&gt; &lt;/span&gt;app.log&lt;span class="w"&gt; &lt;/span&gt
 &lt;/tr&gt;
 &lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Netplan&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;netplan&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Unit file options&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;systemd.service&lt;/span&gt;&lt;/code&gt;, or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;systemctl&lt;/span&gt; &lt;span class="pre"&gt;cat&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;unit&amp;gt;&lt;/span&gt;&lt;/code&gt; for one that exists&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Regex syntax for &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;grep&lt;/span&gt; &lt;span class="pre"&gt;-E&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sed&lt;/span&gt; &lt;span class="pre"&gt;-E&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;7&lt;/span&gt; &lt;span class="pre"&gt;regex&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;A shell builtin such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ulimit&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;help&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;builtin&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Options of an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt;&lt;/code&gt; object&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;object&amp;gt;&lt;/span&gt; &lt;span class="pre"&gt;help&lt;/span&gt;&lt;/code&gt;, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt; &lt;span class="pre"&gt;addr&lt;/span&gt; &lt;span class="pre"&gt;help&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Package examples&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/usr/share/doc/&amp;lt;package&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
