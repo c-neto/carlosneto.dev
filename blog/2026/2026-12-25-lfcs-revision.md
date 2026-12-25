@@ -663,7 +663,7 @@ lvextend -r -L 70M /dev/vol2/p1
 
 **Task: Mount a remote directory over SSHFS and share one over NFS**
 
-SSHFS mounts a directory from another server over SSH, and `allow_other` lets users other than the one who mounted it in. NFS shares are declared in `/etc/exports`, whose comments show the syntax, and `exportfs -ra` applies them without restarting the server.
+SSHFS mounts a directory from another server over SSH, and `allow_other` lets every user on the machine use it, not only the one who mounted it. NFS shares are declared in `/etc/exports`, whose comments show the syntax, and `exportfs -ra` applies them without restarting the server.
 
 ```bash
 # read-write SSHFS mount open to every user
