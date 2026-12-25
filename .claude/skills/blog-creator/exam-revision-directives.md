@@ -99,6 +99,16 @@ Prefer one complete example over two partial ones. The CCA post uses a single Ci
 
 Keep tables small, about five rows, with only the items that relate to the exam, plus a link to the full list. Put one item per line in a cell (`<br>` between them), and link each item to its documentation. A sentence that introduces a table goes before the table.
 
+## Hands-On Exams
+
+For a practical exam taken in a terminal, such as CKAD, CKA, CKS, or LFCS, the revision is about how to do each task, not how each thing works. The [CKAD Revision](/blog/2026/2026-12-22-ckad-revision.md) is the reference.
+
+Explain each resource in one line ("A DaemonSet runs one pod per node"), then give the fastest way to create or change it, mostly as imperative `kubectl` commands in code blocks with end-of-line comments. Keep the short explanations, but commands outweigh theory.
+
+Always give the fastest path. When a kind has no `create` command, say so and name the shortcut: a similar kind to generate and edit (a Deployment with the kind changed into a DaemonSet), or the exact documentation page or anchor to copy from, plus the fields to edit (the StatefulSet Components example, changing name, image, replicas, and `storageClassName`). Collect those kinds in a table in the Extra cheatsheet, with the link for each.
+
+Exam Cue rows pair the task with the command or shortcut that solves it. The Extra cheatsheet holds what saves time in every question, such as the context switch, `$do`, `kubectl explain`, and `kubectl replace --force`, not the per-kind generators already in the domains.
+
 ## Exam Cue
 
 The Exam Cue is the cheat sheet of each domain and should be generous. Each row pairs a cue the exam uses with what to remember, in a few words. State defaults explicitly, since the exam asks about them, and verify each one. Quote a statement the exam may present as true when it's false, and answer "False." with the reason.
