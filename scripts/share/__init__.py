@@ -1,7 +1,7 @@
 """Add a "Share" row to the header of every blog post.
 
-The row follows the structure of the AI TL;DR row (``tldr_ai``): a bold label,
-a short line, and a pill button. The single "Share" pill opens a small menu
+The row reuses the AI TL;DR row styles (``tldr_ai``): a short line followed
+by a pill button. The single "Share" pill opens a small menu
 with LinkedIn, WhatsApp, Telegram, and a button that copies the post URL.
 _static/share.js opens the menu; the links work without it. The
 ``post_header`` extension places the row under the AI TL;DR buttons.
@@ -48,8 +48,7 @@ def add_share(app: Sphinx, pagename, templatename, context, doctree):
 
     context["aor_share"] = (
         f'<div class="aor-tldr aor-share" data-url="{html.escape(url)}">'
-        '<span class="aor-tldr__copy"><strong>Share</strong>'
-        "<span>Send this post to someone:</span></span>"
+        '<span class="aor-tldr__copy"><span>Send this post to someone:</span></span>'
         '<span class="aor-share__anchor">'
         '<button type="button" class="aor-tldr__btn aor-share__btn" aria-haspopup="menu" aria-expanded="false">'
         f'{ICONS["share-nodes"]}<span>Share</span></button>'
