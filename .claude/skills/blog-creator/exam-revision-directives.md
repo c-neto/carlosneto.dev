@@ -101,13 +101,34 @@ Keep tables small, about five rows, with only the items that relate to the exam,
 
 ## Hands-On Exams
 
-For a practical exam taken in a terminal, such as CKAD, CKA, CKS, or LFCS, the revision is about how to do each task, not how each thing works. The [CKAD Revision](/blog/2026/2026-12-22-ckad-revision.md) is the reference.
+The CKAD, CKA, CKS, and LFCS are taken in a terminal, so their revision follows this format instead of the domain blocks and the prose style above. It is the format for every practical exam, and the [CKAD Revision](/blog/2026/2026-12-22-ckad-revision.md) is the reference implementation, followed by the [CKA Revision](/blog/2026/2026-12-23-cka-revision.md) and the [CKS Revision](/blog/2026/2026-12-24-cks-revision.md). The goal is how to do each task fast, not how each thing works.
 
-Explain each resource in one line ("A DaemonSet runs one pod per node"), then give the fastest way to create or change it, mostly as imperative `kubectl` commands in code blocks with end-of-line comments. Keep the short explanations, but commands outweigh theory.
+### Layout
 
-Always give the fastest path. When a kind has no `create` command, say so and name the shortcut: a similar kind to generate and edit (a Deployment with the kind changed into a DaemonSet), or the exact documentation page or anchor to copy from, plus the fields to edit (the StatefulSet Components example, changing name, image, replicas, and `storageClassName`). Collect those kinds in a table in the Extra cheatsheet, with the link for each.
+1. The introduction sentence says the post covers the author's revision with a one-line summary of what each resource is, the fastest command or documentation example for it, and a cheat sheet of exam cues for each domain. It doesn't mention key takeaways or animations.
+2. Right after it, one short italic quote line recommends the author's other posts for more details and tips (the Kubestronaut journey, Vim for the exams, and the workstation setup). Then the `toc` block.
+3. One H2 per domain, with the anchor, the weight, and the conclusion in an italic quote line under it, as in the CKAD Revision. No exam introduction and no author history in the first domain. Short first-person notes tied to a task stay, such as a task that cost time.
+4. Each domain has no Draw It For Me, no Key Takeaways, and no My Doubts. It has the prose, the command blocks, and the Exam Cue table. A doubt the author really asked goes into the prose or the Exam Cue, never into a block.
+5. One `## Extra: <Exam> ... Cheatsheet` section with the commands that save time in every question and a table of the kinds that have no `create` command, each with the documentation link to copy from.
+6. Domains that depend on another practical post link to it instead of repeating commands (the CKA links the CKAD for Deployments, Helm, and NetworkPolicy, and the CKS links the CKA for the upgrade).
 
-Exam Cue rows pair the task with the command or shortcut that solves it. The Extra cheatsheet holds what saves time in every question, such as the context switch, `$do`, `kubectl explain`, and `kubectl replace --force`, not the per-kind generators already in the domains.
+### Content
+
+Explain each resource in one line ("A DaemonSet runs one pod per node"), then give the fastest way to create or change it. Commands outweigh theory, and the short explanations stay. Prefer, in this order, the imperative command (`kubectl create`, `set`, `label`, `patch`, `expose`), a generated YAML (`--dry-run=client -o yaml`) edited in Vim, a similar kind with the `kind` changed (a Deployment into a DaemonSet), and a documentation page to copy.
+
+When there is no imperative command, say so and name the shortcut, with the link to the exact page or anchor and the fields to edit. Copy-from-docs YAML (a complete example, with comments at the end of the line) stays in the post only when the edits are non-trivial.
+
+Give the command that checks the result right after the one that changes it (`aa-status`, `etcdutl snapshot status`, `kubectl get hpa`, `grep Seccomp /proc/1/status`). Include the failure path the exam uses, such as a manifest edit that takes the kube-apiserver down, and how to see it.
+
+Never state a command, flag, path, or version without being sure it exists. Check each documentation link, since pages move.
+
+### Code blocks
+
+In `bash` blocks, put the comment on its own line above the command, never at the end of the line, with a blank line between each comment and command pair. Write the comment as what the command does or what to edit. A command that needs several lines keeps one comment above the whole command. In YAML blocks the comments stay at the end of the line, aligned.
+
+### Exam Cue
+
+Rows pair the task with the command or shortcut that solves it, plus the defaults and paths the exam asks about.
 
 ## Exam Cue
 
