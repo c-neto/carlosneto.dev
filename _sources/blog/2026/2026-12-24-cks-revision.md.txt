@@ -63,7 +63,7 @@ spec:
 
 **Task: Let a client reach a protected API without changing the API's namespace**
 
-When the question forbids changes to the server side, read its ingress policy and give the clients the labels it expects. The labels go in the Deployment's pod template, since labeling the running pods is lost on the next rollout. The client side then gets an egress policy that only allows the API's namespace, through the `kubernetes.io/metadata.name` label every namespace has.
+When the question forbids changes to the server side, read its ingress policy and give the clients the labels it expects. The labels go in the Deployment's pod template, since labels added to the running pods are lost on the next rollout. The client side then gets an egress policy that only allows the API's namespace, through the `kubernetes.io/metadata.name` label every namespace has.
 
 ```bash
 # which source labels open which port
@@ -265,7 +265,7 @@ k auth can-i get secrets --as auditor -A
 
 **Task: Find how a limited identity can still read Secrets**
 
-When the context itself can't read Secrets, the pods it can `exec` into often can. A Secret can be mounted as a file, set as an environment variable, or reachable through the pod's ServiceAccount token.
+When the context itself can't read Secrets, the pods it can `exec` into often can. A Secret can be mounted as a file or set as an environment variable, and the pod's ServiceAccount token may be allowed to read it from the API.
 
 ```bash
 # which pods use a Secret, and how
@@ -949,7 +949,7 @@ k -n shop exec deploy/app -- nginx -v
 
 **Task: Enable the ImagePolicyWebhook admission plugin**
 
-The `ImagePolicyWebhook` plugin asks an external service whether each image is allowed. It needs three edits on the API server manifest, the plugin in `--enable-admission-plugins`, `--admission-control-config-file`, and a hostPath volume for the directory with the configuration and the webhook kubeconfig. The `AdmissionConfiguration` is in the [admission controllers page](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook).
+The `ImagePolicyWebhook` plugin asks an external service whether each image is allowed. It needs three edits on the API server manifest, which are the plugin added to `--enable-admission-plugins`, the `--admission-control-config-file` flag, and a hostPath volume for the directory with the configuration and the webhook kubeconfig. The `AdmissionConfiguration` is in the [admission controllers page](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook).
 
 ```yaml
 apiVersion: apiserver.config.k8s.io/v1
@@ -1029,7 +1029,7 @@ Runtime security is detecting and limiting what happens after a pod starts.
 
 **Task: Find the pod behind a Falco alert and scale its Deployment to zero**
 
-[Falco](https://falco.org/) watches system calls and raises alerts from rules. Running it in the foreground on the node and filtering the output finds the alert. The alert has a container ID, and `crictl` turns that into a pod name and namespace.
+[Falco](https://falco.org/) watches system calls and raises alerts from rules. Run it in the foreground on the node and filter its output to find the alert. The alert has a container ID, and `crictl` turns that into a pod name and namespace.
 
 ```bash
 # alerts as they happen, -U prints them without buffering

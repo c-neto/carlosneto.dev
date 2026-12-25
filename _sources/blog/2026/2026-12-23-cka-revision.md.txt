@@ -534,7 +534,7 @@ k run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web-svc.shop
 
 **Task: Show the iptables rules kube-proxy wrote for a Service**
 
-kube-proxy runs on every node and turns each Service into iptables rules, by default, and removes them when the Service goes away. The rules carry the Service's namespace and name in a comment, so `grep` finds them.
+kube-proxy runs on every node and, in its default mode, turns each Service into iptables rules and removes them when the Service goes away. The rules carry the Service's namespace and name in a comment, so `grep` finds them.
 
 ```bash
 # kube-proxy mode, empty means iptables, the logs say it too

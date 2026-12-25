@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-25T17:02:53.859116+00:00</updated>
+  <updated>2026-12-25T17:44:41.748843+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -790,7 +790,7 @@ lvextend&lt;span class="w"&gt; &lt;/span&gt;-r&lt;span class="w"&gt; &lt;/span&g
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;Task: Mount a remote directory over SSHFS and share one over NFS&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;SSHFS mounts a directory from another server over SSH, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;allow_other&lt;/span&gt;&lt;/code&gt; lets users other than the one who mounted it in. NFS shares are declared in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/exports&lt;/span&gt;&lt;/code&gt;, whose comments show the syntax, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;exportfs&lt;/span&gt; &lt;span class="pre"&gt;-ra&lt;/span&gt;&lt;/code&gt; applies them without restarting the server.&lt;/p&gt;
+&lt;p&gt;SSHFS mounts a directory from another server over SSH, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;allow_other&lt;/span&gt;&lt;/code&gt; lets every user on the machine use it, not only the one who mounted it. NFS shares are declared in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/exports&lt;/span&gt;&lt;/code&gt;, whose comments show the syntax, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;exportfs&lt;/span&gt; &lt;span class="pre"&gt;-ra&lt;/span&gt;&lt;/code&gt; applies them without restarting the server.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# read-write SSHFS mount open to every user&lt;/span&gt;
 mkdir&lt;span class="w"&gt; &lt;/span&gt;-p&lt;span class="w"&gt; &lt;/span&gt;/mnt/app-srv1/data
 sshfs&lt;span class="w"&gt; &lt;/span&gt;-o&lt;span class="w"&gt; &lt;/span&gt;allow_other,rw&lt;span class="w"&gt; &lt;/span&gt;app-srv1:/data&lt;span class="w"&gt; &lt;/span&gt;/mnt/app-srv1/data
@@ -1093,7 +1093,7 @@ cp&lt;span class="w"&gt; &lt;/span&gt;app.log&lt;span class="w"&gt; &lt;/span&gt
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;Task: Let a client reach a protected API without changing the API's namespace&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;When the question forbids changes to the server side, read its ingress policy and give the clients the labels it expects. The labels go in the Deployment's pod template, since labeling the running pods is lost on the next rollout. The client side then gets an egress policy that only allows the API's namespace, through the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kubernetes.io/metadata.name&lt;/span&gt;&lt;/code&gt; label every namespace has.&lt;/p&gt;
+&lt;p&gt;When the question forbids changes to the server side, read its ingress policy and give the clients the labels it expects. The labels go in the Deployment's pod template, since labels added to the running pods are lost on the next rollout. The client side then gets an egress policy that only allows the API's namespace, through the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kubernetes.io/metadata.name&lt;/span&gt;&lt;/code&gt; label every namespace has.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# which source labels open which port&lt;/span&gt;
 k&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;api&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;networkpolicy&lt;span class="w"&gt; &lt;/span&gt;-o&lt;span class="w"&gt; &lt;/span&gt;yaml&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-B8&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"port:"&lt;/span&gt;
 
@@ -1313,7 +1313,7 @@ k&lt;span class="w"&gt; &lt;/span&gt;auth&lt;span class="w"&gt; &lt;/span&gt;can
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;Task: Find how a limited identity can still read Secrets&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;When the context itself can't read Secrets, the pods it can &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;exec&lt;/span&gt;&lt;/code&gt; into often can. A Secret can be mounted as a file, set as an environment variable, or reachable through the pod's ServiceAccount token.&lt;/p&gt;
+&lt;p&gt;When the context itself can't read Secrets, the pods it can &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;exec&lt;/span&gt;&lt;/code&gt; into often can. A Secret can be mounted as a file or set as an environment variable, and the pod's ServiceAccount token may be allowed to read it from the API.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# which pods use a Secret, and how&lt;/span&gt;
 k&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;pod&lt;span class="w"&gt; &lt;/span&gt;-o&lt;span class="w"&gt; &lt;/span&gt;yaml&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;-A3&lt;span class="w"&gt; &lt;/span&gt;secret
 
@@ -2042,7 +2042,7 @@ k&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;Task: Enable the ImagePolicyWebhook admission plugin&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ImagePolicyWebhook&lt;/span&gt;&lt;/code&gt; plugin asks an external service whether each image is allowed. It needs three edits on the API server manifest, the plugin in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--enable-admission-plugins&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--admission-control-config-file&lt;/span&gt;&lt;/code&gt;, and a hostPath volume for the directory with the configuration and the webhook kubeconfig. The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;AdmissionConfiguration&lt;/span&gt;&lt;/code&gt; is in the &lt;a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook"&gt;admission controllers page&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ImagePolicyWebhook&lt;/span&gt;&lt;/code&gt; plugin asks an external service whether each image is allowed. It needs three edits on the API server manifest, which are the plugin added to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--enable-admission-plugins&lt;/span&gt;&lt;/code&gt;, the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--admission-control-config-file&lt;/span&gt;&lt;/code&gt; flag, and a hostPath volume for the directory with the configuration and the webhook kubeconfig. The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;AdmissionConfiguration&lt;/span&gt;&lt;/code&gt; is in the &lt;a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#imagepolicywebhook"&gt;admission controllers page&lt;/a&gt;.&lt;/p&gt;
 &lt;div class="highlight-yaml notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="nt"&gt;apiVersion&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;apiserver.config.k8s.io/v1&lt;/span&gt;
 &lt;span class="nt"&gt;kind&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;AdmissionConfiguration&lt;/span&gt;
 &lt;span class="nt"&gt;plugins&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
@@ -2158,7 +2158,7 @@ cosign&lt;span class="w"&gt; &lt;/span&gt;verify&lt;span class="w"&gt; &lt;/span
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;p&gt;Runtime security is detecting and limiting what happens after a pod starts.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Task: Find the pod behind a Falco alert and scale its Deployment to zero&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;&lt;a class="reference external" href="https://falco.org/"&gt;Falco&lt;/a&gt; watches system calls and raises alerts from rules. Running it in the foreground on the node and filtering the output finds the alert. The alert has a container ID, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;crictl&lt;/span&gt;&lt;/code&gt; turns that into a pod name and namespace.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://falco.org/"&gt;Falco&lt;/a&gt; watches system calls and raises alerts from rules. Run it in the foreground on the node and filter its output to find the alert. The alert has a container ID, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;crictl&lt;/span&gt;&lt;/code&gt; turns that into a pod name and namespace.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# alerts as they happen, -U prints them without buffering&lt;/span&gt;
 falco&lt;span class="w"&gt; &lt;/span&gt;-U&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"/etc/passwd"&lt;/span&gt;
 
@@ -3067,7 +3067,7 @@ k&lt;span class="w"&gt; &lt;/span&gt;run&lt;span class="w"&gt; &lt;/span&gt;tmp&
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;Task: Show the iptables rules kube-proxy wrote for a Service&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;kube-proxy runs on every node and turns each Service into iptables rules, by default, and removes them when the Service goes away. The rules carry the Service's namespace and name in a comment, so &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;grep&lt;/span&gt;&lt;/code&gt; finds them.&lt;/p&gt;
+&lt;p&gt;kube-proxy runs on every node and, in its default mode, turns each Service into iptables rules and removes them when the Service goes away. The rules carry the Service's namespace and name in a comment, so &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;grep&lt;/span&gt;&lt;/code&gt; finds them.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# kube-proxy mode, empty means iptables, the logs say it too&lt;/span&gt;
 k&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;kube-system&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;cm&lt;span class="w"&gt; &lt;/span&gt;kube-proxy&lt;span class="w"&gt; &lt;/span&gt;-o&lt;span class="w"&gt; &lt;/span&gt;yaml&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;mode
 k&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;kube-system&lt;span class="w"&gt; &lt;/span&gt;logs&lt;span class="w"&gt; &lt;/span&gt;ds/kube-proxy&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;proxier
