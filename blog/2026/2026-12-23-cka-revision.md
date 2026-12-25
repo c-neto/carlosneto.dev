@@ -18,9 +18,9 @@ og:description: "My revision notes for the Certified Kubernetes Administrator (C
 
 # CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain
 
-This blog post covers my revision for the Certified Kubernetes Administrator (CKA) exam, organized by domain around the tasks that practice exams such as the [killer.sh simulator](https://killer.sh/cka) ask, with the fastest command or documentation example to configure or fix each one and a cheat sheet of exam cues for each domain.
+This blog post covers my revision for the Certified Kubernetes Administrator (CKA) exam, organized by domain around the tasks the exam asks, with the fastest command or documentation example to configure or fix each one and a cheat sheet of exam cues for each domain.
 
-> _For more details and tips on the CNCF exams, I recommend my other posts [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md), [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md), and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md)._
+Every task in these exams is done on a remote node over SSH, so much of the work is editing YAML and config files in Vim. Before the domains, I recommend [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md), with the minimal configuration and the editing techniques I use in the exam. For more details and tips on the CNCF exams, see also [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md) and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md).
 
 ```{toc}
 ```
@@ -32,7 +32,7 @@ This blog post covers my revision for the Certified Kubernetes Administrator (CK
 
 [kubeadm](https://kubernetes.io/docs/reference/setup-tools/kubeadm/) bootstraps a cluster. `kubeadm init` creates the control plane as static pods in `/etc/kubernetes/manifests`, with certificates in `/etc/kubernetes/pki`, and `kubeadm join` adds nodes with a token. A CNI plugin has to be installed before pods get a network and nodes turn `Ready`.
 
-**Task: Read contexts and credentials from a kubeconfig**
+**» Task: Read contexts and credentials from a kubeconfig**
 
 A [kubeconfig](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/) lists clusters, users, and the contexts that pair them. `kubectl config` reads any file with `--kubeconfig`, and `--raw` shows the certificate data that `view` hides.
 
@@ -47,7 +47,7 @@ k config current-context --kubeconfig /opt/kubeconfig > /opt/current-context
 k config view --raw --kubeconfig /opt/kubeconfig -o jsonpath='{.users[?(@.name=="dev-user")].user.client-certificate-data}' | base64 -d > /opt/cert
 ```
 
-**Task: Install a cluster or add a node with kubeadm**
+**» Task: Install a cluster or add a node with kubeadm**
 
 ```bash
 # first control plane node, the pod CIDR must match the CNI
@@ -77,7 +77,7 @@ kubeadm init --control-plane-endpoint "lb.example.com:6443" --upload-certs
 kubeadm join lb.example.com:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash> --control-plane --certificate-key <key>
 ```
 
-**Task: Upgrade the cluster, or bring a node to the control plane's version and join it**
+**» Task: Upgrade the cluster, or bring a node to the control plane's version and join it**
 
 [Upgrades](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/) go one minor version at a time, control plane first, then each worker. The package manager holds the Kubernetes packages, so unhold, install the exact version, and hold again.
 
@@ -110,7 +110,7 @@ systemctl daemon-reload && systemctl restart kubelet
 k uncordon cp01
 ```
 
-**Task: Back up etcd, or report how it's configured**
+**» Task: Back up etcd, or report how it's configured**
 
 **etcd** holds the whole cluster state, so a [backup](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/) is a snapshot taken with `etcdctl` and the etcd certificates. A restore writes the snapshot to a new data directory, and the etcd static pod manifest is changed to point to it. The same manifest answers questions about etcd itself, such as where the server key is and whether client certificates are required.
 
@@ -138,7 +138,7 @@ etcdutl snapshot restore /opt/backup.db --data-dir=/var/lib/etcd-restored
 vim /etc/kubernetes/manifests/etcd.yaml
 ```
 
-**Task: Check and renew the cluster certificates**
+**» Task: Check and renew the cluster certificates**
 
 kubeadm issues the control plane certificates for one year. `openssl` reads the date from one file and `kubeadm certs` shows all of them, and both must agree. The renew command is `kubeadm certs renew` with the certificate name, as in [Certificate Management with kubeadm](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/).
 
@@ -154,7 +154,7 @@ kubeadm certs renew apiserver
 kubeadm certs renew all
 ```
 
-**Task: Give a ServiceAccount or a user permissions with RBAC**
+**» Task: Give a ServiceAccount or a user permissions with RBAC**
 
 [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) grants access with Roles and ClusterRoles bound to users, groups, or ServiceAccounts, and all four have `create` commands. A Role with a ClusterRoleBinding isn't possible, while a ClusterRole with a RoleBinding grants it in one namespace only.
 
@@ -192,7 +192,7 @@ k config set-credentials jane --client-certificate=jane.crt --client-key=jane.ke
 k config set-context jane --cluster=kubernetes --user=jane
 ```
 
-**Task: Call the API from inside a pod with its ServiceAccount**
+**» Task: Call the API from inside a pod with its ServiceAccount**
 
 A pod reaches the API through the `kubernetes.default` Service, and its ServiceAccount token and the cluster CA are mounted under `/var/run/secrets/kubernetes.io/serviceaccount`. Without the token, the request is `system:anonymous` and gets a 403, as in [Accessing the Kubernetes API from a Pod](https://kubernetes.io/docs/tasks/run-application/access-api-from-pod/).
 
@@ -211,7 +211,7 @@ curl --cacert $SA/ca.crt -H "Authorization: Bearer $(cat $SA/token)" https://kub
 k exec api-client -n shop -- cat /tmp/result.json > /opt/result.json
 ```
 
-**Task: Install an operator with Helm and create its custom resource**
+**» Task: Install an operator with Helm and create its custom resource**
 
 A [CRD](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) adds a kind to the API and an operator acts on it. Many charts install their CRDs only when a value says so, such as `crds.enabled=true` in [cert-manager's chart](https://cert-manager.io/docs/installation/helm/). Helm and Kustomize have more commands in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md).
 
@@ -240,7 +240,7 @@ k get csidrivers
 crictl info | head -20
 ```
 
-**Task: Change a Kustomize base and its overlays**
+**» Task: Change a Kustomize base and its overlays**
 
 [Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) builds YAML from a base plus overlays, such as `staging` and `prod`, that patch it. A resource added to the base reaches every overlay, and a field that differs goes into the overlay's patch. Kustomize keeps no state, so a resource removed from the files stays in the cluster until deleted by hand.
 
@@ -300,7 +300,7 @@ k delete configmap old-config -n api-staging
 
 Workloads and scheduling is running applications and controlling where they land. Deployments, rollouts, ConfigMaps, and Secrets have their commands in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md). The CKA adds the [kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/), which filters out the nodes that can't fit a pod and scores the rest.
 
-**Task: Scale the controller behind a set of pods**
+**» Task: Scale the controller behind a set of pods**
 
 Pods named `name-0` and `name-1` belong to a StatefulSet, and the controller, not the pods, is what scales. `ownerReferences` names it when the name doesn't.
 
@@ -313,7 +313,7 @@ k get deploy,ds,sts -n shop
 k scale sts db -n shop --replicas=1
 ```
 
-**Task: Find the pods evicted first when a node runs out of resources**
+**» Task: Find the pods evicted first when a node runs out of resources**
 
 The kubelet evicts by [Quality of Service class](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/). **BestEffort** pods have no requests or limits and go first, **Burstable** pods have some, and **Guaranteed** pods have requests equal to limits for every container.
 
@@ -325,7 +325,7 @@ k get pod -n shop -o jsonpath='{range .items[*]}{.metadata.name} {.status.qosCla
 k get pod -n shop -o jsonpath='{range .items[*]}{.metadata.name} {.status.qosClass}{"\n"}{end}' | grep BestEffort | cut -d' ' -f1 > /opt/pods-first.txt
 ```
 
-**Task: Run a DaemonSet on every node, control plane included**
+**» Task: Run a DaemonSet on every node, control plane included**
 
 A [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) has no `create` command, so generate a Deployment and change the kind. The control plane carries the taint `node-role.kubernetes.io/control-plane:NoSchedule`, so the pods need a toleration for it to land there.
 
@@ -353,7 +353,7 @@ k get pod -n shop -l app=agent -o wide
               memory: 10Mi
 ```
 
-**Task: Spread a Deployment so each node runs at most one of its pods**
+**» Task: Spread a Deployment so each node runs at most one of its pods**
 
 Pod anti-affinity with `topologyKey: kubernetes.io/hostname` keeps two pods with the same label off one node, and [topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/) do the same with `maxSkew: 1`. With more replicas than worker nodes, the extra pod stays `Pending`, and `describe` says why.
 
@@ -388,7 +388,7 @@ k get deploy,pod -n shop -l id=important -o wide
 k describe pod <pending-pod> -n shop | tail -5
 ```
 
-**Task: Place pods with taints, labels, and affinity**
+**» Task: Place pods with taints, labels, and affinity**
 
 A node is filtered out when it lacks the requested CPU or memory, carries a [taint](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) the pod doesn't tolerate, or doesn't match the pod's `nodeSelector` or [node affinity](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/). Taints and labels have commands, and the pod side has no flag.
 
@@ -444,7 +444,7 @@ spec:
           cpu: "2"                     # the scheduler only places it where 2 CPUs are free
 ```
 
-**Task: Create a static pod, a PriorityClass, or drain a node**
+**» Task: Create a static pod, a PriorityClass, or drain a node**
 
 A pod with `nodeName` set skips the scheduler. A [static pod](https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/) is created by the kubelet from a manifest file, so the fastest way is to generate the YAML straight into the manifest directory. A [PriorityClass](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/) lets important pods evict less important ones when the cluster is full.
 
@@ -464,7 +464,7 @@ k drain node01 --ignore-daemonsets --delete-emptydir-data
 k uncordon node01
 ```
 
-**Task: Autoscale a Deployment**
+**» Task: Autoscale a Deployment**
 
 The [HorizontalPodAutoscaler](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) scales replicas from metrics-server data, and it only works when the pods declare CPU requests. In recent kubectl versions the flag is `--cpu=70%`.
 
@@ -510,7 +510,7 @@ k set resources deployment web --requests=cpu=250m,memory=128Mi --limits=memory=
 
 Services and networking is how pods reach each other and how traffic reaches them from outside. Every pod gets an IP from the CNI plugin, a [Service](https://kubernetes.io/docs/concepts/services-networking/service/) gives a group of pods a stable virtual IP, [CoreDNS](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/) gives it a name, and kube-proxy programs the node so that IP reaches a pod.
 
-**Task: Expose pods and check the Service**
+**» Task: Expose pods and check the Service**
 
 **ClusterIP** is the default and internal, **NodePort** opens a port on every node, and **LoadBalancer** asks the cloud for an external IP. A headless Service (`clusterIP: None`) returns the pod IPs directly from DNS, and a Service without a selector needs its EndpointSlices created by hand.
 
@@ -532,7 +532,7 @@ k describe service web-svc -n shop
 k run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web-svc.shop.svc.cluster.local
 ```
 
-**Task: Show the iptables rules kube-proxy wrote for a Service**
+**» Task: Show the iptables rules kube-proxy wrote for a Service**
 
 kube-proxy runs on every node and, in its default mode, turns each Service into iptables rules and removes them when the Service goes away. The rules carry the Service's namespace and name in a comment, so `grep` finds them.
 
@@ -549,7 +549,7 @@ k delete svc web-svc -n shop
 iptables-save | grep web-svc
 ```
 
-**Task: Change the Service CIDR**
+**» Task: Change the Service CIDR**
 
 The Service range is set on the kube-apiserver and on the kube-controller-manager, both static pods. The range also lives in [ServiceCIDR](https://kubernetes.io/docs/tasks/network/extend-service-ip-ranges/) objects, so the new range needs one too. Existing Services keep their IPs, and only new ones get an address from the new range.
 
@@ -581,7 +581,7 @@ k expose pod web --name=web-svc2 --port=80
 k get svc
 ```
 
-**Task: Add a domain to CoreDNS**
+**» Task: Add a domain to CoreDNS**
 
 CoreDNS reads its `Corefile` from the `coredns` ConfigMap in `kube-system`. The `kubernetes` plugin line lists the zones it answers for Services, so a second domain is one more word on that line, as in [Customizing DNS Service](https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/). Back it up first, since a syntax error takes cluster DNS down.
 
@@ -604,7 +604,7 @@ k replace --force -f /opt/coredns_backup.yaml
 k -n kube-system rollout restart deployment coredns
 ```
 
-**Task: Replace an Ingress with a Gateway API HTTPRoute**
+**» Task: Replace an Ingress with a Gateway API HTTPRoute**
 
 An [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) routes HTTP by host and path with an ingress controller, and `kubectl create ingress web --class=nginx --rule="shop.example.com/*=web:80"` writes it in one line. The [Gateway API](https://gateway-api.sigs.k8s.io/) is its successor and has no `create` command, so copy the Gateway and HTTPRoute from the [HTTP routing guide](https://gateway-api.sigs.k8s.io/guides/http-routing/) and edit the names. The operator owns the Gateway, with listeners and TLS, and the application team owns the HTTPRoute, with hostnames, paths, and backends.
 
@@ -668,7 +668,7 @@ curl shop.example.com:30080/auto -H "User-Agent: mobile"
 curl shop.example.com:30080/auto
 ```
 
-**Task: Restrict a pod's egress to specific pods and ports**
+**» Task: Restrict a pod's egress to specific pods and ports**
 
 A [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) restricts pod traffic by label, namespace, and IP block, and works only with a CNI that enforces it. It has no `create` command, so copy the example from the page. Each egress rule pairs its `to` with its `ports`, so "db1 on 1111 and db2 on 2222" needs two rules, and one rule with both selectors and both ports would also allow db2 on 1111.
 
@@ -745,7 +745,7 @@ Storage in Kubernetes is giving pods data that outlives them. A [PersistentVolum
 
 A PVC binds to a PV that matches its size, access mode, and StorageClass. Access modes are `ReadWriteOnce` (one node), `ReadOnlyMany`, `ReadWriteMany`, and `ReadWriteOncePod` (one pod). The reclaim policy decides what happens to the PV when the claim is deleted, with `Retain` keeping the data and `Delete` removing it.
 
-**Task: Mount a hostPath PersistentVolume in a Deployment**
+**» Task: Mount a hostPath PersistentVolume in a Deployment**
 
 The PV, the PVC, and the Deployment's volume are the same task as in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md#ckad-design-build). When the question says no class, set `storageClassName: ""` on both, or a default StorageClass takes the claim. A `hostPath` volume keeps its data on one node only.
 
@@ -757,7 +757,7 @@ k get pv,pvc -n shop
 k describe pod -n shop -l app=files | grep -A2 Mounts
 ```
 
-**Task: Create a StorageClass and a claim that uses it**
+**» Task: Create a StorageClass and a claim that uses it**
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -789,7 +789,7 @@ k get pv,pvc,sc
 k describe pvc data
 ```
 
-**Task: Change the default class, grow a claim, or keep a volume**
+**» Task: Change the default class, grow a claim, or keep a volume**
 
 Changing the default class, growing a claim, and keeping a volume after its claim is deleted have no imperative command, and nobody memorizes the `patch` JSON. Copy it from the page that has it, change the name, and check the result.
 
@@ -823,7 +823,7 @@ Changing the default class, growing a claim, and keeping a volume after its clai
 
 Troubleshooting is the largest domain, and it means finding why a node, a control plane component, a workload, or a Service doesn't work, and fixing it fast. The exam breaks something on purpose, such as a wrong flag in a static pod manifest, a stopped kubelet, or a Service with the wrong selector. My Killer Shell result was 37 out of 73, which showed how much faster I needed to be in this domain.
 
-**Task: Bring a `NotReady` node back**
+**» Task: Bring a `NotReady` node back**
 
 A node goes `NotReady` when its **kubelet** stops reporting. On the node, `systemctl status kubelet` and `journalctl -u kubelet` show why, usually a wrong path or option in `/var/lib/kubelet/config.yaml` or a missing certificate. Fix it, then `systemctl daemon-reload` and `systemctl restart kubelet` bring it back.
 
@@ -845,7 +845,7 @@ cat /var/lib/kubelet/kubeadm-flags.env /var/lib/kubelet/config.yaml
 systemctl daemon-reload && systemctl restart kubelet
 ```
 
-**Task: Fix a broken control plane component**
+**» Task: Fix a broken control plane component**
 
 The control plane components are static pods, so when the kube-apiserver is down, `kubectl` stops working. Then you work on the node, with `crictl` for the containers, logs under `/var/log/pods`, and the manifests in `/etc/kubernetes/manifests`. The kubelet recreates a static pod a few seconds after its manifest is saved.
 
@@ -867,7 +867,7 @@ kubeadm certs check-expiration
 kubeadm certs renew all
 ```
 
-**Task: Find a pod's container on the node and read it with crictl**
+**» Task: Find a pod's container on the node and read it with crictl**
 
 `crictl` talks to the container runtime directly, so it works on the node where the pod runs, as root. `crictl inspect` shows details such as `info.runtimeType`, and `crictl logs` writes to both stdout and stderr, so redirect both.
 
@@ -885,7 +885,7 @@ crictl inspect <container-id> | grep runtimeType
 crictl logs <container-id> &> /tmp/web.log
 ```
 
-**Task: Find why a workload doesn't run**
+**» Task: Find why a workload doesn't run**
 
 For workloads, `kubectl describe` and the events explain `Pending`, `ImagePullBackOff`, and `CrashLoopBackOff`, and `kubectl logs --previous` shows the crashed container. A `Pending` pod with no events points to a stopped kube-scheduler, and a Deployment that doesn't scale points to the kube-controller-manager.
 
@@ -905,7 +905,7 @@ k get pods -A --field-selector=status.phase!=Running
 k debug node/node01 -it --image=busybox
 ```
 
-**Task: Report resource usage in a script**
+**» Task: Report resource usage in a script**
 
 `kubectl top` shows CPU and memory from the [metrics-server](https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-usage-monitoring/), and `--containers` splits a pod into its containers. A script runs in a new shell without the `k` alias, so it must say `kubectl`.
 
@@ -920,7 +920,7 @@ echo 'kubectl top pod --containers=true' > /opt/pod.sh
 k top pods -A --sort-by=memory
 ```
 
-**Task: Find why a Service doesn't answer**
+**» Task: Find why a Service doesn't answer**
 
 For Services, the order is endpoints, selector, `targetPort`, then DNS, as in [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/).
 
@@ -1006,7 +1006,6 @@ openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -text
 ## References
 
 - [Certified Kubernetes Administrator (CKA) (Linux Foundation)](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)
-- [CKA Simulator (killer.sh)](https://killer.sh/cka)
 - [Certified Kubernetes Administrator (CKA) (KodeKloud)](https://notes.kodekloud.com/docs/Certified-Kubernetes-Administrator-CKA/index)
 - [Ultimate CKA Mock Exam Series (KodeKloud)](https://notes.kodekloud.com/docs/Ultimate-Certified-Kubernetes-Administrator-CKA-Mock-Exam-Series/index)
 - [KodeKloud Notes MCP Server (KodeKloud)](https://notes.kodekloud.com/mcp)
