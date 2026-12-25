@@ -40,13 +40,13 @@ kubeadm init --pod-network-cidr=10.244.0.0/16
 mkdir -p $HOME/.kube && cp /etc/kubernetes/admin.conf $HOME/.kube/config
 
 # install the CNI, the manifest comes from the question or the CNI documentation
-kubectl apply -f <cni-manifest.yaml>
+k apply -f <cni-manifest.yaml>
 
 # join command for a new node, the token expires after 24 hours
 kubeadm token create --print-join-command
 
 # run the join command on the worker, then check from the control plane
-kubectl get nodes
+k get nodes
 ```
 
 For a [high availability](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/) control plane, `kubeadm init` gets a load balancer address and uploads the certificates, and the other control plane nodes join with the certificate key.
@@ -72,14 +72,14 @@ kubeadm upgrade plan
 kubeadm upgrade apply v1.37.1
 
 # evict the pods before touching the kubelet
-kubectl drain cp01 --ignore-daemonsets --delete-emptydir-data
+k drain cp01 --ignore-daemonsets --delete-emptydir-data
 
 # upgrade the kubelet and kubectl, then restart the kubelet
 apt-mark unhold kubelet kubectl && apt-get install -y kubelet=1.37.1-1.1 kubectl=1.37.1-1.1 && apt-mark hold kubelet kubectl
 systemctl daemon-reload && systemctl restart kubelet
 
 # put the node back
-kubectl uncordon cp01
+k uncordon cp01
 ```
 
 **etcd** holds the whole cluster state, so a [backup](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/) is a snapshot taken with `etcdctl` and the etcd certificates. A restore writes the snapshot to a new data directory, and the etcd static pod manifest is changed to point to it.
@@ -109,15 +109,15 @@ vim /etc/kubernetes/manifests/etcd.yaml
 
 ```bash
 # Role and binding in a namespace
-kubectl create role pod-reader --verb=get,list,watch --resource=pods -n shop
-kubectl create rolebinding jane-read --role=pod-reader --user=jane -n shop
+k create role pod-reader --verb=get,list,watch --resource=pods -n shop
+k create rolebinding jane-read --role=pod-reader --user=jane -n shop
 
 # ClusterRole and binding for the whole cluster
-kubectl create clusterrole node-reader --verb=get,list --resource=nodes
-kubectl create clusterrolebinding jane-nodes --clusterrole=node-reader --user=jane
+k create clusterrole node-reader --verb=get,list --resource=nodes
+k create clusterrolebinding jane-nodes --clusterrole=node-reader --user=jane
 
 # check what a user can do
-kubectl auth can-i list pods --as=jane -n shop
+k auth can-i list pods --as=jane -n shop
 
 # key and certificate request for the user, the CN is the user name
 openssl genrsa -out jane.key 2048
@@ -127,26 +127,26 @@ openssl req -new -key jane.key -out jane.csr -subj "/CN=jane"
 base64 -w0 jane.csr
 
 # approve it and extract the signed certificate
-kubectl certificate approve jane
-kubectl get csr jane -o jsonpath='{.status.certificate}' | base64 -d > jane.crt
+k certificate approve jane
+k get csr jane -o jsonpath='{.status.certificate}' | base64 -d > jane.crt
 
 # add the user to the kubeconfig
-kubectl config set-credentials jane --client-certificate=jane.crt --client-key=jane.key --embed-certs=true
-kubectl config set-context jane --cluster=kubernetes --user=jane
+k config set-credentials jane --client-certificate=jane.crt --client-key=jane.key --embed-certs=true
+k config set-context jane --cluster=kubernetes --user=jane
 ```
 
 [Helm](https://helm.sh/docs/) and [Kustomize](https://kubectl.docs.kubernetes.io/references/kustomize/) install cluster components with the commands in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md). A [CRD](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) adds a kind to the API and an operator acts on it, and the CNI, CSI, and CRI interfaces plug in networking, storage, and runtimes.
 
 ```bash
 # custom kinds and the fields of one of them
-kubectl get crd
-kubectl explain crontab.spec
+k get crd
+k explain crontab.spec
 
 # CNI configuration and binaries on the node
 ls /etc/cni/net.d /opt/cni/bin
 
 # CSI drivers and the container runtime in use
-kubectl get csidrivers
+k get csidrivers
 crictl info | head -20
 ```
 
@@ -182,21 +182,21 @@ A node is filtered out when it lacks the requested CPU or memory, carries a [tai
 
 ```bash
 # taint a node, a trailing - removes it
-kubectl taint nodes node01 dedicated=gpu:NoSchedule
-kubectl taint nodes node01 dedicated=gpu:NoSchedule-
+k taint nodes node01 dedicated=gpu:NoSchedule
+k taint nodes node01 dedicated=gpu:NoSchedule-
 
 # label a node, then check the labels
-kubectl label nodes node01 disktype=ssd
-kubectl get nodes --show-labels
+k label nodes node01 disktype=ssd
+k get nodes --show-labels
 
 # taints and allocated resources of a node
-kubectl describe node node01 | grep -E "Taints|Allocated" -A5
+k describe node node01 | grep -E "Taints|Allocated" -A5
 
 # pod YAML, then add nodeSelector, affinity, or tolerations
-kubectl run web --image=nginx --dry-run=client -o yaml > pod.yaml
+k run web --image=nginx --dry-run=client -o yaml > pod.yaml
 
 # which node each pod landed on
-kubectl get pods -o wide
+k get pods -o wide
 ```
 
 Affinity and tolerations have no flag, so copy them from the pages linked above and edit the keys and values.
@@ -239,28 +239,28 @@ A pod with `nodeName` set skips the scheduler. A [static pod](https://kubernetes
 grep staticPodPath /var/lib/kubelet/config.yaml
 
 # static pod, the node name is appended to the pod name
-kubectl run static-web --image=nginx --dry-run=client -o yaml > /etc/kubernetes/manifests/static-web.yaml
+k run static-web --image=nginx --dry-run=client -o yaml > /etc/kubernetes/manifests/static-web.yaml
 
 # PriorityClass, then priorityClassName in the pod spec
-kubectl create priorityclass high --value=1000000 --description="critical apps"
+k create priorityclass high --value=1000000 --description="critical apps"
 
 # make a node unschedulable, drain also evicts the pods
-kubectl cordon node01
-kubectl drain node01 --ignore-daemonsets --delete-emptydir-data
-kubectl uncordon node01
+k cordon node01
+k drain node01 --ignore-daemonsets --delete-emptydir-data
+k uncordon node01
 ```
 
 The [HorizontalPodAutoscaler](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) scales replicas from metrics-server data, and it only works when the pods declare CPU requests.
 
 ```bash
 # scale between 2 and 10 replicas at 70% of the CPU request
-kubectl autoscale deployment web --cpu-percent=70 --min=2 --max=10
+k autoscale deployment web --cpu-percent=70 --min=2 --max=10
 
 # current and target usage
-kubectl get hpa
+k get hpa
 
 # requests and limits for a Deployment
-kubectl set resources deployment web --requests=cpu=250m,memory=128Mi --limits=memory=256Mi
+k set resources deployment web --requests=cpu=250m,memory=128Mi --limits=memory=256Mi
 ```
 
 **Exam Cue**
@@ -290,15 +290,15 @@ Services and networking is how pods reach each other and how traffic reaches the
 
 ```bash
 # pod and node IPs
-kubectl get pods -A -o wide
-kubectl get nodes -o wide
+k get pods -A -o wide
+k get nodes -o wide
 
 # service CIDR and pod CIDR, set on the control plane components
 grep service-cluster-ip-range /etc/kubernetes/manifests/kube-apiserver.yaml
 grep cluster-cidr /etc/kubernetes/manifests/kube-controller-manager.yaml
 
 # kube-proxy mode, empty means iptables
-kubectl -n kube-system get cm kube-proxy -o yaml | grep mode
+k -n kube-system get cm kube-proxy -o yaml | grep mode
 
 # rules kube-proxy wrote for a Service
 iptables-save | grep web
@@ -308,24 +308,24 @@ iptables-save | grep web
 
 ```bash
 # Service for a Deployment, the selector is copied from it
-kubectl expose deployment web --port=80 --target-port=8080
+k expose deployment web --port=80 --target-port=8080
 
 # NodePort with a fixed port
-kubectl create service nodeport web --tcp=80:8080 --node-port=30080
+k create service nodeport web --tcp=80:8080 --node-port=30080
 
 # headless Service
-kubectl create service clusterip web-headless --clusterip=None --tcp=80:8080
+k create service clusterip web-headless --clusterip=None --tcp=80:8080
 
 # empty endpoints mean the selector matches no pod
-kubectl get endpointslices
-kubectl describe service web
+k get endpointslices
+k describe service web
 
 # DNS test, busybox 1.28 has a working nslookup
-kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web.shop.svc.cluster.local
+k run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web.shop.svc.cluster.local
 
 # CoreDNS configuration and restart
-kubectl -n kube-system get cm coredns -o yaml
-kubectl -n kube-system rollout restart deployment coredns
+k -n kube-system get cm coredns -o yaml
+k -n kube-system rollout restart deployment coredns
 ```
 
 An [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) routes HTTP by host and path with an ingress controller, and `kubectl create ingress web --class=nginx --rule="shop.example.com/*=web:80"` writes it in one line. The [Gateway API](https://gateway-api.sigs.k8s.io/) is its successor and has no `create` command, so copy the Gateway and HTTPRoute from the [HTTP routing guide](https://gateway-api.sigs.k8s.io/guides/http-routing/) and edit the names. The operator owns the Gateway, with listeners and TLS, and the application team owns the HTTPRoute, with hostnames, paths, and backends.
@@ -337,7 +337,7 @@ metadata:
   name: public-gw
   namespace: infra
 spec:
-  gatewayClassName: nginx              # kubectl get gatewayclass
+  gatewayClassName: nginx              # k get gatewayclass
   listeners:
     - name: https
       protocol: HTTPS
@@ -377,8 +377,8 @@ spec:
 
 ```bash
 # what exists and whether the route was accepted
-kubectl get gatewayclass,gateway,httproute -A
-kubectl describe httproute web -n shop
+k get gatewayclass,gateway,httproute -A
+k describe httproute web -n shop
 ```
 
 A [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) restricts pod traffic by label, namespace, and IP block, and works only with a CNI that enforces it. It has no `create` command, so copy the example from the page and use the YAML in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md) as a base.
@@ -436,19 +436,19 @@ spec:
 
 ```bash
 # volumes, claims, and classes, Bound means the claim found a volume
-kubectl get pv,pvc,sc
+k get pv,pvc,sc
 
 # why a claim is Pending
-kubectl describe pvc data
+k describe pvc data
 
 # make a class the default
-kubectl patch storageclass fast -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+k patch storageclass fast -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 
 # grow a claim, needs allowVolumeExpansion on the class
-kubectl patch pvc data -p '{"spec":{"resources":{"requests":{"storage":"20Gi"}}}}'
+k patch pvc data -p '{"spec":{"resources":{"requests":{"storage":"20Gi"}}}}'
 
 # keep the data after the claim is deleted
-kubectl patch pv pv-data -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
+k patch pv pv-data -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
 ```
 
 **Exam Cue**
@@ -477,8 +477,8 @@ A node goes `NotReady` when its **kubelet** stops reporting. On the node, `syste
 
 ```bash
 # which node is NotReady and why
-kubectl get nodes
-kubectl describe node node01 | grep -A10 Conditions
+k get nodes
+k describe node node01 | grep -A10 Conditions
 
 # on the node, the kubelet state and its last errors
 ssh node01
@@ -497,8 +497,8 @@ The control plane components are static pods, so when the kube-apiserver is down
 
 ```bash
 # control plane pods and their logs, while the API still answers
-kubectl -n kube-system get pods
-kubectl -n kube-system logs kube-apiserver-cp01
+k -n kube-system get pods
+k -n kube-system logs kube-apiserver-cp01
 
 # with the API down, containers straight from the runtime
 crictl ps -a
@@ -517,37 +517,37 @@ For workloads, `kubectl describe` and the events explain `Pending`, `ImagePullBa
 
 ```bash
 # why a pod doesn't run
-kubectl describe pod web
-kubectl get events --sort-by=.lastTimestamp
+k describe pod web
+k get events --sort-by=.lastTimestamp
 
 # logs of the crashed container and of a specific one
-kubectl logs web --previous
-kubectl logs web -c app
+k logs web --previous
+k logs web -c app
 
 # everything that isn't running
-kubectl get pods -A --field-selector=status.phase!=Running
+k get pods -A --field-selector=status.phase!=Running
 
 # shell on a node through the API, the host filesystem is under /host
-kubectl debug node/node01 -it --image=busybox
+k debug node/node01 -it --image=busybox
 
 # CPU and memory, needs the metrics-server
-kubectl top nodes
-kubectl top pods -A --sort-by=memory
+k top nodes
+k top pods -A --sort-by=memory
 ```
 
 For Services, the order is endpoints, selector, `targetPort`, then DNS, as in [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/).
 
 ```bash
 # no endpoints means the selector matches no pod
-kubectl get endpointslices
-kubectl get pods --show-labels
+k get endpointslices
+k get pods --show-labels
 
 # DNS and connectivity from inside the cluster
-kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web
-kubectl run tmp --image=busybox --rm -it --restart=Never -- wget -qO- -T 2 web:80
+k run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web
+k run tmp --image=busybox --rm -it --restart=Never -- wget -qO- -T 2 web:80
 
 # CoreDNS itself
-kubectl -n kube-system get pods -l k8s-app=kube-dns
+k -n kube-system get pods -l k8s-app=kube-dns
 ```
 
 **Exam Cue**
