@@ -28,11 +28,17 @@ This blog post covers my revision for the Linux Foundation Certified System Admi
 
 > *Permissions, Links, and find Solve Most File Tasks*
 
-Each task names the server to solve it on, so the first command is the `ssh` to it, and `sudo -i` before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value.
+Each task names the server to solve it on, so the first command is the `ssh` to it, and `sudo -i` before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value. Each block starts with the help command or man page for the syntax it uses, and the [Extra](#lfcs-cheatsheet) section explains how to search them.
 
 **» Task: Write kernel and system information into files**
 
 ```bash
+# the exact parameter name when you only remember part of it
+sysctl -a 2>/dev/null | grep forward
+
+# the format letters of date, %Z among them
+date --help | grep -i zone
+
 # kernel release
 uname -r > /opt/kernel
 
@@ -49,6 +55,13 @@ timedatectl show -p Timezone --value
 A `.tar.bz2` is a tar archive compressed with bzip2, so decompressing it leaves the plain `.tar`, and gzip compresses that again. `-k` keeps the original, which the task usually says not to touch.
 
 ```bash
+# the keep flag of bzip2, which prints its help to stderr
+bzip2 --help 2>&1 | grep -i keep
+
+# the best level of gzip and the list flag of tar
+gzip --help | grep -i best
+tar --help | grep -iE "list|compress-program"
+
 # .tar.bz2 to .tar, keeping the original
 bunzip2 -k backup.tar.bz2
 
@@ -68,6 +81,9 @@ To pack a directory with a chosen level in one step, `tar -I 'gzip -9' -cf new.t
 `find` searches by time, size, owner, and permission, and `-exec` runs a command on each result. List first, count with `wc -l`, and only then add the action. `-size` rounds the file size up to the unit, so `-size -3k` matches only files up to 2 KiB, and `-size -3072c` is the exact "smaller than 3 KiB".
 
 ```bash
+# the full manual, /-newer jumps to the time tests and /-size to the size test
+man find
+
 # modified before a date, list, count, then delete
 find /srv/backup -type f ! -newermt "2020-01-01"
 find /srv/backup -type f ! -newermt "2020-01-01" | wc -l
@@ -87,6 +103,9 @@ find / -perm -4000 -type f 2>/dev/null
 `>` sends `stdout`, `2>` sends `stderr`, and `&>` sends both. `$?` holds the exit code of the last command only, so read it right after the program finishes, with nothing run in between.
 
 ```bash
+# the redirection rules, /^REDIRECTION jumps to the section
+man bash
+
 # stdout, stderr, and both
 report-gen > /var/report/1.out
 report-gen 2> /var/report/2.out
@@ -104,6 +123,11 @@ report-gen 2>&1 | wc -l
 Two separate `grep` filters also match lines where both words appear in the wrong field. One `grep -E` with `.*` between them keeps their order, and `^` and `$` anchor the start and end. `sed` replaces with the same regex, and `-i.bak` edits the file while keeping a backup.
 
 ```bash
+# the extended regex, count, and in-place flags, and the regex syntax
+grep --help | grep -iE "extended|count"
+sed --help | grep -iE "in-place|regexp-extended"
+man 7 regex
+
 # URL first, then the user agent, in that order on the line
 grep -E '"GET /api/orders[^"]*".*"scanner/2\.0"' access.log > access.log.extracted
 
@@ -122,6 +146,10 @@ sed -i.bak -E 's/^worker\..*Failed.*retry$/LINE REMOVED/' app.log
 `git grep` searches other branches without switching to them, which finds the right one in a single command. Git doesn't track empty directories, so an empty `.keep` file makes the directory part of the commit.
 
 ```bash
+# short usage of a git subcommand, and its full manual
+git grep -h
+git help merge
+
 # clone, then search the file in each remote branch
 git clone /srv/repos/web ~/repos/web && cd ~/repos/web
 git grep "registration: open" origin/dev1 origin/dev2 origin/dev3 -- config.yaml
@@ -141,6 +169,10 @@ git commit -m "add logs directory"
 Permissions are read (4), write (2), and execute (1) for user, group, and others. **SUID** (4000) runs a program as its owner, **SGID** (2000) makes new files in a directory inherit its group, and the **sticky bit** (1000) lets only the owner delete files in a shared directory such as `/tmp`. A **hard link** shares the inode and can't cross filesystems, and a **soft link** points to a path and breaks when it moves.
 
 ```bash
+# the special bits, /SETUID and /STICKY jump to them, and the soft link flag
+man chmod
+ln --help | grep -i symbolic
+
 # SGID on a shared directory, then the sticky bit on another
 chmod 2775 /srv/shared
 chmod +t /srv/drop
@@ -189,6 +221,10 @@ Accounts live in `/etc/passwd`, password hashes and expiry in `/etc/shadow`, and
 `-g` sets the primary group and `-G` the supplementary ones. Without `-a`, `usermod -G` replaces the other groups instead of adding to them.
 
 ```bash
+# the group, home, and append flags of both commands
+usermod --help | grep -iE "gid|groups|append|home"
+useradd --help | grep -iE "home|shell|groups"
+
 # primary group and home directory, -m moves the old home's files
 usermod -g dev -d /home/accounts/user1 -m user1
 
@@ -206,6 +242,9 @@ grep user2 /etc/passwd
 `sudo` rules live in `/etc/sudoers`, and `visudo` checks the syntax before saving, so a typo can't lock everyone out of root. A file in `/etc/sudoers.d/` keeps the rule separate, and the command needs its full path, as `which` prints it.
 
 ```bash
+# the rule syntax, /EXAMPLES jumps to sample rules with NOPASSWD
+man 5 sudoers
+
 # a separate file, edited with syntax checking
 visudo -f /etc/sudoers.d/user2
 
@@ -222,6 +261,10 @@ su - user2 -c "sudo bash /root/maintenance.sh"
 A `ulimit` line in `.bashrc` only sets a soft limit, which the user can raise again. A hard limit in [`/etc/security/limits.conf`](https://man7.org/linux/man-pages/man5/limits.conf.5.html) can't be raised by the user, and a `@` before a name means a group.
 
 ```bash
+# the line format and examples at the end of the file, and the ulimit flags
+tail -20 /etc/security/limits.conf
+help ulimit
+
 # the current limit and where it came from
 su - jackie -c "ulimit -u"
 grep ulimit /home/jackie/.bashrc
@@ -240,6 +283,11 @@ su - jackie -c "ulimit -Hu"
 [ACLs](https://man7.org/linux/man-pages/man1/setfacl.1.html) grant permissions to extra users or groups on a single file, without changing its owner or group.
 
 ```bash
+# the lock, expiry, and ACL flags
+passwd --help | grep -i lock
+chage --help | grep -iE "expiredate|maxdays"
+setfacl --help | grep -i modify
+
 # lock the account, then expiry date and max password age
 passwd -l john
 chage -E 2027-12-31 -M 90 john
@@ -283,6 +331,9 @@ Operations deployment is keeping a server's services, scheduled jobs, packages, 
 Lines in `/etc/crontab` have a user field between the time and the command, and a user's crontab doesn't. The comments at the top of `/etc/crontab` list the five time fields, which saves a trip to `man 5 crontab`.
 
 ```bash
+# the comments of /etc/crontab draw the five time fields
+grep '^#' /etc/crontab
+
 # the system-wide job, then remove its line
 grep generate /etc/crontab
 vim /etc/crontab
@@ -302,6 +353,11 @@ crontab -u assets -l
 A variable set without `export` exists only in the current shell, and `export` passes it to child processes too. A script runs in its own shell, so nothing it sets reaches the terminal that started it.
 
 ```bash
+# export is a shell builtin, so help shows it instead of man
+help export
+```
+
+```bash
 #!/bin/bash
 # only in this script
 VAR2=v2
@@ -314,9 +370,13 @@ echo $VAR3
 
 **» Task: Stop, inspect, and run Docker containers**
 
-`docker inspect` returns the container's configuration as JSON, and `-f` with a Go template picks one field. The options of `docker run` are all in `docker run --help`.
+`docker inspect` returns the container's configuration as JSON, and `-f` with a Go template picks one field.
 
 ```bash
+# the run flags, and the JSON field names to use in a template
+docker run --help | grep -iE "memory|publish|detach|name"
+docker inspect web2 | grep -iE "ipaddress|destination"
+
 # stop one container
 docker stop web1
 
@@ -334,8 +394,12 @@ curl -s localhost:1234 | head -3
 The usual sequence is `./configure`, `make`, and `make install`. The options are specific to each program, so read them in `./configure --help`. `--prefix=/usr` puts the binaries in `/usr/bin`.
 
 ```bash
-# extract and read the options
+# extract, then read the build instructions shipped with the source
 tar xjf links-2.30.tar.bz2 && cd links-2.30
+ls
+less INSTALL
+
+# the options of this program
 ./configure --help | grep -iE "prefix|ipv6"
 
 # configure, build, install
@@ -353,6 +417,9 @@ links -version
 `strace` attaches to a running process by PID and prints its system calls, and `-e trace=kill` shows only one of them. The binary path is in `ps` or in `/proc/<pid>/exe`.
 
 ```bash
+# the filter syntax, /trace= jumps to it
+man strace
+
 # PIDs and binary paths of the candidates
 ps aux | grep collector
 
@@ -367,6 +434,15 @@ rm /usr/local/bin/collector2
 **» Task: Run a program as a systemd service and persist a kernel parameter**
 
 [systemd](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html) starts every service as a unit, and a unit file in `/etc/systemd/system` defines what it runs and when.
+
+```bash
+# an existing unit to copy from, and the option reference
+systemctl cat ssh
+man systemd.service
+
+# the format of the files in /etc/sysctl.d
+man 5 sysctl.d
+```
 
 ```ini
 [Unit]
@@ -442,6 +518,12 @@ Networking is configuring how the server gets addresses, resolves names, reaches
 `iptables -A` appends a rule, and the first rule that matches decides, so an `ACCEPT` for one source goes before the `DROP` for everyone else. A redirect lives in the `nat` table's `PREROUTING` chain. Test from another server, since local traffic doesn't come in on `eth0` and skips both the filter and the redirect.
 
 ```bash
+# the options of a target, printed after the general help
+iptables -j REDIRECT -h | tail -5
+
+# every match and target, /REDIRECT jumps to it
+man iptables-extensions
+
 # current rules of the filter and nat tables
 iptables -L -n --line-numbers
 iptables -t nat -L -n
@@ -469,6 +551,11 @@ curl -m 3 data-002:5000
 
 The settings go under `[Time]` in `/etc/systemd/timesyncd.conf`, and [`man timesyncd.conf`](https://www.freedesktop.org/software/systemd/man/latest/timesyncd.conf.html) has every option name.
 
+```bash
+# the commented lines list every option with its default
+cat /etc/systemd/timesyncd.conf
+```
+
 ```ini
 [Time]
 NTP=0.pool.ntp.org 1.pool.ntp.org                 # main servers, space separated
@@ -487,6 +574,11 @@ timedatectl show-timesync --all
 **» Task: Put a load balancer and a redirect in front of two apps with Nginx**
 
 An existing site in `/etc/nginx/sites-available` is the quickest template. `proxy_pass` forwards a port to one URL, and an `upstream` block with several servers spreads requests across them, in round robin unless another method is set.
+
+```bash
+# a proxy_pass already in use, to copy its syntax
+grep -rn proxy_pass /etc/nginx/
+```
 
 ```nginx
 upstream backend {
@@ -527,6 +619,10 @@ for i in 1 2 3 4; do curl -s web-srv1:8000; done
 sshd uses the first value it finds for each keyword, so drop-in files in `/etc/ssh/sshd_config.d/` override the main file. A `Match User` block changes settings for some users, and everything after it belongs to that block, so `Match` blocks go at the end, in a file that loads last. [`man sshd_config`](https://man7.org/linux/man-pages/man5/sshd_config.5.html) lists which keywords `Match` accepts.
 
 ```bash
+# the keywords, /^ *Match jumps to the block, and the names sshd uses now
+man sshd_config
+sshd -T | grep -iE "x11|passwordauth|banner"
+
 # global settings, then the per-user ones at the end
 vim /etc/ssh/sshd_config.d/99-custom.conf
 
@@ -550,6 +646,12 @@ ssh cilla@data-002
 **» Task: Configure a static address that survives a reboot**
 
 `ip addr` and `ip route` show and change the live state, which is lost on reboot, while [Netplan](https://netplan.readthedocs.io/) on Ubuntu or `nmcli` on Red Hat systems make it permanent. Names resolve through `/etc/hosts` first and then DNS, shown by `resolvectl status`.
+
+```bash
+# the YAML reference with examples, and the syntax of ip addr
+man netplan
+ip addr help
+```
 
 ```yaml
 # /etc/netplan/01-static.yaml, applied with netplan apply
@@ -606,6 +708,10 @@ Storage is turning disks into usable, persistent filesystems. `lsblk -f` shows e
 **» Task: Format and mount a disk, and clean up the fullest one**
 
 ```bash
+# the filesystems mkfs can create, and the fields of fstab
+ls /sbin/mkfs.*
+man 5 fstab
+
 # disks, filesystems, and mount points
 lsblk -f
 df -h
@@ -627,6 +733,9 @@ An entry in `/etc/fstab`, by the UUID from `blkid`, keeps the mount after reboot
 `umount` fails with "target is busy" while a process has a file open on that filesystem, including the binary it runs from. `lsof` or `fuser` names the process, and stopping it frees the disk.
 
 ```bash
+# every column name ps accepts in -o
+ps L | grep -iE "rss|vsz"
+
 # the process using more memory, RSS and VSZ in KiB
 ps -eo pid,rss,vsz,args --sort=-rss | grep dark-matter
 
@@ -644,6 +753,10 @@ umount /mnt/app-01
 [LVM](https://man7.org/linux/man-pages/man8/lvm.8.html) adds a layer between disks and filesystems. Physical volumes (PVs) join into a volume group (VG), and logical volumes (LVs) are cut from it. A PV leaves its VG with `vgreduce` only when no LV uses it, and `pvmove` moves the data off first if one does.
 
 ```bash
+# every LVM command, and the size and name flags of lvcreate
+man lvm
+lvcreate --help | grep -iE "size|name"
+
 # which disks belong to which VG
 pvs
 vgs
@@ -666,6 +779,10 @@ lvextend -r -L 70M /dev/vol2/p1
 SSHFS mounts a directory from another server over SSH, and `allow_other` lets every user on the machine use it, not only the one who mounted it. NFS shares are declared in `/etc/exports`, whose comments show the syntax, and `exportfs -ra` applies them without restarting the server.
 
 ```bash
+# the export syntax, from the file comments and the manual
+grep '^#' /etc/exports
+man 5 exports
+
 # read-write SSHFS mount open to every user
 mkdir -p /mnt/app-srv1/data
 sshfs -o allow_other,rw app-srv1:/data /mnt/app-srv1/data

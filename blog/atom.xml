@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-25T19:04:58.364083+00:00</updated>
+  <updated>2026-12-25T19:40:23.175511+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -35,9 +35,15 @@
 &lt;blockquote&gt;
 &lt;div&gt;&lt;p&gt;&lt;em&gt;Permissions, Links, and find Solve Most File Tasks&lt;/em&gt;&lt;/p&gt;
 &lt;/div&gt;&lt;/blockquote&gt;
-&lt;p&gt;Each task names the server to solve it on, so the first command is the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ssh&lt;/span&gt;&lt;/code&gt; to it, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sudo&lt;/span&gt; &lt;span class="pre"&gt;-i&lt;/span&gt;&lt;/code&gt; before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value.&lt;/p&gt;
+&lt;p&gt;Each task names the server to solve it on, so the first command is the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ssh&lt;/span&gt;&lt;/code&gt; to it, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sudo&lt;/span&gt; &lt;span class="pre"&gt;-i&lt;/span&gt;&lt;/code&gt; before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value. Each block starts with the help command or man page for the syntax it uses, and the &lt;a class="reference internal" href="#lfcs-cheatsheet"&gt;Extra&lt;/a&gt; section explains how to search them.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Write kernel and system information into files&lt;/strong&gt;&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# kernel release&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the exact parameter name when you only remember part of it&lt;/span&gt;
+sysctl&lt;span class="w"&gt; &lt;/span&gt;-a&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;2&lt;/span&gt;&amp;gt;/dev/null&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;forward
+
+&lt;span class="c1"&gt;# the format letters of date, %Z among them&lt;/span&gt;
+date&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;zone
+
+&lt;span class="c1"&gt;# kernel release&lt;/span&gt;
 uname&lt;span class="w"&gt; &lt;/span&gt;-r&lt;span class="w"&gt; &lt;/span&gt;&amp;gt;&lt;span class="w"&gt; &lt;/span&gt;/opt/kernel
 
 &lt;span class="c1"&gt;# current value of a kernel parameter, -n prints only the value&lt;/span&gt;
@@ -50,7 +56,14 @@ timedatectl&lt;span class="w"&gt; &lt;/span&gt;show&lt;span class="w"&gt; &lt;/s
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Repack an archive with another compression and prove both have the same files&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;A &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;.tar.bz2&lt;/span&gt;&lt;/code&gt; is a tar archive compressed with bzip2, so decompressing it leaves the plain &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;.tar&lt;/span&gt;&lt;/code&gt;, and gzip compresses that again. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-k&lt;/span&gt;&lt;/code&gt; keeps the original, which the task usually says not to touch.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# .tar.bz2 to .tar, keeping the original&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the keep flag of bzip2, which prints its help to stderr&lt;/span&gt;
+bzip2&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;2&lt;/span&gt;&amp;gt;&lt;span class="p"&gt;&amp;amp;&lt;/span&gt;&lt;span class="m"&gt;1&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;keep
+
+&lt;span class="c1"&gt;# the best level of gzip and the list flag of tar&lt;/span&gt;
+gzip&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;best
+tar&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"list|compress-program"&lt;/span&gt;
+
+&lt;span class="c1"&gt;# .tar.bz2 to .tar, keeping the original&lt;/span&gt;
 bunzip2&lt;span class="w"&gt; &lt;/span&gt;-k&lt;span class="w"&gt; &lt;/span&gt;backup.tar.bz2
 
 &lt;span class="c1"&gt;# best gzip compression, the result is backup.tar.gz&lt;/span&gt;
@@ -65,7 +78,10 @@ diff&lt;span class="w"&gt; &lt;/span&gt;backup.tar.bz2_list&lt;span class="w"&gt
 &lt;p&gt;To pack a directory with a chosen level in one step, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;tar&lt;/span&gt; &lt;span class="pre"&gt;-I&lt;/span&gt; &lt;span class="pre"&gt;'gzip&lt;/span&gt; &lt;span class="pre"&gt;-9'&lt;/span&gt; &lt;span class="pre"&gt;-cf&lt;/span&gt; &lt;span class="pre"&gt;new.tar.gz&lt;/span&gt; &lt;span class="pre"&gt;-C&lt;/span&gt; &lt;span class="pre"&gt;dir&lt;/span&gt; &lt;span class="pre"&gt;.&lt;/span&gt;&lt;/code&gt; passes the compressor and its options to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;tar&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Find files by date, size, and permission and act on them&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;find&lt;/span&gt;&lt;/code&gt; searches by time, size, owner, and permission, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-exec&lt;/span&gt;&lt;/code&gt; runs a command on each result. List first, count with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;wc&lt;/span&gt; &lt;span class="pre"&gt;-l&lt;/span&gt;&lt;/code&gt;, and only then add the action. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-size&lt;/span&gt;&lt;/code&gt; rounds the file size up to the unit, so &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-size&lt;/span&gt; &lt;span class="pre"&gt;-3k&lt;/span&gt;&lt;/code&gt; matches only files up to 2 KiB, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-size&lt;/span&gt; &lt;span class="pre"&gt;-3072c&lt;/span&gt;&lt;/code&gt; is the exact &amp;quot;smaller than 3 KiB&amp;quot;.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# modified before a date, list, count, then delete&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the full manual, /-newer jumps to the time tests and /-size to the size test&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;find
+
+&lt;span class="c1"&gt;# modified before a date, list, count, then delete&lt;/span&gt;
 find&lt;span class="w"&gt; &lt;/span&gt;/srv/backup&lt;span class="w"&gt; &lt;/span&gt;-type&lt;span class="w"&gt; &lt;/span&gt;f&lt;span class="w"&gt; &lt;/span&gt;!&lt;span class="w"&gt; &lt;/span&gt;-newermt&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"2020-01-01"&lt;/span&gt;
 find&lt;span class="w"&gt; &lt;/span&gt;/srv/backup&lt;span class="w"&gt; &lt;/span&gt;-type&lt;span class="w"&gt; &lt;/span&gt;f&lt;span class="w"&gt; &lt;/span&gt;!&lt;span class="w"&gt; &lt;/span&gt;-newermt&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"2020-01-01"&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;wc&lt;span class="w"&gt; &lt;/span&gt;-l
 find&lt;span class="w"&gt; &lt;/span&gt;/srv/backup&lt;span class="w"&gt; &lt;/span&gt;-type&lt;span class="w"&gt; &lt;/span&gt;f&lt;span class="w"&gt; &lt;/span&gt;!&lt;span class="w"&gt; &lt;/span&gt;-newermt&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"2020-01-01"&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;-delete
@@ -81,7 +97,10 @@ find&lt;span class="w"&gt; &lt;/span&gt;/&lt;span class="w"&gt; &lt;/span&gt;-pe
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Redirect a program's output and record its exit code&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;&amp;gt;&lt;/span&gt;&lt;/code&gt; sends &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;stdout&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;2&amp;gt;&lt;/span&gt;&lt;/code&gt; sends &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;stderr&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;&amp;amp;&amp;gt;&lt;/span&gt;&lt;/code&gt; sends both. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;$?&lt;/span&gt;&lt;/code&gt; holds the exit code of the last command only, so read it right after the program finishes, with nothing run in between.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# stdout, stderr, and both&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the redirection rules, /^REDIRECTION jumps to the section&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;bash
+
+&lt;span class="c1"&gt;# stdout, stderr, and both&lt;/span&gt;
 report-gen&lt;span class="w"&gt; &lt;/span&gt;&amp;gt;&lt;span class="w"&gt; &lt;/span&gt;/var/report/1.out
 report-gen&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;2&lt;/span&gt;&amp;gt;&lt;span class="w"&gt; &lt;/span&gt;/var/report/2.out
 report-gen&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;&amp;amp;&lt;/span&gt;&amp;gt;&lt;span class="w"&gt; &lt;/span&gt;/var/report/3.out
@@ -95,7 +114,12 @@ report-gen&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;2&lt;/span&g
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Extract log lines with a regex and replace lines in place&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;Two separate &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;grep&lt;/span&gt;&lt;/code&gt; filters also match lines where both words appear in the wrong field. One &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;grep&lt;/span&gt; &lt;span class="pre"&gt;-E&lt;/span&gt;&lt;/code&gt; with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;.*&lt;/span&gt;&lt;/code&gt; between them keeps their order, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;^&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;$&lt;/span&gt;&lt;/code&gt; anchor the start and end. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sed&lt;/span&gt;&lt;/code&gt; replaces with the same regex, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-i.bak&lt;/span&gt;&lt;/code&gt; edits the file while keeping a backup.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# URL first, then the user agent, in that order on the line&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the extended regex, count, and in-place flags, and the regex syntax&lt;/span&gt;
+grep&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"extended|count"&lt;/span&gt;
+sed&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"in-place|regexp-extended"&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;7&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;regex
+
+&lt;span class="c1"&gt;# URL first, then the user agent, in that order on the line&lt;/span&gt;
 grep&lt;span class="w"&gt; &lt;/span&gt;-E&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;'"GET /api/orders[^"]*".*"scanner/2\.0"'&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;access.log&lt;span class="w"&gt; &lt;/span&gt;&amp;gt;&lt;span class="w"&gt; &lt;/span&gt;access.log.extracted
 
 &lt;span class="c1"&gt;# preview the replacement and count the matches&lt;/span&gt;
@@ -109,7 +133,11 @@ sed&lt;span class="w"&gt; &lt;/span&gt;-i.bak&lt;span class="w"&gt; &lt;/span&gt
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;awk&lt;/span&gt;&lt;/code&gt; splits a line into fields, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cut&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sort&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;uniq&lt;/span&gt;&lt;/code&gt; reshape them, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;awk&lt;/span&gt; &lt;span class="pre"&gt;'{print&lt;/span&gt; &lt;span class="pre"&gt;$1}'&lt;/span&gt; &lt;span class="pre"&gt;access.log&lt;/span&gt; &lt;span class="pre"&gt;|&lt;/span&gt; &lt;span class="pre"&gt;sort&lt;/span&gt; &lt;span class="pre"&gt;|&lt;/span&gt; &lt;span class="pre"&gt;uniq&lt;/span&gt; &lt;span class="pre"&gt;-c&lt;/span&gt; &lt;span class="pre"&gt;|&lt;/span&gt; &lt;span class="pre"&gt;sort&lt;/span&gt; &lt;span class="pre"&gt;-rn&lt;/span&gt; &lt;span class="pre"&gt;|&lt;/span&gt; &lt;span class="pre"&gt;head&lt;/span&gt;&lt;/code&gt; for the top client IPs.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Find the branch with a setting, merge it, and commit an empty directory&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;git&lt;/span&gt; &lt;span class="pre"&gt;grep&lt;/span&gt;&lt;/code&gt; searches other branches without switching to them, which finds the right one in a single command. Git doesn't track empty directories, so an empty &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;.keep&lt;/span&gt;&lt;/code&gt; file makes the directory part of the commit.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# clone, then search the file in each remote branch&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# short usage of a git subcommand, and its full manual&lt;/span&gt;
+git&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-h
+git&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;help&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;merge
+
+&lt;span class="c1"&gt;# clone, then search the file in each remote branch&lt;/span&gt;
 git&lt;span class="w"&gt; &lt;/span&gt;clone&lt;span class="w"&gt; &lt;/span&gt;/srv/repos/web&lt;span class="w"&gt; &lt;/span&gt;~/repos/web&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;cd&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;~/repos/web
 git&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"registration: open"&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;origin/dev1&lt;span class="w"&gt; &lt;/span&gt;origin/dev2&lt;span class="w"&gt; &lt;/span&gt;origin/dev3&lt;span class="w"&gt; &lt;/span&gt;--&lt;span class="w"&gt; &lt;/span&gt;config.yaml
 
@@ -125,7 +153,11 @@ git&lt;span class="w"&gt; &lt;/span&gt;commit&lt;span class="w"&gt; &lt;/span&gt
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Set special permissions and links&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;Permissions are read (4), write (2), and execute (1) for user, group, and others. &lt;strong&gt;SUID&lt;/strong&gt; (4000) runs a program as its owner, &lt;strong&gt;SGID&lt;/strong&gt; (2000) makes new files in a directory inherit its group, and the &lt;strong&gt;sticky bit&lt;/strong&gt; (1000) lets only the owner delete files in a shared directory such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/tmp&lt;/span&gt;&lt;/code&gt;. A &lt;strong&gt;hard link&lt;/strong&gt; shares the inode and can't cross filesystems, and a &lt;strong&gt;soft link&lt;/strong&gt; points to a path and breaks when it moves.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# SGID on a shared directory, then the sticky bit on another&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the special bits, /SETUID and /STICKY jump to them, and the soft link flag&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;chmod
+ln&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;symbolic
+
+&lt;span class="c1"&gt;# SGID on a shared directory, then the sticky bit on another&lt;/span&gt;
 chmod&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;2775&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/srv/shared
 chmod&lt;span class="w"&gt; &lt;/span&gt;+t&lt;span class="w"&gt; &lt;/span&gt;/srv/drop
 
@@ -220,7 +252,11 @@ ln&lt;span class="w"&gt; &lt;/span&gt;-s&lt;span class="w"&gt; &lt;/span&gt;/etc
 &lt;p&gt;Accounts live in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/passwd&lt;/span&gt;&lt;/code&gt;, password hashes and expiry in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/shadow&lt;/span&gt;&lt;/code&gt;, and groups in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/group&lt;/span&gt;&lt;/code&gt;. They're changed through &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;useradd&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;usermod&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;groupadd&lt;/span&gt;&lt;/code&gt; rather than by hand.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Change a user's primary group and home, and create a user with groups&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-g&lt;/span&gt;&lt;/code&gt; sets the primary group and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-G&lt;/span&gt;&lt;/code&gt; the supplementary ones. Without &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-a&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;usermod&lt;/span&gt; &lt;span class="pre"&gt;-G&lt;/span&gt;&lt;/code&gt; replaces the other groups instead of adding to them.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# primary group and home directory, -m moves the old home's files&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the group, home, and append flags of both commands&lt;/span&gt;
+usermod&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"gid|groups|append|home"&lt;/span&gt;
+useradd&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"home|shell|groups"&lt;/span&gt;
+
+&lt;span class="c1"&gt;# primary group and home directory, -m moves the old home's files&lt;/span&gt;
 usermod&lt;span class="w"&gt; &lt;/span&gt;-g&lt;span class="w"&gt; &lt;/span&gt;dev&lt;span class="w"&gt; &lt;/span&gt;-d&lt;span class="w"&gt; &lt;/span&gt;/home/accounts/user1&lt;span class="w"&gt; &lt;/span&gt;-m&lt;span class="w"&gt; &lt;/span&gt;user1
 
 &lt;span class="c1"&gt;# new user with home, shell, and two extra groups&lt;/span&gt;
@@ -234,7 +270,10 @@ grep&lt;span class="w"&gt; &lt;/span&gt;user2&lt;span class="w"&gt; &lt;/span&gt
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Let a user run one command with sudo and no password&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sudo&lt;/span&gt;&lt;/code&gt; rules live in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/sudoers&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;visudo&lt;/span&gt;&lt;/code&gt; checks the syntax before saving, so a typo can't lock everyone out of root. A file in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/sudoers.d/&lt;/span&gt;&lt;/code&gt; keeps the rule separate, and the command needs its full path, as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;which&lt;/span&gt;&lt;/code&gt; prints it.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# a separate file, edited with syntax checking&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the rule syntax, /EXAMPLES jumps to sample rules with NOPASSWD&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;5&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;sudoers
+
+&lt;span class="c1"&gt;# a separate file, edited with syntax checking&lt;/span&gt;
 visudo&lt;span class="w"&gt; &lt;/span&gt;-f&lt;span class="w"&gt; &lt;/span&gt;/etc/sudoers.d/user2
 
 &lt;span class="c1"&gt;# the line, user2 ALL=(root) NOPASSWD: /usr/bin/bash /root/maintenance.sh&lt;/span&gt;
@@ -247,7 +286,11 @@ su&lt;span class="w"&gt; &lt;/span&gt;-&lt;span class="w"&gt; &lt;/span&gt;user2
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Turn a soft process limit into a hard one and limit logins per group&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;A &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ulimit&lt;/span&gt;&lt;/code&gt; line in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;.bashrc&lt;/span&gt;&lt;/code&gt; only sets a soft limit, which the user can raise again. A hard limit in &lt;a class="reference external" href="https://man7.org/linux/man-pages/man5/limits.conf.5.html"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/security/limits.conf&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; can't be raised by the user, and a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;&amp;#64;&lt;/span&gt;&lt;/code&gt; before a name means a group.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the current limit and where it came from&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the line format and examples at the end of the file, and the ulimit flags&lt;/span&gt;
+tail&lt;span class="w"&gt; &lt;/span&gt;-20&lt;span class="w"&gt; &lt;/span&gt;/etc/security/limits.conf
+&lt;span class="nb"&gt;help&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;ulimit&lt;/span&gt;
+
+&lt;span class="c1"&gt;# the current limit and where it came from&lt;/span&gt;
 su&lt;span class="w"&gt; &lt;/span&gt;-&lt;span class="w"&gt; &lt;/span&gt;jackie&lt;span class="w"&gt; &lt;/span&gt;-c&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"ulimit -u"&lt;/span&gt;
 grep&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;ulimit&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/home/jackie/.bashrc
 
@@ -262,7 +305,12 @@ su&lt;span class="w"&gt; &lt;/span&gt;-&lt;span class="w"&gt; &lt;/span&gt;jacki
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Lock an account, set its expiry, and grant access to one file&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man1/setfacl.1.html"&gt;ACLs&lt;/a&gt; grant permissions to extra users or groups on a single file, without changing its owner or group.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# lock the account, then expiry date and max password age&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the lock, expiry, and ACL flags&lt;/span&gt;
+passwd&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;lock
+chage&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"expiredate|maxdays"&lt;/span&gt;
+setfacl&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-i&lt;span class="w"&gt; &lt;/span&gt;modify
+
+&lt;span class="c1"&gt;# lock the account, then expiry date and max password age&lt;/span&gt;
 passwd&lt;span class="w"&gt; &lt;/span&gt;-l&lt;span class="w"&gt; &lt;/span&gt;john
 chage&lt;span class="w"&gt; &lt;/span&gt;-E&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;2027&lt;/span&gt;-12-31&lt;span class="w"&gt; &lt;/span&gt;-M&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;90&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;john
 
@@ -342,7 +390,10 @@ getfacl&lt;span class="w"&gt; &lt;/span&gt;report.txt
 &lt;p&gt;Operations deployment is keeping a server's services, scheduled jobs, packages, and processes running the way you want.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Move a system-wide cron job to a user and add a new one&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;Lines in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/crontab&lt;/span&gt;&lt;/code&gt; have a user field between the time and the command, and a user's crontab doesn't. The comments at the top of &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/crontab&lt;/span&gt;&lt;/code&gt; list the five time fields, which saves a trip to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;5&lt;/span&gt; &lt;span class="pre"&gt;crontab&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the system-wide job, then remove its line&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the comments of /etc/crontab draw the five time fields&lt;/span&gt;
+grep&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;'^#'&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/etc/crontab
+
+&lt;span class="c1"&gt;# the system-wide job, then remove its line&lt;/span&gt;
 grep&lt;span class="w"&gt; &lt;/span&gt;generate&lt;span class="w"&gt; &lt;/span&gt;/etc/crontab
 vim&lt;span class="w"&gt; &lt;/span&gt;/etc/crontab
 
@@ -357,6 +408,10 @@ crontab&lt;span class="w"&gt; &lt;/span&gt;-u&lt;span class="w"&gt; &lt;/span&gt
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;1,4&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;mon,thu&lt;/span&gt;&lt;/code&gt; both mean Monday and Thursday, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;*/15&lt;/span&gt;&lt;/code&gt; in the minute field means every 15 minutes. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;at&lt;/span&gt;&lt;/code&gt; runs a job once, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;anacron&lt;/span&gt;&lt;/code&gt; runs missed daily jobs on machines that aren't always on.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Write a script with a local variable and an exported one&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;A variable set without &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;export&lt;/span&gt;&lt;/code&gt; exists only in the current shell, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;export&lt;/span&gt;&lt;/code&gt; passes it to child processes too. A script runs in its own shell, so nothing it sets reaches the terminal that started it.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# export is a shell builtin, so help shows it instead of man&lt;/span&gt;
+&lt;span class="nb"&gt;help&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;export&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="ch"&gt;#!/bin/bash&lt;/span&gt;
 &lt;span class="c1"&gt;# only in this script&lt;/span&gt;
 &lt;span class="nv"&gt;VAR2&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;v2
@@ -368,8 +423,12 @@ crontab&lt;span class="w"&gt; &lt;/span&gt;-u&lt;span class="w"&gt; &lt;/span&gt
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Stop, inspect, and run Docker containers&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;docker&lt;/span&gt; &lt;span class="pre"&gt;inspect&lt;/span&gt;&lt;/code&gt; returns the container's configuration as JSON, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-f&lt;/span&gt;&lt;/code&gt; with a Go template picks one field. The options of &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;docker&lt;/span&gt; &lt;span class="pre"&gt;run&lt;/span&gt;&lt;/code&gt; are all in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;docker&lt;/span&gt; &lt;span class="pre"&gt;run&lt;/span&gt; &lt;span class="pre"&gt;--help&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# stop one container&lt;/span&gt;
+&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;docker&lt;/span&gt; &lt;span class="pre"&gt;inspect&lt;/span&gt;&lt;/code&gt; returns the container's configuration as JSON, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-f&lt;/span&gt;&lt;/code&gt; with a Go template picks one field.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the run flags, and the JSON field names to use in a template&lt;/span&gt;
+docker&lt;span class="w"&gt; &lt;/span&gt;run&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"memory|publish|detach|name"&lt;/span&gt;
+docker&lt;span class="w"&gt; &lt;/span&gt;inspect&lt;span class="w"&gt; &lt;/span&gt;web2&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"ipaddress|destination"&lt;/span&gt;
+
+&lt;span class="c1"&gt;# stop one container&lt;/span&gt;
 docker&lt;span class="w"&gt; &lt;/span&gt;stop&lt;span class="w"&gt; &lt;/span&gt;web1
 
 &lt;span class="c1"&gt;# IP address and mount destination of another&lt;/span&gt;
@@ -383,8 +442,12 @@ curl&lt;span class="w"&gt; &lt;/span&gt;-s&lt;span class="w"&gt; &lt;/span&gt;lo
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Build and install a program from source with given options&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;The usual sequence is &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;./configure&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;make&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;make&lt;/span&gt; &lt;span class="pre"&gt;install&lt;/span&gt;&lt;/code&gt;. The options are specific to each program, so read them in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;./configure&lt;/span&gt; &lt;span class="pre"&gt;--help&lt;/span&gt;&lt;/code&gt;. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--prefix=/usr&lt;/span&gt;&lt;/code&gt; puts the binaries in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/usr/bin&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# extract and read the options&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# extract, then read the build instructions shipped with the source&lt;/span&gt;
 tar&lt;span class="w"&gt; &lt;/span&gt;xjf&lt;span class="w"&gt; &lt;/span&gt;links-2.30.tar.bz2&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;cd&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;links-2.30
+ls
+less&lt;span class="w"&gt; &lt;/span&gt;INSTALL
+
+&lt;span class="c1"&gt;# the options of this program&lt;/span&gt;
 ./configure&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"prefix|ipv6"&lt;/span&gt;
 
 &lt;span class="c1"&gt;# configure, build, install&lt;/span&gt;
@@ -399,7 +462,10 @@ links&lt;span class="w"&gt; &lt;/span&gt;-version
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Find the process that calls a forbidden system call and remove it&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;strace&lt;/span&gt;&lt;/code&gt; attaches to a running process by PID and prints its system calls, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-e&lt;/span&gt; &lt;span class="pre"&gt;trace=kill&lt;/span&gt;&lt;/code&gt; shows only one of them. The binary path is in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ps&lt;/span&gt;&lt;/code&gt; or in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/proc/&amp;lt;pid&amp;gt;/exe&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# PIDs and binary paths of the candidates&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the filter syntax, /trace= jumps to it&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;strace
+
+&lt;span class="c1"&gt;# PIDs and binary paths of the candidates&lt;/span&gt;
 ps&lt;span class="w"&gt; &lt;/span&gt;aux&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;collector
 
 &lt;span class="c1"&gt;# only the kill calls of one process, Ctrl+C after a few seconds&lt;/span&gt;
@@ -412,6 +478,14 @@ rm&lt;span class="w"&gt; &lt;/span&gt;/usr/local/bin/collector2
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Run a program as a systemd service and persist a kernel parameter&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;a class="reference external" href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"&gt;systemd&lt;/a&gt; starts every service as a unit, and a unit file in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/systemd/system&lt;/span&gt;&lt;/code&gt; defines what it runs and when.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# an existing unit to copy from, and the option reference&lt;/span&gt;
+systemctl&lt;span class="w"&gt; &lt;/span&gt;cat&lt;span class="w"&gt; &lt;/span&gt;ssh
+man&lt;span class="w"&gt; &lt;/span&gt;systemd.service
+
+&lt;span class="c1"&gt;# the format of the files in /etc/sysctl.d&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;5&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;sysctl.d
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
 &lt;div class="highlight-ini notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="k"&gt;[Unit]&lt;/span&gt;
 &lt;span class="na"&gt;Description&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;My API&lt;/span&gt;
 &lt;span class="na"&gt;After&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;network-online.target&lt;/span&gt;&lt;span class="w"&gt;             &lt;/span&gt;&lt;span class="c1"&gt;# starts after the network is up&lt;/span&gt;
@@ -536,7 +610,13 @@ sysctl&lt;span class="w"&gt; &lt;/span&gt;--system
 &lt;p&gt;Networking is configuring how the server gets addresses, resolves names, reaches other networks, and which traffic it accepts.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Close, redirect, and restrict ports on an interface with iptables&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;iptables&lt;/span&gt; &lt;span class="pre"&gt;-A&lt;/span&gt;&lt;/code&gt; appends a rule, and the first rule that matches decides, so an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ACCEPT&lt;/span&gt;&lt;/code&gt; for one source goes before the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DROP&lt;/span&gt;&lt;/code&gt; for everyone else. A redirect lives in the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nat&lt;/span&gt;&lt;/code&gt; table's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;PREROUTING&lt;/span&gt;&lt;/code&gt; chain. Test from another server, since local traffic doesn't come in on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt; and skips both the filter and the redirect.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# current rules of the filter and nat tables&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the options of a target, printed after the general help&lt;/span&gt;
+iptables&lt;span class="w"&gt; &lt;/span&gt;-j&lt;span class="w"&gt; &lt;/span&gt;REDIRECT&lt;span class="w"&gt; &lt;/span&gt;-h&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;tail&lt;span class="w"&gt; &lt;/span&gt;-5
+
+&lt;span class="c1"&gt;# every match and target, /REDIRECT jumps to it&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;iptables-extensions
+
+&lt;span class="c1"&gt;# current rules of the filter and nat tables&lt;/span&gt;
 iptables&lt;span class="w"&gt; &lt;/span&gt;-L&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;--line-numbers
 iptables&lt;span class="w"&gt; &lt;/span&gt;-t&lt;span class="w"&gt; &lt;/span&gt;nat&lt;span class="w"&gt; &lt;/span&gt;-L&lt;span class="w"&gt; &lt;/span&gt;-n
 
@@ -560,6 +640,10 @@ curl&lt;span class="w"&gt; &lt;/span&gt;-m&lt;span class="w"&gt; &lt;/span&gt;&l
 &lt;p&gt;&lt;a class="reference external" href="https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html"&gt;UFW&lt;/a&gt; is Ubuntu's simpler front end for allowing and denying ports, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;iptables&lt;/span&gt;&lt;/code&gt; rules are lost on reboot unless saved with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;netfilter-persistent&lt;/span&gt; &lt;span class="pre"&gt;save&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Set the NTP servers and poll intervals of systemd-timesyncd&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;The settings go under &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;[Time]&lt;/span&gt;&lt;/code&gt; in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/systemd/timesyncd.conf&lt;/span&gt;&lt;/code&gt;, and &lt;a class="reference external" href="https://www.freedesktop.org/software/systemd/man/latest/timesyncd.conf.html"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;timesyncd.conf&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; has every option name.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the commented lines list every option with its default&lt;/span&gt;
+cat&lt;span class="w"&gt; &lt;/span&gt;/etc/systemd/timesyncd.conf
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
 &lt;div class="highlight-ini notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="k"&gt;[Time]&lt;/span&gt;
 &lt;span class="na"&gt;NTP&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;0.pool.ntp.org 1.pool.ntp.org&lt;/span&gt;&lt;span class="w"&gt;                 &lt;/span&gt;&lt;span class="c1"&gt;# main servers, space separated&lt;/span&gt;
 &lt;span class="na"&gt;FallbackNTP&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;ntp.ubuntu.com 0.debian.pool.ntp.org&lt;/span&gt;&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="c1"&gt;# used when the main ones fail&lt;/span&gt;
@@ -575,6 +659,10 @@ timedatectl&lt;span class="w"&gt; &lt;/span&gt;show-timesync&lt;span class="w"&g
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Put a load balancer and a redirect in front of two apps with Nginx&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;An existing site in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/nginx/sites-available&lt;/span&gt;&lt;/code&gt; is the quickest template. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;proxy_pass&lt;/span&gt;&lt;/code&gt; forwards a port to one URL, and an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;upstream&lt;/span&gt;&lt;/code&gt; block with several servers spreads requests across them, in round robin unless another method is set.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# a proxy_pass already in use, to copy its syntax&lt;/span&gt;
+grep&lt;span class="w"&gt; &lt;/span&gt;-rn&lt;span class="w"&gt; &lt;/span&gt;proxy_pass&lt;span class="w"&gt; &lt;/span&gt;/etc/nginx/
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
 &lt;div class="highlight-nginx notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="k"&gt;upstream&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;backend&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="kn"&gt;server&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;192.168.10.60&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="mi"&gt;1111&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="c1"&gt;# round robin by default&lt;/span&gt;
 &lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="kn"&gt;server&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;192.168.10.60&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="mi"&gt;2222&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
@@ -609,7 +697,11 @@ nginx&lt;span class="w"&gt; &lt;/span&gt;-t&lt;span class="w"&gt; &lt;/span&gt;&
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Change sshd settings for everyone and for some users&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;sshd uses the first value it finds for each keyword, so drop-in files in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/ssh/sshd_config.d/&lt;/span&gt;&lt;/code&gt; override the main file. A &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;Match&lt;/span&gt; &lt;span class="pre"&gt;User&lt;/span&gt;&lt;/code&gt; block changes settings for some users, and everything after it belongs to that block, so &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;Match&lt;/span&gt;&lt;/code&gt; blocks go at the end, in a file that loads last. &lt;a class="reference external" href="https://man7.org/linux/man-pages/man5/sshd_config.5.html"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;man&lt;/span&gt; &lt;span class="pre"&gt;sshd_config&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; lists which keywords &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;Match&lt;/span&gt;&lt;/code&gt; accepts.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# global settings, then the per-user ones at the end&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the keywords, /^ *Match jumps to the block, and the names sshd uses now&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;sshd_config
+sshd&lt;span class="w"&gt; &lt;/span&gt;-T&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"x11|passwordauth|banner"&lt;/span&gt;
+
+&lt;span class="c1"&gt;# global settings, then the per-user ones at the end&lt;/span&gt;
 vim&lt;span class="w"&gt; &lt;/span&gt;/etc/ssh/sshd_config.d/99-custom.conf
 
 &lt;span class="c1"&gt;# X11Forwarding no&lt;/span&gt;
@@ -631,6 +723,11 @@ ssh&lt;span class="w"&gt; &lt;/span&gt;cilla@data-002
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Configure a static address that survives a reboot&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt; &lt;span class="pre"&gt;addr&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt; &lt;span class="pre"&gt;route&lt;/span&gt;&lt;/code&gt; show and change the live state, which is lost on reboot, while &lt;a class="reference external" href="https://netplan.readthedocs.io/"&gt;Netplan&lt;/a&gt; on Ubuntu or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nmcli&lt;/span&gt;&lt;/code&gt; on Red Hat systems make it permanent. Names resolve through &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/hosts&lt;/span&gt;&lt;/code&gt; first and then DNS, shown by &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;resolvectl&lt;/span&gt; &lt;span class="pre"&gt;status&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the YAML reference with examples, and the syntax of ip addr&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;netplan
+ip&lt;span class="w"&gt; &lt;/span&gt;addr&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;help&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
 &lt;div class="highlight-yaml notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# /etc/netplan/01-static.yaml, applied with netplan apply&lt;/span&gt;
 &lt;span class="nt"&gt;network&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
 &lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;version&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;2&lt;/span&gt;
@@ -741,7 +838,11 @@ ssh&lt;span class="w"&gt; &lt;/span&gt;cilla@data-002
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;p&gt;Storage is turning disks into usable, persistent filesystems. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lsblk&lt;/span&gt; &lt;span class="pre"&gt;-f&lt;/span&gt;&lt;/code&gt; shows each disk with its filesystem and mount point, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;df&lt;/span&gt; &lt;span class="pre"&gt;-h&lt;/span&gt;&lt;/code&gt; shows how full each one is.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Format and mount a disk, and clean up the fullest one&lt;/strong&gt;&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# disks, filesystems, and mount points&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the filesystems mkfs can create, and the fields of fstab&lt;/span&gt;
+ls&lt;span class="w"&gt; &lt;/span&gt;/sbin/mkfs.*
+man&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;5&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;fstab
+
+&lt;span class="c1"&gt;# disks, filesystems, and mount points&lt;/span&gt;
 lsblk&lt;span class="w"&gt; &lt;/span&gt;-f
 df&lt;span class="w"&gt; &lt;/span&gt;-h
 
@@ -758,7 +859,10 @@ find&lt;span class="w"&gt; &lt;/span&gt;/mnt/data1/.trash&lt;span class="w"&gt; 
 &lt;p&gt;An entry in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/fstab&lt;/span&gt;&lt;/code&gt;, by the UUID from &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;blkid&lt;/span&gt;&lt;/code&gt;, keeps the mount after reboot, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;mount&lt;/span&gt; &lt;span class="pre"&gt;-a&lt;/span&gt;&lt;/code&gt; tests it without rebooting.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Unmount a disk that a process is holding&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;umount&lt;/span&gt;&lt;/code&gt; fails with &amp;quot;target is busy&amp;quot; while a process has a file open on that filesystem, including the binary it runs from. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;lsof&lt;/span&gt;&lt;/code&gt; or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;fuser&lt;/span&gt;&lt;/code&gt; names the process, and stopping it frees the disk.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the process using more memory, RSS and VSZ in KiB&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# every column name ps accepts in -o&lt;/span&gt;
+ps&lt;span class="w"&gt; &lt;/span&gt;L&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"rss|vsz"&lt;/span&gt;
+
+&lt;span class="c1"&gt;# the process using more memory, RSS and VSZ in KiB&lt;/span&gt;
 ps&lt;span class="w"&gt; &lt;/span&gt;-eo&lt;span class="w"&gt; &lt;/span&gt;pid,rss,vsz,args&lt;span class="w"&gt; &lt;/span&gt;--sort&lt;span class="o"&gt;=&lt;/span&gt;-rss&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;dark-matter
 
 &lt;span class="c1"&gt;# the disk its binary is on&lt;/span&gt;
@@ -772,7 +876,11 @@ umount&lt;span class="w"&gt; &lt;/span&gt;/mnt/app-01
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Move a disk to a new volume group and create a logical volume&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/lvm.8.html"&gt;LVM&lt;/a&gt; adds a layer between disks and filesystems. Physical volumes (PVs) join into a volume group (VG), and logical volumes (LVs) are cut from it. A PV leaves its VG with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;vgreduce&lt;/span&gt;&lt;/code&gt; only when no LV uses it, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;pvmove&lt;/span&gt;&lt;/code&gt; moves the data off first if one does.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# which disks belong to which VG&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# every LVM command, and the size and name flags of lvcreate&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;lvm
+lvcreate&lt;span class="w"&gt; &lt;/span&gt;--help&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;grep&lt;span class="w"&gt; &lt;/span&gt;-iE&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"size|name"&lt;/span&gt;
+
+&lt;span class="c1"&gt;# which disks belong to which VG&lt;/span&gt;
 pvs
 vgs
 
@@ -791,7 +899,11 @@ lvextend&lt;span class="w"&gt; &lt;/span&gt;-r&lt;span class="w"&gt; &lt;/span&g
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Mount a remote directory over SSHFS and share one over NFS&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;SSHFS mounts a directory from another server over SSH, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;allow_other&lt;/span&gt;&lt;/code&gt; lets every user on the machine use it, not only the one who mounted it. NFS shares are declared in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/exports&lt;/span&gt;&lt;/code&gt;, whose comments show the syntax, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;exportfs&lt;/span&gt; &lt;span class="pre"&gt;-ra&lt;/span&gt;&lt;/code&gt; applies them without restarting the server.&lt;/p&gt;
-&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# read-write SSHFS mount open to every user&lt;/span&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the export syntax, from the file comments and the manual&lt;/span&gt;
+grep&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s1"&gt;'^#'&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/etc/exports
+man&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;5&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;exports
+
+&lt;span class="c1"&gt;# read-write SSHFS mount open to every user&lt;/span&gt;
 mkdir&lt;span class="w"&gt; &lt;/span&gt;-p&lt;span class="w"&gt; &lt;/span&gt;/mnt/app-srv1/data
 sshfs&lt;span class="w"&gt; &lt;/span&gt;-o&lt;span class="w"&gt; &lt;/span&gt;allow_other,rw&lt;span class="w"&gt; &lt;/span&gt;app-srv1:/data&lt;span class="w"&gt; &lt;/span&gt;/mnt/app-srv1/data
 touch&lt;span class="w"&gt; &lt;/span&gt;/mnt/app-srv1/data/test
@@ -2525,6 +2637,7 @@ k&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;--ra
     <category term="cncf" label="cncf"/>
     <category term="exam-revision" label="exam-revision"/>
     <category term="kubernetes" label="kubernetes"/>
+    <category term="kubestronaut" label="kubestronaut"/>
     <published>2026-12-24T00:00:00+00:00</published>
   </entry>
   <entry>
@@ -3758,6 +3871,7 @@ openssl&lt;span class="w"&gt; &lt;/span&gt;x509&lt;span class="w"&gt; &lt;/span&
     <category term="cncf" label="cncf"/>
     <category term="exam-revision" label="exam-revision"/>
     <category term="kubernetes" label="kubernetes"/>
+    <category term="kubestronaut" label="kubestronaut"/>
     <published>2026-12-23T00:00:00+00:00</published>
   </entry>
   <entry>
@@ -5066,6 +5180,7 @@ k&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;pods
     <category term="cncf" label="cncf"/>
     <category term="exam-revision" label="exam-revision"/>
     <category term="kubernetes" label="kubernetes"/>
+    <category term="kubestronaut" label="kubestronaut"/>
     <published>2026-12-22T00:00:00+00:00</published>
   </entry>
   <entry>
@@ -5647,6 +5762,7 @@ k&lt;span class="w"&gt; &lt;/span&gt;get&lt;span class="w"&gt; &lt;/span&gt;pods
     <category term="cncf" label="cncf"/>
     <category term="exam-revision" label="exam-revision"/>
     <category term="kubernetes" label="kubernetes"/>
+    <category term="kubestronaut" label="kubestronaut"/>
     <published>2026-12-21T00:00:00+00:00</published>
   </entry>
   <entry>
@@ -6271,6 +6387,7 @@ k&lt;span class="w"&gt; &lt;/span&gt;auth&lt;span class="w"&gt; &lt;/span&gt;can
     <category term="cncf" label="cncf"/>
     <category term="exam-revision" label="exam-revision"/>
     <category term="kubernetes" label="kubernetes"/>
+    <category term="kubestronaut" label="kubestronaut"/>
     <published>2026-12-20T00:00:00+00:00</published>
   </entry>
   <entry>
