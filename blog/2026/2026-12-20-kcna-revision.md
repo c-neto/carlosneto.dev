@@ -33,7 +33,7 @@ If you like video courses, there are a few options I suggest. The [KodeKloud KCN
 (kcna-fundamentals)=
 ## Kubernetes Fundamentals (44%)
 
-> *Velocity + Scaling, Abstraction + Efficiency = Kubernetes*
+> *Velocity + Scaling + Abstraction + Efficiency = Kubernetes*
 
 Kubernetes is an open source platform that orchestrates containerized applications, keeping distributed systems reliable, fault-tolerant, and scalable as usage grows. It was born at Google, out of the experience of running production workloads on [Borg](https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/), Google's internal cluster manager, as described in [Borg, Omega, and Kubernetes](https://queue.acm.org/detail.cfm?id=2898444), and became open source in 2014.
 
@@ -379,16 +379,16 @@ Observability had its own domain in the older curriculum, and it is now part of 
 The kubectl commands that cover the concepts in this post:
 
 ```bash
-kubectl run nginx --image=nginx                         # creates a pod
-kubectl create deployment web --image=nginx --replicas=3  # creates a Deployment
-kubectl expose deployment web --port=80                 # creates a ClusterIP Service
-kubectl get pods -o wide                                # shows pod IPs and nodes
-kubectl describe pod nginx                              # events and status
-kubectl explain deployment.spec.strategy                # documents any field
-kubectl apply -f web.yaml                               # declarative create or update
-kubectl rollout undo deployment/web                     # rolls back to the previous ReplicaSet
-kubectl taint nodes node1 env=prod:NoSchedule           # adds a taint
-kubectl auth can-i list pods --as=system:serviceaccount:shop:web  # checks RBAC
+k run nginx --image=nginx                                   # creates a pod
+k create deployment web --image=nginx --replicas=3          # creates a Deployment
+k expose deployment web --port=80                           # creates a ClusterIP Service
+k get pods -o wide                                          # shows pod IPs and nodes
+k describe pod nginx                                        # events and status
+k explain deployment.spec.strategy                          # documents any field
+k apply -f web.yaml                                         # declarative create or update
+k rollout undo deployment/web                               # rolls back to the previous ReplicaSet
+k taint nodes node1 env=prod:NoSchedule                     # adds a taint
+k auth can-i list pods --as=system:serviceaccount:shop:web  # checks RBAC
 ```
 
 ## References
