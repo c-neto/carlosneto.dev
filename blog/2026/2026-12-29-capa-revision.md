@@ -408,10 +408,10 @@ argocd app get shop                                           # sync and health 
 argocd app diff shop                                          # Git versus cluster
 argocd app rollback shop <history-id>                         # previous sync
 argocd cluster add prod-context                               # register a cluster
-kubectl argo rollouts get rollout web --watch                 # rollout progress
-kubectl argo rollouts promote web                             # next step or full promotion
-kubectl argo rollouts abort web                               # back to stable
-kubectl argo rollouts dashboard                               # local UI
+k argo rollouts get rollout web --watch                       # rollout progress
+k argo rollouts promote web                                   # next step or full promotion
+k argo rollouts abort web                                     # back to stable
+k argo rollouts dashboard                                     # local UI
 argo submit etl.yaml --watch                                  # run a Workflow
 argo submit --from workflowtemplate/etl -p date=2026-12-30    # from a template
 argo list && argo get @latest && argo logs @latest            # inspect runs
