@@ -108,7 +108,7 @@ html_theme_options = {
     "secondary_sidebar_items": [],
     "article_header_start": [],
     "footer_start": ["copyright"],
-    "footer_end": ["sphinx-version"],
+    "footer_end": [],
 }
 
 html_favicon = "_static/profile-color-circle-small.png"
