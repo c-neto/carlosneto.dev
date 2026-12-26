@@ -330,7 +330,7 @@ h1:has(+ .post-header) {
   padding: 0;
   border: 0;
   background: none;
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   color: var(--pst-color-text-muted);
   font-style: italic;
 }
@@ -339,6 +339,7 @@ h1:has(+ .post-header) {
 html[data-theme] .post-header strong {
   color: inherit;
 }
+
 
 .post-header a {
   color: inherit;
@@ -1305,6 +1306,22 @@ html body .bd-content div.highlight span.cpf {
   }
 }
 
+/* On phones the whole line still fits in one row. */
+@media (max-width: 560px) {
+  .bd-content blockquote.post-header {
+    gap: 0.2rem 0.4rem;
+    font-size: min(0.62rem, 2.6vw);
+  }
+
+  .post-header__actions {
+    gap: 0.25rem;
+  }
+
+  .aor-menu__btn {
+    padding: 0 0.25rem;
+  }
+}
+
 /* Author signature at the end of the posts (scripts/post_signature). */
 .post-signature {
   display: grid;
@@ -1508,4 +1525,62 @@ img.emoji {
   height: 2.2em;
   margin: 0;
   vertical-align: -0.6em;
+}
+
+/* Word wrap button of the code blocks (_static/code_wrap.js), placed and
+   shown like the copy button on its right. */
+div.highlight {
+  position: relative;
+}
+
+.highlight button.wrapbtn {
+  position: absolute;
+  top: 0.3em;
+  right: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 0.4em;
+  background: var(--pst-color-surface);
+  color: var(--pst-color-text-muted);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.highlight:hover button.wrapbtn,
+.highlight button.wrapbtn:focus-visible {
+  opacity: 1;
+}
+
+.highlight button.wrapbtn[aria-pressed="true"] {
+  border-color: var(--pst-color-primary);
+  color: var(--pst-color-primary);
+}
+
+/* Touch screens have no hover, so the button is always there. */
+@media (hover: none) {
+  .highlight button.wrapbtn {
+    opacity: 1;
+  }
+}
+
+.wrapbtn svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+div.highlight.is-wrapped pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-right: 4.8em; /* room for the two buttons */
 }
