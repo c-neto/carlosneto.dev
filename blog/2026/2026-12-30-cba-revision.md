@@ -3,12 +3,12 @@ tags: backstage, cncf, certification, exam-revision
 date: "2026-12-30"
 category: Kubernetes
 author: Carlos Neto
-title: "CBA Revision: The Certified Backstage Associate Exam"
+title: "CBA Exam Revision: Certified Backstage Associate"
 description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."
-og:title: "CBA Revision: The Certified Backstage Associate Exam"
+og:title: "CBA Exam Revision: Certified Backstage Associate"
 og:description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Backstage Associate (CBA) e
 
 ---
 
-# CBA Revision: The Certified Backstage Associate Exam
+# CBA Exam Revision: Certified Backstage Associate
 
 This blog post covers my revision for the Certified Backstage Associate (CBA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -359,7 +359,7 @@ spec:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CBA Revision: The Certified Backstage Associate Exam",
+      "headline": "CBA Exam Revision: Certified Backstage Associate",
       "description": "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain.",
       "datePublished": "2026-12-30",
       "inLanguage": "en",
@@ -380,7 +380,7 @@ spec:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CBA Revision: The Certified Backstage Associate Exam"}
+        {"@type": "ListItem", "position": 3, "name": "CBA Exam Revision: Certified Backstage Associate"}
       ]
     }
   ]

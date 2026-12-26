@@ -3,12 +3,12 @@ tags: istio, kubernetes, certification, exam-revision
 date: "2026-12-27"
 category: Kubernetes
 author: Carlos Neto
-title: "ICA Revision: The Istio Certified Associate Exam"
+title: "ICA Exam Revision: Istio Certified Associate"
 description: "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked."
 myst:
   html_meta:
     description: "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked."
-og:title: "ICA Revision: The Istio Certified Associate Exam"
+og:title: "ICA Exam Revision: Istio Certified Associate"
 og:description: "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Istio Certified Associate (ICA) exam,
 
 ---
 
-# ICA Revision: The Istio Certified Associate Exam
+# ICA Exam Revision: Istio Certified Associate
 
 This blog post covers my revision for the Istio Certified Associate (ICA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -404,7 +404,7 @@ The default ports the exam asks about:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "ICA Revision: The Istio Certified Associate Exam",
+      "headline": "ICA Exam Revision: Istio Certified Associate",
       "description": "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked.",
       "datePublished": "2026-12-27",
       "inLanguage": "en",
@@ -425,7 +425,7 @@ The default ports the exam asks about:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "ICA Revision: The Istio Certified Associate Exam"}
+        {"@type": "ListItem", "position": 3, "name": "ICA Exam Revision: Istio Certified Associate"}
       ]
     }
   ]

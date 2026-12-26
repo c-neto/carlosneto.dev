@@ -3,12 +3,12 @@ tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-24"
 category: Kubernetes
 author: Carlos Neto
-title: "CKS Revision: The Certified Kubernetes Security Specialist Exam"
+title: "CKS Exam Revision: Certified Kubernetes Security Specialist"
 description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or documentation example for each one, from kube-bench and AppArmor to Trivy and Falco."
 myst:
   html_meta:
     description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or documentation example for each one, from kube-bench and AppArmor to Trivy and Falco."
-og:title: "CKS Revision: The Certified Kubernetes Security Specialist Exam"
+og:title: "CKS Exam Revision: Certified Kubernetes Security Specialist"
 og:description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or documentation example for each one, from kube-bench and AppArmor to Trivy and Falco."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Kubernetes Security Special
 
 ---
 
-# CKS Revision: The Certified Kubernetes Security Specialist Exam
+# CKS Exam Revision: Certified Kubernetes Security Specialist
 
 This blog post covers my revision for the Certified Kubernetes Security Specialist (CKS) exam, organized by domain around the tasks the exam asks, with the fastest command or documentation example to apply or check each security control and a cheat sheet of exam cues for each domain.
 
@@ -1281,7 +1281,7 @@ k get --raw /api/v1/nodes/<node>/proxy/configz
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CKS Revision: The Certified Kubernetes Security Specialist Exam",
+      "headline": "CKS Exam Revision: Certified Kubernetes Security Specialist",
       "description": "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or documentation example for each one, from kube-bench and AppArmor to Trivy and Falco.",
       "datePublished": "2026-12-24",
       "inLanguage": "en",
@@ -1302,7 +1302,7 @@ k get --raw /api/v1/nodes/<node>/proxy/configz
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CKS Revision: The Certified Kubernetes Security Specialist Exam"}
+        {"@type": "ListItem", "position": 3, "name": "CKS Exam Revision: Certified Kubernetes Security Specialist"}
       ]
     }
   ]

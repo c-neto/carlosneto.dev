@@ -3,12 +3,12 @@ tags: kyverno, kubernetes, certification, exam-revision
 date: "2026-12-28"
 category: Kubernetes
 author: Carlos Neto
-title: "KCA Revision: The Kyverno Certified Associate Exam"
+title: "KCA Exam Revision: Kyverno Certified Associate"
 description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
-og:title: "KCA Revision: The Kyverno Certified Associate Exam"
+og:title: "KCA Exam Revision: Kyverno Certified Associate"
 og:description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Kyverno Certified Associate (KCA) exa
 
 ---
 
-# KCA Revision: The Kyverno Certified Associate Exam
+# KCA Exam Revision: Kyverno Certified Associate
 
 This blog post covers my revision for the Kyverno Certified Associate (KCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -452,7 +452,7 @@ kyverno create test                                           # scaffolds a test
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "KCA Revision: The Kyverno Certified Associate Exam",
+      "headline": "KCA Exam Revision: Kyverno Certified Associate",
       "description": "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain.",
       "datePublished": "2026-12-28",
       "inLanguage": "en",
@@ -473,7 +473,7 @@ kyverno create test                                           # scaffolds a test
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "KCA Revision: The Kyverno Certified Associate Exam"}
+        {"@type": "ListItem", "position": 3, "name": "KCA Exam Revision: Kyverno Certified Associate"}
       ]
     }
   ]

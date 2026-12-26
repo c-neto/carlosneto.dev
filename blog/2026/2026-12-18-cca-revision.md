@@ -3,12 +3,12 @@ tags: cilium, ebpf, certification, exam-revision
 date: "2026-12-18"
 category: Kubernetes
 author: Carlos Neto
-title: "CCA Revision: The Cilium Certified Associate Exam"
+title: "CCA Exam Revision: Cilium Certified Associate"
 description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 myst:
   html_meta:
     description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
-og:title: "CCA Revision: The Cilium Certified Associate Exam"
+og:title: "CCA Exam Revision: Cilium Certified Associate"
 og:description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Cilium Certified Associate (CCA) exam
 
 ---
 
-# CCA Revision: The Cilium Certified Associate Exam
+# CCA Exam Revision: Cilium Certified Associate
 
 This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -1200,7 +1200,7 @@ hubble observe -o json                                         # JSON, for jq
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CCA Revision: The Cilium Certified Associate Exam",
+      "headline": "CCA Exam Revision: Cilium Certified Associate",
       "description": "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked.",
       "datePublished": "2026-12-18",
       "inLanguage": "en",
@@ -1222,7 +1222,7 @@ hubble observe -o json                                         # JSON, for jq
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CCA Revision: The Cilium Certified Associate Exam"}
+        {"@type": "ListItem", "position": 3, "name": "CCA Exam Revision: Cilium Certified Associate"}
       ]
     }
   ]
