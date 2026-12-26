@@ -3,12 +3,12 @@ tags: prometheus, metrics, certification, exam-revision
 date: "2026-12-26"
 category: Observability
 author: Carlos Neto
-title: "PCA Revision: The Prometheus Certified Associate Exam"
+title: "PCA Exam Revision: Prometheus Certified Associate"
 description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."
-og:title: "PCA Revision: The Prometheus Certified Associate Exam"
+og:title: "PCA Exam Revision: Prometheus Certified Associate"
 og:description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Prometheus Certified Associate (PCA) 
 
 ---
 
-# PCA Revision: The Prometheus Certified Associate Exam
+# PCA Exam Revision: Prometheus Certified Associate
 
 This blog post covers my revision for the Prometheus Certified Associate (PCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -386,7 +386,7 @@ The default ports the exam asks about:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "PCA Revision: The Prometheus Certified Associate Exam",
+      "headline": "PCA Exam Revision: Prometheus Certified Associate",
       "description": "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain.",
       "datePublished": "2026-12-26",
       "inLanguage": "en",
@@ -407,7 +407,7 @@ The default ports the exam asks about:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "PCA Revision: The Prometheus Certified Associate Exam"}
+        {"@type": "ListItem", "position": 3, "name": "PCA Exam Revision: Prometheus Certified Associate"}
       ]
     }
   ]
