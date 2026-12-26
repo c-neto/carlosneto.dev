@@ -28,7 +28,7 @@ This blog post covers my revision for the Linux Foundation Certified System Admi
 
 > *Permissions, Links, and find Solve Most File Tasks*
 
-Each task names the server to solve it on, so the first command is the `ssh` to it, and `sudo -i` before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value. Each block starts with the help command or man page for the syntax it uses, and the [Extra](#lfcs-cheatsheet) section explains how to search them.
+Each task names the server to solve it on, so the first command is the `ssh` to it, and `sudo -i` before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value. Each block starts with the help command or man page for the syntax it uses.
 
 **» Task: Write kernel and system information into files**
 
@@ -855,71 +855,6 @@ touch /nfs/terminal/share/test
 | Mount NFS | `mount -t nfs server:/export /mnt` |
 | Swap | `mkswap`, `swapon`, `swapon --show` |
 | Software RAID | `mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/vdb /dev/vdc` |
-
-(lfcs-cheatsheet)=
-## Extra: LFCS Commands Cheatsheet
-
-The commands that save time in every question, and where to find the syntax of each command and configuration file without leaving the terminal.
-
-Most commands on the server carry their own help, so a forgotten flag takes seconds to look up. `--help` prints the options and is the fastest, piped into `grep` for the word you need. `man` has the full manual, where `/` searches inside the page and `n` jumps to the next match. When only a keyword comes to mind, `man -k` (the same as `apropos`) lists the pages that mention it.
-
-The number before a page name picks the section, with 1 for commands, 5 for file formats, and 8 for admin commands, so `man 5 crontab` shows the file and `man crontab` the command. Shell builtins such as `ulimit` and `export` usually have no man page of their own, and `help ulimit` shows them instead. `/usr/share/doc/<package>` keeps READMEs and examples, and `ip` prints its own syntax with `ip route help`.
-
-```bash
-# connect to the server the task names, then become root
-ssh data-001
-sudo -i
-
-# the options of a command, filtered to the word you need
-docker run --help | grep -i memory
-tar --help | grep -i exclude
-
-# the full manual, /word searches, n goes to the next match, q quits
-man find
-
-# pages that mention a keyword, then the file format section of one
-man -k timesync
-man 5 crontab
-
-# help for a shell builtin, and whether a name is a builtin or a binary
-help ulimit
-type ulimit
-
-# syntax of an ip object, and an existing unit file to copy from
-ip route help
-systemctl cat ssh
-
-# READMEs and examples shipped with a package
-ls /usr/share/doc/<package>
-
-# check a configuration before applying it
-visudo -c
-sshd -t
-nginx -t
-
-# list first, count, then act
-find /srv -type f -size +10k | wc -l
-
-# keep the original before editing a file in place
-cp app.log app.log.bak
-```
-
-| What | Where the syntax is |
-| --- | --- |
-| System cron job | Comments at the top of `/etc/crontab`, `man 5 crontab` |
-| NFS export | Comments in `/etc/exports`, `man 5 exports` |
-| Resource limits | Examples at the bottom of `/etc/security/limits.conf` |
-| sudo rule | `man 5 sudoers`, examples in `/etc/sudoers` |
-| sshd and `Match` | `man sshd_config` |
-| Time sync | `man timesyncd.conf` |
-| Nginx site | An existing file in `/etc/nginx/sites-available` |
-| iptables match and target options | `man iptables-extensions` |
-| Netplan | `man netplan` |
-| Unit file options | `man systemd.service`, or `systemctl cat <unit>` for one that exists |
-| Regex syntax for `grep -E` and `sed -E` | `man 7 regex` |
-| A shell builtin such as `ulimit` | `help <builtin>` |
-| Options of an `ip` object | `ip <object> help`, such as `ip addr help` |
-| Package examples | `/usr/share/doc/<package>` |
 
 ## References
 
