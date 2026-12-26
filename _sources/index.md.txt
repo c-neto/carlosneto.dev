@@ -6,7 +6,9 @@ Everything here comes from my own experience and opinions, the kind of thing you
 
 The best way to reach me is on [LinkedIn](https://www.linkedin.com/in/c-neto/). Feel free to connect and send me a message there!
 
-% The rest of the home page (photo, links, recent posts, topics) is in _templates/site/home.html
+> For more information, check out my [Resume/CV](https://raw.githubusercontent.com/c-neto/c-neto/refs/heads/main/carlos-neto-cv-latex.pdf), [Certifications](https://www.credly.com/users/c-neto/badges), and [GitHub](https://github.com/c-neto).
+
+% The recent posts are in _templates/site/home.html, and the author on the sidebar in _templates/hello.html
 
 ```{toctree}
 :maxdepth: 2
