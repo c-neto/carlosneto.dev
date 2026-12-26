@@ -1,0 +1,15 @@
+{#- Cards of other posts at the end of a post, added by scripts/read_next. The
+    whole card is clickable, through the link of its title. -#}
+{%- import "site/posts.html" as posts with context -%}
+<nav class="read-next" aria-labelledby="read-next-title">
+  <h2 id="read-next-title">Read next</h2>
+  <div class="read-next__cards">
+    {%- for post in read_next %}
+    <div class="read-next__card">
+      <time datetime="{{ post.date.strftime('%Y-%m-%d') }}">{{ post.date.strftime("%b %d, %Y") }}</time>
+      <h3><a href="{{ posts.postlink(post) }}">{{ post.title }}</a></h3>
+      <p>{{ post | post_description }}</p>
+    </div>
+    {%- endfor %}
+  </div>
+</nav>
