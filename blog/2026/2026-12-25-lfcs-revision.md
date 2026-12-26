@@ -515,7 +515,25 @@ Networking is configuring how the server gets addresses, resolves names, reaches
 
 **» Task: Close, redirect, and restrict ports on an interface with iptables**
 
-`iptables -A` appends a rule, and the first rule that matches decides, so an `ACCEPT` for one source goes before the `DROP` for everyone else. A redirect lives in the `nat` table's `PREROUTING` chain. Test from another server, since local traffic doesn't come in on `eth0` and skips both the filter and the redirect.
+[`iptables`](https://man7.org/linux/man-pages/man8/iptables.8.html) edits the packet filter of the Linux kernel. A rule says what to match and what to do with it, the target. Rules live in **chains**, one for each point of a packet's path, and **tables** group them by job. `filter`, the default, decides what passes, and `nat` rewrites addresses and ports, picked with `-t nat`.
+
+| Chain | Packets it sees | Tables used most |
+| --- | --- | --- |
+| `PREROUTING` | Arriving, before routing | `nat` |
+| `INPUT` | For this host | `filter` |
+| `FORWARD` | Passing through to another host | `filter` |
+| `OUTPUT` | Created on this host | `filter`, `nat` |
+| `POSTROUTING` | Leaving, after routing | `nat` |
+
+Here are the four rules of this task on that path.
+
+```{animation} /_static/2026/2026-12-25/lfcs-revision-iptables/
+Animated diagram of the iptables chains. A packet enters on eth0, passes PREROUTING in the nat table and a routing decision, then goes to INPUT and the local process, or to FORWARD and POSTROUTING. Packets from the local process go through OUTPUT and POSTROUTING. Routing picks INPUT for packets to this host and FORWARD for packets to another one. Port 5000 matches a DROP rule in INPUT, so the client gets no answer and times out. REDIRECT turns port 6000 into 6001 in PREROUTING, so INPUT only sees 6001. 192.168.10.80 matches ACCEPT first. Any other source falls to the DROP below it. Packets created on this host go through OUTPUT, which drops the ones for 192.168.10.70.
+```
+
+Inside a chain, rules are checked from top to bottom. `ACCEPT` and `DROP` end the check, `REJECT` also discards but sends an error back, and `LOG` records the packet and moves on. When nothing matches, the chain's **policy** applies, `ACCEPT` by default. `-A` appends a rule, `-I` inserts it at the top, and `-D` deletes it.
+
+Order matters, so the `ACCEPT` for one source goes before the `DROP` for everyone else. The redirect happens before `INPUT`, so a filter rule for redirected traffic has to match the new port, 6001. Test from another server, since local traffic doesn't come in on `eth0` and skips both the filter and the redirect.
 
 ```bash
 # the options of a target, printed after the general help
@@ -540,6 +558,12 @@ iptables -A INPUT -i eth0 -p tcp --dport 6002 -j DROP
 
 # block outgoing traffic to one host
 iptables -A OUTPUT -d 192.168.10.70 -j DROP
+
+# packet counters per rule, to see which one is matching
+iptables -L INPUT -n -v
+
+# delete a wrong rule by its number
+iptables -D INPUT <number>
 
 # from another server, with a timeout
 curl -m 3 data-002:5000
@@ -677,6 +701,9 @@ network:
 | Allow one source only | `ACCEPT` with `-s <ip>` first, then `DROP` |
 | Block outgoing traffic | `iptables -A OUTPUT -d <ip> -j DROP` |
 | Rule order | The first match wins, `-I` inserts at the top |
+| No rule matches | The chain's policy applies, set with `-P` |
+| Delete a rule | `iptables -D <chain> <number>` |
+| Filter redirected traffic | Match the new port in `INPUT` |
 | Test a filter | From another server, not `localhost` |
 | Persist iptables rules | `netfilter-persistent save` |
 | Allow a port with UFW | `ufw allow 22/tcp`, `ufw enable` |
@@ -912,6 +939,7 @@ cp app.log app.log.bak
 - [crontab (man7.org)](https://man7.org/linux/man-pages/man5/crontab.5.html)
 - [docker container run (Docker)](https://docs.docker.com/reference/cli/docker/container/run/)
 - [strace (man7.org)](https://man7.org/linux/man-pages/man1/strace.1.html)
+- [iptables (man7.org)](https://man7.org/linux/man-pages/man8/iptables.8.html)
 - [iptables-extensions (man7.org)](https://man7.org/linux/man-pages/man8/iptables-extensions.8.html)
 - [ufw (Ubuntu Manpages)](https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html)
 - [timesyncd.conf (systemd)](https://www.freedesktop.org/software/systemd/man/latest/timesyncd.conf.html)
