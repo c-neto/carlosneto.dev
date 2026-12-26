@@ -42,7 +42,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=dc3695a1" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a8851ab7" />
     <link rel="stylesheet" type="text/css" href="../../../_static/tldr_ai.css?v=affb7563" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
   
@@ -58,7 +58,7 @@
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
     <script defer="defer" src="../../../_static/share.js?v=7ad2fd06"></script>
-    <script defer="defer" src="../../../_static/tag_filter.js?v=28525649"></script>
+    <script defer="defer" src="../../../_static/post_filter.js?v=148a4697"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'blog/author/carlos-neto';</script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
@@ -80,7 +80,7 @@
       var internal = url.origin === location.origin || host === "carlosneto.dev";
       var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
         && a.closest("article")
-        && !a.closest(".ablog__prev-next")
+        && !a.closest(".ablog__prev-next, .read-next")
         && url.pathname !== location.pathname;
       var isFeed = /\.xml$/i.test(url.pathname);
       if (internal && !inPostText && !isFeed) {
@@ -146,21 +146,9 @@
   
   <div class="col-lg-3 navbar-header-items__start">
     
-      <div class="navbar-item">
-
-  
-    
-  
-
-<a class="navbar-brand logo" href="../../../">
-  
-  
-  
-  
-  
-  
-    <p class="title logo__title">Carlos Neto's Blog</p>
-  
+      <div class="navbar-item"><a class="navbar-brand topbar-brand" href="../../../">
+  <img src="../../../_static/profile-color-circle-small.png" alt="" width="30" height="30" />
+  <span>Carlos Neto</span>
 </a></div>
     
   </div>
@@ -169,23 +157,11 @@
     
     <div class="me-auto navbar-header-items__center">
       
-        <div class="navbar-item">
-<nav>
-  <ul class="bd-navbar-elements navbar-nav">
-    
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../">
-    Blog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../contribution-list/">
-    Open Source Contributions
-  </a>
-</li>
-
+        <div class="navbar-item"><nav aria-label="Site">
+  <ul class="topbar-nav">
+    <li><a href="../../" aria-current="true">Blog</a></li>
+    <li><a href="../../../contribution-list/">Contributions</a></li>
+    <li><a href="../../../analytics/">Analytics</a></li>
   </ul>
 </nav></div>
       
@@ -195,89 +171,35 @@
     <div class="navbar-header-items__end">
       
         <div class="navbar-item navbar-persistent--container">
-          
-
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
- <i class="fa-solid fa-magnifying-glass"></i>
- <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+          <button class="btn search-button-field search-button__button pst-js-only topbar-search" title="Search" aria-label="Search">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
+  <span class="search-button__default-text">Search</span>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd><kbd>K</kbd></span>
 </button>
         </div>
       
       
-        <div class="navbar-item">
-
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
-      
-        <div class="navbar-item"><ul class="navbar-icon-links"
-    aria-label="Icon Links">
-        <li class="nav-item">
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
-        </li>
-        <li class="nav-item">
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">LinkedIn</span></a>
-        </li>
-        <li class="nav-item">
-            
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">Analytics</span></a>
-        </li>
-        <li class="nav-item">
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">Blog RSS feed</span></a>
-        </li>
-</ul></div>
+        <div class="navbar-item"><div class="topbar-actions">
+  <button class="topbar-icon theme-switch-button pst-js-only" aria-label="Color mode" title="Color mode">
+    <span class="theme-switch" data-mode="light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+    <span class="theme-switch" data-mode="dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+    <span class="theme-switch" data-mode="auto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+  </button>
+  <span class="topbar-actions__line" aria-hidden="true"></span>
+  <a class="topbar-icon" href="https://github.com/c-neto" title="GitHub" aria-label="GitHub"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+  <a class="topbar-icon" href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+  <a class="topbar-icon" href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" aria-label="Blog RSS feed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>
+</div></div>
       
     </div>
     
   </div>
   
   
-    <div class="navbar-persistent--mobile">
-
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
- <i class="fa-solid fa-magnifying-glass"></i>
- <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+    <div class="navbar-persistent--mobile"><button class="btn search-button-field search-button__button pst-js-only topbar-search" title="Search" aria-label="Search">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
+  <span class="search-button__default-text">Search</span>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd><kbd>K</kbd></span>
 </button>
     </div>
   
@@ -296,7 +218,7 @@
         
       
       <dialog id="pst-primary-sidebar-modal"></dialog>
-      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -307,23 +229,11 @@
         
           
           
-            <div class="navbar-item">
-<nav>
-  <ul class="bd-navbar-elements navbar-nav">
-    
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../">
-    Blog
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../contribution-list/">
-    Open Source Contributions
-  </a>
-</li>
-
+            <div class="navbar-item"><nav aria-label="Site">
+  <ul class="topbar-nav">
+    <li><a href="../../" aria-current="true">Blog</a></li>
+    <li><a href="../../../contribution-list/">Contributions</a></li>
+    <li><a href="../../../analytics/">Analytics</a></li>
   </ul>
 </nav></div>
           
@@ -334,71 +244,78 @@
     
       <div class="sidebar-header-items__end">
         
-          <div class="navbar-item">
-
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
-        
-          <div class="navbar-item"><ul class="navbar-icon-links"
-    aria-label="Icon Links">
-        <li class="nav-item">
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="https://github.com/c-neto" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
-        </li>
-        <li class="nav-item">
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">LinkedIn</span></a>
-        </li>
-        <li class="nav-item">
-            
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="/analytics/" title="Analytics" class="nav-link pst-navbar-icon" rel="noopener" target="_self" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-chart-simple fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">Analytics</span></a>
-        </li>
-        <li class="nav-item">
-          
-          
-          
-          
-          
-          
-          
-          
-          <a href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">Blog RSS feed</span></a>
-        </li>
-</ul></div>
+          <div class="navbar-item"><div class="topbar-actions">
+  <button class="topbar-icon theme-switch-button pst-js-only" aria-label="Color mode" title="Color mode">
+    <span class="theme-switch" data-mode="light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+    <span class="theme-switch" data-mode="dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+    <span class="theme-switch" data-mode="auto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+  </button>
+  <span class="topbar-actions__line" aria-hidden="true"></span>
+  <a class="topbar-icon" href="https://github.com/c-neto" title="GitHub" aria-label="GitHub"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+  <a class="topbar-icon" href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+  <a class="topbar-icon" href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" aria-label="Blog RSS feed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>
+</div></div>
         
       </div>
     
   </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item"><div class="post-filter">
+  <p class="post-filter__title">Tags</p>
+  <div class="post-filter__chips" role="group" aria-label="Filter posts by tag">
+    <a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes<span class="chip__count">19</span></a>
+    <a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf<span class="chip__count">17</span></a>
+    <a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification<span class="chip__count">16</span></a>
+    <a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability<span class="chip__count">16</span></a>
+    <a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision<span class="chip__count">9</span></a>
+    <a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux<span class="chip__count">8</span></a>
+    <a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch<span class="chip__count">8</span></a>
+    <a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs<span class="chip__count">7</span></a>
+    <a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal<span class="chip__count">7</span></a>
+    <a class="chip" data-filter="tag" data-value="aws" href="../../tag/aws/">aws<span class="chip__count">5</span></a>
+    <a class="chip" data-filter="tag" data-value="cilium" href="../../tag/cilium/">cilium<span class="chip__count">5</span></a>
+    <a class="chip" data-filter="tag" data-value="kubestronaut" href="../../tag/kubestronaut/">kubestronaut<span class="chip__count">5</span></a>
+    <a class="chip" data-filter="tag" data-value="fluent-bit" href="../../tag/fluent-bit/">fluent-bit<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="tag" data-value="prometheus" href="../../tag/prometheus/">prometheus<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="tag" data-value="sharding" href="../../tag/sharding/">sharding<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="tag" data-value="ebpf" href="../../tag/ebpf/">ebpf<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="helm" href="../../tag/helm/">helm<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="logstash" href="../../tag/logstash/">logstash<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="opentelemetry" href="../../tag/opentelemetry/">opentelemetry<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="python" href="../../tag/python/">python<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="zsh" href="../../tag/zsh/">zsh<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="bash" href="../../tag/bash/">bash<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="metrics" href="../../tag/metrics/">metrics<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="readline" href="../../tag/readline/">readline<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="systemd" href="../../tag/systemd/">systemd<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="azure" href="../../tag/azure/">azure<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="cloud" href="../../tag/cloud/">cloud<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="dynaconf" href="../../tag/dynaconf/">dynaconf<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="fzf" href="../../tag/fzf/">fzf<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="gcp" href="../../tag/gcp/">gcp<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="starship" href="../../tag/starship/">starship<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="vim" href="../../tag/vim/">vim<span class="chip__count">1</span></a>
+  </div>
+  <p class="post-filter__title">Years</p>
+  <div class="post-filter__chips" role="group" aria-label="Filter posts by year">
+    <a class="chip" data-filter="year" data-value="2026" href="../../2026/">2026<span class="chip__count">29</span></a>
+    <a class="chip" data-filter="year" data-value="2025" href="../../2025/">2025<span class="chip__count">6</span></a>
+    <a class="chip" data-filter="year" data-value="2024" href="../../2024/">2024<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="year" data-value="2023" href="../../2023/">2023<span class="chip__count">3</span></a>
+  </div>
+</div>
+<nav class="recent-posts" aria-labelledby="recent-posts-title">
+  <p class="post-filter__title" id="recent-posts-title">Recent posts</p>
+  <ul>
+    <li><a href="../../2026/2026-12-26-pca-revision/">PCA Exam Revision: Prometheus Certified Associate</a> <time datetime="2026-12-26">Dec 26, 2026</time></li>
+    <li><a href="../../2026/2026-12-25-lfcs-revision/">LFCS Exam Revision: Linux Foundation Certified System Administrator</a> <time datetime="2026-12-25">Dec 25, 2026</time></li>
+    <li><a href="../../2026/2026-12-24-cks-revision/">CKS Exam Revision: Certified Kubernetes Security Specialist</a> <time datetime="2026-12-24">Dec 24, 2026</time></li>
+    <li><a href="../../2026/2026-12-23-cka-revision/">CKA Exam Revision: Certified Kubernetes Administrator</a> <time datetime="2026-12-23">Dec 23, 2026</time></li>
+    <li><a href="../../2026/2026-12-22-ckad-revision/">CKAD Exam Revision: Certified Kubernetes Application Developer</a> <time datetime="2026-12-22">Dec 22, 2026</time></li>
+  </ul>
+</nav></div>
+    </div>
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
@@ -427,2599 +344,412 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   
-<div class="section ablog__collection">
-  <h1>
-    
-    <span
-      >Posts by  Carlos Neto 
-    </span>
-  </h1>
-   
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-26-pca-revision/">PCA Exam Revision: Prometheus Certified Associate</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>26 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/prometheus/">prometheus</a>
-        
-    <a href="../../tag/metrics/">metrics</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
-</div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Prometheus Certified Associate (PCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-26-pca-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+                  
+<div class="post-list" data-list="other">
+  <div class="post-list__head">
+    <h1>Posts by Carlos Neto</h1>
+    <span class="post-list__status" aria-live="polite">42 posts</span>
+    <div class="post-list__active">
+    </div>
+    <a class="post-list__clear" href="../../" hidden>Clear filters</a>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-25-lfcs-revision/">LFCS Exam Revision: Linux Foundation Certified System Administrator</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>25 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/systemd/">systemd</a>
-        
-    <a href="../../tag/terminal/">terminal</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
-</div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks the exam asks, with the fastest command or configuration example to solve each one and a cheat sheet of exam cues for each domain.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-25-lfcs-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+  <details class="post-list__filters">
+    <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Filter by tag or year</summary>
+    <div class="post-filter">
+  <p class="post-filter__title">Tags</p>
+  <div class="post-filter__chips" role="group" aria-label="Filter posts by tag">
+    <a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes<span class="chip__count">19</span></a>
+    <a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf<span class="chip__count">17</span></a>
+    <a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification<span class="chip__count">16</span></a>
+    <a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability<span class="chip__count">16</span></a>
+    <a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision<span class="chip__count">9</span></a>
+    <a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux<span class="chip__count">8</span></a>
+    <a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch<span class="chip__count">8</span></a>
+    <a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs<span class="chip__count">7</span></a>
+    <a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal<span class="chip__count">7</span></a>
+    <a class="chip" data-filter="tag" data-value="aws" href="../../tag/aws/">aws<span class="chip__count">5</span></a>
+    <a class="chip" data-filter="tag" data-value="cilium" href="../../tag/cilium/">cilium<span class="chip__count">5</span></a>
+    <a class="chip" data-filter="tag" data-value="kubestronaut" href="../../tag/kubestronaut/">kubestronaut<span class="chip__count">5</span></a>
+    <a class="chip" data-filter="tag" data-value="fluent-bit" href="../../tag/fluent-bit/">fluent-bit<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="tag" data-value="prometheus" href="../../tag/prometheus/">prometheus<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="tag" data-value="sharding" href="../../tag/sharding/">sharding<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="tag" data-value="ebpf" href="../../tag/ebpf/">ebpf<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="helm" href="../../tag/helm/">helm<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="logstash" href="../../tag/logstash/">logstash<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="opentelemetry" href="../../tag/opentelemetry/">opentelemetry<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="python" href="../../tag/python/">python<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="zsh" href="../../tag/zsh/">zsh<span class="chip__count">3</span></a>
+    <a class="chip" data-filter="tag" data-value="bash" href="../../tag/bash/">bash<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="metrics" href="../../tag/metrics/">metrics<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="readline" href="../../tag/readline/">readline<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="systemd" href="../../tag/systemd/">systemd<span class="chip__count">2</span></a>
+    <a class="chip" data-filter="tag" data-value="azure" href="../../tag/azure/">azure<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="cloud" href="../../tag/cloud/">cloud<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="dynaconf" href="../../tag/dynaconf/">dynaconf<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="fzf" href="../../tag/fzf/">fzf<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="gcp" href="../../tag/gcp/">gcp<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="starship" href="../../tag/starship/">starship<span class="chip__count">1</span></a>
+    <a class="chip" data-filter="tag" data-value="vim" href="../../tag/vim/">vim<span class="chip__count">1</span></a>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-24-cks-revision/">CKS Exam Revision: Certified Kubernetes Security Specialist</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>24 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/kubestronaut/">kubestronaut</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
-</div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Certified Kubernetes Security Specialist (CKS) exam, organized by domain around the tasks the exam asks, with the fastest command or documentation example to apply or check each security control and a cheat sheet of exam cues for each domain.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-24-cks-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+  <p class="post-filter__title">Years</p>
+  <div class="post-filter__chips" role="group" aria-label="Filter posts by year">
+    <a class="chip" data-filter="year" data-value="2026" href="../../2026/">2026<span class="chip__count">29</span></a>
+    <a class="chip" data-filter="year" data-value="2025" href="../../2025/">2025<span class="chip__count">6</span></a>
+    <a class="chip" data-filter="year" data-value="2024" href="../../2024/">2024<span class="chip__count">4</span></a>
+    <a class="chip" data-filter="year" data-value="2023" href="../../2023/">2023<span class="chip__count">3</span></a>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-23-cka-revision/">CKA Exam Revision: Certified Kubernetes Administrator</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>23 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/kubestronaut/">kubestronaut</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Certified Kubernetes Administrator (CKA) exam, organized by domain around the tasks the exam asks, with the fastest command or documentation example to configure or fix each one and a cheat sheet of exam cues for each domain.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-23-cka-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+  </details>
+  <section class="post-year" data-year="2026">
+    <h2 class="post-year__title">2026</h2>
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-26">Dec 26</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-26-pca-revision/">PCA Exam Revision: Prometheus Certified Associate</a></h3>
+    <p class="post-row__text">My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="prometheus" href="../../tag/prometheus/">prometheus</a><a class="chip" data-filter="tag" data-value="metrics" href="../../tag/metrics/">metrics</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-22-ckad-revision/">CKAD Exam Revision: Certified Kubernetes Application Developer</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>22 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/kubestronaut/">kubestronaut</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Certified Kubernetes Application Developer (CKAD) exam, organized by domain around the tasks the exam asks, with the fastest kubectl command or documentation example to solve each one and a cheat sheet of exam cues for each domain.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-22-ckad-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-25">Dec 25</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-25-lfcs-revision/">LFCS Exam Revision: Linux Foundation Certified System Administrator</a></h3>
+    <p class="post-row__text">My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="systemd" href="../../tag/systemd/">systemd</a><a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-21-kcsa-revision/">KCSA Exam Revision: Kubernetes and Cloud Native Security Associate</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>21 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/kubestronaut/">kubestronaut</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Kubernetes and Cloud Native Security Associate (KCSA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-21-kcsa-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-24">Dec 24</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-24-cks-revision/">CKS Exam Revision: Certified Kubernetes Security Specialist</a></h3>
+    <p class="post-row__text">My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or documentation example for each one, from kube-bench and AppArmor to Trivy and Falco.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="kubestronaut" href="../../tag/kubestronaut/">kubestronaut</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-20-kcna-revision/">KCNA Exam Revision: Kubernetes and Cloud Native Associate</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>20 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/kubestronaut/">kubestronaut</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Kubernetes and Cloud Native Associate (KCNA) exam for anyone who is starting to study Kubernetes, with study source suggestions, a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-20-kcna-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-23">Dec 23</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-23-cka-revision/">CKA Exam Revision: Certified Kubernetes Administrator</a></h3>
+    <p class="post-row__text">My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="kubestronaut" href="../../tag/kubestronaut/">kubestronaut</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-19-otca-revision/">OTCA Exam Revision: OpenTelemetry Certified Associate</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>19 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opentelemetry/">opentelemetry</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the OpenTelemetry Certified Associate (OTCA) exam, then a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-19-otca-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-22">Dec 22</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-22-ckad-revision/">CKAD Exam Revision: Certified Kubernetes Application Developer</a></h3>
+    <p class="post-row__text">My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl command or documentation example for each one.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="kubestronaut" href="../../tag/kubestronaut/">kubestronaut</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-18-cca-revision/">CCA Exam Revision: Cilium Certified Associate</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>18 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/cilium/">cilium</a>
-        
-    <a href="../../tag/ebpf/">ebpf</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/exam-revision/">exam-revision</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-18-cca-revision/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-21">Dec 21</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-21-kcsa-revision/">KCSA Exam Revision: Kubernetes and Cloud Native Security Associate</a></h3>
+    <p class="post-row__text">My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="kubestronaut" href="../../tag/kubestronaut/">kubestronaut</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-16-ebpf/">eBPF: Superpowers for the Linux Kernel</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>16 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/ebpf/">ebpf</a>
-        
-    <a href="../../tag/cilium/">cilium</a>
-        
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/certification/">certification</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers what eBPF is and what it's for, with animated diagrams of how a program gets loaded into the kernel and how an event on its hook triggers it, and shows that its uses go beyond networking.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-16-ebpf/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-20">Dec 20</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-20-kcna-revision/">KCNA Exam Revision: Kubernetes and Cloud Native Associate</a></h3>
+    <p class="post-row__text">My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="kubestronaut" href="../../tag/kubestronaut/">kubestronaut</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-14-cilium-gateway-api/">Cilium Gateway API: How an External Request Reaches a Pod</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>14 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/cilium/">cilium</a>
-        
-    <a href="../../tag/aws/">aws</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/certification/">certification</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers how Cilium's Gateway API implementation handles internet-facing connections to a Kubernetes cluster, with configuration files and animated diagrams that follow the request from the client through each cluster component until it reaches the application pod.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-14-cilium-gateway-api/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-19">Dec 19</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-19-otca-revision/">OTCA Exam Revision: OpenTelemetry Certified Associate</a></h3>
+    <p class="post-row__text">My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opentelemetry" href="../../tag/opentelemetry/">opentelemetry</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-13-kubernetes-services/">Back to Basics: How Kubernetes Services Work</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>13 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/aws/">aws</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/cilium/">cilium</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers what a Kubernetes Service is and what it's for, explained directly and with animated diagrams that show how ClusterIP, NodePort, and LoadBalancer each work.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-13-kubernetes-services/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-18">Dec 18</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-18-cca-revision/">CCA Exam Revision: Cilium Certified Associate</a></h3>
+    <p class="post-row__text">My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cilium" href="../../tag/cilium/">cilium</a><a class="chip" data-filter="tag" data-value="ebpf" href="../../tag/ebpf/">ebpf</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-12-10-cilium-packet-flow/">Cilium: A Deep Dive into Packet Flow in Kubernetes</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>10 December 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/cilium/">cilium</a>
-        
-    <a href="../../tag/ebpf/">ebpf</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/certification/">certification</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-12-10-cilium-packet-flow/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-16">Dec 16</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-16-ebpf/">eBPF: Superpowers for the Linux Kernel</a></h3>
+    <p class="post-row__text">What eBPF is and what it is used for, as I learned it while studying for the Cilium CCA exam, from its 1992 origins and the Verifier to the network hooks Cilium uses, ending with where it doesn't fit and why it won't retire iptables.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="ebpf" href="../../tag/ebpf/">ebpf</a><a class="chip" data-filter="tag" data-value="cilium" href="../../tag/cilium/">cilium</a><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-19-helm-global-values/">Helm Global Values: The Right Way to Share Values in an Umbrella Chart</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>19 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/helm/">helm</a>
-        
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>I wrote this blog post to share an idiomatic way to use values defined in a parent chart across its subcharts using Helm Global Values. This approach changed how I structure my charts, making them more flexible and easier to configure without losing the semantics of each subchart. The post covers a straightforward explanation and a hands-on example using an umbrella chart that defines a single image tag shared by two modules in one place. It also explains the advantages of Global Values over YAML anchors.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-19-helm-global-values/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-14">Dec 14</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-14-cilium-gateway-api/">Cilium Gateway API: How an External Request Reaches a Pod</a></h3>
+    <p class="post-row__text">How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cilium" href="../../tag/cilium/">cilium</a><a class="chip" data-filter="tag" data-value="aws" href="../../tag/aws/">aws</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-18-otel-python-instrumentation/">Vendor Lock-Out: A Hands-On OpenTelemetry Example</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>18 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opentelemetry/">opentelemetry</a>
-        
-    <a href="../../tag/python/">python</a>
-        
-    <a href="../../tag/prometheus/">prometheus</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This post shows, with a small Python service, how OpenTelemetry keeps you out of vendor lock-in by letting you change where telemetry goes without touching the application code. The service sends its metrics to Prometheus and then to Datadog, and the only file that changes between the two is the Collector configuration.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-18-otel-python-instrumentation/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-13">Dec 13</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-13-kubernetes-services/">Back to Basics: How Kubernetes Services Work</a></h3>
+    <p class="post-row__text">How ClusterIP, NodePort, and LoadBalancer Services stack on top of each other in Kubernetes, from kube-proxy rules to the cloud load balancer that never reads the selector.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="aws" href="../../tag/aws/">aws</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="cilium" href="../../tag/cilium/">cilium</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-15-kubestronaut-journey/">Kubestronaut: My Honest Journey (Including Procrastination and Retake)</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>15 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-        
-    <a href="../../tag/certification/">certification</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This post is an honest account of how I passed the five CNCF Kubernetes certifications (CKA, KCNA, KCSA, CKAD, and CKS) and became a Kubestronaut. I share how I overcame a year of procrastination and why I failed the CKS even though I was prepared for it. I also cover the study routine and methods that worked for me, what each exam asks for, and the order I recommend for your professional profile.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-15-kubestronaut-journey/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-12-10">Dec 10</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-12-10-cilium-packet-flow/">Cilium: A Deep Dive into Packet Flow in Kubernetes</a></h3>
+    <p class="post-row__text">What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cilium" href="../../tag/cilium/">cilium</a><a class="chip" data-filter="tag" data-value="ebpf" href="../../tag/ebpf/">ebpf</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-12-opensearch-hot-warm-cold/">OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>12 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/aws/">aws</a>
-        
-    <a href="../../tag/logs/">logs</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post is a hands-on implementation of storage tiering in OpenSearch, using a log analytics scenario based on my experience. In the example, log indexes move through three tiers: hot nodes on local NVMe for the first 3 days, warm nodes on EBS until 90 days, and S3 snapshots that come back as searchable snapshots only when someone needs old data. You will configure the node attributes, index template, and Index State Management (ISM) policy that automate the flow, and see how I run the searchable tier on short-lived Kubernetes nodes and which costs and failures I ran into.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-12-opensearch-hot-warm-cold/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-19">Nov 19</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-19-helm-global-values/">Helm Global Values: The Right Way to Share Values in an Umbrella Chart</a></h3>
+    <p class="post-row__text">How the global key in Helm values works, why it only matters with subcharts, and how I used it to share one image tag across two modules of an umbrella chart.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="helm" href="../../tag/helm/">helm</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-11-opensearch-alias-filtered-by-field/">Avoiding Over-Sharding in OpenSearch with Filtered Aliases per Environment</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>11 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/sharding/">sharding</a>
-        
-    <a href="../../tag/logs/">logs</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers one of the strategies I use to avoid over-sharding in OpenSearch. Instead of per-environment indexes, I write all logs into one index series and expose each environment as a filtered alias. The rule behind it is simple: the environment is an attribute of each document, so it belongs in a field, not in the index name. The cluster keeps fewer, fuller shards and one mapping, and OpenSearch Dashboards users still get a per-environment view that behaves like a dedicated index.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-11-opensearch-alias-filtered-by-field/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-18">Nov 18</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-18-otel-python-instrumentation/">Vendor Lock-Out: A Hands-On OpenTelemetry Example</a></h3>
+    <p class="post-row__text">A small Python example of OpenTelemetry in practice. The code only uses the API, and its metrics move from Prometheus to Datadog by changing one exporter in the Collector configuration.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opentelemetry" href="../../tag/opentelemetry/">opentelemetry</a><a class="chip" data-filter="tag" data-value="python" href="../../tag/python/">python</a><a class="chip" data-filter="tag" data-value="prometheus" href="../../tag/prometheus/">prometheus</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-10-opensearch-scale-down/">Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>10 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/sharding/">sharding</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers the patterns and API calls I use to scale down and resize OpenSearch data nodes without losing data. The rule behind all of them is simple: the data on a node you remove has to end up somewhere else first. If you take nodes away faster than the cluster can relocate their shards, you lose data.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-10-opensearch-scale-down/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-15">Nov 15</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-15-kubestronaut-journey/">Kubestronaut: My Honest Journey (Including Procrastination and Retake)</a></h3>
+    <p class="post-row__text">How I became a Kubestronaut: a year of procrastination, six focused months, failing the CKS by one point, and the study routine and exam order I recommend.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-08-opensearch-hot-instance-store/">OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>08 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/aws/">aws</a>
-        
-    <a href="../../tag/kubernetes/">kubernetes</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers running the OpenSearch hot data tier on EC2 Instance Store (local NVMe) instead of EBS. It explains why local disks perform better for this workload, and how to manage the risk of data loss with OpenSearch replication, Kubernetes, and Karpenter.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-08-opensearch-hot-instance-store/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-12">Nov 12</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-12-opensearch-hot-warm-cold/">OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide</a></h3>
+    <p class="post-row__text">A hands-on implementation of OpenSearch storage tiering for log analytics, based on my experience: node attributes, an index template, and an ISM policy that move indexes from NVMe to EBS to S3.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="aws" href="../../tag/aws/">aws</a><a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-04-opensearch-watermark/">OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>04 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/sharding/">sharding</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains how OpenSearch distributes shards across data nodes. It covers how the default allocator works, why it can leave disk usage uneven in clusters with many small indices, and how disk watermarks correct that. It also covers other allocation mechanisms and a limitation I run into often: watermarks are one cluster-wide setting, even in clusters with different storage tiers.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-04-opensearch-watermark/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-11">Nov 11</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-11-opensearch-alias-filtered-by-field/">Avoiding Over-Sharding in OpenSearch with Filtered Aliases per Environment</a></h3>
+    <p class="post-row__text">Store logs from every environment in one OpenSearch index series and expose each environment as a filtered alias defined in the index template, instead of creating one index per environment.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="sharding" href="../../tag/sharding/">sharding</a><a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-11-03-stop-extracting-metrics-from-opensearch-logs/">Stop Extracting Metrics from OpenSearch Logs</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>03 November 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/prometheus/">prometheus</a>
-        
-    <a href="../../tag/fluent-bit/">fluent-bit</a>
-        
-    <a href="../../tag/metrics/">metrics</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains why counting log lines in OpenSearch is an expensive way to produce a metric. The same number captured as a Prometheus counter is stored once and read almost for free. When you cannot change the application, Fluent Bit can extract that metric while the logs are ingested, so OpenSearch never has to rebuild it at query time.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-11-03-stop-extracting-metrics-from-opensearch-logs/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-10">Nov 10</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-10-opensearch-scale-down/">Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data</a></h3>
+    <p class="post-row__text">How to drain, scale down, and resize OpenSearch data nodes on Kubernetes without losing data, including Blue/Green migrations for EC2 Instance Store.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="sharding" href="../../tag/sharding/">sharding</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-10-29-otel-foundation/">OpenTelemetry: A Framework for Decoupling Your Observability</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>29 October 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opentelemetry/">opentelemetry</a>
-        
-    <a href="../../tag/prometheus/">prometheus</a>
-        
-    <a href="../../tag/fluent-bit/">fluent-bit</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This post is my take on what OpenTelemetry is and the problem it solves, explained directly and in my own words.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-10-29-otel-foundation/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-08">Nov 08</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-08-opensearch-hot-instance-store/">OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage</a></h3>
+    <p class="post-row__text">Why local NVMe Instance Store beats EBS for an OpenSearch hot tier, why shard replicas make losing a node survivable, and six Kubernetes and Karpenter guardrails that reduce the risk of data loss.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="aws" href="../../tag/aws/">aws</a><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-10-26-zsh-widgets/">Hacking Your Zsh Terminal with Custom Widgets</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>28 October 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/zsh/">zsh</a>
-        
-    <a href="../../tag/terminal/">terminal</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains how to create custom Zsh widgets: shell functions bound to keyboard shortcuts through the Zsh Line Editor (ZLE). It's the Zsh version of <a class="reference internal" href="../../2026/2026-10-25-gnu-readline-widgets/"><span class="std std-doc">Hacking Your Bash Terminal with Custom Widgets</span></a>, and it ends with the same widget that reruns the current command every two seconds.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-10-26-zsh-widgets/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-04">Nov 04</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-04-opensearch-watermark/">OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks</a></h3>
+    <p class="post-row__text">How the OpenSearch default allocator balances shards by count instead of size, why that skews disk usage in clusters with many small indices, how disk watermarks correct it, and why one watermark setting for all tiers hurts.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="sharding" href="../../tag/sharding/">sharding</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-10-25-gnu-readline-widgets/">Hacking Your Bash Terminal with Custom Widgets</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>25 October 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/bash/">bash</a>
-        
-    <a href="../../tag/readline/">readline</a>
-        
-    <a href="../../tag/terminal/">terminal</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains how to create custom Bash widgets: Bash functions bound to keyboard shortcuts through the GNU Readline library. It continues <a class="reference internal" href="../../2026/2026-10-18-gnu-readline-foundation/"><span class="std std-doc">GNU Readline: The Magic Behind Terminal Autocomplete</span></a>, and ends with a widget that reruns the current command every two seconds.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-10-25-gnu-readline-widgets/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-11-03">Nov 03</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-11-03-stop-extracting-metrics-from-opensearch-logs/">Stop Extracting Metrics from OpenSearch Logs</a></h3>
+    <p class="post-row__text">Why counting log lines in OpenSearch is an expensive way to get a metric, how a Prometheus counter answers the same question for almost nothing, and how Fluent Bit can extract the metric at ingestion when you cannot change the code.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="prometheus" href="../../tag/prometheus/">prometheus</a><a class="chip" data-filter="tag" data-value="fluent-bit" href="../../tag/fluent-bit/">fluent-bit</a><a class="chip" data-filter="tag" data-value="metrics" href="../../tag/metrics/">metrics</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-10-18-gnu-readline-foundation/">GNU Readline: The Magic Behind Terminal Autocomplete</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>18 October 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/bash/">bash</a>
-        
-    <a href="../../tag/readline/">readline</a>
-        
-    <a href="../../tag/terminal/">terminal</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains what GNU Readline is and how it powers the line editing, history navigation, and auto-completion you use every day in the terminal. It also shows the configuration I reach for the most: making the Up and Down arrows search your command history by prefix. It's a small change that saved me a lot of keystrokes.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-10-18-gnu-readline-foundation/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-10-29">Oct 29</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-10-29-otel-foundation/">OpenTelemetry: A Framework for Decoupling Your Observability</a></h3>
+    <p class="post-row__text">What OpenTelemetry is and the problem it solves, without the jargon. It standardizes how applications produce, name, and send telemetry, so you can change tools without changing code.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opentelemetry" href="../../tag/opentelemetry/">opentelemetry</a><a class="chip" data-filter="tag" data-value="prometheus" href="../../tag/prometheus/">prometheus</a><a class="chip" data-filter="tag" data-value="fluent-bit" href="../../tag/fluent-bit/">fluent-bit</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-07-15-vim-kubernetes-exams/">Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>15 July 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/vim/">vim</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers the minimal Vim configuration and the editing techniques I use in the Linux Foundation Kubernetes certification exams. You don't need to master Vim. A small set of commands is enough to edit YAML manifests much faster under exam conditions.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-07-15-vim-kubernetes-exams/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-10-28">Oct 28</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-10-26-zsh-widgets/">Hacking Your Zsh Terminal with Custom Widgets</a></h3>
+    <p class="post-row__text">How to turn Zsh functions into keyboard shortcuts with zle -N and bindkey, what BUFFER, LBUFFER, RBUFFER, and CURSOR expose to a widget, and a widget that reruns the current command every two seconds, aliases included.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="zsh" href="../../tag/zsh/">zsh</a><a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-07-09-workstation-setup-kubernetes-exams/">Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>09 July 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/certification/">certification</a>
-        
-    <a href="../../tag/terminal/">terminal</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers the workstation tweaks I use to work faster during the Linux Foundation Kubernetes exams: macOS settings that avoid keyboard and proctoring problems, Bash history search by prefix, a minimal Vim configuration, kubectl aliases, and how to copy all of it to each question node.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-07-09-workstation-setup-kubernetes-exams/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-10-25">Oct 25</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-10-25-gnu-readline-widgets/">Hacking Your Bash Terminal with Custom Widgets</a></h3>
+    <p class="post-row__text">How to turn Bash functions into keyboard shortcuts with bind -x, what READLINE_LINE and READLINE_POINT expose to them, and a widget that reruns the current command every two seconds, aliases included.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="bash" href="../../tag/bash/">bash</a><a class="chip" data-filter="tag" data-value="readline" href="../../tag/readline/">readline</a><a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2026/2026-02-25-helm-tips-inspect-context/">Helm Tips: Inspect Your Chart Context with JSON</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>25 February 2026</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/helm/">helm</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post shows a simple way to debug Helm charts: dump the entire chart context as JSON and look at exactly what your templates can access. It helps most when <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">helm</span> <span class="pre">template</span></code> fails with a message that doesn't point to the real problem, such as a typo in a <code class="docutils literal notranslate"><span class="pre">.Values</span></code> path.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2026/2026-02-25-helm-tips-inspect-context/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-10-18">Oct 18</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-10-18-gnu-readline-foundation/">GNU Readline: The Magic Behind Terminal Autocomplete</a></h3>
+    <p class="post-row__text">What GNU Readline is, how it powers line editing, history, and Tab completion in Bash and other REPLs, how .inputrc and bind configure it, and how to make the arrow keys search history by prefix.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="bash" href="../../tag/bash/">bash</a><a class="chip" data-filter="tag" data-value="readline" href="../../tag/readline/">readline</a><a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2025/2025-07-28-python-groupby/">groupby + attrgetter: The Pythonic Way to Group Objects</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>28 July 2025</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/python/">Python</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tag"></i>
-      
-    </span>
-     
-    <a href="../../tag/python/">python</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post shows how to group objects by several attributes. It uses two standard library tools, <a class="reference external" href="https://docs.python.org/3/library/itertools.html#itertools.groupby">itertools.groupby</a> and <a class="reference external" href="https://docs.python.org/3/library/operator.html#operator.attrgetter">operator.attrgetter</a>, instead of building a dictionary of lists by hand. It also covers the one detail that trips most people up: <code class="docutils literal notranslate"><span class="pre">groupby</span></code> only groups items that are next to each other.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2025/2025-07-28-python-groupby/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-07-15">Jul 15</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-07-15-vim-kubernetes-exams/">Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)</a></h3>
+    <p class="post-row__text">The minimal vimrc and the small set of Vim commands I use to edit Kubernetes YAML fast in the CKA, CKAD, and CKS exams: indentation, block comments, search and replace, line ranges, and shell filters.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="vim" href="../../tag/vim/">vim</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2025/2025-06-22-kubernetes-logs-simplified/">Kubernetes Logs Simplified: Everything You Need to Know About Pod Logging</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>22 June 2025</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/kubernetes/">kubernetes</a>
-        
-    <a href="../../tag/fluent-bit/">fluent-bit</a>
-        
-    <a href="../../tag/logs/">logs</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains where Kubernetes stores container logs and how <code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">kubectl</span> <span class="pre">logs</span></code> and log shippers read them. It also covers the CRI log line format, how log rotation works, and how to ship pod logs to an external system with a DaemonSet. Kubernetes logging can look complex, but knowing these details makes troubleshooting much easier.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2025/2025-06-22-kubernetes-logs-simplified/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-07-09">Jul 09</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-07-09-workstation-setup-kubernetes-exams/">Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)</a></h3>
+    <p class="post-row__text">The workstation tweaks I use to save time in the CKA, CKAD, and CKS exams: macOS keyboard and shortcut settings, Bash history search by prefix, a minimal vimrc, kubectl aliases, and how to copy them to each question node.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification</a><a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2025/2025-06-19-fluentbit-log-dedup/">Fluent Bit: Generating Log IDs with SHA-256 Hashes for Log Deduplication</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>19 June 2025</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/fluent-bit/">fluent-bit</a>
-        
-    <a href="../../tag/logs/">logs</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains why Fluent Bit can deliver the same log more than once, and why deduplication needs a unique ID derived from the log content. It then shows how to generate a SHA-256 hash of each log line with only native Fluent Bit features, without external scripts or plugins.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2025/2025-06-19-fluentbit-log-dedup/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2026">
+  <time class="post-row__date" datetime="2026-02-25">Feb 25</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2026/2026-02-25-helm-tips-inspect-context/">Helm Tips: Inspect Your Chart Context with JSON</a></h3>
+    <p class="post-row__text">Helm has no real debugger, so dump the whole chart context (Values, Chart, Release, Capabilities, Files) as JSON with toPrettyJson and helm template to see exactly what your templates can access.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="helm" href="../../tag/helm/">helm</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2025/2025-02-25-helm-best-practices/">Helm Charts: Development Practices from a Programmer's Perspective</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>25 February 2025</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/kubernetes/">Kubernetes</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/helm/">helm</a>
-        
-    <a href="../../tag/cncf/">cncf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post applies programming principles to Helm chart development. It covers when Helm's complexity pays for itself, how it removes duplicated manifests (DRY), why over-templating hurts (YAGNI), and how library charts keep patterns reusable.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2025/2025-02-25-helm-best-practices/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+  </section>
+  <section class="post-year" data-year="2025">
+    <h2 class="post-year__title">2025</h2>
+    <div class="post-row" data-year="2025">
+  <time class="post-row__date" datetime="2025-07-28">Jul 28</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2025/2025-07-28-python-groupby/">groupby + attrgetter: The Pythonic Way to Group Objects</a></h3>
+    <p class="post-row__text">How to group Python objects by several attributes with itertools.groupby and operator.attrgetter instead of a dictionary of lists, and why the input must be sorted by the same key first.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="python" href="../../tag/python/">python</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2025/2025-02-16-logstash-db-enrichment/">Logstash DB Enrichment: Tips and Traps</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>16 February 2025</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/logstash/">logstash</a>
-        
-    <a href="../../tag/logs/">logs</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers the lessons from enriching logs in Logstash with data from a PostgreSQL database. It explains hidden behaviors of the <code class="docutils literal notranslate"><span class="pre">jdbc_streaming</span></code> filter that can stop log ingestion, and the JDBC connection string parameters that prevent them. These problems are hard to reproduce and not clearly documented, so I hope these tips save you hours of troubleshooting and forum searching.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2025/2025-02-16-logstash-db-enrichment/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2025">
+  <time class="post-row__date" datetime="2025-06-22">Jun 22</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2025/2025-06-22-kubernetes-logs-simplified/">Kubernetes Logs Simplified: Everything You Need to Know About Pod Logging</a></h3>
+    <p class="post-row__text">Where Kubernetes stores container logs, how kubectl logs and log shippers read them, the CRI log line format, how the kubelet rotates log files, and how to ship pod logs with a Fluent Bit DaemonSet.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="fluent-bit" href="../../tag/fluent-bit/">fluent-bit</a><a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2025/2025-01-05-opensearch-concepts-index-and-shards/">OpenSearch Concepts: Index and Shards</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>05 January 2025</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/sharding/">sharding</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains two of the most basic concepts in OpenSearch administration: indices and shards. It covers what primary and replica shards are, how their counts affect performance and fault tolerance, and the API calls I use most to inspect indices and shards while troubleshooting.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2025/2025-01-05-opensearch-concepts-index-and-shards/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2025">
+  <time class="post-row__date" datetime="2025-06-19">Jun 19</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2025/2025-06-19-fluentbit-log-dedup/">Fluent Bit: Generating Log IDs with SHA-256 Hashes for Log Deduplication</a></h3>
+    <p class="post-row__text">Why Fluent Bit can deliver the same log more than once, why deduplication needs an ID derived from the log content, and how to build a SHA-256 log ID with only native Fluent Bit processors.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="fluent-bit" href="../../tag/fluent-bit/">fluent-bit</a><a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2024/2024-07-21-dynaconf/">Dynaconf: The Python Config Silver Bullet!</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>21 July 2024</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/python/">Python</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/python/">python</a>
-        
-    <a href="../../tag/dynaconf/">dynaconf</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post gives a short overview of good practices for application configuration, explains the main features of <a class="reference external" href="https://github.com/dynaconf/dynaconf">Dynaconf</a>, and walks through a hands-on example that extends it to read parameters from AWS Systems Manager Parameter Store.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2024/2024-07-21-dynaconf/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2025">
+  <time class="post-row__date" datetime="2025-02-25">Feb 25</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2025/2025-02-25-helm-best-practices/">Helm Charts: Development Practices from a Programmer's Perspective</a></h3>
+    <p class="post-row__text">How programming principles such as Simple Made Easy, DRY, YAGNI, and reusable libraries apply to Helm chart development, and when the complexity of Helm pays for itself.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes</a><a class="chip" data-filter="tag" data-value="helm" href="../../tag/helm/">helm</a><a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2024/2024-06-08-logstash-sniffing/">Logstash Sniffing: Improving Log Ingestion in OpenSearch Scalable Clusters</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>08 June 2024</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/logstash/">logstash</a>
-        
-    <a href="../../tag/opensearch/">opensearch</a>
-        
-    <a href="../../tag/logs/">logs</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers a common problem when Logstash ships logs to an OpenSearch cluster with autoscaling ingest nodes behind a load balancer: one node takes all the traffic while the others sit idle. It shows how the output plugin's sniffing options fix that by discovering the nodes from the OpenSearch API.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2024/2024-06-08-logstash-sniffing/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2025">
+  <time class="post-row__date" datetime="2025-02-16">Feb 16</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2025/2025-02-16-logstash-db-enrichment/">Logstash DB Enrichment: Tips and Traps</a></h3>
+    <p class="post-row__text">Hidden behaviors of Logstash jdbc_streaming enrichment with PostgreSQL: pipelines that won't start without the database, table locks and slow queries that freeze ingestion, and the JDBC timeouts that prevent them.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="logstash" href="../../tag/logstash/">logstash</a><a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2024/2024-04-21-fzf/">fzf: Life is Too Short for Pipe Grep</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>21 April 2024</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/fzf/">fzf</a>
-        
-    <a href="../../tag/zsh/">zsh</a>
-        
-    <a href="../../tag/terminal/">terminal</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains why <a class="reference external" href="https://github.com/junegunn/fzf">fzf</a>, a command-line fuzzy finder, replaced <code class="docutils literal notranslate"><span class="pre">Ctrl</span></code> + <code class="docutils literal notranslate"><span class="pre">R</span></code>, <code class="docutils literal notranslate"><span class="pre">find</span></code>, and <code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">|</span> <span class="pre">grep</span></code> in my terminal. It also shows how to configure its <a class="reference external" href="https://www.zsh.org/">Zsh</a> widgets for searching history, files, and directories, with live previews.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2024/2024-04-21-fzf/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2025">
+  <time class="post-row__date" datetime="2025-01-05">Jan 05</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2025/2025-01-05-opensearch-concepts-index-and-shards/">OpenSearch Concepts: Index and Shards</a></h3>
+    <p class="post-row__text">What OpenSearch indices, primary shards, and replica shards are, how shard counts affect write throughput and fault tolerance, and the API calls I use to troubleshoot indices and shards.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="sharding" href="../../tag/sharding/">sharding</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2024/2024-02-08-starship-zsh/">ZSH + Starship: A Productivity Masterpiece</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>08 February 2024</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/zsh/">zsh</a>
-        
-    <a href="../../tag/starship/">starship</a>
-        
-    <a href="../../tag/terminal/">terminal</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers how I ended up with <a class="reference external" href="https://www.zsh.org/">ZSH</a> and <a class="reference external" href="https://starship.rs/">Starship</a> as my terminal setup. It walks through the shells I tried along the way, my favorite ZSH plugins and <a class="reference external" href="https://zsh.sourceforge.io/Doc/Release/Options.html">ZSH options</a>, my minimal Starship configuration, and a step-by-step guide to reproduce it from scratch.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2024/2024-02-08-starship-zsh/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+  </section>
+  <section class="post-year" data-year="2024">
+    <h2 class="post-year__title">2024</h2>
+    <div class="post-row" data-year="2024">
+  <time class="post-row__date" datetime="2024-07-21">Jul 21</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2024/2024-07-21-dynaconf/">Dynaconf: The Python Config Silver Bullet!</a></h3>
+    <p class="post-row__text">Twelve-Factor config principles, how Dynaconf compares with python-dotenv and python-decouple, and a hands-on example that extends Dynaconf with a custom loader for AWS Systems Manager Parameter Store.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="python" href="../../tag/python/">python</a><a class="chip" data-filter="tag" data-value="dynaconf" href="../../tag/dynaconf/">dynaconf</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2023/2023-11-19-systemd-override-parameters/">Systemd Drop-in Overrides: Customize Unit Properties Without Editing the Unit File</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>19 November 2023</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/linux/">Linux</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tag"></i>
-      
-    </span>
-     
-    <a href="../../tag/systemd/">systemd</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers a cleaner way to customize a systemd service. Instead of editing the unit file, you put your changes in an <code class="docutils literal notranslate"><span class="pre">override.conf</span></code> drop-in file that systemd merges on top of the original. It explains why direct edits cause problems, how overrides work, and walks through a hands-on example.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2023/2023-11-19-systemd-override-parameters/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2024">
+  <time class="post-row__date" datetime="2024-06-08">Jun 08</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2024/2024-06-08-logstash-sniffing/">Logstash Sniffing: Improving Log Ingestion in OpenSearch Scalable Clusters</a></h3>
+    <p class="post-row__text">Why Logstash behind a load balancer keeps sending logs to a single OpenSearch ingest node, and how the output plugin's sniffing options spread ingestion across every node as the cluster scales.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="logstash" href="../../tag/logstash/">logstash</a><a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch</a><a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2023/2023-11-02-logstash-modular-pipelines/">Logstash Modular Pipelines: Reusing Inputs, Filters, and Outputs Without Duplication</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>12 November 2023</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/observability/">Observability</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/logstash/">logstash</a>
-        
-    <a href="../../tag/logs/">logs</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post covers a Logstash pipeline structure that removes duplicated code. Each <code class="docutils literal notranslate"><span class="pre">input</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, and <code class="docutils literal notranslate"><span class="pre">output</span></code> lives in its own file, and every application's pipeline is composed from those modules with a glob pattern and an environment variable. It includes an example configuration, a Docker Compose lab to try it, and my opinion on when the structure is worth it.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2023/2023-11-02-logstash-modular-pipelines/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2024">
+  <time class="post-row__date" datetime="2024-04-21">Apr 21</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2024/2024-04-21-fzf/">fzf: Life is Too Short for Pipe Grep</a></h3>
+    <p class="post-row__text">Why fzf replaced Ctrl+R, find, and command | grep in my terminal, and how to set up its Zsh widgets for history, files, and directories with fd, bat, and tree previews.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="fzf" href="../../tag/fzf/">fzf</a><a class="chip" data-filter="tag" data-value="zsh" href="../../tag/zsh/">zsh</a><a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal</a></div>
   </div>
-  
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="../../2023/2023-10-21-cloud-concepts/">What is the Cloud and why does everyone keep talking about it?</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-         
-        <i class="fa fa-calendar"></i>
-        
-        <span>21 October 2023</span>
-        
-      </li>
-      <div class="ablog-sidebar-item ablog__postcard2">
-   
-  <li id="ablog-sidebar-item author ablog__author">
-    <span>
-      
-      <i class="fa-fw fa fa-user"></i>
-      
-    </span>
-     
-    <a href="#">Carlos Neto</a>
-      
-  </li>
-     
-  <li id="ablog-sidebar-item category ablog__category">
-    <span>
-      
-      <i class="fa-fw fa fa-folder-open"></i>
-      
-    </span>
-     
-    <a href="../../category/cloud/">Cloud</a>
-      
-  </li>
-   
-  <li id="ablog-sidebar-item tags ablog__tags">
-    <span>
-       
-      <i class="fa-fw fa fa-tags"></i>
-       
-    </span>
-     
-    <a href="../../tag/aws/">aws</a>
-        
-    <a href="../../tag/gcp/">gcp</a>
-        
-    <a href="../../tag/azure/">azure</a>
-      
-  </li>
-   
 </div>
-    </ul>
-    <div class="ablog-post-excerpt"><p>This blog post explains what the Cloud is without technical jargon: the problem it solved, why it changed how software is built, when running your own servers still makes sense, and the costs that sales pitches tend to leave out. If you've ever heard someone say &quot;it's on the cloud&quot; and weren't quite sure what that meant, this post is for you.</p>
-</div>
-    <p class="ablog-post-expand">
-      <a href="../../2023/2023-10-21-cloud-concepts/"><em>Read more ...</em></a>
-    </p>
-    <hr />
+    <div class="post-row" data-year="2024">
+  <time class="post-row__date" datetime="2024-02-08">Feb 08</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2024/2024-02-08-starship-zsh/">ZSH + Starship: A Productivity Masterpiece</a></h3>
+    <p class="post-row__text">My path from Bash through xonsh, oh-my-zsh, and Fish to ZSH with Starship: the plugins and setopt options I rely on, my minimal Starship prompt, and a step-by-step guide to reproduce the setup.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="zsh" href="../../tag/zsh/">zsh</a><a class="chip" data-filter="tag" data-value="starship" href="../../tag/starship/">starship</a><a class="chip" data-filter="tag" data-value="terminal" href="../../tag/terminal/">terminal</a></div>
   </div>
-   
 </div>
-
+  </section>
+  <section class="post-year" data-year="2023">
+    <h2 class="post-year__title">2023</h2>
+    <div class="post-row" data-year="2023">
+  <time class="post-row__date" datetime="2023-11-19">Nov 19</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2023/2023-11-19-systemd-override-parameters/">Systemd Drop-in Overrides: Customize Unit Properties Without Editing the Unit File</a></h3>
+    <p class="post-row__text">How to customize a systemd service with an override.conf drop-in instead of editing the unit file, how systemctl edit creates it, and a hands-on example that overrides an EnvironmentFile.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux</a><a class="chip" data-filter="tag" data-value="systemd" href="../../tag/systemd/">systemd</a></div>
+  </div>
+</div>
+    <div class="post-row" data-year="2023">
+  <time class="post-row__date" datetime="2023-11-12">Nov 12</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2023/2023-11-02-logstash-modular-pipelines/">Logstash Modular Pipelines: Reusing Inputs, Filters, and Outputs Without Duplication</a></h3>
+    <p class="post-row__text">How to split Logstash pipelines into input, filter, and output modules and compose them per application with glob patterns and environment variables, so pipelines stop duplicating code.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability</a><a class="chip" data-filter="tag" data-value="logstash" href="../../tag/logstash/">logstash</a><a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs</a></div>
+  </div>
+</div>
+    <div class="post-row" data-year="2023">
+  <time class="post-row__date" datetime="2023-10-21">Oct 21</time>
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="../../2023/2023-10-21-cloud-concepts/">What is the Cloud and why does everyone keep talking about it?</a></h3>
+    <p class="post-row__text">A plain-language explanation of cloud computing: what it is, the problem it solved, when on-premises infrastructure still makes sense, and the costs that vendor pitches tend to skip.</p>
+    <div class="post-row__tags"><a class="chip" data-filter="tag" data-value="cloud" href="../../tag/cloud/">cloud</a><a class="chip" data-filter="tag" data-value="aws" href="../../tag/aws/">aws</a><a class="chip" data-filter="tag" data-value="gcp" href="../../tag/gcp/">gcp</a><a class="chip" data-filter="tag" data-value="azure" href="../../tag/azure/">azure</a></div>
+  </div>
+</div>
+  </section>
+  <p class="post-list__empty" hidden>No post matches all of these filters. Remove one of them, or clear them all.</p>
+</div>
                 </article>
               
               
