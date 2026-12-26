@@ -42,7 +42,7 @@ Every domain section has the same blocks, in this order.
 1. The prose, with its code blocks and tables.
 2. `**Draw It For Me**`, followed by the `animation` directive.
 3. `**Key Takeaways**`, a short bullet list based on the animation and the section. No first person. Rewrite it whenever the section changes.
-4. `**Exam Cue**`, a two-column table, `| Exam cue | What to remember |`.
+4. `:::{dropdown} Exam Cue`, a collapsed block holding a two-column table, `| Exam cue | What to remember |`, closed with `:::`.
 5. `**My Doubts**`, the author's questions and their answers.
 
 These are bold labels, not headings. The H2 is `<Domain name> (<weight>%): <conclusion>`, such as `## eBPF (10%): Small Programs Run Inside the Kernel When Events Happen`, with the domain named as the exam names it, its official exam weight in parentheses, and the conclusion following "Name sections by their conclusion" in [written-directives.md](./written-directives.md), for example `## Network Policy: Only Cilium's Own Policies Reach L7`.

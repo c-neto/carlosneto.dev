@@ -182,8 +182,7 @@ ln target.txt hard.txt
 ln -s /etc/nginx/nginx.conf nginx.conf
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Kernel release | `uname -r` |
@@ -208,6 +207,7 @@ ln -s /etc/nginx/nginx.conf nginx.conf
 | Hard link across filesystems | Not possible. Use a soft link |
 | Self-signed certificate | `openssl req -x509 -newkey rsa:4096 -nodes -keyout key.pem -out cert.pem -days 365` |
 | Read a certificate | `openssl x509 -in cert.pem -noout -text` |
+:::
 
 (lfcs-users-groups)=
 ## Users and Groups (10%)
@@ -297,8 +297,7 @@ setfacl -m u:mary:rw report.txt
 getfacl report.txt
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Create a user with a home | `useradd -m`, `-d` for another path |
@@ -318,6 +317,7 @@ getfacl report.txt
 | Extra permission on one file | `setfacl -m u:<user>:rw <file>` |
 | Default files for new users | `/etc/skel` |
 | Who is logged in | `who`, `w`, `last` |
+:::
 
 (lfcs-operations)=
 ## Operations Deployment (25%)
@@ -476,8 +476,7 @@ sysctl --system
 
 Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by default, SIGKILL with `-9`), and their priority changed with `nice` and `renice`, from -20 (highest) to 19. SELinux and AppArmor confine programs, and the curriculum also covers VMs with `virsh`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | System-wide cron | `/etc/crontab` and `/etc/cron.d/`, with a user field |
@@ -505,6 +504,7 @@ Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by defaul
 | Persist a kernel parameter | A file in `/etc/sysctl.d/`, then `sysctl --system` |
 | SELinux mode | `getenforce`, `setenforce 0` (permissive) |
 | Restore SELinux labels | `restorecon -Rv <path>` |
+:::
 
 (lfcs-networking)=
 ## Networking (25%)
@@ -691,8 +691,7 @@ network:
         addresses: [198.51.100.53]
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Rules with numbers | `iptables -L -n --line-numbers`, `-t nat` for the nat table |
@@ -724,6 +723,7 @@ network:
 | DNS servers in use | `resolvectl status` |
 | Listening ports | `ss -tulpn` |
 | Allow forwarding | `net.ipv4.ip_forward = 1` |
+:::
 
 (lfcs-storage)=
 ## Storage (20%)
@@ -828,8 +828,7 @@ touch /nfs/terminal/share/test
 
 **RAID** with `mdadm` combines disks for redundancy or speed, and swap is created with `mkswap` and turned on with `swapon`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Block devices and filesystems | `lsblk -f` |
@@ -855,6 +854,7 @@ touch /nfs/terminal/share/test
 | Mount NFS | `mount -t nfs server:/export /mnt` |
 | Swap | `mkswap`, `swapon`, `swapon --show` |
 | Software RAID | `mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/vdb /dev/vdc` |
+:::
 
 ## References
 

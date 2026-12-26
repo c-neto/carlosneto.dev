@@ -262,8 +262,7 @@ k delete configmap old-config -n api-prod
 k delete configmap old-config -n api-staging
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Context names in a file | `kubectl config get-contexts -o name --kubeconfig <file>` |
@@ -291,6 +290,7 @@ k delete configmap old-config -n api-staging
 | API from inside a pod | `https://kubernetes.default`, token and `ca.crt` under `/var/run/secrets/kubernetes.io/serviceaccount` |
 | Chart CRDs | A value such as `crds.enabled=true` |
 | Kustomize removed a resource | Delete it from the cluster by hand |
+:::
 
 
 (cka-workloads)=
@@ -479,8 +479,7 @@ k get hpa
 k set resources deployment web --requests=cpu=250m,memory=128Mi --limits=memory=256Mi
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Pods named `x-0`, `x-1` | A StatefulSet, `kubectl scale sts` |
@@ -501,6 +500,7 @@ k set resources deployment web --requests=cpu=250m,memory=128Mi --limits=memory=
 | Autoscale a Deployment | `kubectl autoscale deployment web --cpu=70% --min=2 --max=10` |
 | HPA shows `<unknown>` | No metrics-server, or the pods have no CPU request |
 | Mark a node unschedulable | `kubectl cordon`, and `drain` also evicts the pods |
+:::
 
 
 (cka-networking)=
@@ -709,8 +709,7 @@ k exec backend-0 -n shop -- curl -s -m 3 <vault-ip>:3333
 k describe networkpolicy backend-egress -n shop
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Service DNS | `<service>.<namespace>.svc.cluster.local` |
@@ -734,6 +733,7 @@ k describe networkpolicy backend-egress -n shop
 | Traffic split | `backendRefs` with `weight` |
 | Egress to pod X on port A and pod Y on port B | Two rules, each with its own `to` and `ports` |
 | Policy has no effect | The CNI doesn't enforce NetworkPolicies, such as Flannel |
+:::
 
 
 (cka-storage)=
@@ -799,8 +799,7 @@ Changing the default class, growing a claim, and keeping a volume after its clai
 | Keep the data after the claim is deleted | [Change the Reclaim Policy of a PersistentVolume](https://kubernetes.io/docs/tasks/administer-cluster/change-pv-reclaim-policy/) | Replace `<your-pv-name>` in the `patch pv` line. `k get pv` shows `Retain` in the reclaim policy column |
 | Grow a claim | [Expanding Persistent Volumes Claims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#expanding-persistent-volumes-claims) | The page has no command, only "edit the PVC object and specify a larger size". The class needs `allowVolumeExpansion: true`, then `k edit pvc data` and raise `spec.resources.requests.storage`. The file system grows when a pod uses the claim |
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | PV, PVC, StorageClass YAML | Copy from the Persistent Volumes and Storage Classes pages |
@@ -814,6 +813,7 @@ Changing the default class, growing a claim, and keeping a volume after its clai
 | Grow a PVC | `allowVolumeExpansion: true`, then `kubectl edit pvc` and raise the size |
 | Default StorageClass | Annotation `storageclass.kubernetes.io/is-default-class: "true"` |
 | Node-local path | `hostPath`, for tests only |
+:::
 
 
 (cka-troubleshooting)=
@@ -937,8 +937,7 @@ k run tmp --image=busybox --rm -it --restart=Never -- wget -qO- -T 2 web:80
 k -n kube-system get pods -l k8s-app=kube-dns
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Node `NotReady` | `systemctl status kubelet`, `journalctl -u kubelet` |
@@ -958,6 +957,7 @@ k -n kube-system get pods -l k8s-app=kube-dns
 | Command written into a script | `kubectl`, the `k` alias doesn't exist there |
 | Events in order | `kubectl get events --sort-by=.lastTimestamp` |
 | Shell on a node | `kubectl debug node/<node> -it --image=busybox` |
+:::
 
 
 (cka-cli-cheatsheet)=

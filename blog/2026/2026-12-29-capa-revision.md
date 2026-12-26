@@ -81,8 +81,7 @@ An [AppProject](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/) r
 - Sync waves order resources, and hooks run Jobs around the sync.
 - AppProjects restrict Applications, and ApplicationSets generate them.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Renders Helm and Kustomize | Repo server |
@@ -103,6 +102,7 @@ An [AppProject](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/) r
 | Add a cluster | `argocd cluster add <context>` |
 | Initial admin password | Secret `argocd-initial-admin-secret` |
 | RBAC | `argocd-rbac-cm` |
+:::
 
 **My Doubts**
 
@@ -168,8 +168,7 @@ An [AnalysisTemplate](https://argoproj.github.io/argo-rollouts/features/analysis
 - AnalysisTemplates define the metrics, and a failed AnalysisRun aborts to stable.
 - `pause: {}` waits for a manual promote.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Rollout versus Deployment | Same pod template, plus blue/green or canary strategies |
@@ -186,6 +185,7 @@ An [AnalysisTemplate](https://argoproj.github.io/argo-rollouts/features/analysis
 | Analysis fails | Rollout aborts, traffic goes back to stable |
 | Promote or abort | `kubectl argo rollouts promote` and `abort` |
 | Watch a rollout | `kubectl argo rollouts get rollout web --watch` |
+:::
 
 **My Doubts**
 
@@ -287,8 +287,7 @@ The **workflow controller** reconciles Workflows and creates the pods, the **Arg
 - WorkflowTemplates are reused with `templateRef`, and CronWorkflows schedule runs.
 - `retryStrategy`, `when`, loops, and `onExit` control how steps run.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Where each step runs | Its own pod |
@@ -310,6 +309,7 @@ The **workflow controller** reconciles Workflows and creates the pods, the **Arg
 | Scheduled runs | CronWorkflow |
 | Limit concurrent pods | `parallelism` |
 | UI port | 2746 |
+:::
 
 **My Doubts**
 
@@ -374,8 +374,7 @@ Triggers can create an Argo Workflow, any Kubernetes resource, an HTTP request, 
 - Trigger parameters copy event data into the triggered resource.
 - The Sensor's ServiceAccount needs RBAC to create what it triggers.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Receives external events | EventSource |
@@ -390,6 +389,7 @@ Triggers can create an Argo Workflow, any Kubernetes resource, an HTTP request, 
 | Filter events | `filters` on `data`, `context`, `time`, or `exprs` |
 | Pass event data to the Workflow | Trigger `parameters` with `src` and `dest` |
 | Sensor can't create the Workflow | Missing RBAC on its ServiceAccount |
+:::
 
 **My Doubts**
 

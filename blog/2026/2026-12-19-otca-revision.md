@@ -101,8 +101,7 @@ Animated revision of the Fundamentals of Observability domain, with two services
 - High-cardinality attributes, such as user IDs, multiply the series of a metric.
 - RED is for services, USE is for resources, and an SLO is the internal target on an SLI.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | "OpenTelemetry stores and visualizes telemetry" | False. It generates, collects, and exports. Storage and dashboards stay with the backend |
@@ -120,6 +119,7 @@ Animated revision of the Fundamentals of Observability domain, with two services
 | RED from traces | The `spanmetrics` connector |
 | SLI, SLO, SLA | SLI measures, SLO is the internal target, SLA is the contract with a penalty |
 | Jaeger | Traces only |
+:::
 
 **My Doubts**
 
@@ -232,8 +232,7 @@ Animated revision of the OpenTelemetry API and SDK domain, with the checkout pro
 - Counters only go up, UpDownCounters go both ways, and asynchronous instruments are read by callbacks.
 - A log record gets the trace ID only when a span is active.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | API without SDK | A no-op. Nothing is exported |
@@ -260,6 +259,7 @@ Animated revision of the OpenTelemetry API and SDK domain, with the checkout pro
 | Severity numbers | TRACE 1-4, DEBUG 5-8, INFO 9-12, WARN 13-16, ERROR 17-20, FATAL 21-24 |
 | Log with trace ID all zeros | No tracer configured or no active span |
 | "Logs must be JSON to be OpenTelemetry logs" | False. JSON is recommended at the source, not required |
+:::
 
 **My Doubts**
 
@@ -415,8 +415,7 @@ Animated revision of the OpenTelemetry Collector domain, with the sources on the
 - Tail sampling needs every span of a trace in one Collector, routed by trace ID with the load balancing exporter.
 - The Operator creates Collectors from a CRD and injects auto-instrumentation through a webhook.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | "The Collector is a library in the application" | False. It's a separate program, configured in YAML |
@@ -454,6 +453,7 @@ Animated revision of the OpenTelemetry Collector domain, with the sources on the
 | Operator prerequisite | cert-manager, for the webhook certificates |
 | Injection annotation | `instrumentation.opentelemetry.io/inject-<language>: "true"` on the pod template or namespace |
 | Target Allocator | Splits Prometheus targets so none is scraped twice |
+:::
 
 **My Doubts**
 
@@ -561,8 +561,7 @@ Animated revision of the Maintaining and Debugging Observability Pipelines domai
 - `health_check`, `zpages`, and `pprof` are extensions, listening on 13133, 55679, and 1777.
 - High exporter latency is a backend or network problem, and scaling the Collector doesn't fix it.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Debug exporter `verbosity` | `basic` (default), `normal`, `detailed` |
@@ -583,6 +582,7 @@ Animated revision of the Maintaining and Debugging Observability Pipelines domai
 | High exporter latency | The backend or the network. Don't scale the Collector |
 | Duplicated Prometheus metrics after scaling | Use the Target Allocator |
 | Common configuration errors | Component not in `service`, wrong processor order, port conflicts, YAML indentation |
+:::
 
 **My Doubts**
 

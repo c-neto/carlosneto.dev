@@ -79,8 +79,7 @@ The **proxy** lets frontend plugins reach third-party APIs through the backend, 
 - Development uses SQLite in memory, and production uses PostgreSQL.
 - The proxy keeps third-party tokens on the backend.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | What Backstage is | A framework for building internal developer portals |
@@ -96,6 +95,7 @@ The **proxy** lets frontend plugins reach third-party APIs through the backend, 
 | Call an external API from the frontend | The proxy, `proxy.endpoints` |
 | Link a signed-in user to the catalog | Sign-in resolver |
 | Source code access | `integrations` with tokens or apps |
+:::
 
 **My Doubts**
 
@@ -135,8 +135,7 @@ docker image build . -f packages/backend/Dockerfile --tag backstage   # host bui
 - `yarn new` scaffolds plugins, and `versions:bump` upgrades all Backstage packages together.
 - `yarn build:backend` plus the backend Dockerfile produces the production image.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Package manager | Yarn, with workspaces |
@@ -150,6 +149,7 @@ docker image build . -f packages/backend/Dockerfile --tag backstage   # host bui
 | Production bundle | `yarn build:backend` |
 | Docker image | `packages/backend/Dockerfile`, host build or multi-stage |
 | Node.js version | An active LTS release |
+:::
 
 **My Doubts**
 
@@ -210,8 +210,7 @@ Each entity goes through ingestion, **processing** by processors that validate i
 - Processors validate entities and build relations, then stitching produces the final entity.
 - `catalog.rules` decides which kinds can be ingested.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Entity file | `catalog-info.yaml` |
@@ -230,6 +229,7 @@ Each entity goes through ingestion, **processing** by processors that validate i
 | Users and groups from an IdP | GitHub org, LDAP, or Microsoft Graph providers |
 | Kind not appearing | Not allowed by `catalog.rules` |
 | TechDocs location | `backstage.io/techdocs-ref` annotation |
+:::
 
 **My Doubts**
 
@@ -304,8 +304,7 @@ spec:
 - Templates have JSON Schema `parameters` and action `steps`.
 - TechDocs builds MkDocs sites, locally or in CI with `techdocs-cli`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Frontend versus backend plugin | React UI in `packages/app` versus API routes in `packages/backend` |
@@ -323,6 +322,7 @@ spec:
 | TechDocs engine | MkDocs, with `mkdocs.yml` |
 | TechDocs in production | Build in CI with `techdocs-cli`, publish to S3 or GCS, `builder: external` |
 | Search engines | Lunr (default), PostgreSQL, Elasticsearch or OpenSearch |
+:::
 
 **My Doubts**
 

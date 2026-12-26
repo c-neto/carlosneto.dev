@@ -219,8 +219,7 @@ rm kubelet
 
 GUI access, such as the Kubernetes Dashboard, stays off or behind authentication, never exposed with a privileged ServiceAccount.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | CKS prerequisite | A passed CKA |
@@ -241,6 +240,7 @@ GUI access, such as the Kubernetes Dashboard, stays off or behind authentication
 | TLS on an Ingress | `kubectl create secret tls`, then `spec.tls` with `kubectl edit ingress` |
 | Verify a binary | `echo "<hash>  <file>" \| sha512sum --check` |
 | Dashboard | Don't expose it, and don't give it `cluster-admin` |
+:::
 
 (cks-cluster-hardening)=
 ## Cluster Hardening (15%)
@@ -429,8 +429,7 @@ k get --raw /api/v1/nodes/<node>/proxy/configz | grep containerLog
 
 Keeping Kubernetes upgraded closes known CVEs. One of my CKS tasks was a cluster upgrade, which is CKA material, so that preparation still pays off, and the commands are in the [CKA revision](/blog/2026/2026-12-23-cka-revision.md).
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | `list` on Secrets | Reads the values too, remove it along with `get` |
@@ -454,6 +453,7 @@ Keeping Kubernetes upgraded closes known CVEs. One of my CKS tasks was a cluster
 | Manifest backup | Outside `/etc/kubernetes/manifests` |
 | Kubelet config for all nodes | `kubelet-config` ConfigMap, then `kubeadm upgrade node phase kubelet-config` and a restart |
 | Upgrade the cluster | The CKA procedure, one minor version at a time |
+:::
 
 (cks-system-hardening)=
 ## System Hardening (10%)
@@ -589,8 +589,7 @@ systemctl daemon-reload && systemctl restart docker
 ss -tlnp | grep dockerd
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Process behind a port | `ss -plnt \| grep <port>`, on every node |
@@ -609,6 +608,7 @@ ss -tlnp | grep dockerd
 | Container that keeps running | `docker run -d --restart always` |
 | Docker over TCP | `hosts` in `/etc/docker/daemon.json` or `-H tcp://...` in the unit, not both |
 | Docker ports | 2375 plain, 2376 with TLS |
+:::
 
 (cks-microservice-vulnerabilities)=
 ## Minimize Microservice Vulnerabilities (20%)
@@ -830,8 +830,7 @@ k apply -f constraint.yaml
 k describe k8sallowedrepos allowed-repos
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Pod Security modes | `enforce` rejects, `warn` prints, `audit` logs |
@@ -855,6 +854,7 @@ k describe k8sallowedrepos allowed-repos
 | Re-encrypt existing Secrets | `kubectl get secrets -A -o json \| kubectl replace -f -` |
 | Istio injection | `istio-injection=enabled` on the namespace, then `rollout restart` |
 | Gatekeeper objects | ConstraintTemplate (Rego) and Constraint, copy from gatekeeper-library |
+:::
 
 (cks-supply-chain)=
 ## Supply Chain Security (20%)
@@ -996,8 +996,7 @@ cosign sign --key cosign.key registry.example.com/app:1.0
 cosign verify --key cosign.pub registry.example.com/app:1.0
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Images in use | `kubectl get pods -A -o jsonpath='{..image}'` |
@@ -1019,6 +1018,7 @@ cosign verify --key cosign.pub registry.example.com/app:1.0
 | Private registry | `kubectl create secret docker-registry`, then `imagePullSecrets` |
 | Fix the image content | Reference it by digest, `image@sha256:...` |
 | Sign and verify | `cosign sign --key` and `cosign verify --key` |
+:::
 
 (cks-runtime)=
 ## Monitoring, Logging and Runtime Security (20%)
@@ -1151,8 +1151,7 @@ k get pods -A -o json | jq -r '.items[] | select(.spec.containers[].securityCont
 k get pods -A -o json | jq -r '.items[] | select(.spec.containers[].securityContext.readOnlyRootFilesystem != true) | .metadata.name'
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Falco in the foreground | `falco -U \| grep <text>`, on the node |
@@ -1171,6 +1170,7 @@ k get pods -A -o json | jq -r '.items[] | select(.spec.containers[].securityCont
 | Who read a Secret | `jq` on `.user.username` and `.objectRef.resource` |
 | Immutable container | `readOnlyRootFilesystem: true`, no `privileged`, not root |
 | Find privileged pods | `kubectl get pods -A -o json \| jq` on `securityContext.privileged` |
+:::
 
 (cks-cli-cheatsheet)=
 ## Extra: CKS Tools Cheatsheet

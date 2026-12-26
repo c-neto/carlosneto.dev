@@ -50,8 +50,7 @@ Platforms are built on **declarative** configuration, where you describe the des
 - Team Topologies separates stream-aligned, platform, enabling, and complicated-subsystem teams.
 - The CNCF maturity model goes from Provisional to Operational, Scalable, and Optimizing.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Main goal of a platform | Self-service that reduces developers' cognitive load |
@@ -66,6 +65,7 @@ Platforms are built on **declarative** configuration, where you describe the des
 | Maturity aspects | Investment, adoption, interfaces, operations, measurement |
 | Declarative versus imperative | Desired state reconciled versus steps executed |
 | DevOps versus platform engineering | A culture versus a team that productizes the shared tooling |
+:::
 
 **My Doubts**
 
@@ -91,8 +91,7 @@ Developer experience is how easy the platform is to use. Developers reach it thr
 - Self-service works through a portal, a CLI, or an API.
 - Templates and docs-like-code shorten onboarding and remove tickets.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Internal developer platform | The capabilities, tools, and automation |
@@ -101,6 +100,7 @@ Developer experience is how easy the platform is to use. Developers reach it thr
 | Self-service interfaces | Portal, CLI, API |
 | Ticket-based provisioning | The anti-pattern self-service replaces |
 | Faster onboarding | Templates, golden paths, and documentation next to the code |
+:::
 
 **My Doubts**
 
@@ -142,8 +142,7 @@ Terraform also provisions infrastructure as code, but it applies changes when so
 - Terraform applies on demand, and controllers reconcile continuously.
 - Cluster API manages clusters as Kubernetes resources.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Extend the Kubernetes API | CRD plus a controller |
@@ -154,6 +153,7 @@ Terraform also provisions infrastructure as code, but it applies changes when so
 | Terraform versus Crossplane | Run on demand versus continuous reconciliation |
 | Clusters as resources | Cluster API |
 | Credentials for the app | A Secret written by the provisioning controller |
+:::
 
 **My Doubts**
 
@@ -182,8 +182,7 @@ Deployment strategies reduce the risk of each release. **Rolling** replaces pods
 - Progressive delivery automates canaries with metrics.
 - Feature flags separate deploying from releasing.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | GitOps principles | Declarative, versioned and immutable, pulled automatically, continuously reconciled |
@@ -196,6 +195,7 @@ Deployment strategies reduce the risk of each release. **Rolling** replaces pods
 | Deploy without releasing | Feature flags, OpenFeature |
 | Kubernetes-native CI pipelines | Tekton |
 | Rollback in GitOps | Revert the commit |
+:::
 
 **My Doubts**
 
@@ -226,8 +226,7 @@ For security, **policy as code** with [Kyverno](/blog/2026/2026-12-28-kca-revisi
 - SBOMs, Sigstore, and SLSA protect the supply chain.
 - Conformance is checked continuously, as code.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Golden signals | Latency, traffic, errors, saturation |
@@ -241,6 +240,7 @@ For security, **policy as code** with [Kyverno](/blog/2026/2026-12-28-kca-revisi
 | Tenant separation | Namespaces, RBAC, NetworkPolicies, quotas |
 | Benchmark checks | CIS Benchmark with kube-bench |
 | Kubernetes conformance | Certified Kubernetes program, Sonobuoy tests |
+:::
 
 **My Doubts**
 
@@ -268,8 +268,7 @@ Platform metrics add **adoption**, such as how many teams use the golden paths, 
 - Adoption and satisfaction show whether developers want the platform.
 - The platform's own services need SLOs.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | DORA speed metrics | Deployment frequency, lead time for changes |
@@ -279,6 +278,7 @@ Platform metrics add **adoption**, such as how many teams use the golden paths, 
 | Onboarding metric | Time to the first deployment of a new service |
 | Platform reliability | SLOs on the platform's services |
 | "More activity means more productivity" | False. Activity alone is one of five SPACE dimensions |
+:::
 
 **My Doubts**
 

@@ -60,8 +60,7 @@ A [canary upgrade](https://istio.io/latest/docs/setup/upgrade/canary/) installs 
 - Canary upgrades run two revisions side by side, and tags let namespaces move without relabeling.
 - `outboundTrafficPolicy` is `ALLOW_ANY` by default, and `REGISTRY_ONLY` blocks unknown hosts.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Control plane | `istiod`, in `istio-system` |
@@ -78,6 +77,7 @@ A [canary upgrade](https://istio.io/latest/docs/setup/upgrade/canary/) installs 
 | Helm charts | `base`, `istiod`, `gateway`, plus `cni` and `ztunnel` for ambient |
 | Access logs | `meshConfig.accessLogFile=/dev/stdout` |
 | Block unknown external hosts | `outboundTrafficPolicy.mode: REGISTRY_ONLY` |
+:::
 
 **My Doubts**
 
@@ -173,8 +173,7 @@ A [ServiceEntry](https://istio.io/latest/docs/reference/config/networking/servic
 - A ServiceEntry adds external hosts to the registry, and a WorkloadEntry adds VMs.
 - L7 features need the proxy to see HTTP, and ambient mode needs a waypoint for them.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Route by header or weight | VirtualService |
@@ -192,6 +191,7 @@ A [ServiceEntry](https://istio.io/latest/docs/reference/config/networking/servic
 | Limit what a proxy sees | Sidecar resource, `egress.hosts` |
 | L7 routing in ambient | A waypoint, `istioctl waypoint apply -n shop` |
 | Use a waypoint | `istio.io/use-waypoint` label on the namespace or service |
+:::
 
 **My Doubts**
 
@@ -265,8 +265,7 @@ An `ALLOW` policy with an empty `spec` denies everything in its scope, and one w
 - AuthorizationPolicies run CUSTOM, then DENY, then ALLOW.
 - `principals` needs mTLS and takes the identity without `spiffe://`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Workload identity | `spiffe://<trust-domain>/ns/<ns>/sa/<sa>` |
@@ -284,6 +283,7 @@ An `ALLOW` policy with an empty `spec` denies everything in its scope, and one w
 | Source by identity | `from.source.principals`, requires mTLS |
 | L7 policy in ambient | Needs a waypoint. ztunnel enforces L4 only |
 | Certificate lifetime | 24h by default, rotated by the proxy |
+:::
 
 **My Doubts**
 
@@ -328,8 +328,7 @@ k logs -n istio-system ds/ztunnel                            # ambient L4 traffi
 - Envoy response flags in the access log point to the failure.
 - In ambient mode, ztunnel logs show L4 traffic.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Validate configuration | `istioctl analyze` |
@@ -343,6 +342,7 @@ k logs -n istio-system ds/ztunnel                            # ambient L4 traffi
 | 503 after STRICT | A client without a sidecar sends plain text |
 | Proxy logs | `kubectl logs <pod> -c istio-proxy` |
 | Proxy log level | `istioctl proxy-config log <pod> --level debug` |
+:::
 
 **My Doubts**
 

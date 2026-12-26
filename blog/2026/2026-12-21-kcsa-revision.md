@@ -52,8 +52,7 @@ Animated revision of the Overview of Cloud Native Security domain, with the 4Cs 
 - Sandboxed runtimes such as gVisor and Kata isolate containers from the host kernel.
 - Signed, scanned images pinned by digest protect the artifact.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | The 4Cs | Cloud, Cluster, Container, Code |
@@ -63,6 +62,7 @@ Animated revision of the Overview of Cloud Native Security domain, with the 4Cs 
 | Immutable image reference | The digest, `image@sha256:...` |
 | Image signing | Sigstore cosign |
 | SBOM | Software Bill of Materials, the list of components in an artifact |
+:::
 
 **My Doubts**
 
@@ -128,8 +128,7 @@ Animated revision of the Kubernetes Cluster Component Security domain, with the 
 - Only the kube-apiserver talks to etcd, over mutual TLS, and Secrets stay unencrypted there until encryption at rest is set.
 - Mounting the container runtime socket gives control of the node.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Identity in a client certificate | CN is the user, O are the groups |
@@ -146,6 +145,7 @@ Animated revision of the Kubernetes Cluster Component Security domain, with the 
 | Controller manager and scheduler | Bind to `127.0.0.1`, `--profiling=false` |
 | Container runtime socket in a pod | Full control of the node |
 | kube-proxy | Keep its kubeconfig and metrics port private |
+:::
 
 **My Doubts**
 
@@ -204,8 +204,7 @@ Animated revision of the Kubernetes Security Fundamentals domain, with the subje
 - A security context makes containers non-root, read-only, and without extra capabilities.
 - Secrets are only base64 encoded, not encrypted, and audit logs record who did what.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Request order in the API | Authentication, authorization, admission |
@@ -221,6 +220,7 @@ Animated revision of the Kubernetes Security Fundamentals domain, with the subje
 | Audit levels | `None`, `Metadata`, `Request`, `RequestResponse` |
 | Audit stages | `RequestReceived`, `ResponseStarted`, `ResponseComplete`, `Panic` |
 | Limit a namespace's consumption | ResourceQuota and LimitRange |
+:::
 
 **My Doubts**
 
@@ -252,8 +252,7 @@ Animated revision of the Kubernetes Threat Model domain, with the outside of the
 - Privileged pods, host mounts, and the runtime socket are the usual container escapes.
 - Broad RBAC, such as creating pods or reading Secrets, leads to privilege escalation.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Trust boundary | Where data crosses between different privilege levels |
@@ -264,6 +263,7 @@ Animated revision of the Kubernetes Threat Model domain, with the outside of the
 | Sensitive data targets | Secrets, etcd, kubeconfig files |
 | "Create pods" permission | Can lead to escalation by mounting Secrets or running privileged |
 | Malicious code execution | Untrusted images or a vulnerable application |
+:::
 
 **My Doubts**
 
@@ -306,8 +306,7 @@ Animated revision of the Platform Security domain, with the images on the left, 
 - Falco detects suspicious behavior from system calls at runtime.
 - mTLS authenticates both sides, and one-way TLS only the server.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Image vulnerability scanner | Trivy |
@@ -320,6 +319,7 @@ Animated revision of the Platform Security domain, with the images on the left, 
 | One-way TLS versus mTLS | Only the server proves identity versus both sides |
 | Sign a client certificate in the cluster | CertificateSigningRequest |
 | Istio security | mTLS between workloads, identities from `istiod` |
+:::
 
 **My Doubts**
 
@@ -351,8 +351,7 @@ Animated revision of the Compliance and Security Frameworks domain, with the rul
 - An SBOM lists the components of an artifact, in SPDX or CycloneDX.
 - SLSA, in-toto, and Sigstore prove how and where software was built.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Run the CIS Benchmark | kube-bench |
@@ -364,6 +363,7 @@ Animated revision of the Compliance and Security Frameworks domain, with the rul
 | Payment card data | PCI DSS |
 | Health data | HIPAA |
 | Personal data in the EU | GDPR |
+:::
 
 **My Doubts**
 

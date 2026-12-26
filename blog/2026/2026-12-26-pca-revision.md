@@ -48,8 +48,7 @@ Prometheus isn't meant for exact per-event data, such as billing, because it sam
 - An SLI is measured, an SLO is the internal target, and an SLA is the contract.
 - Prometheus isn't for exact per-event data such as billing.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Prometheus model | Pull, over HTTP |
@@ -59,6 +58,7 @@ Prometheus isn't meant for exact per-event data, such as billing, because it sam
 | Error budget | 100% minus the SLO |
 | "Prometheus is good for billing" | False. It samples, so it isn't 100% accurate |
 | Logs and traces in Prometheus | Not supported. Only metrics |
+:::
 
 **My Doubts**
 
@@ -126,8 +126,7 @@ The local [TSDB](https://prometheus.io/docs/prometheus/latest/storage/) keeps 15
 - Labels starting with `__` are dropped after relabeling.
 - Local storage keeps 15 days, and long-term storage goes through `remote_write`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Default `scrape_interval` | 1m |
@@ -146,6 +145,7 @@ The local [TSDB](https://prometheus.io/docs/prometheus/latest/storage/) keeps 15
 | Keep target labels on conflict | `honor_labels: true` |
 | Reload configuration | `SIGHUP` or `POST /-/reload` with `--web.enable-lifecycle` |
 | Validate configuration | `promtool check config prometheus.yml` |
+:::
 
 **My Doubts**
 
@@ -193,8 +193,7 @@ Binary operators between two vectors match series with identical labels. `on()` 
 - `histogram_quantile` needs the `le` label kept in the aggregation.
 - Recording rules precompute queries, named `level:metric:operations`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Data types | Instant vector, range vector, scalar, string |
@@ -213,6 +212,7 @@ Binary operators between two vectors match series with identical labels. `on()` 
 | Subquery | `<expr>[1h:1m]` |
 | Top N series | `topk(5, ...)` |
 | Recording rule naming | `level:metric:operations` |
+:::
 
 **My Doubts**
 
@@ -255,8 +255,7 @@ Common exporters are the **node_exporter** (9100) for host metrics, the **blackb
 - Histograms aggregate across instances, and summaries don't.
 - Names use base units and `_total` for counters.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Metric types | Counter, gauge, histogram, summary |
@@ -273,6 +272,7 @@ Common exporters are the **node_exporter** (9100) for host metrics, the **blackb
 | Batch jobs | Pushgateway, 9091 |
 | High cardinality | Labels with unbounded values, such as user IDs |
 | Exposition metadata lines | `# HELP` and `# TYPE` |
+:::
 
 **My Doubts**
 
@@ -318,8 +318,7 @@ For dashboards, the Prometheus UI's expression browser is for ad hoc queries, an
 - Inhibition mutes alerts while another fires, and silences mute them for a set time.
 - Grafana is the dashboard tool, with Prometheus as a data source.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Who evaluates alert rules | Prometheus |
@@ -336,6 +335,7 @@ For dashboards, the Prometheus UI's expression browser is for ad hoc queries, an
 | Alertmanager HA | Several instances in a cluster, deduplicating |
 | Check rule files | `promtool check rules rules.yml` |
 | Dashboards | Grafana, with Prometheus as a data source |
+:::
 
 **My Doubts**
 

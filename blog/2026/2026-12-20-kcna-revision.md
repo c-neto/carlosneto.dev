@@ -66,8 +66,7 @@ Animated revision of the Kubernetes Fundamentals domain, with the desired state 
 - Efficiency means the same workloads on fewer machines, with less manual work to run them.
 - Kubernetes pays for its operational cost when the application has fluctuating scale, needs fault tolerance, and runs 24/7.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Origin of Kubernetes | Google, from its experience with Borg, open source since 2014 |
@@ -87,6 +86,7 @@ Animated revision of the Kubernetes Fundamentals domain, with the desired state 
 | Efficiency | Fewer machines and less manual work for the same workloads, with shared clusters split by namespaces |
 | "Any containerized application benefits from Kubernetes" | False. It runs, but only an application that follows the Twelve-Factor App uses what Kubernetes offers |
 | When Kubernetes is worth it | Fluctuating scale, fault tolerance, 24/7 operation |
+:::
 
 **My Doubts**
 
@@ -160,8 +160,7 @@ Animated revision of the Container Orchestration domain, with clients outside th
 - A PVC requests storage, a PV provides it, and a StorageClass creates PVs on demand through a CSI driver.
 - A service mesh such as Istio adds mTLS, retries, and traffic splitting without code changes.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | What a container orchestrator does | Places, restarts, scales, connects, and updates containers across machines |
@@ -192,6 +191,7 @@ Animated revision of the Container Orchestration domain, with clients outside th
 | Sidecar proxy in Istio | Envoy |
 | Istio without sidecars | Ambient mode |
 | Istio control plane | `istiod` |
+:::
 
 **My Doubts**
 
@@ -254,8 +254,7 @@ Animated revision of the Cloud Native Architecture domain, with the autoscalers 
 - Other orchestrators use CNI and CSI too, while the CRI exists only in Kubernetes.
 - CNCF projects go from Sandbox to Incubating to Graduated, and Kubernetes features go from alpha to beta to GA.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Cloud native application | Small, loosely coupled services that scale, recover, and deploy on their own |
@@ -276,6 +275,7 @@ Animated revision of the Cloud Native Architecture domain, with the autoscalers 
 | How Kubernetes changes are proposed | KEP |
 | Who owns an area of Kubernetes | A SIG |
 | Feature stages | Alpha, beta, stable (GA) |
+:::
 
 **My Doubts**
 
@@ -332,8 +332,7 @@ Animated revision of the Cloud Native Application Delivery domain, with continuo
 - The Git history is the audit log, and a rollback is a git revert.
 - Helm packages manifests as charts, and Kustomize patches plain YAML with overlays.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | CI versus CD | Build and test versus deploy |
@@ -350,6 +349,7 @@ Animated revision of the Cloud Native Application Delivery domain, with continuo
 | Rollback in GitOps | Revert the commit |
 | Helm | Charts with templated values |
 | Kustomize | Overlays on plain YAML, built into `kubectl apply -k` |
+:::
 
 **My Doubts**
 

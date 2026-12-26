@@ -65,8 +65,7 @@ Animated revision of the eBPF domain, with user space, kernel space, and hardwar
 - Unlike patching the kernel or writing a module, eBPF needs no reboot or per-kernel rebuild, and the verifier checks every program first.
 - Cilium uses XDP in the driver (ingress only), TC in both directions as its main hook, and socket hooks at [`connect()`](https://man7.org/linux/man-pages/man2/connect.2.html).
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Safety, speed, and the bridge to user space | The verifier, the JIT, and BPF maps |
@@ -83,6 +82,7 @@ Animated revision of the eBPF domain, with user space, kernel space, and hardwar
 | New Service or policy | Only map updates. A new pod gets a program on its lxc |
 | Envoy and eBPF | Envoy runs in user space and only reads the ipcache map |
 | History | BPF in 1992 for tcpdump. eBPF in Linux 3.18. [kprobes](https://docs.ebpf.io/linux/program-type/BPF_PROG_TYPE_KPROBE/) (_kernel probes_, hooks on almost any kernel function) in Linux 4.1 |
+:::
 
 **My Doubts**
 
@@ -179,8 +179,7 @@ Animated revision of the Architecture domain, with the control plane on top, two
 - [`kubeProxyReplacement: true`](https://docs.cilium.io/en/stable/helm-reference/) moves Services from iptables to eBPF hash lookups.
 - On the way out, a packet goes from the pod's `eth0` to `lxc`, then `cilium_vxlan`, then the node's `eth0`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Who loads the eBPF programs | The agent, a DaemonSet. The operator is a Deployment |
@@ -201,6 +200,7 @@ Animated revision of the Architecture domain, with the control plane on top, two
 | Operator down | Networking keeps working, but a new node gets no Pod CIDR range |
 | What the agent does | Loads eBPF, gives pods IPs from its node's range, allocates identities, and publishes its state to the data store |
 | Data store | CRDs by default. An etcd kvstore is optional |
+:::
 
 **My Doubts**
 
@@ -302,8 +302,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 - The local `cilium` CLI checks the whole cluster, while `cilium-dbg` inside the agent pod debugs one node.
 - `cilium config set` edits `cilium-config` and restarts the agents, since they read it only at startup.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Agent, Envoy, and operator | The agent and Envoy are DaemonSets, the operator is a Deployment, all in kube-system |
@@ -320,6 +319,7 @@ Animated revision of the Installation and Configuration domain, with a terminal 
 | Reading the config | `cilium config view` shows `cilium-config` |
 | `cilium-dbg` | Formerly `cilium` inside the pod. It connects to the local agent's JSON API |
 | Agent binary | `cilium-agent` |
+:::
 
 **My Doubts**
 
@@ -433,8 +433,7 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 - An egress policy has to allow kube-dns on port 53, and `toFQDNs` only works with a DNS rule.
 - Deny rules win over allow rules, and audit mode only marks would-be drops as `AUDITED`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Empty ingress rule | `ingress: [{}]` allows everything in a native [NetworkPolicy](https://docs.cilium.io/en/stable/network/kubernetes/policy/#networkpolicy). `ingress: - {}` in a [CNP](https://docs.cilium.io/en/stable/network/kubernetes/policy/#ciliumnetworkpolicy) means default deny |
@@ -457,6 +456,7 @@ Animated revision of the Network Policy domain, with the policy YAML on the left
 | Ingress rule in `default` mode | The selected pods go into default deny for ingress. Egress stays open |
 | L7 rule and Envoy | No new proxy. Traffic goes to the node's Envoy, and [`l7Proxy`](https://docs.cilium.io/en/stable/helm-reference/) is `true` by default |
 | `k8s:` prefix | The label source. Without one, `any:`. `k8s:something.else: mateus` is valid |
+:::
 
 **My Doubts**
 
@@ -540,8 +540,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 - HTTP details only show up in flows when an L7 rule exists.
 - Prometheus scrapes each agent directly, on ports such as 9962 and 9965, without going through Relay.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Hubble server | Inside the agent, port 4244, one node only |
@@ -560,6 +559,7 @@ Animated revision of the Network Observability domain, with two nodes, the clust
 | Metrics by default | Only the operator (9963) and Envoy (9964). Agent and Hubble metrics are off, and Cilium doesn't install Prometheus |
 | `cilium hubble enable` | Deploys Relay by default. `--ui` adds the UI |
 | Hubble without Cilium | No. The server is embedded in the agent. Chaining mode on another CNI still runs the agent |
+:::
 
 **My Doubts**
 
@@ -678,8 +678,7 @@ Animated revision of the Service Mesh domain, from the sidecar comparison to Ing
 - IPsec and WireGuard only encrypt traffic between nodes.
 - With mutual authentication, the first packet drops while the agents authenticate each other with SPIRE SVIDs.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Sidecar versus Cilium | One proxy per pod versus eBPF plus one Envoy per node |
@@ -709,6 +708,7 @@ Animated revision of the Service Mesh domain, from the sidecar comparison to Ing
 | Checking encryption | `cilium encryption status` or `cilium-dbg encrypt status` |
 | SPIFFE versus SPIRE | SPIFFE is the standard (SPIFFE ID, SVID). SPIRE is the implementation that issues them |
 | Mutual authentication port | TCP 4250 |
+:::
 
 **My Doubts**
 
@@ -822,8 +822,7 @@ Animated revision of the BGP and External Networking domain, with two nodes, a p
 - On the same LAN, an L2 announcement answers ARP for the IP. Across routed networks, BGP advertises it on TCP 179.
 - eBPF on the receiving node DNATs the traffic to the pod.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | SNAT versus DNAT | SNAT changes the source on the way out. DNAT changes the destination, from Service to pod |
@@ -842,6 +841,7 @@ Animated revision of the BGP and External Networking domain, with two nodes, a p
 | Masquerading | SNAT to the node IP for traffic leaving the cluster, on by default. [`bpf.masquerade: true`](https://docs.cilium.io/en/stable/helm-reference/) for eBPF |
 | Egress Gateway NAT | SNAT, on the gateway node |
 | `egressIP` and `interface` | One or the other. A policy with both is ignored. With neither, the default route's interface |
+:::
 
 **My Doubts**
 
@@ -932,8 +932,7 @@ Animated revision of the Cluster Mesh domain, with three clusters that each run 
 - `service.cilium.io/global: "true"` balances a Service across clusters, `affinity: local` fails over only when the local pods are gone, and `shared: "false"` hides a cluster's pods from the others.
 - The `io.cilium.k8s.policy.cluster` label lets a policy allow or deny clients by source cluster.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Prerequisites | Same routing mode, non-overlapping Pod CIDRs, reachable nodes, unique name and ID |
@@ -952,6 +951,7 @@ Animated revision of the Cluster Mesh domain, with three clusters that each run 
 | Policies across clusters | They don't replicate. Apply them in each cluster |
 | Traffic only to the remote cluster | No healthy local pods (failover), or `affinity: remote` while remote pods exist |
 | `clustermesh-apiserver` ports | 2379, exposed as NodePort 32379 by default in Helm |
+:::
 
 **My Doubts**
 
