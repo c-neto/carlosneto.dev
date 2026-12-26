@@ -9,7 +9,7 @@ Guidance for AI agents working in this repository.
 ├── .claude/skills/         # Claude Code skills (blog-creator)
 ├── .github/                # GitHub Actions workflows and CI config
 ├── _static/                # Static assets: images, custom.css, per-year post images (_static/<year>/)
-├── _templates/             # Sphinx HTML templates (layout.html, hello.html)
+├── _templates/             # Sphinx HTML templates: top bar (topbar-*.html), home and post lists (site/, ablog/)
 ├── blog/                   # Published posts, organized by year: blog/<YEAR>/<YYYY-MM-DD>-<slug>.md
 ├── draft/                  # Draft posts not ready to publish
 ├── scripts/                # Helper scripts (social_media/)

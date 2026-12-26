@@ -82,29 +82,11 @@ html_theme = "pydata_sphinx_theme"
 
 html_theme_options = {
     "search_bar_text": "Search this site...",
-    "icon_links": [
-        {
-            "name": "GitHub",
-            "url": "https://github.com/c-neto",
-            "icon": "fa-brands fa-github",
-        },
-        {
-            "name": "LinkedIn",
-            "url": "https://www.linkedin.com/in/c-neto/",
-            "icon": "fa-brands fa-linkedin",
-        },
-        {
-            "name": "Analytics",
-            "url": "/analytics/",
-            "icon": "fa-solid fa-chart-simple",
-            "attributes": {"target": "_self"},
-        },
-        {
-            "name": "Blog RSS feed",
-            "url": "https://carlosneto.dev/blog/atom.xml",
-            "icon": "fa-solid fa-rss",
-        },
-    ],
+    # The top bar is made of the topbar-*.html templates.
+    "navbar_start": ["topbar-brand.html"],
+    "navbar_center": ["topbar-nav.html"],
+    "navbar_persistent": ["topbar-search.html"],
+    "navbar_end": ["topbar-actions.html"],
     "secondary_sidebar_items": [],
     "article_header_start": [],
     "footer_start": ["copyright"],
@@ -123,29 +105,12 @@ html_sidebars = {
         "hello.html"
     ],
     "analytics": [],
+    # The same filters on every blog page, so they never change under the reader.
     "blog": [
-        "ablog/categories.html",
-        "ablog/tagcloud.html",
-        "ablog/recentposts.html",
-        "ablog/archives.html"
+        "site/filters.html"
     ],
-
-    "blog/202*": [
-        "ablog/archives.html"
-    ],
-
-    "blog/category": [
-        "ablog/categories.html",
-    ],
-    "blog/category/**": [
-        "ablog/categories.html",
-    ],
-
-    "blog/tag": [
-        "ablog/tagcloud.html",
-    ],
-    "blog/tag/**": [
-        "ablog/tagcloud.html",
+    "blog/**": [
+        "site/filters.html"
     ],
 }
 
@@ -233,5 +198,5 @@ def setup(app):
     app.connect("html-page-context", add_giscus, priority=900)
     app.add_css_file("custom.css")
     app.add_css_file("tldr_ai.css")
-    # Multi-tag filter on the tag index, /blog/tag/?tags=a,b, fed by the sidebar tag cloud.
-    app.add_js_file("tag_filter.js", loading_method="defer")
+    # Tag and year filters of the post list, /blog/?tags=a,b&years=2026.
+    app.add_js_file("post_filter.js", loading_method="defer")

@@ -9,7 +9,7 @@
   {#- New-tab rules, set at click time so links added later count too:
       1. Links to other sites open in a new tab.
       2. Inside a post's text, links to another page of the blog (such as other posts)
-         also open in a new tab. The ablog previous/next navigation does not.
+         also open in a new tab. The previous/next navigation and "Read next" do not.
       3. Feeds (.xml files, such as the RSS feed) open in a new tab.
       4. Every other link within the blog (topbar, sidebars, post lists,
          headings, TOC) stays in the same tab, even when the theme renders it with
@@ -24,7 +24,7 @@
       var internal = url.origin === location.origin || host === "carlosneto.dev";
       var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
         && a.closest("article")
-        && !a.closest(".ablog__prev-next")
+        && !a.closest(".ablog__prev-next, .read-next")
         && url.pathname !== location.pathname;
       var isFeed = /\.xml$/i.test(url.pathname);
       if (internal && !inPostText && !isFeed) {
@@ -35,4 +35,25 @@
       if (!a.relList.contains("noopener")) a.relList.add("noopener");
     }, true);
   </script>
+{%- endblock %}
+
+{#- On an open post the sidebar starts collapsed (custom.css) and this button
+    opens and closes it. Narrow screens use the menu of the top bar instead. #}
+{%- block docs_main %}
+  {%- if pagename in ablog %}
+  {%- import "site/icons.html" as icons %}
+  <button class="sidebar-switch pst-js-only" type="button" aria-controls="pst-primary-sidebar" aria-expanded="false" aria-label="Show tags and recent posts" title="Show tags and recent posts">
+    {{ icons.icon("panel-open") }}{{ icons.icon("panel-close") }}
+  </button>
+  <script>
+    document.querySelector(".sidebar-switch").addEventListener("click", function () {
+      var open = this.getAttribute("aria-expanded") !== "true";
+      var label = (open ? "Hide" : "Show") + " tags and recent posts";
+      this.setAttribute("aria-expanded", open);
+      this.setAttribute("aria-label", label);
+      this.title = label;
+    });
+  </script>
+  {%- endif %}
+  {{- super() }}
 {%- endblock %}

@@ -1,0 +1,12 @@
+{#- Sidebar of every blog page: the filters, then the newest posts, leaving out
+    the one being read. -#}
+{%- import "site/posts.html" as posts with context -%}
+{{ posts.filters() }}
+<nav class="recent-posts" aria-labelledby="recent-posts-title">
+  <p class="post-filter__title" id="recent-posts-title">Recent posts</p>
+  <ul>
+    {%- for post in ablog.recent(5, pagename) %}
+    <li><a href="{{ posts.postlink(post) }}">{{ post.title }}</a> <time datetime="{{ post.date.strftime('%Y-%m-%d') }}">{{ post.date.strftime("%b %d, %Y") }}</time></li>
+    {%- endfor %}
+  </ul>
+</nav>

@@ -1,61 +1,41 @@
-{#- Copy of ABlog's ablog/collection.html (ablog 0.11), with the excerpt passed
-    through the post_excerpt filter from scripts/post_list, and the "Posts
-    tagged ..." title of tag pages hidden on screen (the sidebar tag cloud
-    already marks the tag) but kept for screen readers and search engines. -#}
-{%- extends "page.html" %} {% block body %} {% macro postlink(post) -%} {% if
-post.external_link -%} {{- post.external_link -}} {% else %} {{-
-pathto(post.docname) }}{{ anchor(post) -}} {%- endif %} {%- endmacro %}
-<div class="section ablog__collection">
-  <h1{% if pagename.startswith("blog/tag/") %} class="ablog__title--hidden"{% endif %}>
-    {% if archive_feed and fa %}
-    <a href="{{ pathto(collection.path, 1) }}/atom.xml">
-      <i class="fa fa-rss fa-rotate-270"></i
-    ></a>
-    {% endif %}
-    <span
-      >{{ header }} {% if collection.href %}
-      <a href="{{ collection.href }}">{{ collection }}</a>
-      {% else %} {{ collection }} {% endif %}
-    </span>
-  </h1>
-  {% if ablog.blog_archive_titles %} {% for post in collection %}
-  <div class="section ablog__collection_meta">
-    <p>
-      {% if post.published %}
-      <span>{{ post.date.strftime(ablog.post_date_format) }}</span>
-      {% else %}
-      <span>Draft</span>
-      {% endif %} -
-      <a href="{{ postlink(post) }}">{{ post.title }}</a>
-    </p>
+{#- Every list of posts: /blog/, the tag pages, the year pages and the drafts.
+    Replaces ABlog's template, so they all share one layout. On /blog/ the
+    filters run in place (_static/post_filter.js); on a tag or year page they
+    open /blog/ with the combined filters. -#}
+{%- extends "page.html" %}
+{%- import "site/posts.html" as posts with context %}
+{%- import "site/icons.html" as icons %}
+{%- block body %}
+{%- set is_all = pagename == ablog.blog_path %}
+{%- set kind = "tag" if collection.catalog is sameas ablog.tags else "year" if collection.catalog is sameas ablog.archive else "" %}
+{%- set items = collection | list %}
+<div class="post-list" data-list="{{ 'all' if is_all else kind or 'other' }}">
+  <div class="post-list__head">
+    <h1>
+      {%- if is_all %}Blog
+      {%- elif kind %}Blog<span class="sr-only">: {{ header | lower }} {{ collection }}</span>
+      {%- else %}{{ title }}{% endif -%}
+    </h1>
+    <span class="post-list__status" aria-live="polite">{{ items | length }} post{{ "" if items | length == 1 else "s" }}</span>
+    <div class="post-list__active">
+      {%- if kind %}
+      <a class="chip is-on" data-filter="{{ kind }}" data-value="{{ collection }}" href="{{ pathto(ablog.blog_path) }}">{{ collection }}{{ icons.icon("x") }}</a>
+      {%- endif %}
+    </div>
+    <a class="post-list__clear" href="{{ pathto(ablog.blog_path) }}"{% if not kind %} hidden{% endif %}>Clear filters</a>
   </div>
-  {% endfor %} {% else %} {% for post in collection %}
-  <div class="section ablog-post">
-    <h2 class="ablog-post-title">
-      <a href="{{ postlink(post) }}">{{ post.title }}</a>
-    </h2>
-    <ul class="ablog-archive">
-      <li>
-        {% if post.published %} {% if fa %}
-        <i class="fa fa-calendar"></i>
-        {% endif %}
-        <span>{{ post.date.strftime(ablog.post_date_format) }}</span>
-        {% else %} {% if fa %}
-        <i class="fa fa-pencil"></i>
-        {% endif %} {% if post.date %}
-        <span>{{ post.date.strftime(ablog.post_date_format) }}</span>
-        {% else %}
-        <span>Draft</span>
-        {% endif %} {% endif %}
-      </li>
-      {% include "ablog/postcard2.html" %}
-    </ul>
-    {{ post.to_html(collection.docname) | post_excerpt }}
-    <p class="ablog-post-expand">
-      <a href="{{ postlink(post) }}"><em>{{ _("Read more ...") }}</em></a>
-    </p>
-    <hr />
-  </div>
-  {% endfor %} {% endif %}
+  <details class="post-list__filters">
+    <summary>{{ icons.icon("filter") }} Filter by tag or year</summary>
+    {{ posts.filters() }}
+  </details>
+  {%- for year, group in items | by_year %}
+  <section class="post-year" data-year="{{ year or '' }}">
+    <h2 class="post-year__title">{{ year or "No date" }}</h2>
+    {%- for post in group %}
+    {{ posts.row(post) }}
+    {%- endfor %}
+  </section>
+  {%- endfor %}
+  <p class="post-list__empty" hidden>No post matches all of these filters. Remove one of them, or clear them all.</p>
 </div>
-{% endblock body %}
+{%- endblock body %}

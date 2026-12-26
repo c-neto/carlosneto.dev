@@ -1,36 +1,46 @@
-"""Trim the post previews on ABlog's list pages (All Posts, tags, categories).
+"""Jinja filters for the post lists (/blog/, tag pages, year pages, home).
 
-ABlog's excerpt is the first two paragraphs of a post (``post_auto_excerpt =
-2``), and the first one is the ``*__Publication Date:__ ...*`` line, which the
-list already shows next to the calendar icon. The ``post_excerpt`` Jinja filter,
-used by ``_templates/ablog/collection.html``, removes that line. It also turns
-ABlog's ``<p class="ablog-post-excerpt">`` wrapper into a ``<div>``, since a
-paragraph can't hold other paragraphs and the browser would split it, which
-leaves the CSS that styles the preview (custom.css) with nothing to hold.
+``post_description`` is the text under a post's title: the ``description`` of
+its frontmatter, or the first paragraph of its excerpt when it has none.
+``by_count`` sorts the collections of an ABlog catalog, such as the tags, by
+number of posts and then by name. ``by_year`` groups posts as (year, posts),
+newest first, with posts without a date (drafts) under ``None``. ``without_tag``
+keeps the posts that don't have a tag. They are used by ``_templates/site`` and
+``_templates/ablog``.
 """
-import re
+from itertools import groupby
 
-from markupsafe import Markup
 from sphinx.application import Sphinx
 
-_PUBLISH_DATE_RE = re.compile(
-    r"<p><em><strong>Publication Date:</strong>[^<]*</em></p>\s*"
-)
-_WRAPPER_RE = re.compile(r'^\s*<p class="ablog-post-excerpt">(.*)</p>\s*$', re.S)
 
-
-def post_excerpt(html) -> Markup:
-    html = _PUBLISH_DATE_RE.sub("", str(html), count=1)
-    html = _WRAPPER_RE.sub(r'<div class="ablog-post-excerpt">\1</div>', html)
-    return Markup(html)
-
-
-def add_filter(app: Sphinx):
+def add_filters(app: Sphinx):
     templates = getattr(app.builder, "templates", None)
-    if templates is not None and hasattr(templates, "environment"):
-        templates.environment.filters["post_excerpt"] = post_excerpt
+    if templates is None or not hasattr(templates, "environment"):
+        return
+
+    def post_description(post) -> str:
+        meta = app.env.metadata.get(post.docname, {})
+        if meta.get("description"):
+            return str(meta["description"])
+        texts = (node.astext() for node in post.excerpt)
+        return next((t for t in texts if not t.startswith("Publication Date:")), "")
+
+    def by_count(catalog) -> list:
+        return sorted((c for c in catalog if len(c)), key=lambda c: (-len(c), str(c).lower()))
+
+    def by_year(posts) -> list:
+        return [(year, list(group)) for year, group in
+                groupby(posts, key=lambda p: p.date.year if p.date else None)]
+
+    def without_tag(posts, tag) -> list:
+        return [p for p in posts if tag not in map(str, p.tags)]
+
+    templates.environment.filters["without_tag"] = without_tag
+    templates.environment.filters["by_year"] = by_year
+    templates.environment.filters["post_description"] = post_description
+    templates.environment.filters["by_count"] = by_count
 
 
 def setup(app: Sphinx):
-    app.connect("builder-inited", add_filter)
+    app.connect("builder-inited", add_filters)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

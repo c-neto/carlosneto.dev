@@ -1,0 +1,48 @@
+{#- Shared pieces of the post lists and their filters. Import "with context".
+    Every filter on the site is the same element, a chip: a plain link to the
+    tag or year page, which _static/post_filter.js turns into an on/off switch
+    of the list on /blog/. -#}
+
+{%- macro postlink(post) -%}
+{%- if post.external_link %}{{ post.external_link }}{% else %}{{ pathto(post.docname) }}{{ anchor(post) }}{% endif -%}
+{%- endmacro -%}
+
+{%- macro chip(kind, coll, count=none) -%}
+{%- set on = pagename == coll.docname -%}
+<a class="chip{% if on %} is-on{% endif %}" data-filter="{{ kind }}" data-value="{{ coll }}" href="{{ pathto(ablog.blog_path if on else coll.docname) }}">{{ coll }}{% if count is not none %}<span class="chip__count">{{ count }}</span>{% endif %}</a>
+{%- endmacro -%}
+
+{#- The filter panel: every tag and every year, always all of them. -#}
+{%- macro filters() -%}
+<div class="post-filter">
+  <p class="post-filter__title">Tags</p>
+  <div class="post-filter__chips" role="group" aria-label="Filter posts by tag">
+    {%- for tag in ablog.tags | by_count %}
+    {{ chip("tag", tag, tag | length) }}
+    {%- endfor %}
+  </div>
+  <p class="post-filter__title">Years</p>
+  <div class="post-filter__chips" role="group" aria-label="Filter posts by year">
+    {%- for year in ablog.archive if year | length %}
+    {{ chip("year", year, year | length) }}
+    {%- endfor %}
+  </div>
+</div>
+{%- endmacro -%}
+
+{%- macro row(post, with_year=false) -%}
+<div class="post-row" data-year="{{ post.date.year if post.date else '' }}">
+  {% if post.date -%}
+  <time class="post-row__date" datetime="{{ post.date.strftime('%Y-%m-%d') }}">{{ post.date.strftime("%b %d, %Y" if with_year else "%b %d") }}</time>
+  {%- else %}<span class="post-row__date">Draft</span>{% endif %}
+  <div class="post-row__main">
+    <h3 class="post-row__title"><a href="{{ postlink(post) }}">{{ post.title }}</a></h3>
+    <p class="post-row__text">{{ post | post_description }}</p>
+    {% if post.tags -%}
+    <div class="post-row__tags">
+      {%- for tag in post.tags if tag | length %}{{ chip("tag", tag) }}{% endfor -%}
+    </div>
+    {%- endif %}
+  </div>
+</div>
+{%- endmacro -%}

@@ -1,0 +1,31 @@
+{#- Home page: the text of index.md, then the newest posts. The exam revisions
+    stay out of them, so they don't take over the list. The author is on
+    the sidebar, as on the contributions page; .home-author replaces it on small
+    screens, where the sidebar is a menu. -#}
+{%- import "site/posts.html" as posts with context -%}
+{%- import "site/icons.html" as icons -%}
+{%- import "site/profile.html" as profile -%}
+{%- set all_posts = ablog.recent(1000, pagename) | list -%}
+<div class="home">
+  <div class="home-hello">
+    {{ body }}
+  </div>
+  <div class="home-author">
+    <img class="home-author__photo dark-light" src="{{ pathto('_static/profile-bw.png', 1) }}" alt="" />
+    <div class="home-author__head">
+      <p class="home-author__name">Carlos Neto</p>
+      <p class="home-author__roles">{% for role in profile.roles %}<span>{{ role }}</span> {% endfor %}</p>
+    </div>
+    <p class="home-author__bio">{{ profile.bio }}</p>
+    {% include "site/author-links.html" %}
+  </div>
+  <section class="home-posts">
+    <div class="home-posts__head">
+      <h2>Recent blog posts</h2>
+      <a href="{{ pathto(ablog.blog_path) }}">All {{ all_posts | length }} posts {{ icons.icon("arrow") }}</a>
+    </div>
+    {%- for post in (all_posts | without_tag("exam-revision"))[:6] %}
+    {{ posts.row(post, with_year=true) }}
+    {%- endfor %}
+  </section>
+</div>

@@ -1,0 +1,19 @@
+{#- The tag and year indexes. /blog/ has the same content with the filters, so
+    readers go there, with ?tags= from the old filter address kept. The plain
+    list below serves readers without JavaScript and search engines. -#}
+{%- extends "page.html" %}
+{%- import "site/posts.html" as posts with context %}
+{%- block body %}
+{%- if catalog.docname in (ablog.tags.docname, ablog.archive.docname) %}
+<script>location.replace("{{ pathto(ablog.blog_path) }}" + location.search);</script>
+{%- endif %}
+<h1>{{ title }}</h1>
+{%- for collection in catalog if collection | length %}
+<section class="post-year">
+  <h2 class="post-year__title"><a href="{{ pathto(collection.docname) }}">{{ collection }}</a></h2>
+  {%- for post in collection %}
+  <p><a href="{{ posts.postlink(post) }}">{{ post.title }}</a></p>
+  {%- endfor %}
+</section>
+{%- endfor %}
+{%- endblock body %}
