@@ -3,6 +3,7 @@ tags: observability, opentelemetry, python, prometheus, cncf
 date: "2026-11-18"
 author: Carlos Neto
 title: "Vendor Lock-Out: A Hands-On OpenTelemetry Example"
+card: "Changing observability backends shouldn't require touching your code."
 description: "A small Python example of OpenTelemetry in practice. The code only uses the API, and its metrics move from Prometheus to Datadog by changing one exporter in the Collector configuration."
 myst:
   html_meta:

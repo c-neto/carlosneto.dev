@@ -3,6 +3,7 @@ tags: kubernetes, helm, cncf
 date: "2026-11-19"
 author: Carlos Neto
 title: "Helm Global Values: The Right Way to Share Values in an Umbrella Chart"
+card: "Still repeating the same value in every subchart? Define it once in global."
 description: "How the global key in Helm values works, why it only matters with subcharts, and how I used it to share one image tag across two modules of an umbrella chart."
 myst:
   html_meta:

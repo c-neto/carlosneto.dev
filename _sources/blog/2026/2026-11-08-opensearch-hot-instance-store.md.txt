@@ -3,6 +3,7 @@ tags: observability, opensearch, aws, kubernetes
 date: "2026-11-08"
 author: Carlos Neto
 title: "OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage"
+card: "Disks that can vanish still work for the hot tier, if replicas have your back."
 description: "Why local NVMe Instance Store beats EBS for an OpenSearch hot tier, why shard replicas make losing a node survivable, and six Kubernetes and Karpenter guardrails that reduce the risk of data loss."
 myst:
   html_meta:

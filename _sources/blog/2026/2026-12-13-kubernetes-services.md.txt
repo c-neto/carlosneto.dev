@@ -3,6 +3,7 @@ tags: kubernetes, aws, cncf, certification, cilium
 date: "2026-12-13"
 author: Carlos Neto
 title: "Back to Basics: How Kubernetes Services Work"
+card: "Pods come and go. A Service makes sure your app doesn't have to care."
 description: "How ClusterIP, NodePort, and LoadBalancer Services stack on top of each other in Kubernetes, from kube-proxy rules to the cloud load balancer that never reads the selector."
 myst:
   html_meta:

@@ -3,6 +3,7 @@ tags: observability, logstash, logs
 date: "2025-02-16"
 author: Carlos Neto
 title: "Logstash DB Enrichment: Tips and Traps"
+card: "Set database timeouts before a locked table decides your ingestion can wait."
 description: "Hidden behaviors of Logstash jdbc_streaming enrichment with PostgreSQL: pipelines that won't start without the database, table locks and slow queries that freeze ingestion, and the JDBC timeouts that prevent them."
 myst:
   html_meta:

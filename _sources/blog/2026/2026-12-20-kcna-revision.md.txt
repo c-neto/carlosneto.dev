@@ -3,6 +3,7 @@ tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-20"
 author: Carlos Neto
 title: "KCNA Exam Revision: Kubernetes and Cloud Native Associate"
+card: "Lost in the cloud native landscape? Start your KCNA study here."
 description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
 myst:
   html_meta:

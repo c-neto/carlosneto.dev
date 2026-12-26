@@ -3,6 +3,7 @@ tags: observability, opentelemetry, cncf, certification, exam-revision
 date: "2026-12-19"
 author: Carlos Neto
 title: "OTCA Exam Revision: OpenTelemetry Certified Associate"
+card: "All OTCA domains. The API, SDK, and Collector are where the points are."
 description: "My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked."
 myst:
   html_meta:

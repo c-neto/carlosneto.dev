@@ -3,6 +3,7 @@ tags: cloud, aws, gcp, azure
 date: "2023-10-21"
 author: Carlos Neto
 title: "What is the Cloud and why does everyone keep talking about it?"
+card: "The cloud is rented infrastructure, and the meter keeps running while you use it."
 description: "A plain-language explanation of cloud computing: what it is, the problem it solved, when on-premises infrastructure still makes sense, and the costs that vendor pitches tend to skip."
 myst:
   html_meta:

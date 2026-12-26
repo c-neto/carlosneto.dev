@@ -6,6 +6,10 @@
  * It makes no difference whether the chip is in the sidebar, under a post
  * title, or in the row of active filters.
  *
+ * While a tag filter is on, /blog/ shows an address that has its own social
+ * card: /blog/tag/<a>/ for one tag, /blog/tags/<a>+<b>/ for several (those
+ * pages are written by scripts/social_card and lead back here).
+ *
  * On /blog/ the list is filtered in place. On any other page (a tag page, a
  * year page, a post, the home page) the click opens /blog/ with the filter
  * applied, plus the tag or year of that page. A post must have all the chosen
@@ -81,6 +85,23 @@
       state.year = state.year.filter(function (y) { return posts.some(function (p) { return p.year === y; }); });
     }
 
+    // The address of the current filter.
+    function address() {
+      var tags = state.tag.slice().sort();
+      if (!tags.length || !posts.some(hasTags)) return root + query(state);
+      var path = tags.length === 1 ? "tag/" + tags[0] + "/" : "tags/" + tags.join("+") + "/";
+      return root + path + query({ tag: [], year: state.year });
+    }
+
+    // What an address of this page says, in either of its forms.
+    function fromAddress() {
+      var next = urlState();
+      var path = location.pathname.indexOf(root) === 0 ? location.pathname.slice(root.length) : "";
+      var match = path.match(/^tags?\/([^/]+)\//);
+      if (match) next.tag = decodeURIComponent(match[1]).split("+");
+      return next;
+    }
+
     var hasTags = function (p) { return state.tag.every(function (t) { return p.tag.indexOf(t) !== -1; }); };
     var inYears = function (p) { return !state.year.length || state.year.indexOf(p.year) !== -1; };
 
@@ -144,7 +165,7 @@
     }
 
     function apply() {
-      history.pushState(null, "", root + query(state));
+      history.pushState(null, "", address());
       render();
       // A shorter list may leave the reader below its end.
       if (list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" });
@@ -175,11 +196,19 @@
     });
 
     if (inPlace) {
+      // The address changes depth, so relative links would break: pin them first.
+      each(document.querySelectorAll('a[href]:not([href^="#"]), img[src]'), function (el) {
+        var name = el.hasAttribute("href") ? "href" : "src";
+        el.setAttribute(name, el[name]);
+      });
+      var data = document.documentElement.dataset;
+      data.content_root = new URL(data.content_root || "./", location.href).pathname;
       window.addEventListener("popstate", function () {
-        state = urlState();
+        state = fromAddress();
         render();
       });
       render();
+      history.replaceState(null, "", address() + location.hash);
     } else {
       paintChips();
     }

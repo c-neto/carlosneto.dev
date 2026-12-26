@@ -3,6 +3,7 @@ tags: linux, bash, readline, terminal
 date: "2026-10-25"
 author: Carlos Neto
 title: "Hacking Your Bash Terminal with Custom Widgets"
+card: "Why retype it? A Bash function on a shortcut can rewrite your command line."
 description: "How to turn Bash functions into keyboard shortcuts with bind -x, what READLINE_LINE and READLINE_POINT expose to them, and a widget that reruns the current command every two seconds, aliases included."
 myst:
   html_meta:

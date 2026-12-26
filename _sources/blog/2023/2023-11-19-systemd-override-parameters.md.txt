@@ -3,6 +3,7 @@ tags: linux, systemd
 date: "2023-11-19"
 author: Carlos Neto
 title: "Systemd Drop-in Overrides: Customize Unit Properties Without Editing the Unit File"
+card: "Change the service with a drop-in file and leave that unit file alone."
 description: "How to customize a systemd service with an override.conf drop-in instead of editing the unit file, how systemctl edit creates it, and a hands-on example that overrides an EnvironmentFile."
 myst:
   html_meta:

@@ -3,6 +3,7 @@ tags: observability, opentelemetry, prometheus, fluent-bit, cncf
 date: "2026-10-29"
 author: Carlos Neto
 title: "OpenTelemetry: A Framework for Decoupling Your Observability"
+card: "OpenTelemetry standardizes your telemetry. Don't expect it to store any of it."
 description: "What OpenTelemetry is and the problem it solves, without the jargon. It standardizes how applications produce, name, and send telemetry, so you can change tools without changing code."
 myst:
   html_meta:

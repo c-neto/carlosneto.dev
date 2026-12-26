@@ -3,6 +3,7 @@ tags: observability, fluent-bit, logs, cncf
 date: "2025-06-19"
 author: Carlos Neto
 title: "Fluent Bit: Generating Log IDs with SHA-256 Hashes for Log Deduplication"
+card: "Logs can arrive twice. An ID derived from the content keeps one copy."
 description: "Why Fluent Bit can deliver the same log more than once, why deduplication needs an ID derived from the log content, and how to build a SHA-256 log ID with only native Fluent Bit processors."
 myst:
   html_meta:

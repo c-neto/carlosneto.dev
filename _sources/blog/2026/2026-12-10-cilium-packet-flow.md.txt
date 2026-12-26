@@ -3,6 +3,7 @@ tags: kubernetes, cilium, ebpf, cncf, certification
 date: "2026-12-10"
 author: Carlos Neto
 title: "Cilium: A Deep Dive into Packet Flow in Kubernetes"
+card: "That Service IP you're calling doesn't exist on any pod. eBPF swaps it."
 description: "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."
 myst:
   html_meta:

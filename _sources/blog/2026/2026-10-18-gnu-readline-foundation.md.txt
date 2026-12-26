@@ -3,6 +3,7 @@ tags: linux, bash, readline, terminal
 date: "2026-10-18"
 author: Carlos Neto
 title: "GNU Readline: The Magic Behind Terminal Autocomplete"
+card: "You use Readline every day. A few lines in ~/.inputrc make it work for you."
 description: "What GNU Readline is, how it powers line editing, history, and Tab completion in Bash and other REPLs, how .inputrc and bind configure it, and how to make the arrow keys search history by prefix."
 myst:
   html_meta:
