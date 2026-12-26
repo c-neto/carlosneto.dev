@@ -2,9 +2,11 @@
 card: "My Brain Dump!"
 ---
 
-# Welcome to My Brain Logs!
+# My Brain Logs!
 
-This blog is my brain dump on work challenges, things I'm studying, and conversations with coworkers and friends. It's all based on my experience and opinions, like chatting over coffee (*no sugar*) :)
+> _It's like OpenSearch to my thoughts_ :harold:
+
+This blog is my brain dump on work challenges, things I'm studying, and conversations with coworkers and friends. It's all based on my experience and opinions, like chatting over coffee (*no sugar*) :rocket:
 
 The best way to reach me is on [LinkedIn](https://www.linkedin.com/in/c-neto/). You can also find my [CV](https://raw.githubusercontent.com/c-neto/c-neto/refs/heads/main/carlos-neto-cv-latex.pdf), [Certifications](https://www.credly.com/users/c-neto/badges), and [GitHub](https://github.com/c-neto) here.
 
