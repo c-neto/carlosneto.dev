@@ -1406,6 +1406,7 @@ html body .bd-content div.highlight span.cpf {
   color: var(--pst-color-text-muted);
   font-size: 0.86rem;
   font-weight: 600;
+  text-align: left;
 }
 
 .post-signature__roles span {
@@ -1418,18 +1419,31 @@ html body .bd-content div.highlight span.cpf {
   color: var(--pst-color-text-muted);
 }
 
+/* On phones the photo stays beside the name and the titles, and the text
+   below takes the whole width. */
 @media (max-width: 560px) {
   .post-signature {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.9rem;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0 0.9rem;
   }
 
-  .post-signature__roles span {
-    display: block;
+  .post-signature__text {
+    display: contents;
   }
 
-  .post-signature__roles span:not(:last-child)::after {
-    content: none;
+  .post-signature__photo {
+    grid-row: span 2;
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .post-signature .post-signature__text p:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  .post-signature .post-signature__text .post-signature__bio {
+    margin-top: 0.8rem;
   }
 }
 
