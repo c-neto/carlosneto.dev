@@ -1586,3 +1586,29 @@ div.highlight.is-wrapped pre {
   overflow-wrap: anywhere;
   padding-right: 4.8em; /* room for the two buttons */
 }
+
+/* A wrapped line continues two characters past its own indentation, and each
+   of those rows starts with a gray hooked arrow. An arrow, because a vertical
+   rail reads as a shell pipe. A line that fits shows nothing. */
+div.highlight.is-wrapped .wrap-line {
+  --hang: calc((var(--indent) + 2) * 1ch);
+  position: relative;
+  display: block;
+  padding-left: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+
+div.highlight.is-wrapped .wrap-line::before {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7v4a2 2 0 0 0 2 2h6M7.5 10.5 10 13l-2.5 2.5'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  top: 1lh;
+  bottom: 0;
+  left: calc(var(--indent) * 1ch);
+  width: 1.5ch;
+  background: var(--pst-color-text-muted);
+  opacity: 0.6;
+  -webkit-mask: var(--arrow) top / 1.5ch 1lh repeat-y;
+  mask: var(--arrow) top / 1.5ch 1lh repeat-y;
+}
+
