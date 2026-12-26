@@ -1,7 +1,6 @@
 ---
-tags: cilium, ebpf, cncf, certification
+tags: kubernetes, cilium, ebpf, cncf, certification
 date: "2026-12-10"
-category: Kubernetes
 author: Carlos Neto
 title: "Cilium: A Deep Dive into Packet Flow in Kubernetes"
 description: "What I learned studying for the Cilium CCA exam about how a packet goes from a frontend pod to a backend pod on another node and back, through eBPF, VXLAN, and conntrack."

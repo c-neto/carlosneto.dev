@@ -1,7 +1,6 @@
 ---
-tags: zsh, terminal
+tags: linux, zsh, terminal
 date: "2026-10-28"
-category: Linux
 author: Carlos Neto
 title: "Hacking Your Zsh Terminal with Custom Widgets"
 description: "How to turn Zsh functions into keyboard shortcuts with zle -N and bindkey, what BUFFER, LBUFFER, RBUFFER, and CURSOR expose to a widget, and a widget that reruns the current command every two seconds, aliases included."

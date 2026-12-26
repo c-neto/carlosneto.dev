@@ -1,7 +1,6 @@
 ---
-tags: prometheus, metrics, certification, exam-revision
+tags: observability, prometheus, metrics, certification, exam-revision
 date: "2026-12-26"
-category: Observability
 author: Carlos Neto
 title: "PCA Exam Revision: Prometheus Certified Associate"
 description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."

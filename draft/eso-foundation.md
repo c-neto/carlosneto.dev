@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, eso, secrets, aws
 date: "2026-10-17"
-category: Kubernetes
 ---
 
 *__Publication Date:__ 2026/10/17*

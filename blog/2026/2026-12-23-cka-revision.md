@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-23"
-category: Kubernetes
 author: Carlos Neto
 title: "CKA Exam Revision: Certified Kubernetes Administrator"
 description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane."

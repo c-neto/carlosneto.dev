@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, cncf, certification
 date: "2026-11-15"
-category: Kubernetes
 author: Carlos Neto
 title: "Kubestronaut: My Honest Journey (Including Procrastination and Retake)"
 description: "How I became a Kubestronaut: a year of procrastination, six focused months, failing the CKS by one point, and the study routine and exam order I recommend."

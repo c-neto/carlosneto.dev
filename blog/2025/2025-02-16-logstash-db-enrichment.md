@@ -1,7 +1,6 @@
 ---
-tags: logstash, logs
+tags: observability, logstash, logs
 date: "2025-02-16"
-category: Observability
 author: Carlos Neto
 title: "Logstash DB Enrichment: Tips and Traps"
 description: "Hidden behaviors of Logstash jdbc_streaming enrichment with PostgreSQL: pipelines that won't start without the database, table locks and slow queries that freeze ingestion, and the JDBC timeouts that prevent them."

@@ -1,7 +1,6 @@
 ---
-tags: logstash, opensearch, logs
+tags: observability, logstash, opensearch, logs
 date: "2024-06-08"
-category: Observability
 author: Carlos Neto
 title: "Logstash Sniffing: Improving Log Ingestion in OpenSearch Scalable Clusters"
 description: "Why Logstash behind a load balancer keeps sending logs to a single OpenSearch ingest node, and how the output plugin's sniffing options spread ingestion across every node as the cluster scales."

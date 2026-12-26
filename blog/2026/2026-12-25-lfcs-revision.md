@@ -1,7 +1,6 @@
 ---
-tags: systemd, terminal, certification, exam-revision
+tags: linux, systemd, terminal, certification, exam-revision
 date: "2026-12-25"
-category: Linux
 author: Carlos Neto
 title: "LFCS Exam Revision: Linux Foundation Certified System Administrator"
 description: "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM."

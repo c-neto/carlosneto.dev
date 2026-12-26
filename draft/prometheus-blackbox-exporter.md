@@ -1,7 +1,6 @@
 ---
-tags: prometheus, blackbox, observability
+tags: observability, prometheus, blackbox
 date: ""
-category: Log Analytics
 ---
 
 *__Publication Date:__ YYYY/MM/DD*

@@ -1,7 +1,6 @@
 ---
-tags: opentelemetry, cncf, certification, exam-revision
+tags: observability, opentelemetry, cncf, certification, exam-revision
 date: "2026-12-19"
-category: Observability
 author: Carlos Neto
 title: "OTCA Exam Revision: OpenTelemetry Certified Associate"
 description: "My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked."

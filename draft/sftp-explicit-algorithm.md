@@ -1,7 +1,6 @@
 ---
-tags: sftp, ssh, linux
+tags: linux, sftp, ssh
 date: "2026-10-17"
-category: Linux
 ---
 
 *__Publication Date:__ 2026/10/17*

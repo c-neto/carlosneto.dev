@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, certification, vim
 date: "2026-07-15"
-category: Kubernetes
 author: Carlos Neto
 title: "Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)"
 description: "The minimal vimrc and the small set of Vim commands I use to edit Kubernetes YAML fast in the CKA, CKAD, and CKS exams: indentation, block comments, search and replace, line ranges, and shell filters."

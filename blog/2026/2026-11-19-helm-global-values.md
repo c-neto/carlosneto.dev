@@ -1,7 +1,6 @@
 ---
-tags: helm, kubernetes, cncf
+tags: kubernetes, helm, cncf
 date: "2026-11-19"
-category: Kubernetes
 author: Carlos Neto
 title: "Helm Global Values: The Right Way to Share Values in an Umbrella Chart"
 description: "How the global key in Helm values works, why it only matters with subcharts, and how I used it to share one image tag across two modules of an umbrella chart."

@@ -1,7 +1,6 @@
 ---
-tags: opensearch, prometheus, fluent-bit, metrics
+tags: observability, opensearch, prometheus, fluent-bit, metrics
 date: "2026-11-03"
-category: Observability
 author: Carlos Neto
 title: Stop Extracting Metrics from OpenSearch Logs
 description: Why counting log lines in OpenSearch is an expensive way to get a metric, how a Prometheus counter answers the same question for almost nothing, and how Fluent Bit can extract the metric at ingestion when you cannot change the code.

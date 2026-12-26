@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, cncf, certification
 date: "2027-02-01"
-category: Kubernetes
 author: Carlos Neto
 title: "Golden Kubestronaut: How I Studied with a Personal AI Teacher"
 description: "The study strategy I used on the way to Golden Kubestronaut, an AI teacher built on the KodeKloud Notes MCP server, and why it pays off most on the theoretical exams."

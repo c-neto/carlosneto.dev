@@ -1,7 +1,6 @@
 ---
 tags: security, cryptography, pki, tls, x509
 date: "2026-10-17"
-category: Security
 ---
 
 *__Publication Date:__ 2026/10/17*

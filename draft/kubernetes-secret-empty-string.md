@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, kubectl, secrets
 date: "2026-10-17"
-category: Kubernetes
 ---
 
 *__Publication Date:__ 2026/10/17*

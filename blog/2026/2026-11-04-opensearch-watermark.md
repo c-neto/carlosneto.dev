@@ -1,7 +1,6 @@
 ---
-tags: opensearch, sharding
+tags: observability, opensearch, sharding
 date: "2026-11-04"
-category: Observability
 author: Carlos Neto
 title: "OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks"
 description: "How the OpenSearch default allocator balances shards by count instead of size, why that skews disk usage in clusters with many small indices, how disk watermarks correct it, and why one watermark setting for all tiers hurts."

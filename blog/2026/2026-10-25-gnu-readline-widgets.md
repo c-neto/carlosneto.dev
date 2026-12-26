@@ -1,7 +1,6 @@
 ---
-tags: bash, readline, terminal
+tags: linux, bash, readline, terminal
 date: "2026-10-25"
-category: Linux
 author: Carlos Neto
 title: "Hacking Your Bash Terminal with Custom Widgets"
 description: "How to turn Bash functions into keyboard shortcuts with bind -x, what READLINE_LINE and READLINE_POINT expose to them, and a widget that reruns the current command every two seconds, aliases included."

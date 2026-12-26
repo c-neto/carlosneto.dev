@@ -1,7 +1,6 @@
 ---
 tags: security, cryptography, tls, https, openssl
 date: ""
-category: Security
 ---
 
 *__Publication Date:__ *

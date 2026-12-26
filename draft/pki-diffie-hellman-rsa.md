@@ -1,7 +1,6 @@
 ---
 tags: security, cryptography, tls, diffie-hellman, rsa
 date: ""
-category: Security
 ---
 
 *__Publication Date:__ *

@@ -1,7 +1,6 @@
 ---
-tags: ssh, terminal
+tags: linux, ssh, terminal
 date: "2026-11-14"
-category: Linux
 author: Carlos Neto
 title: "SFTP Permission Denied (publickey): How to Explicitly Set the Key Algorithm"
 description: "Why a modern OpenSSH client can fail with Permission denied (publickey) against a legacy SFTP server, how to confirm it with ssh -vv, and how to re-enable ssh-rsa for one connection."

@@ -1,7 +1,6 @@
 ---
-tags: opensearch, aws, logs
+tags: observability, opensearch, aws, logs
 date: "2026-11-20"
-category: Observability
 author: Carlos Neto
 title: "How I Cut $8,000 a Month Off an OpenSearch Cluster by Rethinking Storage"
 description: "A field report on cutting $8,000 to $10,000 a month from a self-managed OpenSearch cluster by moving data from local NVMe to replica-free EBS to S3 searchable snapshots."

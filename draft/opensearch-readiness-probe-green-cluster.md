@@ -1,7 +1,6 @@
 ---
-tags: opensearch, kubernetes, aws, observability
+tags: observability, opensearch, kubernetes, aws
 date: "2026-10-17"
-category: Log Analytics
 ---
 
 *__Publication Date:__ 2026/10/17*

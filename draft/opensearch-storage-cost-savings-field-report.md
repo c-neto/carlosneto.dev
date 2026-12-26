@@ -1,7 +1,6 @@
 ---
-tags: opensearch, aws, ism, cost
+tags: observability, opensearch, aws, ism, cost
 date: "2026-10-17"
-category: Log Analytics
 ---
 
 *__Publication Date:__ 2026/10/17*

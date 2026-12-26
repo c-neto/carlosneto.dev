@@ -1,7 +1,6 @@
 ---
 tags: security, cryptography, mtls, tls, zero-trust
 date: ""
-category: Security
 ---
 
 *__Publication Date:__ *

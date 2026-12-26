@@ -1,7 +1,6 @@
 ---
 tags: python
 date: "2025-07-28"
-category: Python
 author: Carlos Neto
 title: "groupby + attrgetter: The Pythonic Way to Group Objects"
 description: "How to group Python objects by several attributes with itertools.groupby and operator.attrgetter instead of a dictionary of lists, and why the input must be sorted by the same key first."

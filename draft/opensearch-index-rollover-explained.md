@@ -1,7 +1,6 @@
 ---
-tags: opensearch, logs, ism, observability
+tags: observability, opensearch, logs, ism
 date: "2026-10-17"
-category: Log Analytics
 ---
 
 *__Publication Date:__ 2026/10/17*

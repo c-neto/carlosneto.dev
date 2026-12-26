@@ -1,33 +1,30 @@
 # Blog Layout
 
-## Frontmatter, category, and tags
+## Frontmatter and tags
 
-Every post in `blog/<YEAR>/` follows the same taxonomy. Check it whenever you create or refactor a post.
-
-### Category
-
-Use exactly one category, written exactly as one of these values:
-
-| Category | Scope |
-| --- | --- |
-| `Observability` | Logs, metrics, traces, OpenSearch, Logstash, Fluent Bit, OpenTelemetry |
-| `Kubernetes` | Kubernetes, Helm, CNCF certifications |
-| `Linux` | Shell, terminal, systemd, CLI tools |
-| `Python` | The language and its libraries |
-| `Cloud` | Cloud concepts and providers |
-
-Do not create a new category without the author's approval. When a post fits two categories, pick the one that matches its main subject.
+Every post in `blog/<YEAR>/` follows the same taxonomy, made only of tags. The site has no categories, so never add a `category` key. Check the tags whenever you create or refactor a post.
 
 ### Tags
 
+Start with one broad subject tag, exactly one of these values. It is the label on the post's social card:
+
+| Subject tag | Scope |
+| --- | --- |
+| `observability` | Logs, metrics, traces, OpenSearch, Logstash, Fluent Bit, OpenTelemetry |
+| `kubernetes` | Kubernetes, Helm, CNCF certifications |
+| `linux` | Shell, terminal, systemd, CLI tools |
+| `python` | The language and its libraries |
+| `cloud` | Cloud concepts and providers |
+
+Do not create a new subject tag without the author's approval. When a post fits two subjects, start with the one that matches its main subject. The other one can follow as a regular tag.
+
 - Write tags in lowercase kebab-case, based on the official name of the tool (`fluent-bit`, `opentelemetry`).
-- Use 1 to 4 tags. Put the main technology first.
-- Do not repeat the category as a tag. For example, an `Observability` post never gets an `observability` tag.
+- After the subject tag, use 1 to 4 tags. Put the main technology first.
 - Reuse the vocabulary below. Add a new tag only when it will group at least two posts. Keep narrow concepts in the text, not in tags.
-  - Tools: `opensearch`, `logstash`, `fluent-bit`, `opentelemetry`, `prometheus`, `kubernetes`, `helm`, `aws`, `gcp`, `azure`, `python`, `dynaconf`, `bash`, `zsh`, `readline`, `starship`, `fzf`, `vim`, `systemd`
+  - Tools: `opensearch`, `logstash`, `fluent-bit`, `opentelemetry`, `prometheus`, `helm`, `aws`, `gcp`, `azure`, `dynaconf`, `bash`, `zsh`, `readline`, `starship`, `fzf`, `vim`, `systemd`
   - Subjects: `logs`, `metrics`, `sharding`, `terminal`, `certification`, `exam-revision` (every exam revision post, next to `certification`), `cncf` (posts whose main subject is a CNCF project or certification, before `certification`)
 
-Format: `tags: opensearch, sharding, logs` (a comma-separated string).
+Format: `tags: observability, opensearch, sharding, logs` (a comma-separated string).
 
 ### Frontmatter template
 
@@ -35,9 +32,8 @@ Every post starts with this frontmatter, then the publish date line and the H1. 
 
 ```markdown
 ---
-tags: opensearch, sharding, logs
+tags: observability, opensearch, sharding, logs
 date: "YYYY-MM-DD"
-category: Observability
 author: Carlos Neto
 title: "<Post title, identical to the H1>"
 description: "<One or two sentences summarizing the post>"
@@ -62,12 +58,11 @@ This blog post covers <what the post covers and its final result>.
 
 | Field | Rule | Used by |
 | --- | --- | --- |
-| `tags` | Follow the tag rules above. Comma-separated string. | ABlog tag pages |
+| `tags` | Follow the tag rules above. Comma-separated string. | ABlog tag pages and the filters on `/blog/` |
 | `date` | Quoted `"YYYY-MM-DD"`, matching the filename prefix and the "Publication Date" line (`YYYY/MM/DD`). | ABlog ordering and the RSS feed |
-| `category` | One value from the category table above. | ABlog category pages |
 | `author` | Always `Carlos Neto`. | ABlog author archive |
 | `title` | Identical to the H1. | Page metadata |
-| `description` | A specific summary of what the post covers, about 150 to 200 characters. No generic openings. | Search snippets |
+| `description` | A specific summary of what the post covers, about 150 to 200 characters. No generic openings. | Search snippets and the post lists (`/blog/` and the home page) |
 | `myst.html_meta.description` | Same text as `description`. | `<meta name="description">` |
 | `og:title` | Same text as `title`. | `sphinxext-opengraph` social cards |
 | `og:description` | Same text as `description`. | `sphinxext-opengraph` social cards |
@@ -78,7 +73,7 @@ Rules:
 - Quote any value that contains `: `, such as a title with a colon. Without quotes, MyST drops the whole frontmatter and logs only a "Malformed YAML" warning. Quoting every string value is the safest default.
 - Never set an `image` key. ABlog reads it as the number of images in the excerpt, and a path breaks the build.
 - Do not add keys that nothing on the site uses, such as `slug` or `canonical`.
-- When you rename or remove a category or tag that was already published, add a redirect to `rediraffe_redirects` in `conf.py`.
+- When you rename or remove a tag that was already published, add a redirect to `rediraffe_redirects` in `conf.py`.
 
 ### End of the post
 

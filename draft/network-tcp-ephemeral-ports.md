@@ -1,7 +1,6 @@
 ---
-tags: network, tcp, aws
+tags: cloud, network, tcp, aws
 date: "2025-10-29"
-category: Cloud
 ---
 
 *__Publication Date:__ 2025/10/29*

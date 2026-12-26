@@ -1,7 +1,6 @@
 ---
-tags: logstash, logs
+tags: observability, logstash, logs
 date: "2023-11-12"
-category: Observability
 author: Carlos Neto
 title: "Logstash Modular Pipelines: Reusing Inputs, Filters, and Outputs Without Duplication"
 description: "How to split Logstash pipelines into input, filter, and output modules and compose them per application with glob patterns and environment variables, so pipelines stop duplicating code."

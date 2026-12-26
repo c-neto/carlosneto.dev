@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, dns, istio, python
 date: ""
-category: Kubernetes
 ---
 
 *__Publication Date:__ YYYY/MM/DD*

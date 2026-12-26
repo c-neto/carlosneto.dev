@@ -1,7 +1,6 @@
 ---
-tags: aws, cncf, certification, cilium
+tags: kubernetes, aws, cncf, certification, cilium
 date: "2026-12-13"
-category: Kubernetes
 author: Carlos Neto
 title: "Back to Basics: How Kubernetes Services Work"
 description: "How ClusterIP, NodePort, and LoadBalancer Services stack on top of each other in Kubernetes, from kube-proxy rules to the cloud load balancer that never reads the selector."

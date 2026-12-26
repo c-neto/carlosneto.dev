@@ -1,7 +1,6 @@
 ---
-tags: opensearch, performance, observability
+tags: observability, opensearch, performance
 date: "2026-10-17"
-category: Log Analytics
 ---
 
 *__Publication Date:__ 2026/10/17*

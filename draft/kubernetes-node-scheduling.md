@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, scheduling
 date: ""
-category: Kubernetes
 ---
 
 *__Publication Date:__ YYYY/MM/DD*

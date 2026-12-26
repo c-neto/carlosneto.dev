@@ -1,7 +1,6 @@
 ---
-tags: opensearch, sharding
+tags: observability, opensearch, sharding
 date: "2025-01-05"
-category: Observability
 author: Carlos Neto
 title: "OpenSearch Concepts: Index and Shards"
 description: "What OpenSearch indices, primary shards, and replica shards are, how shard counts affect write throughput and fault tolerance, and the API calls I use to troubleshoot indices and shards."

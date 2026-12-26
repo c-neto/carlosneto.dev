@@ -8,19 +8,19 @@ The only color is the site's teal, on the kicker.
 
 Pages with a source document (posts, the home page) get the card through the
 page's ``og:image`` field, so sphinxext-opengraph still writes every other tag
-and skips its own card. A post's card shows its category, the title (split at
+and skips its own card. A post's card shows its first tag, the title (split at
 its colon into a title and a subtitle), the description, the publish date,
-the reading time, and the tags.
+the reading time, and the other tags.
 
-The list pages ABlog generates (All Posts, tag and category pages, the tag and
-category indexes) have no source document, and sphinxext-opengraph writes no
+The list pages ABlog generates (All Posts, tag and year pages, the tag and
+year indexes) have no source document, and sphinxext-opengraph writes no
 tags for them at all. This extension writes their tags itself. Their card
 lists the newest posts with their full titles (a tag page also names the tags
-those posts share most), and an index shows its tags or categories as pills,
+those posts share most), and an index shows its tags or years as pills,
 the most used larger and filled. No title or tag is ever cut: the font
 shrinks, the text wraps, or a whole list item is left out. The
-tag filter's addresses (/blog/tag/?tags=a,b) share the HTML of /blog/tag/, so
-they show the tag index card.
+filter addresses (/blog/?tags=a,b) share the HTML of /blog/, so they show the
+All Posts card.
 """
 import hashlib
 import html
@@ -283,7 +283,6 @@ def _plural(n: int, word: str) -> str:
 
 def _post_card(meta, doctree):
     """Card fields of a post: kicker, description, footer left and right."""
-    category = _plain(meta.get("category"))
     tags = [t.strip() for t in str(meta.get("tags") or "").split(",") if t.strip()]
     raw = str(meta.get("date") or "").strip('"')
     try:
@@ -293,7 +292,7 @@ def _post_card(meta, doctree):
     words = len(doctree.astext().split())
     read = f"{max(1, math.ceil(words / WORDS_PER_MINUTE))} min read"
     left = "  ·  ".join(p for p in (when, read) if p)
-    return category, left, ", ".join(tags)
+    return (tags[0].replace("-", " ") if tags else ""), left, ", ".join(tags[1:])
 
 
 def _collection_card(app, pagename, context):
@@ -320,9 +319,6 @@ def _collection_card(app, pagename, context):
                     if tag != name:
                         counts[tag] = counts.get(tag, 0) + 1
             related = ", ".join(sorted(counts, key=lambda t: (-counts[t], t))[:4])
-        elif "/category/" in f"/{pagename}/" and name:
-            kicker, heading = "Category", name
-            what = f"in {name}"
         elif re.match(r"^blog/\d{4}$", pagename) and name:
             kicker, heading = "Archive", title or name
             what = f"from {name}"
@@ -339,7 +335,7 @@ def _collection_card(app, pagename, context):
     groups = [(_plain(str(c)), sum(1 for p in c if getattr(p, "published", True))) for c in catalog]
     groups = sorted((g for g in groups if g[1]), key=lambda g: (-g[1], g[0]))
     is_tags = "tag" in pagename.rsplit("/", 1)[-1]
-    heading = "Tags" if is_tags else title or "Categories"
+    heading = "Tags" if is_tags else title or "Posts"
     if is_tags:
         lead = "Pick two or more to filter the posts."
         description = "Combine tags to filter the posts, such as " + _join(
@@ -347,7 +343,7 @@ def _collection_card(app, pagename, context):
     else:
         lead = "The posts grouped by subject."
         description = _join(name for name, _ in groups) + "."
-    footer = _plural(len(groups), "tag" if is_tags else "category")
+    footer = _plural(len(groups), "tag" if is_tags else "year")
     return heading, description, ("Blog", heading, lead, [], footer, "", tuple(groups))
 
 

@@ -1,7 +1,6 @@
 ---
-tags: backstage, cncf, certification, exam-revision
+tags: kubernetes, backstage, cncf, certification, exam-revision
 date: "2026-12-30"
-category: Kubernetes
 author: Carlos Neto
 title: "CBA Exam Revision: Certified Backstage Associate"
 description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."

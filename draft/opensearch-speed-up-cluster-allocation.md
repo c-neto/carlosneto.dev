@@ -2,9 +2,8 @@ total_primary_shards_per_node
 
 
 ---
-tags: opensearch
+tags: observability, opensearch
 date: "2026-10-17"
-category: Log Analytics
 ---
 
 *__Publication Date:__ 2026/10/17*

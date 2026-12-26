@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-24"
-category: Kubernetes
 author: Carlos Neto
 title: "CKS Exam Revision: Certified Kubernetes Security Specialist"
 description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or documentation example for each one, from kube-bench and AppArmor to Trivy and Falco."

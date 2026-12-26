@@ -150,22 +150,26 @@ html_sidebars = {
 }
 
 
-# Redirects for category and tag pages renamed by the 2026-11 taxonomy cleanup.
+# Redirects for the tag pages renamed by the 2026-11 taxonomy cleanup, and for
+# the category pages, which became tags in 2026-12.
 # Keys and values are output paths (dirhtml), without the trailing /index.html.
 rediraffe_redirects = {
-    "blog/category/log-analytics": "blog/category/observability",
-    "blog/category/opensearch": "blog/category/observability",
-    "blog/category/code": "blog/category/python",
-    "blog/category/helm": "blog/category/kubernetes",
+    "blog/category": "blog",
+    "blog/category/cloud": "blog/tag/cloud",
+    "blog/category/kubernetes": "blog/tag/kubernetes",
+    "blog/category/linux": "blog/tag/linux",
+    "blog/category/observability": "blog/tag/observability",
+    "blog/category/python": "blog/tag/python",
+    "blog/category/log-analytics": "blog/tag/observability",
+    "blog/category/opensearch": "blog/tag/observability",
+    "blog/category/code": "blog/tag/python",
+    "blog/category/helm": "blog/tag/kubernetes",
     "blog/tag/fluentbit": "blog/tag/fluent-bit",
     "blog/tag/cka": "blog/tag/certification",
     "blog/tag/ckad": "blog/tag/certification",
     "blog/tag/cks": "blog/tag/certification",
     "blog/tag/linux-foundation": "blog/tag/certification",
     "blog/tag/zle": "blog/tag/zsh",
-    "blog/tag/observability": "blog/category/observability",
-    "blog/tag/linux": "blog/category/linux",
-    "blog/tag/cloud": "blog/category/cloud",
 }
 
 

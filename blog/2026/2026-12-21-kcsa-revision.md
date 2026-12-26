@@ -1,7 +1,6 @@
 ---
 tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-21"
-category: Kubernetes
 author: Carlos Neto
 title: "KCSA Exam Revision: Kubernetes and Cloud Native Security Associate"
 description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
