@@ -16,5 +16,5 @@ The best way to reach me is on [LinkedIn](https://www.linkedin.com/in/c-neto/). 
 :maxdepth: 2
 :hidden:
 blog
-contribution-list
+opensource
 ```
