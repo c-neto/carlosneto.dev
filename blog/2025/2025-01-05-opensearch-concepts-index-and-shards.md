@@ -3,6 +3,7 @@ tags: observability, opensearch, sharding
 date: "2025-01-05"
 author: Carlos Neto
 title: "OpenSearch Concepts: Index and Shards"
+card: "Choose primary shards carefully. You can't just change that number later."
 description: "What OpenSearch indices, primary shards, and replica shards are, how shard counts affect write throughput and fault tolerance, and the API calls I use to troubleshoot indices and shards."
 myst:
   html_meta:

@@ -3,6 +3,7 @@ tags: observability, kubernetes, fluent-bit, logs, cncf
 date: "2025-06-22"
 author: Carlos Neto
 title: "Kubernetes Logs Simplified: Everything You Need to Know About Pod Logging"
+card: "Behind kubectl logs there are just files on a node, and they don't last forever."
 description: "Where Kubernetes stores container logs, how kubectl logs and log shippers read them, the CRI log line format, how the kubelet rotates log files, and how to ship pod logs with a Fluent Bit DaemonSet."
 myst:
   html_meta:

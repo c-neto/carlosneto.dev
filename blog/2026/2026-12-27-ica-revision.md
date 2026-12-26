@@ -3,6 +3,7 @@ tags: kubernetes, istio, certification, exam-revision
 date: "2026-12-27"
 author: Carlos Neto
 title: "ICA Exam Revision: Istio Certified Associate"
+card: "All ICA domains, from routing traffic to finding out why it isn't arriving."
 description: "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked."
 myst:
   html_meta:

@@ -3,6 +3,7 @@ tags: kubernetes, kyverno, certification, exam-revision
 date: "2026-12-28"
 author: Carlos Neto
 title: "KCA Exam Revision: Kyverno Certified Associate"
+card: "All KCA domains. Reading policies is easy, writing them is where it counts."
 description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
 myst:
   html_meta:

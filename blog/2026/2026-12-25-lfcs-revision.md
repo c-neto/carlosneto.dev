@@ -3,6 +3,7 @@ tags: linux, systemd, terminal, certification, exam-revision
 date: "2026-12-25"
 author: Carlos Neto
 title: "LFCS Exam Revision: Linux Foundation Certified System Administrator"
+card: "Think you know Linux? Here's the fastest way through each LFCS task."
 description: "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM."
 myst:
   html_meta:

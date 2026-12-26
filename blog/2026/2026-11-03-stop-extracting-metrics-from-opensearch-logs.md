@@ -3,6 +3,7 @@ tags: observability, opensearch, prometheus, fluent-bit, metrics
 date: "2026-11-03"
 author: Carlos Neto
 title: Stop Extracting Metrics from OpenSearch Logs
+card: "Your log cluster makes a very expensive metrics database. Count with metrics."
 description: Why counting log lines in OpenSearch is an expensive way to get a metric, how a Prometheus counter answers the same question for almost nothing, and how Fluent Bit can extract the metric at ingestion when you cannot change the code.
 myst:
   html_meta:

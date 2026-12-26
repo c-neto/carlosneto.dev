@@ -3,6 +3,7 @@ tags: kubernetes, argo, certification, exam-revision
 date: "2026-12-29"
 author: Carlos Neto
 title: "CAPA Exam Revision: Certified Argo Project Associate"
+card: "Knowing Argo CD is not knowing Argo. All four projects are on the CAPA."
 description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
 myst:
   html_meta:

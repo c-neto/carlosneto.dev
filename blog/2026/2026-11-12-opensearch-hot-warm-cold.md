@@ -3,6 +3,7 @@ tags: observability, opensearch, aws, logs
 date: "2026-11-12"
 author: Carlos Neto
 title: "OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide"
+card: "Old logs don't deserve your fastest disks. Let ISM move them as they age."
 description: "A hands-on implementation of OpenSearch storage tiering for log analytics, based on my experience: node attributes, an index template, and an ISM policy that move indexes from NVMe to EBS to S3."
 myst:
   html_meta:

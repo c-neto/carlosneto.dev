@@ -3,6 +3,7 @@ tags: kubernetes, helm, cncf
 date: "2026-02-25"
 author: Carlos Neto
 title: "Helm Tips: Inspect Your Chart Context with JSON"
+card: "Stop guessing what your template can see. Render the context as JSON."
 description: "Helm has no real debugger, so dump the whole chart context (Values, Chart, Release, Capabilities, Files) as JSON with toPrettyJson and helm template to see exactly what your templates can access."
 myst:
   html_meta:

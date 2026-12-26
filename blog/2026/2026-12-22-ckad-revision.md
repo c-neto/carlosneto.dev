@@ -3,6 +3,7 @@ tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-22"
 author: Carlos Neto
 title: "CKAD Exam Revision: Certified Kubernetes Application Developer"
+card: "On the CKAD, speed matters. Here's the fastest way through each task."
 description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl command or documentation example for each one."
 myst:
   html_meta:

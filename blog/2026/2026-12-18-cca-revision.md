@@ -3,6 +3,7 @@ tags: kubernetes, cilium, ebpf, certification, exam-revision
 date: "2026-12-18"
 author: Carlos Neto
 title: "CCA Exam Revision: Cilium Certified Associate"
+card: "All CCA domains, because knowing network policy alone won't get you through."
 description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 myst:
   html_meta:

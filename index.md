@@ -1,3 +1,7 @@
+---
+card: "My Brain Dump!"
+---
+
 ### Hello, There!
 
 This blog is a brain dump of my career so far. I write about problems I've solved at work, my studies, and interesting topics I've discussed with coworkers and friends in Slack Huddles and Google Meet calls.

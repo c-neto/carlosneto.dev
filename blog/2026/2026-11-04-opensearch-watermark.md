@@ -3,6 +3,7 @@ tags: observability, opensearch, sharding
 date: "2026-11-04"
 author: Carlos Neto
 title: "OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks"
+card: "Equal shard counts don't mean equal disks. That's what watermarks are for."
 description: "How the OpenSearch default allocator balances shards by count instead of size, why that skews disk usage in clusters with many small indices, how disk watermarks correct it, and why one watermark setting for all tiers hurts."
 myst:
   html_meta:

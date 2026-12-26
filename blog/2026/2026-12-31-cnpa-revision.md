@@ -3,6 +3,7 @@ tags: kubernetes, cncf, certification, exam-revision
 date: "2026-12-31"
 author: Carlos Neto
 title: "CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate"
+card: "Platform engineering is more than a portal. All CNPA domains show why."
 description: "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain."
 myst:
   html_meta:

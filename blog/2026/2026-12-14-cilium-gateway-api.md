@@ -3,6 +3,7 @@ tags: kubernetes, cilium, aws, cncf, certification
 date: "2026-12-14"
 author: Carlos Neto
 title: "Cilium Gateway API: How an External Request Reaches a Pod"
+card: "Looking for the proxy pod behind Cilium's Gateway API? There isn't a dedicated one."
 description: "How a packet travels from a client on the internet to an application pod through Cilium's Gateway API, a Service without a selector, and the Envoy on each node."
 myst:
   html_meta:

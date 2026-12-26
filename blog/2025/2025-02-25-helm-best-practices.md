@@ -3,6 +3,7 @@ tags: kubernetes, helm, cncf
 date: "2025-02-25"
 author: Carlos Neto
 title: "Helm Charts: Development Practices from a Programmer's Perspective"
+card: "Helm pays off when it removes duplication. Template everything and it won't."
 description: "How programming principles such as Simple Made Easy, DRY, YAGNI, and reusable libraries apply to Helm chart development, and when the complexity of Helm pays for itself."
 myst:
   html_meta:

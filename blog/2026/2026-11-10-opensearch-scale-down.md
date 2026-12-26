@@ -3,6 +3,7 @@ tags: observability, opensearch, kubernetes, sharding
 date: "2026-11-10"
 author: Carlos Neto
 title: Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data
+card: "Move the data off a node before removing it. The order is not negotiable."
 description: How to drain, scale down, and resize OpenSearch data nodes on Kubernetes without losing data, including Blue/Green migrations for EC2 Instance Store.
 myst:
   html_meta:

@@ -3,6 +3,7 @@ tags: observability, logstash, logs
 date: "2023-11-12"
 author: Carlos Neto
 title: "Logstash Modular Pipelines: Reusing Inputs, Filters, and Outputs Without Duplication"
+card: "One file per input, filter, and output. Copy-paste is no longer required."
 description: "How to split Logstash pipelines into input, filter, and output modules and compose them per application with glob patterns and environment variables, so pipelines stop duplicating code."
 myst:
   html_meta:

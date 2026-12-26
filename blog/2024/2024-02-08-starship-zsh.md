@@ -3,6 +3,7 @@ tags: linux, zsh, starship, terminal
 date: "2024-02-08"
 author: Carlos Neto
 title: "ZSH + Starship: A Productivity Masterpiece"
+card: "A fast terminal needs less than you think. Zsh, a few plugins, and Starship."
 description: "My path from Bash through xonsh, oh-my-zsh, and Fish to ZSH with Starship: the plugins and setopt options I rely on, my minimal Starship prompt, and a step-by-step guide to reproduce the setup."
 myst:
   html_meta:
