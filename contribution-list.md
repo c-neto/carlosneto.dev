@@ -15,9 +15,7 @@
 :align: center
 :alt: opensearch logo
 :target: https://opensearch.org/docs/latest/
-:height: 100%
 :width: 100%
-:subtitle: 123
 :class: opensource-project-logo
 ```
 
@@ -42,13 +40,10 @@ __[OpenSearch](https://github.com/opensearch-project/):__ Open source search and
 
 ---
 
----
-
 `````{grid} 2
 
 ````{grid-item}
 :columns: 3
-:align: center
 ```{image} _static/fluent-bit.png
 :alt: fluent bit logo
 :target: https://docs.fluentbit.io/manual
@@ -74,7 +69,6 @@ __[Fluent Bit](https://docs.fluentbit.io/manual):__ Fluent Bit is an open-source
 
 ````{grid-item}
 :columns: 3
-:align: center
 ```{image} _static/eso-logo.png
 :alt: external secrets operator logo
 :target: https://docs.opencti.io/latest/
@@ -97,7 +91,6 @@ __[External Secrets Operator](https://github.com/external-secrets/external-secre
 
 ````{grid-item}
 :columns: 3
-:align: center
 ```{image} _static/opencti-logo.png
 :alt: opencti logo
 :target: https://docs.opencti.io/latest/
