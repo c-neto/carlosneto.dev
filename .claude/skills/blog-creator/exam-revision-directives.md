@@ -20,7 +20,7 @@ The post follows [blog-layout.md](./blog-layout.md) for the frontmatter, the Ref
 
 0. The tags end with `certification, exam-revision`, after the exam's main technology.
 
-1. The title follows `<EXAM> Revision: The <Full Exam Name> Exam, Domain by Domain`.
+1. The title follows `<EXAM> Revision: The <Full Exam Name> Exam`.
 2. The introduction is the usual single sentence. It says this is the author's revision for the exam, with a short summary of every domain, its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers from the author's study. For example, "This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied."
 3. The `toc` block from [blog-layout.md](./blog-layout.md) right after the introduction. It lists every H2 with its full heading text, so the Extra sections come last because they are the last H2s. Do not write the list by hand.
 4. One H2 per exam domain, each with an anchor (`(cca-ebpf)=`) and the domain's exam weight before the colon, so the generated table of contents shows the weights too.
