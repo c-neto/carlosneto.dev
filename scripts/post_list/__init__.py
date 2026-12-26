@@ -4,9 +4,9 @@
 its frontmatter, or the first paragraph of its excerpt when it has none.
 ``by_count`` sorts the collections of an ABlog catalog, such as the tags, by
 number of posts and then by name. ``by_year`` groups posts as (year, posts),
-newest first, with posts without a date (drafts) under ``None``. ``without_tag``
-keeps the posts that don't have a tag. They are used by ``_templates/site`` and
-``_templates/ablog``.
+newest first, with posts without a date (drafts) under ``None``. They are used
+by ``_templates/site``
+and ``_templates/ablog``.
 """
 from itertools import groupby
 
@@ -32,10 +32,6 @@ def add_filters(app: Sphinx):
         return [(year, list(group)) for year, group in
                 groupby(posts, key=lambda p: p.date.year if p.date else None)]
 
-    def without_tag(posts, tag) -> list:
-        return [p for p in posts if tag not in map(str, p.tags)]
-
-    templates.environment.filters["without_tag"] = without_tag
     templates.environment.filters["by_year"] = by_year
     templates.environment.filters["post_description"] = post_description
     templates.environment.filters["by_count"] = by_count

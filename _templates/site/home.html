@@ -1,5 +1,4 @@
-{#- Home page: the text of index.md, then the newest posts. The exam revisions
-    stay out of them, so they don't take over the list. The author is on
+{#- Home page: the text of index.md, then the newest posts. The author is on
     the sidebar, as on the contributions page; .home-author replaces it on small
     screens, where the sidebar is a menu. -#}
 {%- import "site/posts.html" as posts with context -%}
@@ -24,7 +23,7 @@
       <h2>Recent blog posts</h2>
       <a href="{{ pathto(ablog.blog_path) }}">All {{ all_posts | length }} posts {{ icons.icon("arrow") }}</a>
     </div>
-    {%- for post in (all_posts | without_tag("exam-revision"))[:6] %}
+    {%- for post in all_posts[:6] %}
     {{ posts.row(post, with_year=true) }}
     {%- endfor %}
   </section>
