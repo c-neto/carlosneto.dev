@@ -29,6 +29,7 @@ extensions = [
     "post_toc",
     "share",
     "social_card",
+    "shortcodes",
     "post_list",
     "post_signature",
     "read_next",
