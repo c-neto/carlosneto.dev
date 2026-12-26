@@ -3,7 +3,7 @@ card: "Using open source is nice. Sending something back is better."
 :description: A little bit about me...
 ---
 
-# Open Source
+# OpenSource
 
 <br/>
 
