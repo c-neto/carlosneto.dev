@@ -176,3 +176,5 @@ def setup(app):
     app.add_css_file("custom.css")
     # Tag and year filters of the post list, /blog/?tags=a,b&years=2026.
     app.add_js_file("post_filter.js", loading_method="defer")
+    # Word wrap button of the code blocks.
+    app.add_js_file("code_wrap.js", loading_method="defer")
