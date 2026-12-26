@@ -185,12 +185,6 @@ I really enjoyed the Kubestronaut journey. It cost me a lot of energy and some s
 - [When Intentions Go Public: Does Social Reality Widen the Intention-Behavior Gap? (Psychological Science, 2009)](https://doi.org/10.1111/j.1467-9280.2009.02336.x)
 - [It's About Time: Earlier Rewards Increase Intrinsic Motivation (Journal of Personality and Social Psychology, 2018)](https://doi.org/10.1037/pspa0000116)
 
----
-
-> *I'm Carlos Neto, and this blog is a brain dump of my career experience. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/) or leave a comment below.*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

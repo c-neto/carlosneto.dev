@@ -219,12 +219,6 @@ Animated diagram of the packet path. The agent programs the BPF maps and Envoy f
 - [Cilium Gateway API, Cilium Certified Associate (CCA) Prep Course (KodeKloud)](https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Cilium-Gateway-API/page)
 - [Demo Cilium Gateway API, Cilium Certified Associate (CCA) Prep Course (KodeKloud)](https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Service-Mesh/Demo-Cilium-Gateway-API/page)
 
----
-
-> _I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/)._
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

@@ -726,12 +726,6 @@ java -javaagent:opentelemetry-javaagent.jar -jar app.jar       # Java zero-code
 - [pprof Extension (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/pprofextension/README.md)
 - [Service Level Objectives (Google SRE Book)](https://sre.google/sre-book/service-level-objectives/)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

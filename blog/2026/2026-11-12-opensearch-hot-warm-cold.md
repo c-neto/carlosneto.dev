@@ -376,12 +376,6 @@ Animated diagram of the network cost of tiering. Moving an index from hot to war
 - [Searchable snapshots are generally available in OpenSearch 2.7 (OpenSearch blog)](https://opensearch.org/blog/searchable-snapshots/)
 - [RFC: Searchable Remote Index (OpenSearch GitHub)](https://github.com/opensearch-project/OpenSearch/issues/2900)
 
----
-
-> *I'm Carlos Neto, and I've been running OpenSearch on EKS for over five years. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

@@ -230,12 +230,6 @@ Animated diagram of itertools.groupby with attrgetter. attrgetter reads a key tu
 - [Lambda expressions (Python tutorial)](https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions)
 - [Full example for this post (GitHub)](https://github.com/c-neto/my-code-playground/blob/main/blog-code-examples/2025-07-28-groupby/python-groupby-example.py)
 
----
-
-> *I'm Carlos Neto, and this blog is a brain dump of my career experience. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/) or leave a comment below.*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

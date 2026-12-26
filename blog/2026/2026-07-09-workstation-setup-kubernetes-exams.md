@@ -184,12 +184,6 @@ Animated diagram of preparing a question node in a Kubernetes exam. scp copies ~
 - [Options: cursorcolumn (Vim documentation)](https://vimdoc.sourceforge.net/htmldoc/options.html#'cursorcolumn')
 - [Vim cheat sheet (vim.rtorr.com)](https://vim.rtorr.com/)
 
----
-
-> *I'm Carlos Neto, and this blog is a brain dump of my career experience. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/) or leave a comment below.*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

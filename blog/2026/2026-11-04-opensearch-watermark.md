@@ -151,12 +151,6 @@ Animated diagram of one watermark setting for every storage tier. The cluster se
 - [Shard allocation filtering (OpenSearch)](https://docs.opensearch.org/latest/api-reference/index-apis/shard-allocation/)
 - [Dashboards multi-tenancy: tenant indexes (OpenSearch)](https://docs.opensearch.org/latest/security/multi-tenancy/tenant-index/)
 
----
-
-> *I'm Carlos Neto, and I've been running OpenSearch on EKS for over five years. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

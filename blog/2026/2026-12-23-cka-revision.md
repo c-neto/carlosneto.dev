@@ -1036,12 +1036,6 @@ openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -text
 - [Tools for Monitoring Resources (Kubernetes)](https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-usage-monitoring/)
 - [Debugging a Node With kubectl debug (Kubernetes)](https://kubernetes.io/docs/tasks/debug/debug-cluster/kubectl-node-debug/)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

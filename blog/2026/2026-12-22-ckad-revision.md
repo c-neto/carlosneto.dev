@@ -1163,12 +1163,6 @@ The kinds without a `create` command, and where to copy them from:
 - [Configure Liveness, Readiness and Startup Probes (Kubernetes)](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
 - [Deprecated API Migration Guide (Kubernetes)](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

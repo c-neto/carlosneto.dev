@@ -77,29 +77,11 @@ Rules:
 
 ### End of the post
 
-Close every post in this order. Use `blog/2026/2026-11-10-opensearch-scale-down.md` as the reference.
+Close every post in this order. Do not write an author footer or a closing `---` rule, since the build adds the author's signature after the post (`scripts/post_signature/`). Use `blog/2026/2026-11-10-opensearch-scale-down.md` as the reference.
 
 1. `## Key Takeaways`: short bullets with the main points. This replaces a separate conclusion section. Fold the author's opinion into the body or the last section.
 2. `## References`: titled links in the form `[Page title (Project)](url)`, mostly official documentation.
-3. The author footer. Posts about OpenSearch, Logstash, Fluent Bit, or log pipelines use:
-
-   ```markdown
-   
----
-
-> *I'm Carlos Neto, and I've been running OpenSearch on EKS for over five years. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-   ```
-
-   Every other post uses:
-
-   ```markdown
-   
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-   ```
-
-4. A `---` rule, then the JSON-LD block. `headline`, `description`, and `datePublished` must match the frontmatter. The slug in `url` and `mainEntityOfPage` is the filename without `.md`. Add `"image"` only when the post has a diagram in `_static/<year>/<date>/`, using its absolute URL.
+3. The JSON-LD block. `headline`, `description`, and `datePublished` must match the frontmatter. The slug in `url` and `mainEntityOfPage` is the filename without `.md`. Add `"image"` only when the post has a diagram in `_static/<year>/<date>/`, using its absolute URL.
 
    ````markdown
    ```{raw} html
@@ -196,4 +178,4 @@ At build time it becomes a bold "Table of Contents:" line and a list that links 
 - The introduction is a single paragraph with a single sentence, between the H1 and the first H2. It starts with "This blog post covers" and says what the post covers and what the reader ends up with (the final result, example, or conclusion). It is the preview shown in link-sharing thumbnails, search results, and social media. Do not add a second introductory paragraph. Background and context belong in the first section. Example: "This blog post covers how Helm's `global` key passes values from a parent chart to its subcharts, ending with an umbrella chart that sets one image tag for two modules in a single place."
 - Write in first person where the author's experience is involved. The post should read as someone who did this work, not as documentation.
 - The last section before References is `## Key Takeaways`, with bullet points summarizing the main points, not a generic conclusion.
-- Read [blog-layout.md](./blog-layout.md) for the frontmatter template, the end-of-post order, the author footer, the JSON-LD block, and the code block rules. They are required for every post.
+- Read [blog-layout.md](./blog-layout.md) for the frontmatter template, the end-of-post order, the JSON-LD block, and the code block rules. They are required for every post.

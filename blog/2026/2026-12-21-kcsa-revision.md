@@ -406,12 +406,6 @@ The component ports the exam asks about:
 - [Auditing (Kubernetes)](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)
 - [CIS Kubernetes Benchmark (CIS)](https://www.cisecurity.org/benchmark/kubernetes)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

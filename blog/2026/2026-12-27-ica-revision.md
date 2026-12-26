@@ -390,12 +390,6 @@ The default ports the exam asks about:
 - [Ports Used by Istio (Istio)](https://istio.io/latest/docs/ops/deployment/application-requirements/#ports-used-by-istio)
 - [Debugging Envoy and Istiod (Istio)](https://istio.io/latest/docs/ops/diagnostic-tools/proxy-cmd/)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

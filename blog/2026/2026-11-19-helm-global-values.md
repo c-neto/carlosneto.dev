@@ -165,12 +165,6 @@ Animated diagram comparing YAML anchors with Helm globals. In a single values.ya
 - [External Secrets Operator chart values (External Secrets)](https://github.com/external-secrets/external-secrets/blob/main/deploy/charts/external-secrets/values.yaml)
 - [Fluent Bit chart values (Bitnami)](https://github.com/bitnami/charts/blob/main/bitnami/fluent-bit/values.yaml#L15)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

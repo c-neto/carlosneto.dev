@@ -123,12 +123,6 @@ I also learned a few things about conntrack itself. It isn't only for TCP, since
 - [Migrating a cluster to Cilium (Cilium)](https://docs.cilium.io/en/stable/installation/k8s-install-migration/)
 - [Transparent Encryption (Cilium)](https://docs.cilium.io/en/stable/security/network/encryption/)
 
----
-
-> _I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/)._
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

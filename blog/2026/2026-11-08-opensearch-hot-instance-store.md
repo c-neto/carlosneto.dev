@@ -243,12 +243,6 @@ Animated diagram of the safeguards for Instance Store, with the opensearch-hot S
 - [Disruption (Karpenter)](https://karpenter.sh/docs/concepts/disruption/)
 - [NodePools (Karpenter)](https://karpenter.sh/docs/concepts/nodepools)
 
----
-
-> *I'm Carlos Neto, and I've been running OpenSearch on EKS for over five years. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

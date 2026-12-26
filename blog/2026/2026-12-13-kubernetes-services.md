@@ -100,12 +100,6 @@ Animated diagram of a LoadBalancer Service. The cloud controller creates a load 
 - [Service Annotations (AWS Load Balancer Controller)](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/service/annotations/)
 - [Kubernetes Without kube-proxy (Cilium)](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)
 
----
-
-> _I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/)._
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

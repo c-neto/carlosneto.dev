@@ -17,7 +17,7 @@ _NON_POST_RE = re.compile(
 
 GISCUS_TEMPLATE = """
 <!-- Add a comment box underneath the page's content -->
-<div class="giscus"></div>
+<div class="giscus" id="comments"></div>
 <script>
   (function () {
     // Follow the PyData theme (html[data-theme]), which defaults to light.

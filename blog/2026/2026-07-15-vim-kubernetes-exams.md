@@ -299,12 +299,6 @@ The CKA, CKAD, and CKS are part of the five CNCF certifications I passed to beco
 - [yq (GitHub)](https://github.com/mikefarah/yq)
 - [sort (Linux man pages)](https://man7.org/linux/man-pages/man1/sort.1.html)
 
----
-
-> *I'm Carlos Neto, and this blog is a brain dump of my career experience. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/) or leave a comment below.*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

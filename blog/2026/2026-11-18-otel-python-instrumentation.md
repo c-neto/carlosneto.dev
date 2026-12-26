@@ -181,12 +181,6 @@ The application keeps sending OTLP to the same address and never learns that the
 - [OpenTelemetry in Datadog (Datadog)](https://docs.datadoghq.com/opentelemetry/)
 - [OpenTelemetry Collector Datadog Exporter (Datadog)](https://docs.datadoghq.com/opentelemetry/collector_exporter/)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

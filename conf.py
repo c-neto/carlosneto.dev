@@ -30,6 +30,7 @@ extensions = [
     "share",
     "social_card",
     "post_list",
+    "post_signature",
 ]
 
 templates_path = ["_templates"]

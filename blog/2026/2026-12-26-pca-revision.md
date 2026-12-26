@@ -372,12 +372,6 @@ The default ports the exam asks about:
 - [Alertmanager Configuration (Prometheus)](https://prometheus.io/docs/alerting/latest/configuration/)
 - [Service Level Objectives (Google SRE Book)](https://sre.google/sre-book/service-level-objectives/)
 
----
-
-> *I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

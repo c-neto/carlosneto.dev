@@ -262,12 +262,6 @@ Animated diagram of each signal going to its own store. The application sends lo
 - [Logfmt parser (Fluent Bit)](https://docs.fluentbit.io/manual/data-pipeline/parsers/logfmt)
 - [Prometheus exporter output (Fluent Bit)](https://docs.fluentbit.io/manual/data-pipeline/outputs/prometheus-exporter)
 
----
-
-> *I'm Carlos Neto, and I've been running OpenSearch on EKS for over five years. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

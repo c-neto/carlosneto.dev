@@ -226,12 +226,6 @@ Overrides keep the original unit file intact and put every custom setting in one
 - [systemd cheat sheet (Red Hat)](https://access.redhat.com/sites/default/files/attachments/12052018_systemd_6.pdf)
 - [Lab files for this post (GitHub)](https://github.com/c-neto/my-devops-labs/tree/main/blog/2023-11-19/)
 
----
-
-> *I'm Carlos Neto, and this blog is a brain dump of my career experience. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/) or leave a comment below.*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {

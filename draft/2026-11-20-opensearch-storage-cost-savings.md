@@ -239,12 +239,6 @@ With awareness, OpenSearch tries to place a shard's copies in different zones, b
 - [Amazon EBS pricing (AWS)](https://aws.amazon.com/ebs/pricing/)
 - [Amazon EC2 On-Demand pricing (AWS)](https://aws.amazon.com/ec2/pricing/on-demand/)
 
----
-
-> *I'm Carlos Neto, and I've been running OpenSearch on EKS for over five years. More about me on [my home page](/index.md). If you have questions or a different approach, contact me on [LinkedIn](https://www.linkedin.com/in/c-neto/).*
-
----
-
 ```{raw} html
 <script type="application/ld+json">
 {
