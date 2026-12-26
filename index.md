@@ -4,7 +4,7 @@ card: "My Brain Dump!"
 
 # My Brain Logs!
 
-> _"It's like OpenSearch to my thoughts"_ :harold:
+> _"It’s like OpenSearch, but for my thoughts."_ :harold:
 
 This blog is my brain dump on work challenges, things I'm studying, and conversations with coworkers and friends. It's all based on my experience and opinions, like chatting over coffee (*no sugar*) :rocket:
 
