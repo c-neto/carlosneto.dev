@@ -103,7 +103,7 @@ html_sidebars = {
     "index": [
         "hello.html"
     ],
-    "contribution-list": [
+    "opensource": [
         "hello.html"
     ],
     "analytics": [],

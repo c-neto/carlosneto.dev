@@ -15,7 +15,7 @@ Guidance for AI agents working in this repository.
 ├── scripts/                # Helper scripts (social_media/)
 ├── blog.md                 # Blog index page
 ├── index.md                # Site landing page
-├── contribution-list.md    # Page with Open Source contributions
+├── opensource.md           # Page with Open Source contributions
 ├── conf.py                 # Sphinx configuration
 ├── myst.yml                # MyST project configuration
 ├── Makefile                # Build commands (make setup, make live)
