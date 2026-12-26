@@ -2,11 +2,571 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-26T01:15:29.339769+00:00</updated>
+  <updated>2026-12-26T13:08:38.568326+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
   <subtitle>Kubernetes, CNCF, Cloud Native, DevOps, and Software Engineering</subtitle>
+  <entry>
+    <id>https://carlosneto.dev/blog/2026/2026-12-26-pca-revision/</id>
+    <title>PCA Revision: The Prometheus Certified Associate Exam</title>
+    <updated>2026-12-26T00:00:00+00:00</updated>
+    <author>
+      <name>Carlos Neto</name>
+    </author>
+    <content type="html">&lt;p&gt;&lt;em&gt;&lt;strong&gt;Publication Date:&lt;/strong&gt; 2026/12/26&lt;/em&gt;&lt;/p&gt;
+&lt;hr class="docutils" /&gt;
+&lt;section id="pca-revision-the-prometheus-certified-associate-exam"&gt;
+
+&lt;p&gt;This blog post covers my revision for the Prometheus Certified Associate (PCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pca-observability"&gt;Observability Concepts (18%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pca-fundamentals"&gt;Prometheus Fundamentals (20%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pca-promql"&gt;PromQL (28%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pca-instrumentation"&gt;Instrumentation and Exporters (16%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pca-alerting"&gt;Alerting and Dashboarding (18%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#pca-ports"&gt;Extra: Prometheus Ports Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;section id="pca-observability"&gt;
+&lt;span id="observability-concepts-18"&gt;&lt;/span&gt;&lt;h2&gt;Observability Concepts (18%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;Metrics Tell You Something Is Wrong, Logs and Traces Tell You Where&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Observability is being able to understand a system's internal state from the data it emits. Its three signals are &lt;strong&gt;metrics&lt;/strong&gt;, numbers aggregated over time, &lt;strong&gt;logs&lt;/strong&gt;, records of individual events, and &lt;strong&gt;traces&lt;/strong&gt;, the path of one request across services. Prometheus covers metrics, the cheapest signal to store and the one alerts are built on.&lt;/p&gt;
+&lt;p&gt;Metrics reach a backend by &lt;strong&gt;pull&lt;/strong&gt;, where the server scrapes each target, or &lt;strong&gt;push&lt;/strong&gt;, where the target sends them. Prometheus pulls, so it knows when a target is down (&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;up&lt;/span&gt; &lt;span class="pre"&gt;==&lt;/span&gt; &lt;span class="pre"&gt;0&lt;/span&gt;&lt;/code&gt;) and controls the load. Short-lived batch jobs that end before a scrape push to the &lt;a class="reference internal" href="#pca-instrumentation"&gt;Pushgateway&lt;/a&gt; instead.&lt;/p&gt;
+&lt;p&gt;An &lt;a class="reference external" href="https://sre.google/sre-book/service-level-objectives/"&gt;SLI&lt;/a&gt; is a measurement of service quality, such as the ratio of successful requests. An SLO is the internal target for it, such as 99.9% over 30 days, and an SLA is the contract with customers, with a penalty when it's missed. The error budget is what the SLO leaves, 0.1% in that example.&lt;/p&gt;
+&lt;p&gt;Prometheus isn't meant for exact per-event data, such as billing, because it samples at intervals and drops what happens between scrapes. Logs and traces stay with other tools, such as Loki, OpenSearch, and Jaeger, and &lt;a class="reference internal" href="2026/2026-12-19-otca-revision/"&gt;&lt;span class="std std-doc"&gt;OpenTelemetry&lt;/span&gt;&lt;/a&gt; standardizes how all three are produced.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;Metrics, logs, and traces are the three signals, and Prometheus covers metrics.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Prometheus pulls, so a target that stops answering shows up as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;up&lt;/span&gt; &lt;span class="pre"&gt;==&lt;/span&gt; &lt;span class="pre"&gt;0&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Short-lived jobs push to the Pushgateway.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;An SLI is measured, an SLO is the internal target, and an SLA is the contract.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Prometheus isn't for exact per-event data such as billing.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Prometheus model&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Pull, over HTTP&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Target health&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;up&lt;/span&gt;&lt;/code&gt; metric, 1 or 0&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Batch jobs&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Push to the Pushgateway&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;SLI, SLO, SLA&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;The measurement, the internal target, the contract with a penalty&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Error budget&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;100% minus the SLO&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&amp;quot;Prometheus is good for billing&amp;quot;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;False. It samples, so it isn't 100% accurate&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Logs and traces in Prometheus&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Not supported. Only metrics&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="pca-fundamentals"&gt;
+&lt;span id="prometheus-fundamentals-20"&gt;&lt;/span&gt;&lt;h2&gt;Prometheus Fundamentals (20%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;The Server Scrapes, Stores, and Evaluates Rules on a Fixed Interval&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;&lt;strong&gt;Prometheus&lt;/strong&gt; is a monitoring system and time series database that scrapes metrics over HTTP, stores them locally, queries them with PromQL, and evaluates alerting rules. The server has a retrieval component that scrapes, a TSDB that stores, and an HTTP server on port 9090 for the UI and API. Alerts go to the separate &lt;strong&gt;Alertmanager&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;Every series is a metric name plus a set of labels, and each sample is a float64 value with a millisecond timestamp. The name is itself the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;__name__&lt;/span&gt;&lt;/code&gt; label. Each scrape adds a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;job&lt;/span&gt;&lt;/code&gt; label, from the configuration, and an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;instance&lt;/span&gt;&lt;/code&gt; label, the target's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;host:port&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Let's see a configuration in practice.&lt;/p&gt;
+&lt;div class="highlight-yaml notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="nt"&gt;global&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;scrape_interval&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;15s&lt;/span&gt;&lt;span class="w"&gt;                 &lt;/span&gt;&lt;span class="c1"&gt;# 1m by default&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;evaluation_interval&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;15s&lt;/span&gt;&lt;span class="w"&gt;             &lt;/span&gt;&lt;span class="c1"&gt;# how often rules run, 1m by default&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;scrape_timeout&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;10s&lt;/span&gt;&lt;span class="w"&gt;                  &lt;/span&gt;&lt;span class="c1"&gt;# the default&lt;/span&gt;
+
+&lt;span class="nt"&gt;rule_files&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;rules/*.yml&lt;/span&gt;
+
+&lt;span class="nt"&gt;alerting&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;alertmanagers&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;static_configs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;targets&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"alertmanager:9093"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;
+
+&lt;span class="nt"&gt;scrape_configs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;job_name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;node&lt;/span&gt;&lt;span class="w"&gt;                     &lt;/span&gt;&lt;span class="c1"&gt;# becomes the job label&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;metrics_path&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;/metrics&lt;/span&gt;&lt;span class="w"&gt;             &lt;/span&gt;&lt;span class="c1"&gt;# the default&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;static_configs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;targets&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"node1:9100"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;"node2:9100"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# each becomes an instance label&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;job_name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;kubernetes-pods&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;kubernetes_sd_configs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;role&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;pod&lt;/span&gt;&lt;span class="w"&gt;                      &lt;/span&gt;&lt;span class="c1"&gt;# also node, service, endpoints, ingress&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;relabel_configs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;                   &lt;/span&gt;&lt;span class="c1"&gt;# before the scrape, on targets&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;source_labels&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="nv"&gt;__meta_kubernetes_pod_annotation_prometheus_io_scrape&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;action&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;keep&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;regex&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;"true"&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;metric_relabel_configs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="c1"&gt;# after the scrape, on samples&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;source_labels&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="nv"&gt;__name__&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;regex&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;go_gc_.*&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;action&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;drop&lt;/span&gt;
+
+&lt;span class="nt"&gt;remote_write&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;url&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;http://mimir:9009/api/v1/push&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="c1"&gt;# long-term storage elsewhere&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/"&gt;Service discovery&lt;/a&gt; finds targets in Kubernetes, AWS EC2, Consul, DNS, or files. Labels starting with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;__meta_&lt;/span&gt;&lt;/code&gt; exist only during relabeling and are dropped after it, along with every label starting with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;__&lt;/span&gt;&lt;/code&gt;. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;relabel_configs&lt;/span&gt;&lt;/code&gt; changes targets before the scrape, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;metric_relabel_configs&lt;/span&gt;&lt;/code&gt; changes samples after it.&lt;/p&gt;
+&lt;p&gt;The local &lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/storage/"&gt;TSDB&lt;/a&gt; keeps 15 days by default, writes a WAL, and compacts data into two-hour blocks. It isn't clustered, so long-term and global views go to remote storage through &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;remote_write&lt;/span&gt;&lt;/code&gt;, such as Thanos, Cortex, or Mimir, or to a higher Prometheus through federation.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;A series is a metric name plus labels, and a sample is a float64 with a timestamp.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Every scrape adds &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;job&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;instance&lt;/span&gt;&lt;/code&gt; labels.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;relabel_configs&lt;/span&gt;&lt;/code&gt; works on targets before the scrape, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;metric_relabel_configs&lt;/span&gt;&lt;/code&gt; on samples after it.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Labels starting with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;__&lt;/span&gt;&lt;/code&gt; are dropped after relabeling.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Local storage keeps 15 days, and long-term storage goes through &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;remote_write&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Default &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;scrape_interval&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;1m&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Default &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;evaluation_interval&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;1m&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Default &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;scrape_timeout&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;10s&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Default &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;metrics_path&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/metrics&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Labels added on scrape&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;job&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;instance&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Metric name as a label&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;__name__&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Relabel targets&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;relabel_configs&lt;/span&gt;&lt;/code&gt;, before the scrape&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Drop metrics after scrape&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;metric_relabel_configs&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Relabel actions&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;keep&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;drop&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;replace&lt;/span&gt;&lt;/code&gt; (default), &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;labelmap&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;labeldrop&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;labelkeep&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hashmod&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Default retention&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;15 days, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--storage.tsdb.retention.time&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;TSDB block size&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Two hours, compacted later&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Long-term storage&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;remote_write&lt;/span&gt;&lt;/code&gt; to Thanos, Cortex, or Mimir&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Aggregate many Prometheus servers&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Federation, from &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/federate&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Keep target labels on conflict&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;honor_labels:&lt;/span&gt; &lt;span class="pre"&gt;true&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Reload configuration&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;SIGHUP&lt;/span&gt;&lt;/code&gt; or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;POST&lt;/span&gt; &lt;span class="pre"&gt;/-/reload&lt;/span&gt;&lt;/code&gt; with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--web.enable-lifecycle&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Validate configuration&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;promtool&lt;/span&gt; &lt;span class="pre"&gt;check&lt;/span&gt; &lt;span class="pre"&gt;config&lt;/span&gt; &lt;span class="pre"&gt;prometheus.yml&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="pca-promql"&gt;
+&lt;span id="promql-28"&gt;&lt;/span&gt;&lt;h2&gt;PromQL (28%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;rate Turns Counters into Speeds, and Aggregations Remove Labels&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/querying/basics/"&gt;PromQL&lt;/a&gt; is Prometheus's query language, used in the UI, in Grafana, and in alerting and recording rules. It works with four types. An &lt;strong&gt;instant vector&lt;/strong&gt; has one sample per series at a moment, a &lt;strong&gt;range vector&lt;/strong&gt; has a window of samples per series, a &lt;strong&gt;scalar&lt;/strong&gt; is a single number, and a &lt;strong&gt;string&lt;/strong&gt; is rarely used.&lt;/p&gt;
+&lt;p&gt;Selectors pick series by name and labels, with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;=&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;!=&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;=~&lt;/span&gt;&lt;/code&gt; (regex), and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;!~&lt;/span&gt;&lt;/code&gt;. A range in brackets, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;[5m]&lt;/span&gt;&lt;/code&gt;, turns an instant vector into a range vector, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;offset&lt;/span&gt; &lt;span class="pre"&gt;1h&lt;/span&gt;&lt;/code&gt; shifts the query back in time. Graphs need instant vectors, so a range vector goes through a function first.&lt;/p&gt;
+&lt;p&gt;Counters only go up, so their raw value means little. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rate()&lt;/span&gt;&lt;/code&gt; gives the per-second average over the range and handles counter resets, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;irate()&lt;/span&gt;&lt;/code&gt; uses only the last two samples, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;increase()&lt;/span&gt;&lt;/code&gt; gives the total growth over the range. Gauges use &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;delta()&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;deriv()&lt;/span&gt;&lt;/code&gt; instead.&lt;/p&gt;
+&lt;p&gt;Let's see the queries the exam asks about in practice.&lt;/p&gt;
+&lt;div class="highlight-promql notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="nv"&gt;http_requests_total&lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nl"&gt;job&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="p"&gt;"&lt;/span&gt;&lt;span class="s"&gt;api&lt;/span&gt;&lt;span class="p"&gt;",&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nl"&gt;status&lt;/span&gt;&lt;span class="o"&gt;=~&lt;/span&gt;&lt;span class="p"&gt;"&lt;/span&gt;&lt;span class="s"&gt;5..&lt;/span&gt;&lt;span class="p"&gt;"}&lt;/span&gt;&lt;span class="w"&gt;                          &lt;/span&gt;&lt;span class="c1"&gt;# instant vector, regex matcher&lt;/span&gt;
+&lt;span class="kr"&gt;rate&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;http_requests_total&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s"&gt;5m&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt;                                          &lt;/span&gt;&lt;span class="c1"&gt;# per-second rate, counters only&lt;/span&gt;
+&lt;span class="k"&gt;sum&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;by&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;status&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="kr"&gt;rate&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;http_requests_total&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s"&gt;5m&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="o"&gt;))&lt;/span&gt;&lt;span class="w"&gt;                        &lt;/span&gt;&lt;span class="c1"&gt;# keeps only the status label&lt;/span&gt;
+&lt;span class="k"&gt;sum&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;without&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;instance&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="kr"&gt;rate&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;http_requests_total&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s"&gt;5m&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="o"&gt;))&lt;/span&gt;&lt;span class="w"&gt;                 &lt;/span&gt;&lt;span class="c1"&gt;# drops instance, keeps the rest&lt;/span&gt;
+&lt;span class="k"&gt;sum&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="kr"&gt;rate&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;http_requests_total&lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nl"&gt;status&lt;/span&gt;&lt;span class="o"&gt;=~&lt;/span&gt;&lt;span class="p"&gt;"&lt;/span&gt;&lt;span class="s"&gt;5..&lt;/span&gt;&lt;span class="p"&gt;"}[&lt;/span&gt;&lt;span class="s"&gt;5m&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="o"&gt;))&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;sum&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="kr"&gt;rate&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;http_requests_total&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s"&gt;5m&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="o"&gt;))&lt;/span&gt;&lt;span class="w"&gt;                                 &lt;/span&gt;&lt;span class="c1"&gt;# error ratio&lt;/span&gt;
+&lt;span class="kr"&gt;histogram_quantile&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="mf"&gt;0.95&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;sum&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;by&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;le&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="kr"&gt;rate&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;http_request_duration_seconds_bucket&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s"&gt;5m&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="o"&gt;)))&lt;/span&gt;&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="c1"&gt;# p95 latency&lt;/span&gt;
+&lt;span class="kr"&gt;rate&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;errors_total&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s"&gt;5m&lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;on&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;instance&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;group_left&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;version&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;build_info&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# many-to-one, copies version&lt;/span&gt;
+&lt;span class="kr"&gt;predict_linear&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;node_filesystem_free_bytes&lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s"&gt;6h&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;4&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;3600&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;lt;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="w"&gt;           &lt;/span&gt;&lt;span class="c1"&gt;# disk full in four hours&lt;/span&gt;
+&lt;span class="kr"&gt;absent&lt;/span&gt;&lt;span class="o"&gt;(&lt;/span&gt;&lt;span class="nv"&gt;up&lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nl"&gt;job&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="p"&gt;"&lt;/span&gt;&lt;span class="s"&gt;api&lt;/span&gt;&lt;span class="p"&gt;"}&lt;/span&gt;&lt;span class="o"&gt;)&lt;/span&gt;&lt;span class="w"&gt;                                                  &lt;/span&gt;&lt;span class="c1"&gt;# 1 when the series doesn't exist&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Binary operators between two vectors match series with identical labels. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;on()&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ignoring()&lt;/span&gt;&lt;/code&gt; choose the labels to match, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_left&lt;/span&gt;&lt;/code&gt; or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_right&lt;/span&gt;&lt;/code&gt; allow many-to-one matches. Aggregations include &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sum&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;avg&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;min&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;max&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;count&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;topk&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;bottomk&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;quantile&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/"&gt;Recording rules&lt;/a&gt; precompute expensive queries into new series, named &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;level:metric:operations&lt;/span&gt;&lt;/code&gt;, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;job:http_requests:rate5m&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;Instant vectors are graphed, and range vectors go through a function first.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rate()&lt;/span&gt;&lt;/code&gt; is for counters and handles resets, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;delta()&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;deriv()&lt;/span&gt;&lt;/code&gt; are for gauges.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;by&lt;/span&gt;&lt;/code&gt; keeps the listed labels, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;without&lt;/span&gt;&lt;/code&gt; drops them.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;histogram_quantile&lt;/span&gt;&lt;/code&gt; needs the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;le&lt;/span&gt;&lt;/code&gt; label kept in the aggregation.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Recording rules precompute queries, named &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;level:metric:operations&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Data types&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Instant vector, range vector, scalar, string&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Regex matchers&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;=~&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;!~&lt;/span&gt;&lt;/code&gt;, fully anchored&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Graph a range vector directly&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Not possible. Wrap it in a function&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rate&lt;/span&gt;&lt;/code&gt; versus &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;irate&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Average over the range versus the last two samples&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;increase&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Total growth over the range&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rate&lt;/span&gt;&lt;/code&gt; on a gauge&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Wrong. Use &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;delta&lt;/span&gt;&lt;/code&gt; or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;deriv&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Counter reset&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rate&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;increase&lt;/span&gt;&lt;/code&gt; handle it&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;by&lt;/span&gt;&lt;/code&gt; versus &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;without&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Keep the listed labels versus drop them&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Percentile from a histogram&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;histogram_quantile(0.95,&lt;/span&gt; &lt;span class="pre"&gt;sum&lt;/span&gt; &lt;span class="pre"&gt;by&lt;/span&gt; &lt;span class="pre"&gt;(le)&lt;/span&gt; &lt;span class="pre"&gt;(rate(..._bucket[5m])))&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Many-to-one join&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;on()&lt;/span&gt;&lt;/code&gt; with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_left&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Series doesn't exist&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;absent()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Forecast a gauge&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;predict_linear()&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Look back in time&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;offset&lt;/span&gt; &lt;span class="pre"&gt;1h&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Subquery&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;&amp;lt;expr&amp;gt;[1h:1m]&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Top N series&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;topk(5,&lt;/span&gt; &lt;span class="pre"&gt;...)&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Recording rule naming&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;level:metric:operations&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="pca-instrumentation"&gt;
+&lt;span id="instrumentation-and-exporters-16"&gt;&lt;/span&gt;&lt;h2&gt;Instrumentation and Exporters (16%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;Client Libraries Instrument Your Code, and Exporters Translate Everyone Else's&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Instrumentation is adding metrics to an application so Prometheus can scrape them. &lt;a class="reference external" href="https://prometheus.io/docs/instrumenting/clientlibs/"&gt;Client libraries&lt;/a&gt; for Go, Java, Python, and others create metrics in your code and expose them on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/metrics&lt;/span&gt;&lt;/code&gt;. For software you can't change, such as Linux or MySQL, an &lt;strong&gt;exporter&lt;/strong&gt; reads its state and exposes it in the Prometheus format.&lt;/p&gt;
+&lt;p&gt;There are four &lt;a class="reference external" href="https://prometheus.io/docs/concepts/metric_types/"&gt;metric types&lt;/a&gt;. A &lt;strong&gt;counter&lt;/strong&gt; only goes up and resets on restart, a &lt;strong&gt;gauge&lt;/strong&gt; goes up and down, a &lt;strong&gt;histogram&lt;/strong&gt; counts observations in buckets, and a &lt;strong&gt;summary&lt;/strong&gt; calculates quantiles in the client. Histograms aggregate across instances and summaries don't, so histograms are the usual choice.&lt;/p&gt;
+&lt;p&gt;Let's see the exposition format of a histogram in practice.&lt;/p&gt;
+&lt;div class="highlight-text notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;# HELP http_request_duration_seconds Duration of HTTP requests.
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{le="0.1"} 240      # cumulative, requests up to 0.1s
+http_request_duration_seconds_bucket{le="0.5"} 290      # includes the 240 above
+http_request_duration_seconds_bucket{le="+Inf"} 300     # always equals _count
+http_request_duration_seconds_sum 42.7                  # total seconds observed
+http_request_duration_seconds_count 300                 # total observations
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Prometheus buckets are cumulative, unlike OTLP buckets, which count each bucket on its own, as in my &lt;a class="reference internal" href="2026/2026-12-19-otca-revision/"&gt;&lt;span class="std std-doc"&gt;OTCA revision&lt;/span&gt;&lt;/a&gt;. &lt;a class="reference external" href="https://prometheus.io/docs/practices/naming/"&gt;Naming&lt;/a&gt; uses snake_case, base units such as seconds and bytes, and the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_total&lt;/span&gt;&lt;/code&gt; suffix for counters.&lt;/p&gt;
+&lt;p&gt;Common exporters are the &lt;strong&gt;node_exporter&lt;/strong&gt; (9100) for host metrics, the &lt;strong&gt;blackbox_exporter&lt;/strong&gt; (9115) for probing endpoints over HTTP, TCP, ICMP, or DNS, and the &lt;strong&gt;Pushgateway&lt;/strong&gt; (9091) for batch jobs. Labels with unbounded values, such as user IDs, create one series per value and blow up memory.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;Client libraries instrument your code, and exporters expose metrics for software you can't change.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Counters only go up, gauges go both ways, and histograms and summaries track distributions.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Histogram buckets are cumulative, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;+Inf&lt;/span&gt;&lt;/code&gt; equals &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_count&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Histograms aggregate across instances, and summaries don't.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Names use base units and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_total&lt;/span&gt;&lt;/code&gt; for counters.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Metric types&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Counter, gauge, histogram, summary&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Value that goes down&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Gauge&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Histogram series&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_bucket{le}&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_sum&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_count&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;le=&amp;quot;+Inf&amp;quot;&lt;/span&gt;&lt;/code&gt; bucket&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Equals &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_count&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Bucket counts&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Cumulative&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Quantiles calculated in the client&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Summary&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Aggregate quantiles across instances&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Histogram, not summary&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Counter suffix&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_total&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Units&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Base units, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_seconds&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;_bytes&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Host metrics&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;node_exporter, 9100&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Probe an endpoint&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;blackbox_exporter, 9115&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Batch jobs&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Pushgateway, 9091&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;High cardinality&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Labels with unbounded values, such as user IDs&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Exposition metadata lines&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;#&lt;/span&gt; &lt;span class="pre"&gt;HELP&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;#&lt;/span&gt; &lt;span class="pre"&gt;TYPE&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="pca-alerting"&gt;
+&lt;span id="alerting-and-dashboarding-18"&gt;&lt;/span&gt;&lt;h2&gt;Alerting and Dashboarding (18%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;Prometheus Decides When to Fire, and Alertmanager Decides Who Hears It&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Alerting is split in two. Prometheus evaluates &lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"&gt;alerting rules&lt;/a&gt; on every evaluation interval and sends firing alerts to the &lt;a class="reference external" href="https://prometheus.io/docs/alerting/latest/alertmanager/"&gt;Alertmanager&lt;/a&gt;, which groups, deduplicates, silences, and routes them to receivers such as email, Slack, or PagerDuty.&lt;/p&gt;
+&lt;p&gt;An alert is &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;inactive&lt;/span&gt;&lt;/code&gt; while its expression returns nothing, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;pending&lt;/span&gt;&lt;/code&gt; while it returns something for less than &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;for&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;firing&lt;/span&gt;&lt;/code&gt; after that. The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;for&lt;/span&gt;&lt;/code&gt; clause avoids alerts for short spikes.&lt;/p&gt;
+&lt;div class="highlight-yaml notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="nt"&gt;groups&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;api&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;rules&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;alert&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;HighErrorRate&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;expr&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) &amp;gt; 0.05&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;for&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;10m&lt;/span&gt;&lt;span class="w"&gt;                         &lt;/span&gt;&lt;span class="c1"&gt;# pending for 10 minutes before firing&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;labels&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="nt"&gt;severity&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;critical&lt;/span&gt;&lt;span class="w"&gt;             &lt;/span&gt;&lt;span class="c1"&gt;# used by Alertmanager routes&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;annotations&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="nt"&gt;summary&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;"Error&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;rate&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;above&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;5%&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;on&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;{{&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;$labels.job&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;}}"&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The Alertmanager configuration is a routing tree. Each route matches labels and sends to a receiver, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_by&lt;/span&gt;&lt;/code&gt; merges similar alerts into one notification. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_wait&lt;/span&gt;&lt;/code&gt; (30s by default) waits for more alerts before the first notification, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_interval&lt;/span&gt;&lt;/code&gt; (5m) waits before sending new alerts in a group, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;repeat_interval&lt;/span&gt;&lt;/code&gt; (4h) resends ones still firing.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Inhibition&lt;/strong&gt; mutes alerts while another one fires, such as every service alert while the whole cluster is down. A &lt;strong&gt;silence&lt;/strong&gt; mutes alerts that match labels for a set time, created in the UI or with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;amtool&lt;/span&gt;&lt;/code&gt;. Several Alertmanagers form a cluster that deduplicates notifications.&lt;/p&gt;
+&lt;p&gt;For dashboards, the Prometheus UI's expression browser is for ad hoc queries, and &lt;a class="reference external" href="https://grafana.com/docs/grafana/latest/datasources/prometheus/"&gt;Grafana&lt;/a&gt; is the standard, with Prometheus as a data source and PromQL in each panel.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;Prometheus evaluates rules, and Alertmanager notifies.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Alerts go from &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;inactive&lt;/span&gt;&lt;/code&gt; to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;pending&lt;/span&gt;&lt;/code&gt; to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;firing&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;for&lt;/span&gt;&lt;/code&gt; sets how long they stay pending.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_by&lt;/span&gt;&lt;/code&gt; merges alerts, and the timers control when notifications go out.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Inhibition mutes alerts while another fires, and silences mute them for a set time.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Grafana is the dashboard tool, with Prometheus as a data source.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;Exam Cue&lt;/strong&gt;&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Who evaluates alert rules&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Prometheus&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Who sends notifications&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Alertmanager&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Alert states&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;inactive&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;pending&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;firing&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Avoid alerting on spikes&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;for&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_wait&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;30s by default, waits before the first notification&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;group_interval&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;5m by default, between updates of a group&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;repeat_interval&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;4h by default, resends a firing alert&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Mute alerts while another fires&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Inhibition (&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;inhibit_rules&lt;/span&gt;&lt;/code&gt;)&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Mute alerts for maintenance&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Silence&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Alertmanager port&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;9093&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Alertmanager CLI&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;amtool&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Alertmanager HA&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Several instances in a cluster, deduplicating&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Check rule files&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;promtool&lt;/span&gt; &lt;span class="pre"&gt;check&lt;/span&gt; &lt;span class="pre"&gt;rules&lt;/span&gt; &lt;span class="pre"&gt;rules.yml&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Dashboards&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Grafana, with Prometheus as a data source&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="pca-ports"&gt;
+&lt;span id="extra-prometheus-ports-cheatsheet"&gt;&lt;/span&gt;&lt;h2&gt;Extra: Prometheus Ports Cheatsheet&lt;/h2&gt;
+&lt;p&gt;The default ports the exam asks about:&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Port&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What listens&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;9090&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Prometheus server&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;9093&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Alertmanager&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;9094&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Alertmanager cluster&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;9091&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Pushgateway&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;9100&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;node_exporter&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;9115&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;blackbox_exporter&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="references"&gt;
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://training.linuxfoundation.org/certification/prometheus-certified-associate/"&gt;Prometheus Certified Associate (PCA) (Linux Foundation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Prometheus-Certified-Associate-PCA-Certification/index"&gt;Prep Course Prometheus Certified Associate (PCA) (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/mcp"&gt;KodeKloud Notes MCP Server (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/introduction/overview/"&gt;Overview (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/concepts/data_model/"&gt;Data Model (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/concepts/metric_types/"&gt;Metric Types (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/"&gt;Configuration (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/storage/"&gt;Storage (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/querying/basics/"&gt;Querying Basics (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/querying/functions/"&gt;Query Functions (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/"&gt;Recording Rules (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/practices/naming/"&gt;Metric and Label Naming (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"&gt;Alerting Rules (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://prometheus.io/docs/alerting/latest/configuration/"&gt;Alertmanager Configuration (Prometheus)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://sre.google/sre-book/service-level-objectives/"&gt;Service Level Objectives (Google SRE Book)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr class="docutils" /&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;I'm Carlos Neto, and this blog is where I share my experiences and open source contributions. More about me on &lt;a class="reference internal" href="../"&gt;&lt;span class="std std-doc"&gt;my home page&lt;/span&gt;&lt;/a&gt;. If you have questions or a different approach, contact me on &lt;a class="reference external" href="https://www.linkedin.com/in/c-neto/"&gt;LinkedIn&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;hr class="docutils" /&gt;
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "PCA Revision: The Prometheus Certified Associate Exam",
+      "description": "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain.",
+      "datePublished": "2026-12-26",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-26-pca-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-26-pca-revision/",
+      "keywords": ["Prometheus", "PCA", "Prometheus Certified Associate", "PromQL", "Certification"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "PCA Revision: The Prometheus Certified Associate Exam"}
+      ]
+    }
+  ]
+}
+&lt;/script&gt;&lt;/section&gt;
+&lt;/section&gt;
+</content>
+    <link href="https://carlosneto.dev/blog/2026/2026-12-26-pca-revision/"/>
+    <summary>Publication Date: 2026/12/26This blog post covers my revision for the Prometheus Certified Associate (PCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</summary>
+    <category term="certification" label="certification"/>
+    <category term="exam-revision" label="exam-revision"/>
+    <category term="metrics" label="metrics"/>
+    <category term="prometheus" label="prometheus"/>
+    <published>2026-12-26T00:00:00+00:00</published>
+  </entry>
   <entry>
     <id>https://carlosneto.dev/blog/2026/2026-12-25-lfcs-revision/</id>
     <title>LFCS Revision: The Linux Foundation Certified System Administrator Exam</title>
@@ -609,7 +1169,41 @@ sysctl&lt;span class="w"&gt; &lt;/span&gt;--system
 &lt;/div&gt;&lt;/blockquote&gt;
 &lt;p&gt;Networking is configuring how the server gets addresses, resolves names, reaches other networks, and which traffic it accepts.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;» Task: Close, redirect, and restrict ports on an interface with iptables&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;iptables&lt;/span&gt; &lt;span class="pre"&gt;-A&lt;/span&gt;&lt;/code&gt; appends a rule, and the first rule that matches decides, so an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ACCEPT&lt;/span&gt;&lt;/code&gt; for one source goes before the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DROP&lt;/span&gt;&lt;/code&gt; for everyone else. A redirect lives in the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nat&lt;/span&gt;&lt;/code&gt; table's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;PREROUTING&lt;/span&gt;&lt;/code&gt; chain. Test from another server, since local traffic doesn't come in on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt; and skips both the filter and the redirect.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables.8.html"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;iptables&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; edits the packet filter of the Linux kernel. A rule says what to match and what to do with it, the target. Rules live in &lt;strong&gt;chains&lt;/strong&gt;, one for each point of a packet's path, and &lt;strong&gt;tables&lt;/strong&gt; group them by job. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;filter&lt;/span&gt;&lt;/code&gt;, the default, decides what passes, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nat&lt;/span&gt;&lt;/code&gt; rewrites addresses and ports, picked with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-t&lt;/span&gt; &lt;span class="pre"&gt;nat&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Chain&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;Packets it sees&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;Tables used most&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;PREROUTING&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Arriving, before routing&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nat&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;INPUT&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;For this host&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;filter&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;FORWARD&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Passing through to another host&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;filter&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;OUTPUT&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Created on this host&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;filter&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nat&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;POSTROUTING&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Leaving, after routing&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nat&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;p&gt;Here are the four rules of this task on that path.&lt;/p&gt;
+&lt;div class="animation"&gt;&lt;figure class="anim-stepper" data-steps="/_static/2026/2026-12-25/lfcs-revision-iptables/"&gt;&lt;img src="/_static/2026/2026-12-25/lfcs-revision-iptables/step-1.webp" alt="Animated diagram of the iptables chains. A packet enters on eth0, passes PREROUTING in the nat table and a routing decision, then goes to INPUT and the local process, or to FORWARD and POSTROUTING. Packets from the local process go through OUTPUT and POSTROUTING. Routing picks INPUT for packets to this host and FORWARD for packets to another one. Port 5000 matches a DROP rule in INPUT, so the client gets no answer and times out. REDIRECT turns port 6000 into 6001 in PREROUTING, so INPUT only sees 6001. 192.168.10.80 matches ACCEPT first. Any other source falls to the DROP below it. Packets created on this host go through OUTPUT, which drops the ones for 192.168.10.70." loading="lazy"&gt;&lt;/figure&gt;&lt;/div&gt;&lt;p&gt;Inside a chain, rules are checked from top to bottom. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ACCEPT&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DROP&lt;/span&gt;&lt;/code&gt; end the check, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;REJECT&lt;/span&gt;&lt;/code&gt; also discards but sends an error back, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;LOG&lt;/span&gt;&lt;/code&gt; records the packet and moves on. When nothing matches, the chain's &lt;strong&gt;policy&lt;/strong&gt; applies, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ACCEPT&lt;/span&gt;&lt;/code&gt; by default. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-A&lt;/span&gt;&lt;/code&gt; appends a rule, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-I&lt;/span&gt;&lt;/code&gt; inserts it at the top, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-D&lt;/span&gt;&lt;/code&gt; deletes it.&lt;/p&gt;
+&lt;p&gt;Order matters, so the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ACCEPT&lt;/span&gt;&lt;/code&gt; for one source goes before the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DROP&lt;/span&gt;&lt;/code&gt; for everyone else. The redirect happens before &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;INPUT&lt;/span&gt;&lt;/code&gt;, so a filter rule for redirected traffic has to match the new port, 6001. Test from another server, since local traffic doesn't come in on &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;eth0&lt;/span&gt;&lt;/code&gt; and skips both the filter and the redirect.&lt;/p&gt;
 &lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# the options of a target, printed after the general help&lt;/span&gt;
 iptables&lt;span class="w"&gt; &lt;/span&gt;-j&lt;span class="w"&gt; &lt;/span&gt;REDIRECT&lt;span class="w"&gt; &lt;/span&gt;-h&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;tail&lt;span class="w"&gt; &lt;/span&gt;-5
 
@@ -632,6 +1226,12 @@ iptables&lt;span class="w"&gt; &lt;/span&gt;-A&lt;span class="w"&gt; &lt;/span&g
 
 &lt;span class="c1"&gt;# block outgoing traffic to one host&lt;/span&gt;
 iptables&lt;span class="w"&gt; &lt;/span&gt;-A&lt;span class="w"&gt; &lt;/span&gt;OUTPUT&lt;span class="w"&gt; &lt;/span&gt;-d&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;192&lt;/span&gt;.168.10.70&lt;span class="w"&gt; &lt;/span&gt;-j&lt;span class="w"&gt; &lt;/span&gt;DROP
+
+&lt;span class="c1"&gt;# packet counters per rule, to see which one is matching&lt;/span&gt;
+iptables&lt;span class="w"&gt; &lt;/span&gt;-L&lt;span class="w"&gt; &lt;/span&gt;INPUT&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;-v
+
+&lt;span class="c1"&gt;# delete a wrong rule by its number&lt;/span&gt;
+iptables&lt;span class="w"&gt; &lt;/span&gt;-D&lt;span class="w"&gt; &lt;/span&gt;INPUT&lt;span class="w"&gt; &lt;/span&gt;&amp;lt;number&amp;gt;
 
 &lt;span class="c1"&gt;# from another server, with a timeout&lt;/span&gt;
 curl&lt;span class="w"&gt; &lt;/span&gt;-m&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;3&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;data-002:5000
@@ -767,64 +1367,73 @@ ip&lt;span class="w"&gt; &lt;/span&gt;addr&lt;span class="w"&gt; &lt;/span&gt;&l
 &lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Rule order&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;The first match wins, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-I&lt;/span&gt;&lt;/code&gt; inserts at the top&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Test a filter&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;No rule matches&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;The chain's policy applies, set with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-P&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Delete a rule&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;iptables&lt;/span&gt; &lt;span class="pre"&gt;-D&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;chain&amp;gt;&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;number&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Filter redirected traffic&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Match the new port in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;INPUT&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Test a filter&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;From another server, not &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;localhost&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Persist iptables rules&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Persist iptables rules&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;netfilter-persistent&lt;/span&gt; &lt;span class="pre"&gt;save&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Allow a port with UFW&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Allow a port with UFW&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ufw&lt;/span&gt; &lt;span class="pre"&gt;allow&lt;/span&gt; &lt;span class="pre"&gt;22/tcp&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ufw&lt;/span&gt; &lt;span class="pre"&gt;enable&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;NTP servers&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;NTP servers&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;NTP=&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;FallbackNTP=&lt;/span&gt;&lt;/code&gt; in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/systemd/timesyncd.conf&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Time sync status&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Time sync status&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;timedatectl&lt;/span&gt; &lt;span class="pre"&gt;timesync-status&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Nginx load balancing&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Nginx load balancing&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;upstream&lt;/span&gt;&lt;/code&gt; block, round robin by default&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Enable an Nginx site&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Enable an Nginx site&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;Link from &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sites-available&lt;/span&gt;&lt;/code&gt; to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sites-enabled&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Check Nginx config&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Check Nginx config&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nginx&lt;/span&gt; &lt;span class="pre"&gt;-t&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;sshd drop-in&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;sshd drop-in&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/ssh/sshd_config.d/*.conf&lt;/span&gt;&lt;/code&gt;, the first value wins&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;sshd per user&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;sshd per user&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;Match&lt;/span&gt; &lt;span class="pre"&gt;User&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;a&amp;gt;,&amp;lt;b&amp;gt;&lt;/span&gt;&lt;/code&gt; at the end of the file&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Effective sshd config&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Effective sshd config&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sshd&lt;/span&gt; &lt;span class="pre"&gt;-T&lt;/span&gt; &lt;span class="pre"&gt;-C&lt;/span&gt; &lt;span class="pre"&gt;user=&amp;lt;name&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Disable root SSH&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Disable root SSH&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;PermitRootLogin&lt;/span&gt; &lt;span class="pre"&gt;no&lt;/span&gt;&lt;/code&gt;, then restart &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ssh&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Temporary address&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Temporary address&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt; &lt;span class="pre"&gt;addr&lt;/span&gt; &lt;span class="pre"&gt;add&lt;/span&gt; &lt;span class="pre"&gt;192.0.2.10/24&lt;/span&gt; &lt;span class="pre"&gt;dev&lt;/span&gt; &lt;span class="pre"&gt;eth1&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Temporary route&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Temporary route&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ip&lt;/span&gt; &lt;span class="pre"&gt;route&lt;/span&gt; &lt;span class="pre"&gt;add&lt;/span&gt; &lt;span class="pre"&gt;203.0.113.0/24&lt;/span&gt; &lt;span class="pre"&gt;via&lt;/span&gt; &lt;span class="pre"&gt;192.0.2.1&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Persistent config on Ubuntu&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Persistent config on Ubuntu&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;Netplan in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/netplan/&lt;/span&gt;&lt;/code&gt;, then &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;netplan&lt;/span&gt; &lt;span class="pre"&gt;apply&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Persistent config on Red Hat&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Persistent config on Red Hat&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nmcli&lt;/span&gt; &lt;span class="pre"&gt;connection&lt;/span&gt; &lt;span class="pre"&gt;modify&lt;/span&gt;&lt;/code&gt; then &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;up&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Hostname&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Hostname&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;hostnamectl&lt;/span&gt; &lt;span class="pre"&gt;set-hostname&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;name&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;DNS servers in use&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;DNS servers in use&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;resolvectl&lt;/span&gt; &lt;span class="pre"&gt;status&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Listening ports&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Listening ports&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ss&lt;/span&gt; &lt;span class="pre"&gt;-tulpn&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Allow forwarding&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Allow forwarding&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;net.ipv4.ip_forward&lt;/span&gt; &lt;span class="pre"&gt;=&lt;/span&gt; &lt;span class="pre"&gt;1&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
@@ -1116,6 +1725,7 @@ cp&lt;span class="w"&gt; &lt;/span&gt;app.log&lt;span class="w"&gt; &lt;/span&gt
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man5/crontab.5.html"&gt;crontab (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.docker.com/reference/cli/docker/container/run/"&gt;docker container run (Docker)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man1/strace.1.html"&gt;strace (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables.8.html"&gt;iptables (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables-extensions.8.html"&gt;iptables-extensions (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html"&gt;ufw (Ubuntu Manpages)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://www.freedesktop.org/software/systemd/man/latest/timesyncd.conf.html"&gt;timesyncd.conf (systemd)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;

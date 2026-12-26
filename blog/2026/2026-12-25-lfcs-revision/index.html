@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-25-lfcs-revision/" />
 <meta property="og:site_name" content="Carlos Neto" />
 <meta property="og:description" content="My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM." />
-<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-25-lfcs-revision_af4cfa79.png" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-25-lfcs-revision_37c2a9da.png" />
 <meta property="og:image:alt" content="LFCS Revision: The Linux Foundation Certified System Administrator Exam. My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -60,6 +60,7 @@
     <script defer="defer" src="../../../_static/share.js?v=7ad2fd06"></script>
     <script defer="defer" src="../../../_static/tag_filter.js?v=28525649"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=a3aefb8b"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-12-25-lfcs-revision';</script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
     <link rel="index" title="Index" href="../../../genindex/" />
@@ -427,7 +428,7 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-25-lfcs-revision.md" target="_blank" rel="noopener" title="View history on GitHub">9</a></span></span><hr class="post-header__divider" />
+                   <div class="blog-post"><blockquote class="post-header"><span class="post-header__meta"><span><strong>Published:</strong> 2026/12/25</span><span class="post-header__sep">·</span><span><strong>Updated:</strong> 2026/12/26</span><span class="post-header__sep">·</span><span><strong>Revisions:</strong> <a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-12-25-lfcs-revision.md" target="_blank" rel="noopener" title="View history on GitHub">10</a></span></span><hr class="post-header__divider" />
 <div class="aor-tldr">
   <img class="aor-tldr__marvin" src="../../../_static/marvin.jpg" alt="">
   <span class="aor-tldr__copy">
@@ -1035,7 +1036,41 @@ sysctl<span class="w"> </span>--system
 </div></blockquote>
 <p>Networking is configuring how the server gets addresses, resolves names, reaches other networks, and which traffic it accepts.</p>
 <p><strong>» Task: Close, redirect, and restrict ports on an interface with iptables</strong></p>
-<p><code class="docutils literal notranslate"><span class="pre">iptables</span> <span class="pre">-A</span></code> appends a rule, and the first rule that matches decides, so an <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code> for one source goes before the <code class="docutils literal notranslate"><span class="pre">DROP</span></code> for everyone else. A redirect lives in the <code class="docutils literal notranslate"><span class="pre">nat</span></code> table's <code class="docutils literal notranslate"><span class="pre">PREROUTING</span></code> chain. Test from another server, since local traffic doesn't come in on <code class="docutils literal notranslate"><span class="pre">eth0</span></code> and skips both the filter and the redirect.</p>
+<p><a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables.8.html"><code class="docutils literal notranslate"><span class="pre">iptables</span></code></a> edits the packet filter of the Linux kernel. A rule says what to match and what to do with it, the target. Rules live in <strong>chains</strong>, one for each point of a packet's path, and <strong>tables</strong> group them by job. <code class="docutils literal notranslate"><span class="pre">filter</span></code>, the default, decides what passes, and <code class="docutils literal notranslate"><span class="pre">nat</span></code> rewrites addresses and ports, picked with <code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">nat</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Chain</p></th>
+<th class="head"><p>Packets it sees</p></th>
+<th class="head"><p>Tables used most</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PREROUTING</span></code></p></td>
+<td><p>Arriving, before routing</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nat</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">INPUT</span></code></p></td>
+<td><p>For this host</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filter</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FORWARD</span></code></p></td>
+<td><p>Passing through to another host</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filter</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OUTPUT</span></code></p></td>
+<td><p>Created on this host</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">nat</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">POSTROUTING</span></code></p></td>
+<td><p>Leaving, after routing</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nat</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Here are the four rules of this task on that path.</p>
+<div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-12-25/lfcs-revision-iptables/"><img src="/_static/2026/2026-12-25/lfcs-revision-iptables/step-1.webp" alt="Animated diagram of the iptables chains. A packet enters on eth0, passes PREROUTING in the nat table and a routing decision, then goes to INPUT and the local process, or to FORWARD and POSTROUTING. Packets from the local process go through OUTPUT and POSTROUTING. Routing picks INPUT for packets to this host and FORWARD for packets to another one. Port 5000 matches a DROP rule in INPUT, so the client gets no answer and times out. REDIRECT turns port 6000 into 6001 in PREROUTING, so INPUT only sees 6001. 192.168.10.80 matches ACCEPT first. Any other source falls to the DROP below it. Packets created on this host go through OUTPUT, which drops the ones for 192.168.10.70." loading="lazy"></figure></div><p>Inside a chain, rules are checked from top to bottom. <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code> and <code class="docutils literal notranslate"><span class="pre">DROP</span></code> end the check, <code class="docutils literal notranslate"><span class="pre">REJECT</span></code> also discards but sends an error back, and <code class="docutils literal notranslate"><span class="pre">LOG</span></code> records the packet and moves on. When nothing matches, the chain's <strong>policy</strong> applies, <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code> by default. <code class="docutils literal notranslate"><span class="pre">-A</span></code> appends a rule, <code class="docutils literal notranslate"><span class="pre">-I</span></code> inserts it at the top, and <code class="docutils literal notranslate"><span class="pre">-D</span></code> deletes it.</p>
+<p>Order matters, so the <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code> for one source goes before the <code class="docutils literal notranslate"><span class="pre">DROP</span></code> for everyone else. The redirect happens before <code class="docutils literal notranslate"><span class="pre">INPUT</span></code>, so a filter rule for redirected traffic has to match the new port, 6001. Test from another server, since local traffic doesn't come in on <code class="docutils literal notranslate"><span class="pre">eth0</span></code> and skips both the filter and the redirect.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># the options of a target, printed after the general help</span>
 iptables<span class="w"> </span>-j<span class="w"> </span>REDIRECT<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-5
 
@@ -1058,6 +1093,12 @@ iptables<span class="w"> </span>-A<span class="w"> </span>INPUT<span class="w"> 
 
 <span class="c1"># block outgoing traffic to one host</span>
 iptables<span class="w"> </span>-A<span class="w"> </span>OUTPUT<span class="w"> </span>-d<span class="w"> </span><span class="m">192</span>.168.10.70<span class="w"> </span>-j<span class="w"> </span>DROP
+
+<span class="c1"># packet counters per rule, to see which one is matching</span>
+iptables<span class="w"> </span>-L<span class="w"> </span>INPUT<span class="w"> </span>-n<span class="w"> </span>-v
+
+<span class="c1"># delete a wrong rule by its number</span>
+iptables<span class="w"> </span>-D<span class="w"> </span>INPUT<span class="w"> </span>&lt;number&gt;
 
 <span class="c1"># from another server, with a timeout</span>
 curl<span class="w"> </span>-m<span class="w"> </span><span class="m">3</span><span class="w"> </span>data-002:5000
@@ -1193,64 +1234,73 @@ ip<span class="w"> </span>addr<span class="w"> </span><span class="nb">help</spa
 <tr class="row-odd"><td><p>Rule order</p></td>
 <td><p>The first match wins, <code class="docutils literal notranslate"><span class="pre">-I</span></code> inserts at the top</p></td>
 </tr>
-<tr class="row-even"><td><p>Test a filter</p></td>
+<tr class="row-even"><td><p>No rule matches</p></td>
+<td><p>The chain's policy applies, set with <code class="docutils literal notranslate"><span class="pre">-P</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Delete a rule</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">iptables</span> <span class="pre">-D</span> <span class="pre">&lt;chain&gt;</span> <span class="pre">&lt;number&gt;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Filter redirected traffic</p></td>
+<td><p>Match the new port in <code class="docutils literal notranslate"><span class="pre">INPUT</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Test a filter</p></td>
 <td><p>From another server, not <code class="docutils literal notranslate"><span class="pre">localhost</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Persist iptables rules</p></td>
+<tr class="row-even"><td><p>Persist iptables rules</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">netfilter-persistent</span> <span class="pre">save</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Allow a port with UFW</p></td>
+<tr class="row-odd"><td><p>Allow a port with UFW</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ufw</span> <span class="pre">allow</span> <span class="pre">22/tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">ufw</span> <span class="pre">enable</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>NTP servers</p></td>
+<tr class="row-even"><td><p>NTP servers</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">NTP=</span></code> and <code class="docutils literal notranslate"><span class="pre">FallbackNTP=</span></code> in <code class="docutils literal notranslate"><span class="pre">/etc/systemd/timesyncd.conf</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Time sync status</p></td>
+<tr class="row-odd"><td><p>Time sync status</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">timedatectl</span> <span class="pre">timesync-status</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Nginx load balancing</p></td>
+<tr class="row-even"><td><p>Nginx load balancing</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">upstream</span></code> block, round robin by default</p></td>
 </tr>
-<tr class="row-even"><td><p>Enable an Nginx site</p></td>
+<tr class="row-odd"><td><p>Enable an Nginx site</p></td>
 <td><p>Link from <code class="docutils literal notranslate"><span class="pre">sites-available</span></code> to <code class="docutils literal notranslate"><span class="pre">sites-enabled</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Check Nginx config</p></td>
+<tr class="row-even"><td><p>Check Nginx config</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nginx</span> <span class="pre">-t</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>sshd drop-in</p></td>
+<tr class="row-odd"><td><p>sshd drop-in</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/etc/ssh/sshd_config.d/*.conf</span></code>, the first value wins</p></td>
 </tr>
-<tr class="row-odd"><td><p>sshd per user</p></td>
+<tr class="row-even"><td><p>sshd per user</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Match</span> <span class="pre">User</span> <span class="pre">&lt;a&gt;,&lt;b&gt;</span></code> at the end of the file</p></td>
 </tr>
-<tr class="row-even"><td><p>Effective sshd config</p></td>
+<tr class="row-odd"><td><p>Effective sshd config</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sshd</span> <span class="pre">-T</span> <span class="pre">-C</span> <span class="pre">user=&lt;name&gt;</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Disable root SSH</p></td>
+<tr class="row-even"><td><p>Disable root SSH</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PermitRootLogin</span> <span class="pre">no</span></code>, then restart <code class="docutils literal notranslate"><span class="pre">ssh</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Temporary address</p></td>
+<tr class="row-odd"><td><p>Temporary address</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">addr</span> <span class="pre">add</span> <span class="pre">192.0.2.10/24</span> <span class="pre">dev</span> <span class="pre">eth1</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Temporary route</p></td>
+<tr class="row-even"><td><p>Temporary route</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">route</span> <span class="pre">add</span> <span class="pre">203.0.113.0/24</span> <span class="pre">via</span> <span class="pre">192.0.2.1</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Persistent config on Ubuntu</p></td>
+<tr class="row-odd"><td><p>Persistent config on Ubuntu</p></td>
 <td><p>Netplan in <code class="docutils literal notranslate"><span class="pre">/etc/netplan/</span></code>, then <code class="docutils literal notranslate"><span class="pre">netplan</span> <span class="pre">apply</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Persistent config on Red Hat</p></td>
+<tr class="row-even"><td><p>Persistent config on Red Hat</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nmcli</span> <span class="pre">connection</span> <span class="pre">modify</span></code> then <code class="docutils literal notranslate"><span class="pre">up</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Hostname</p></td>
+<tr class="row-odd"><td><p>Hostname</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">hostnamectl</span> <span class="pre">set-hostname</span> <span class="pre">&lt;name&gt;</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>DNS servers in use</p></td>
+<tr class="row-even"><td><p>DNS servers in use</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">resolvectl</span> <span class="pre">status</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Listening ports</p></td>
+<tr class="row-odd"><td><p>Listening ports</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ss</span> <span class="pre">-tulpn</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Allow forwarding</p></td>
+<tr class="row-even"><td><p>Allow forwarding</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">net.ipv4.ip_forward</span> <span class="pre">=</span> <span class="pre">1</span></code></p></td>
 </tr>
 </tbody>
@@ -1542,6 +1592,7 @@ cp<span class="w"> </span>app.log<span class="w"> </span>app.log.bak
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man5/crontab.5.html">crontab (man7.org)</a></p></li>
 <li><p><a class="reference external" href="https://docs.docker.com/reference/cli/docker/container/run/">docker container run (Docker)</a></p></li>
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man1/strace.1.html">strace (man7.org)</a></p></li>
+<li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables.8.html">iptables (man7.org)</a></p></li>
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables-extensions.8.html">iptables-extensions (man7.org)</a></p></li>
 <li><p><a class="reference external" href="https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html">ufw (Ubuntu Manpages)</a></p></li>
 <li><p><a class="reference external" href="https://www.freedesktop.org/software/systemd/man/latest/timesyncd.conf.html">timesyncd.conf (systemd)</a></p></li>
@@ -1649,6 +1700,13 @@ cp<span class="w"> </span>app.log<span class="w"> </span>app.log.bak
   </span>
   <span class="ablog__spacer">&nbsp;</span>
   <span class="ablog__next">
+     
+    <a href="../2026-12-26-pca-revision/">
+      <span>PCA Revision: The Prometheus Certified Associate Exam</span>
+      
+      <i class="fa fa-arrow-circle-right"></i>
+      
+    </a>
     
   </span>
 </div>
