@@ -142,10 +142,8 @@ rediraffe_redirects = {
 
 # OpenGraph config
 ogp_site_url = "https://carlosneto.dev"
-ogp_social_cards = {
-    "line_color": "#4078c0",
-    "image": "_static/profile-color-circle.png",
-}
+# The cards are drawn by scripts/social_card, not by sphinxext-opengraph.
+ogp_social_cards = {"enable": False}
 
 
 # -- ABlog ---------------------------------------------------
