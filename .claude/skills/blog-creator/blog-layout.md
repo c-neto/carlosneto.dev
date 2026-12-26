@@ -73,7 +73,6 @@ Rules:
 - Quote any value that contains `: `, such as a title with a colon. Without quotes, MyST drops the whole frontmatter and logs only a "Malformed YAML" warning. Quoting every string value is the safest default.
 - Never set an `image` key. ABlog reads it as the number of images in the excerpt, and a path breaks the build.
 - Do not add keys that nothing on the site uses, such as `slug` or `canonical`.
-- When you rename or remove a tag that was already published, add a redirect to `rediraffe_redirects` in `conf.py`.
 
 ### End of the post
 
