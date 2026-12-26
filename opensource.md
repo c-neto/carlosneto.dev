@@ -5,6 +5,8 @@ card: "Using open source is nice. Sending something back is better."
 
 # OpenSource
 
+These are my main open source contributions through pull requests, issues, and feature requests.
+
 <br/>
 
 <img src="_static/opensearch-border.png" alt="" class="project-logo"> __[OpenSearch](https://github.com/opensearch-project/):__ Open source search and analytics engine used for applications requiring powerful search and data analytics capabilities, including logging, business intelligence, monitoring, and security information and event management (SIEM).
