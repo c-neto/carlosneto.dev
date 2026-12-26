@@ -3,12 +3,12 @@ tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-20"
 category: Kubernetes
 author: Carlos Neto
-title: "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain"
+title: "KCNA Revision: The Kubernetes and Cloud Native Associate Exam"
 description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
-og:title: "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain"
+og:title: "KCNA Revision: The Kubernetes and Cloud Native Associate Exam"
 og:description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Kubernetes and Cloud Native Associate
 
 ---
 
-# KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain
+# KCNA Revision: The Kubernetes and Cloud Native Associate Exam
 
 This blog post covers my revision for the Kubernetes and Cloud Native Associate (KCNA) exam for anyone who is starting to study Kubernetes, with study source suggestions, a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -429,7 +429,7 @@ k auth can-i list pods --as=system:serviceaccount:shop:web  # checks RBAC
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain",
+      "headline": "KCNA Revision: The Kubernetes and Cloud Native Associate Exam",
       "description": "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain.",
       "datePublished": "2026-12-20",
       "inLanguage": "en",
@@ -451,7 +451,7 @@ k auth can-i list pods --as=system:serviceaccount:shop:web  # checks RBAC
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "KCNA Revision: The Kubernetes and Cloud Native Associate Exam, Domain by Domain"}
+        {"@type": "ListItem", "position": 3, "name": "KCNA Revision: The Kubernetes and Cloud Native Associate Exam"}
       ]
     }
   ]

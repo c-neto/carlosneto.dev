@@ -3,12 +3,12 @@ tags: opentelemetry, cncf, certification, exam-revision
 date: "2026-12-19"
 category: Observability
 author: Carlos Neto
-title: "OTCA Revision: The OpenTelemetry Certified Associate Exam, Domain by Domain"
+title: "OTCA Revision: The OpenTelemetry Certified Associate Exam"
 description: "My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked."
 myst:
   html_meta:
     description: "My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked."
-og:title: "OTCA Revision: The OpenTelemetry Certified Associate Exam, Domain by Domain"
+og:title: "OTCA Revision: The OpenTelemetry Certified Associate Exam"
 og:description: "My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the OpenTelemetry Certified Associate (OT
 
 ---
 
-# OTCA Revision: The OpenTelemetry Certified Associate Exam, Domain by Domain
+# OTCA Revision: The OpenTelemetry Certified Associate Exam
 
 This blog post covers my revision for the OpenTelemetry Certified Associate (OTCA) exam, then a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -740,7 +740,7 @@ java -javaagent:opentelemetry-javaagent.jar -jar app.jar       # Java zero-code
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "OTCA Revision: The OpenTelemetry Certified Associate Exam, Domain by Domain",
+      "headline": "OTCA Revision: The OpenTelemetry Certified Associate Exam",
       "description": "My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked.",
       "datePublished": "2026-12-19",
       "inLanguage": "en",
@@ -762,7 +762,7 @@ java -javaagent:opentelemetry-javaagent.jar -jar app.jar       # Java zero-code
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "OTCA Revision: The OpenTelemetry Certified Associate Exam, Domain by Domain"}
+        {"@type": "ListItem", "position": 3, "name": "OTCA Revision: The OpenTelemetry Certified Associate Exam"}
       ]
     }
   ]

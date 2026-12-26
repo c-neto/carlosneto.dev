@@ -3,12 +3,12 @@ tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-22"
 category: Kubernetes
 author: Carlos Neto
-title: "CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain"
+title: "CKAD Revision: The Certified Kubernetes Application Developer Exam"
 description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl command or documentation example for each one."
 myst:
   html_meta:
     description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl command or documentation example for each one."
-og:title: "CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain"
+og:title: "CKAD Revision: The Certified Kubernetes Application Developer Exam"
 og:description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl command or documentation example for each one."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Kubernetes Application Deve
 
 ---
 
-# CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain
+# CKAD Revision: The Certified Kubernetes Application Developer Exam
 
 This blog post covers my revision for the Certified Kubernetes Application Developer (CKAD) exam, organized by domain around the tasks the exam asks, with the fastest kubectl command or documentation example to solve each one and a cheat sheet of exam cues for each domain.
 
@@ -1177,7 +1177,7 @@ The kinds without a `create` command, and where to copy them from:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain",
+      "headline": "CKAD Revision: The Certified Kubernetes Application Developer Exam",
       "description": "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl command or documentation example for each one.",
       "datePublished": "2026-12-22",
       "inLanguage": "en",
@@ -1198,7 +1198,7 @@ The kinds without a `create` command, and where to copy them from:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CKAD Revision: The Certified Kubernetes Application Developer Exam, Domain by Domain"}
+        {"@type": "ListItem", "position": 3, "name": "CKAD Revision: The Certified Kubernetes Application Developer Exam"}
       ]
     }
   ]
