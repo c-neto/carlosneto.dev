@@ -3,12 +3,12 @@ tags: systemd, terminal, certification, exam-revision
 date: "2026-12-25"
 category: Linux
 author: Carlos Neto
-title: "LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain"
+title: "LFCS Revision: The Linux Foundation Certified System Administrator Exam"
 description: "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM."
 myst:
   html_meta:
     description: "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM."
-og:title: "LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain"
+og:title: "LFCS Revision: The Linux Foundation Certified System Administrator Exam"
 og:description: "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Linux Foundation Certified System Adm
 
 ---
 
-# LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain
+# LFCS Revision: The Linux Foundation Certified System Administrator Exam
 
 This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks the exam asks, with the fastest command or configuration example to solve each one and a cheat sheet of exam cues for each domain.
 
@@ -937,7 +937,7 @@ cp app.log app.log.bak
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain",
+      "headline": "LFCS Revision: The Linux Foundation Certified System Administrator Exam",
       "description": "My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM.",
       "datePublished": "2026-12-25",
       "inLanguage": "en",
@@ -958,7 +958,7 @@ cp app.log app.log.bak
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "LFCS Revision: The Linux Foundation Certified System Administrator Exam, Domain by Domain"}
+        {"@type": "ListItem", "position": 3, "name": "LFCS Revision: The Linux Foundation Certified System Administrator Exam"}
       ]
     }
   ]

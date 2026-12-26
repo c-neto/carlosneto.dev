@@ -3,12 +3,12 @@ tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-21"
 category: Kubernetes
 author: Carlos Neto
-title: "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam, Domain by Domain"
+title: "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam"
 description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
-og:title: "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam, Domain by Domain"
+og:title: "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam"
 og:description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Kubernetes and Cloud Native Security 
 
 ---
 
-# KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam, Domain by Domain
+# KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam
 
 This blog post covers my revision for the Kubernetes and Cloud Native Security Associate (KCSA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -420,7 +420,7 @@ The component ports the exam asks about:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam, Domain by Domain",
+      "headline": "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam",
       "description": "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain.",
       "datePublished": "2026-12-21",
       "inLanguage": "en",
@@ -441,7 +441,7 @@ The component ports the exam asks about:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam, Domain by Domain"}
+        {"@type": "ListItem", "position": 3, "name": "KCSA Revision: The Kubernetes and Cloud Native Security Associate Exam"}
       ]
     }
   ]

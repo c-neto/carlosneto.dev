@@ -56,7 +56,7 @@ The best part is interrupting the teacher and asking things beyond the lesson un
 
 I talk to it in voice mode, and I also use it to review, with requests such as "Ask me 10 questions about the cluster architecture chapter of the KCNA course."
 
-At the end of a course, I export the doubts from the chat into a report to reread. <!-- TODO: confirm that this report became the "My Doubts" sections of the CCA and OTCA revision posts. --> You can see the result in [CCA Revision: The Cilium Certified Associate Exam, Domain by Domain](/blog/2026/2026-12-18-cca-revision.md) and [OTCA Revision: The OpenTelemetry Certified Associate Exam, Domain by Domain](/blog/2026/2026-12-19-otca-revision.md).
+At the end of a course, I export the doubts from the chat into a report to reread. <!-- TODO: confirm that this report became the "My Doubts" sections of the CCA and OTCA revision posts. --> You can see the result in [CCA Revision: The Cilium Certified Associate Exam](/blog/2026/2026-12-18-cca-revision.md) and [OTCA Revision: The OpenTelemetry Certified Associate Exam](/blog/2026/2026-12-19-otca-revision.md).
 
 <!-- TODO: a real example of a doubt the teacher unblocked, and whether it ever got something wrong. -->
 

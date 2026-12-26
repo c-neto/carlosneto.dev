@@ -3,12 +3,12 @@ tags: kubernetes, cncf, kubestronaut, certification, exam-revision
 date: "2026-12-23"
 category: Kubernetes
 author: Carlos Neto
-title: "CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain"
+title: "CKA Revision: The Certified Kubernetes Administrator Exam"
 description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane."
 myst:
   html_meta:
     description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane."
-og:title: "CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain"
+og:title: "CKA Revision: The Certified Kubernetes Administrator Exam"
 og:description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Kubernetes Administrator (C
 
 ---
 
-# CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain
+# CKA Revision: The Certified Kubernetes Administrator Exam
 
 This blog post covers my revision for the Certified Kubernetes Administrator (CKA) exam, organized by domain around the tasks the exam asks, with the fastest command or documentation example to configure or fix each one and a cheat sheet of exam cues for each domain.
 
@@ -1050,7 +1050,7 @@ openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -text
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain",
+      "headline": "CKA Revision: The Certified Kubernetes Administrator Exam",
       "description": "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane.",
       "datePublished": "2026-12-23",
       "inLanguage": "en",
@@ -1071,7 +1071,7 @@ openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -text
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CKA Revision: The Certified Kubernetes Administrator Exam, Domain by Domain"}
+        {"@type": "ListItem", "position": 3, "name": "CKA Revision: The Certified Kubernetes Administrator Exam"}
       ]
     }
   ]

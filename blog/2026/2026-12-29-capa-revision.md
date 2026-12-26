@@ -3,12 +3,12 @@ tags: argo, kubernetes, certification, exam-revision
 date: "2026-12-29"
 category: Kubernetes
 author: Carlos Neto
-title: "CAPA Revision: The Certified Argo Project Associate Exam, Domain by Domain"
+title: "CAPA Revision: The Certified Argo Project Associate Exam"
 description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
-og:title: "CAPA Revision: The Certified Argo Project Associate Exam, Domain by Domain"
+og:title: "CAPA Revision: The Certified Argo Project Associate Exam"
 og:description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Argo Project Associate (CAP
 
 ---
 
-# CAPA Revision: The Certified Argo Project Associate Exam, Domain by Domain
+# CAPA Revision: The Certified Argo Project Associate Exam
 
 This blog post covers my revision for the Certified Argo Project Associate (CAPA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
@@ -454,7 +454,7 @@ argo cron list                                                # CronWorkflows
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CAPA Revision: The Certified Argo Project Associate Exam, Domain by Domain",
+      "headline": "CAPA Revision: The Certified Argo Project Associate Exam",
       "description": "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain.",
       "datePublished": "2026-12-29",
       "inLanguage": "en",
@@ -475,7 +475,7 @@ argo cron list                                                # CronWorkflows
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CAPA Revision: The Certified Argo Project Associate Exam, Domain by Domain"}
+        {"@type": "ListItem", "position": 3, "name": "CAPA Revision: The Certified Argo Project Associate Exam"}
       ]
     }
   ]
