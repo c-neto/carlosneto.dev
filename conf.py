@@ -198,6 +198,5 @@ def setup(app):
     # Giscus runs late so it lands at the very bottom of the post body.
     app.connect("html-page-context", add_giscus, priority=900)
     app.add_css_file("custom.css")
-    app.add_css_file("tldr_ai.css")
     # Tag and year filters of the post list, /blog/?tags=a,b&years=2026.
     app.add_js_file("post_filter.js", loading_method="defer")

@@ -1,10 +1,9 @@
-"""Add a "Share" row to the header of every blog post.
+"""The dropdown buttons of the post header, and the "Share" one.
 
-The row reuses the AI TL;DR row styles (``tldr_ai``): a short line followed
-by a pill button. The single "Share" pill opens a small menu
-with LinkedIn, WhatsApp, Telegram, and a button that copies the post URL.
-_static/share.js opens the menu; the links work without it. The
-``post_header`` extension places the row under the AI TL;DR buttons.
+``menu`` renders a pill button that opens a small list, used by "Share" (here)
+and by "AI TL;DR" (``tldr_ai``). "Share" lists LinkedIn, WhatsApp, Telegram and
+a button that copies the post URL. _static/share.js opens the menus. The
+``post_header`` extension places both buttons next to the publish date.
 """
 import html
 import re
@@ -27,8 +26,25 @@ def _networks(url: str, title: str) -> list:
     ]
 
 
+def menu(button: str, items: list) -> str:
+    """A pill button that opens a list of items."""
+    return (
+        '<span class="aor-menu">'
+        f'<button type="button" class="aor-menu__btn" aria-haspopup="menu" aria-expanded="false">{button}</button>'
+        f'<span class="aor-menu__panel" role="menu" hidden>{"".join(items)}</span>'
+        "</span>"
+    )
+
+
+def link_item(href: str, icon: str, label: str) -> str:
+    return (
+        f'<a class="aor-menu__item" role="menuitem" href="{html.escape(href)}" target="_blank" rel="noopener">'
+        f"{icon}<span>{label}</span></a>"
+    )
+
+
 def add_share(app: Sphinx, pagename, templatename, context, doctree):
-    """Leave the share row in ``context["aor_share"]`` for post_header."""
+    """Leave the share button in ``context["aor_share"]`` for post_header."""
     if not _POST_RE.match(pagename):
         return
 
@@ -36,30 +52,16 @@ def add_share(app: Sphinx, pagename, templatename, context, doctree):
     url = f"{baseurl}/{app.builder.get_target_uri(pagename)}"
     title = html.unescape(_TAG_RE.sub("", context.get("title", ""))).strip()
 
-    items = [
-        f'<a class="aor-share__item" role="menuitem" href="{html.escape(href)}" target="_blank" rel="noopener">'
-        f"{ICONS[icon]}<span>{label}</span></a>"
-        for icon, label, href in _networks(url, title)
-    ]
+    items = [link_item(href, ICONS[icon], label) for icon, label, href in _networks(url, title)]
     items.append(
-        '<button type="button" class="aor-share__item aor-share__copy" role="menuitem">'
+        f'<button type="button" class="aor-menu__item aor-menu__copy" role="menuitem" data-url="{html.escape(url)}">'
         f'{ICONS["link"]}{ICONS["check"]}<span>Copy link</span></button>'
     )
-
-    context["aor_share"] = (
-        f'<div class="aor-tldr aor-share" data-url="{html.escape(url)}">'
-        '<span class="aor-tldr__copy"><span>Send this post to someone:</span></span>'
-        '<span class="aor-share__anchor">'
-        '<button type="button" class="aor-tldr__btn aor-share__btn" aria-haspopup="menu" aria-expanded="false">'
-        f'{ICONS["share-nodes"]}<span>Share</span></button>'
-        f'<span class="aor-share__menu" role="menu" hidden>{"".join(items)}</span>'
-        "</span>"
-        "</div>"
-    )
+    context["aor_share"] = menu(f'{ICONS["share-nodes"]}<span>Share</span>', items)
 
 
 def setup(app: Sphinx):
-    # Before post_header (600), which places the row in the header.
+    # Before post_header (600), which places the button in the header.
     app.connect("html-page-context", add_share, priority=550)
     app.add_js_file("share.js", loading_method="defer")
     return {"parallel_read_safe": True, "parallel_write_safe": True}

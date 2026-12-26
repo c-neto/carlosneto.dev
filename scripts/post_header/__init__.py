@@ -1,16 +1,15 @@
-"""Build one header block above the title of every blog post.
+"""Build one header line above the title of every blog post.
 
 Each post starts with ``*__Publication Date:__ YYYY/MM/DD*`` and a
 ``---`` rule above its H1. This extension removes both from the body and puts
-a single block at the top of the body, above the H1, with the publish date, the
-date of the last commit, the revision count (git commits that touched the
-post's source file) linked to the file's history on GitHub, the AI TL;DR
-buttons that the ``tldr_ai`` extension leaves in ``context["aor_tldr"]``, and
-the share buttons that the ``share`` extension leaves in ``context["aor_share"]``.
+a single quiet line right under the H1: the publish date, the date
+of the last commit linked to the file's history on GitHub, and the "AI TL;DR"
+and "Share" buttons that the ``tldr_ai`` and ``share`` extensions leave in the
+context.
 
-The revision count follows renames (``git log --follow``), so posts moved from
-``draft/`` keep their earlier history. The build needs the full git history
-(``fetch-depth: 0`` in CI); without git the revision part is left out.
+The history follows renames (``git log --follow``), so posts moved from
+``draft/`` keep their earlier commits. The build needs the full git history
+(``fetch-depth: 0`` in CI); without git the update date is left out.
 """
 import re
 import subprocess
@@ -32,8 +31,6 @@ _PUBLISH_DATE_RE = re.compile(
     r"<p><em><strong>Publication Date:</strong>\s*(?P<date>[^<]+?)\s*</em></p>"
     r"\s*(?:<hr[^>]*>\s*)?"
 )
-
-SEP = '<span class="post-header__sep">·</span>'
 
 
 def _git_dates(srcdir: Path, relpath: str) -> list:
@@ -59,10 +56,10 @@ def add_post_header(app: Sphinx, pagename, templatename, context, doctree):
     if body is None or not _POST_RE.match(pagename):
         return
 
-    meta = []
+    published = updated = ""
     match = _PUBLISH_DATE_RE.search(body)
     if match:
-        meta.append(f"<span><strong>Published:</strong> {match.group('date')}</span>")
+        published = f"<strong>Published:</strong> {match.group('date')}"
         body = body[: match.start()] + body[match.end():]
     else:
         logger.warning("post_header: no publish date line in %s", pagename)
@@ -71,27 +68,24 @@ def add_post_header(app: Sphinx, pagename, templatename, context, doctree):
     relpath = Path(app.env.doc2path(pagename)).relative_to(srcdir).as_posix()
     dates = _git_dates(srcdir, relpath)
     if dates:
-        updated = date.fromisoformat(dates[0]).strftime("%Y/%m/%d")
-        meta.append(f"<span><strong>Updated:</strong> {updated}</span>")
-        meta.append(
-            f"<span><strong>Revisions:</strong> "
-            f'<a href="{REPO_URL}/commits/{BRANCH}/{relpath}" '
-            f'target="_blank" rel="noopener" title="View history on GitHub">{len(dates)}</a></span>'
+        day = date.fromisoformat(dates[0]).strftime("%Y/%m/%d")
+        updated = (
+            f' (<a href="{REPO_URL}/commits/{BRANCH}/{relpath}" target="_blank" '
+            f'rel="noopener" title="View history on GitHub">Updated: {day}</a>)'
         )
 
-    divider = '<hr class="post-header__divider" />' if meta and (tldr or share) else ""
-    share_divider = '<hr class="post-header__divider" />' if tldr and share else ""
     header = (
         '<blockquote class="post-header">'
-        f'<span class="post-header__meta">{SEP.join(meta)}</span>'
-        f"{divider}"
-        f"{tldr}"
-        f"{share_divider}"
-        f"{share}"
+        f"<span>{published}{updated}</span>"
+        f'<span class="post-header__actions">{tldr}{share}</span>'
         "</blockquote>"
     )
 
-    context["body"] = header + '\n<hr class="docutils post-header__rule" />\n' + body
+    end = body.find("</h1>") + len("</h1>")
+    if end < len("</h1>"):
+        logger.warning("post_header: no H1 in %s", pagename)
+        end = 0
+    context["body"] = body[:end] + "\n" + header + "\n" + body[end:]
 
 
 def setup(app: Sphinx):

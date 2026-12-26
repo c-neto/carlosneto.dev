@@ -1,6 +1,6 @@
-"""Inject an "AI TL;DR" block into every blog post.
+"""Add an "AI TL;DR" button to the header of every blog post.
 
-The block renders three buttons (ChatGPT, Claude, Grok). Each opens the
+It opens a menu with ChatGPT, Claude and Grok. Each opens the
 matching AI chat pre-filled with a prompt that asks the assistant to read the
 post and summarize it for the reader, replying in the reader's native language.
 
@@ -10,6 +10,8 @@ import re
 
 from sphinx.application import Sphinx
 from urllib.parse import urlencode
+
+from share import link_item, menu
 
 # Pages that look like posts but are blog listing/meta pages, not articles.
 _NON_POST_RE = re.compile(
@@ -33,6 +35,14 @@ PROMPT_TEMPLATE = (
     "language I prefer before summarizing."
 )
 
+# A robot head: antenna, ears and a face with two eyes cut out.
+ICON_AI = (
+    '<svg class="aor-tldr__logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">'
+    '<path d="M13 4.700a2 2 0 1 0-2 0V7H7a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3h-4z'
+    'M9 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM15 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4z'
+    'M1 11.500h1.700v5H1zM21.300 11.500H23v5h-1.700z"/>'
+    '</svg>'
+)
 LOGO_OPENAI = (
     '<svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" '
     'fill="currentColor" aria-hidden="true">'
@@ -52,22 +62,6 @@ LOGO_GROK = (
     '</svg>'
 )
 
-TLDR_TEMPLATE = """
-<div class="aor-tldr">
-  <img class="aor-tldr__marvin" src="{marvin_src}" alt="">
-  <span class="aor-tldr__copy">
-    <strong>AI TL;DR</strong>
-    <span>Summarize with:</span>
-  </span>
-  <span class="aor-tldr__buttons">
-    <a class="aor-tldr__btn" href="{chatgpt_url}" target="_blank" rel="noopener">{logo_openai}<span>ChatGPT</span></a>
-    <a class="aor-tldr__btn" href="{claude_url}" target="_blank" rel="noopener">{logo_claude}<span>Claude</span></a>
-    <a class="aor-tldr__btn" href="{grok_url}" target="_blank" rel="noopener">{logo_grok}<span>Grok</span></a>
-  </span>
-</div>
-"""
-
-
 def _is_blog_post(pagename: str) -> bool:
     """Return True for actual blog posts, excluding listing and meta pages."""
     if not pagename.startswith("blog/"):
@@ -83,7 +77,7 @@ def _provider_url(base: str, prompt: str) -> str:
 
 
 def add_tldr_ai(app: Sphinx, pagename, templatename, context, doctree):
-    """Render the AI TL;DR block at the top of every blog post body."""
+    """Leave the AI TL;DR button in ``context["aor_tldr"]``."""
     if not _is_blog_post(pagename):
         return
 
@@ -94,29 +88,17 @@ def add_tldr_ai(app: Sphinx, pagename, templatename, context, doctree):
     permalink = f"{baseurl}/{target}"
 
     prompt = PROMPT_TEMPLATE.format(url=permalink)
-    claude_url = _provider_url("https://claude.ai/new", prompt)
-    chatgpt_url = _provider_url("https://chatgpt.com/", prompt)
-    grok_url = _provider_url("https://grok.com/", prompt)
-
-    pathto = context.get("pathto")
-    marvin_src = pathto("_static/marvin.jpg", 1) if pathto else "_static/marvin.jpg"
-
-    block = TLDR_TEMPLATE.format(
-        claude_url=claude_url,
-        chatgpt_url=chatgpt_url,
-        grok_url=grok_url,
-        marvin_src=marvin_src,
-        logo_openai=LOGO_OPENAI,
-        logo_claude=LOGO_CLAUDE,
-        logo_grok=LOGO_GROK,
+    providers = (
+        ("ChatGPT", "https://chatgpt.com/", LOGO_OPENAI),
+        ("Claude", "https://claude.ai/new", LOGO_CLAUDE),
+        ("Grok", "https://grok.com/", LOGO_GROK),
     )
-
-    # The post_header extension places this block inside the header under the
-    # post title. Pages it skips fall back to the top of the body.
-    context["aor_tldr"] = block
+    # post_header places the button next to the publish date.
+    context["aor_tldr"] = menu(f"{ICON_AI}<span>AI TL;DR</span>", [
+        link_item(_provider_url(base, prompt), logo, label) for label, base, logo in providers
+    ])
 
 
 def setup(app: Sphinx):
     app.connect("html-page-context", add_tldr_ai)
-    app.add_css_file("tldr_ai.css")
     return {"parallel_read_safe": True, "parallel_write_safe": True}
