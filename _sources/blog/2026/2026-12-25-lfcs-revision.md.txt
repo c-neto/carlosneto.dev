@@ -28,7 +28,7 @@ This blog post covers my revision for the Linux Foundation Certified System Admi
 
 > *Permissions, Links, and find Solve Most File Tasks*
 
-Each task names the server to solve it on, so the first command is the `ssh` to it, and `sudo -i` before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value. Each block starts with the help command or man page for the syntax it uses, and the [Extra](#lfcs-cheatsheet) section explains how to search them.
+Each task names the server to solve it on, so the first command is the `ssh` to it, and `sudo -i` before changing system files. Most tasks end with a value written to a file, so redirect the command's output instead of typing the value. Each block starts with the help command or man page for the syntax it uses.
 
 **» Task: Write kernel and system information into files**
 
@@ -182,8 +182,7 @@ ln target.txt hard.txt
 ln -s /etc/nginx/nginx.conf nginx.conf
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Kernel release | `uname -r` |
@@ -208,6 +207,7 @@ ln -s /etc/nginx/nginx.conf nginx.conf
 | Hard link across filesystems | Not possible. Use a soft link |
 | Self-signed certificate | `openssl req -x509 -newkey rsa:4096 -nodes -keyout key.pem -out cert.pem -days 365` |
 | Read a certificate | `openssl x509 -in cert.pem -noout -text` |
+:::
 
 (lfcs-users-groups)=
 ## Users and Groups (10%)
@@ -297,8 +297,7 @@ setfacl -m u:mary:rw report.txt
 getfacl report.txt
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Create a user with a home | `useradd -m`, `-d` for another path |
@@ -318,6 +317,7 @@ getfacl report.txt
 | Extra permission on one file | `setfacl -m u:<user>:rw <file>` |
 | Default files for new users | `/etc/skel` |
 | Who is logged in | `who`, `w`, `last` |
+:::
 
 (lfcs-operations)=
 ## Operations Deployment (25%)
@@ -476,8 +476,7 @@ sysctl --system
 
 Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by default, SIGKILL with `-9`), and their priority changed with `nice` and `renice`, from -20 (highest) to 19. SELinux and AppArmor confine programs, and the curriculum also covers VMs with `virsh`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | System-wide cron | `/etc/crontab` and `/etc/cron.d/`, with a user field |
@@ -505,6 +504,7 @@ Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by defaul
 | Persist a kernel parameter | A file in `/etc/sysctl.d/`, then `sysctl --system` |
 | SELinux mode | `getenforce`, `setenforce 0` (permissive) |
 | Restore SELinux labels | `restorecon -Rv <path>` |
+:::
 
 (lfcs-networking)=
 ## Networking (25%)
@@ -528,7 +528,7 @@ Networking is configuring how the server gets addresses, resolves names, reaches
 Here are the four rules of this task on that path.
 
 ```{animation} /_static/2026/2026-12-25/lfcs-revision-iptables/
-Animated diagram of the iptables chains. A packet enters on eth0, passes PREROUTING in the nat table and a routing decision, then goes to INPUT and the local process, or to FORWARD and POSTROUTING. Packets from the local process go through OUTPUT and POSTROUTING. Routing picks INPUT for packets to this host and FORWARD for packets to another one. Port 5000 matches a DROP rule in INPUT, so the client gets no answer and times out. REDIRECT turns port 6000 into 6001 in PREROUTING, so INPUT only sees 6001. 192.168.10.80 matches ACCEPT first. Any other source falls to the DROP below it. Packets created on this host go through OUTPUT, which drops the ones for 192.168.10.70.
+Animated diagram of the iptables chains. A packet enters on eth0, passes PREROUTING in the nat table and a routing decision, then goes to INPUT and the local process, or to FORWARD and POSTROUTING. Packets from the local process go through OUTPUT and POSTROUTING. Below the diagram, each step types its iptables command, and the new rule shows up in its chain before the packet moves. Routing picks INPUT for packets to this host and FORWARD for packets to another one. Port 5000 matches a DROP rule in INPUT, so the client gets no answer and times out. REDIRECT turns port 6000 into 6001 in PREROUTING, so INPUT only sees 6001. 192.168.10.80 matches ACCEPT first. Any other source falls to the DROP below it. Packets created on this host go through OUTPUT, which drops the ones for 192.168.10.70.
 ```
 
 Inside a chain, rules are checked from top to bottom. `ACCEPT` and `DROP` end the check, `REJECT` also discards but sends an error back, and `LOG` records the packet and moves on. When nothing matches, the chain's **policy** applies, `ACCEPT` by default. `-A` appends a rule, `-I` inserts it at the top, and `-D` deletes it.
@@ -691,8 +691,7 @@ network:
         addresses: [198.51.100.53]
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Rules with numbers | `iptables -L -n --line-numbers`, `-t nat` for the nat table |
@@ -724,6 +723,7 @@ network:
 | DNS servers in use | `resolvectl status` |
 | Listening ports | `ss -tulpn` |
 | Allow forwarding | `net.ipv4.ip_forward = 1` |
+:::
 
 (lfcs-storage)=
 ## Storage (20%)
@@ -828,8 +828,7 @@ touch /nfs/terminal/share/test
 
 **RAID** with `mdadm` combines disks for redundancy or speed, and swap is created with `mkswap` and turned on with `swapon`.
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Block devices and filesystems | `lsblk -f` |
@@ -855,71 +854,7 @@ touch /nfs/terminal/share/test
 | Mount NFS | `mount -t nfs server:/export /mnt` |
 | Swap | `mkswap`, `swapon`, `swapon --show` |
 | Software RAID | `mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/vdb /dev/vdc` |
-
-(lfcs-cheatsheet)=
-## Extra: LFCS Commands Cheatsheet
-
-The commands that save time in every question, and where to find the syntax of each command and configuration file without leaving the terminal.
-
-Most commands on the server carry their own help, so a forgotten flag takes seconds to look up. `--help` prints the options and is the fastest, piped into `grep` for the word you need. `man` has the full manual, where `/` searches inside the page and `n` jumps to the next match. When only a keyword comes to mind, `man -k` (the same as `apropos`) lists the pages that mention it.
-
-The number before a page name picks the section, with 1 for commands, 5 for file formats, and 8 for admin commands, so `man 5 crontab` shows the file and `man crontab` the command. Shell builtins such as `ulimit` and `export` usually have no man page of their own, and `help ulimit` shows them instead. `/usr/share/doc/<package>` keeps READMEs and examples, and `ip` prints its own syntax with `ip route help`.
-
-```bash
-# connect to the server the task names, then become root
-ssh data-001
-sudo -i
-
-# the options of a command, filtered to the word you need
-docker run --help | grep -i memory
-tar --help | grep -i exclude
-
-# the full manual, /word searches, n goes to the next match, q quits
-man find
-
-# pages that mention a keyword, then the file format section of one
-man -k timesync
-man 5 crontab
-
-# help for a shell builtin, and whether a name is a builtin or a binary
-help ulimit
-type ulimit
-
-# syntax of an ip object, and an existing unit file to copy from
-ip route help
-systemctl cat ssh
-
-# READMEs and examples shipped with a package
-ls /usr/share/doc/<package>
-
-# check a configuration before applying it
-visudo -c
-sshd -t
-nginx -t
-
-# list first, count, then act
-find /srv -type f -size +10k | wc -l
-
-# keep the original before editing a file in place
-cp app.log app.log.bak
-```
-
-| What | Where the syntax is |
-| --- | --- |
-| System cron job | Comments at the top of `/etc/crontab`, `man 5 crontab` |
-| NFS export | Comments in `/etc/exports`, `man 5 exports` |
-| Resource limits | Examples at the bottom of `/etc/security/limits.conf` |
-| sudo rule | `man 5 sudoers`, examples in `/etc/sudoers` |
-| sshd and `Match` | `man sshd_config` |
-| Time sync | `man timesyncd.conf` |
-| Nginx site | An existing file in `/etc/nginx/sites-available` |
-| iptables match and target options | `man iptables-extensions` |
-| Netplan | `man netplan` |
-| Unit file options | `man systemd.service`, or `systemctl cat <unit>` for one that exists |
-| Regex syntax for `grep -E` and `sed -E` | `man 7 regex` |
-| A shell builtin such as `ulimit` | `help <builtin>` |
-| Options of an `ip` object | `ip <object> help`, such as `ip addr help` |
-| Package examples | `/usr/share/doc/<package>` |
+:::
 
 ## References
 

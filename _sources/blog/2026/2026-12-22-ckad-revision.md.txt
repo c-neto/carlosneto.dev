@@ -275,8 +275,7 @@ k create deployment agent --image=nginx $x > ds.yaml
 vim ds.yaml
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Container name different from the pod | Generate with `kubectl run ... $x`, edit `containers[].name` |
@@ -293,6 +292,7 @@ vim ds.yaml
 | Event message of a resource | `kubectl get events --field-selector involvedObject.name=<name>` |
 | DaemonSet | Generated Deployment, `kind: DaemonSet`, no `replicas`, `strategy`, `status` |
 | StatefulSet | Copy the StatefulSet page's Components example |
+:::
 
 
 (ckad-deployment)=
@@ -496,8 +496,7 @@ k kustomize overlays/prod
 k apply -k overlays/prod
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Default strategy | `RollingUpdate`, `maxSurge` 25%, `maxUnavailable` 25% |
@@ -515,6 +514,7 @@ k apply -k overlays/prod
 | Upgrade to a newer chart | `helm upgrade <release> repo/chart`, `--version` for a specific one |
 | Release stuck in `pending-install` | `helm ls --pending`, then `helm uninstall` |
 | Kustomize | `kubectl kustomize <dir>` to render, `kubectl apply -k <dir>` to apply |
+:::
 
 
 (ckad-environment)=
@@ -738,8 +738,7 @@ k explain crontab.spec
 k get crontabs -A
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | All keys as variables | `envFrom` with `configMapRef` or `secretRef`, names unchanged |
@@ -762,6 +761,7 @@ k get crontabs -A
 | Total per namespace | `kubectl create quota --hard=...` |
 | Quota on CPU set, pod without requests | Rejected, unless a LimitRange sets defaults |
 | Find custom resources | `kubectl get crd`, `kubectl api-resources` |
+:::
 
 
 (ckad-networking)=
@@ -891,8 +891,7 @@ k create ingress api --class=nginx --rule="shop.example.com/api*=api:8080" --rul
 k create ingress web-tls --class=nginx --rule="shop.example.com/*=web:80,tls=web-tls"
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Expose a pod or Deployment | `kubectl expose <kind> <name> --name=<svc> --port=80 --target-port=8080` |
@@ -912,6 +911,7 @@ k create ingress web-tls --class=nginx --rule="shop.example.com/*=web:80,tls=web
 | Namespace by name | `kubernetes.io/metadata.name` label |
 | Ingress in one line | `kubectl create ingress <name> --class=<class> --rule="host/path*=svc:port"` |
 | Ingress `pathType` | Path ending in `*` is `Prefix`, without it `Exact` |
+:::
 
 
 (ckad-observability)=
@@ -1051,8 +1051,7 @@ k apply -f old.yaml --dry-run=server
 k convert -f old.yaml --output-version networking.k8s.io/v1
 ```
 
-**Exam Cue**
-
+:::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Restart a stuck container | Liveness probe |
@@ -1072,6 +1071,7 @@ k convert -f old.yaml --output-version networking.k8s.io/v1
 | Debug an image without a shell | `kubectl debug -it <pod> --image=busybox --target=<container>` |
 | Current API version of a kind | `kubectl api-resources` or `kubectl explain` |
 | Validate an old manifest | `kubectl apply -f old.yaml --dry-run=server` |
+:::
 
 
 (ckad-cli-cheatsheet)=
