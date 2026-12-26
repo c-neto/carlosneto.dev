@@ -82,7 +82,7 @@ div.profile-pic img {
 }
 
 .focusareas {
-  font-size: .7em;
+  font-size: .6em;
   font-weight: bold;
 }
 
@@ -313,176 +313,105 @@ a.post-chip img.post-chip-avatar {
   vertical-align: -0.2em;
 }
 
-/* Post header: publish date, revisions, AI TL;DR and Share above the H1, as
-   three cards on one line, styled like the sphinx-design cards, without
-   the shadow. Below 960px the cards still sit side by side and their
-   content wraps; on narrow phones the cards stack. */
+/* The post title, the H1 right above the post header, stands out. */
+h1:has(+ .post-header) {
+  color: var(--pst-color-text-base);
+}
+
+/* Post header (scripts/post_header): the dates and the "AI TL;DR" and "Share"
+   buttons on one quiet line under the H1. It wraps on narrow screens. */
 .bd-content blockquote.post-header {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: stretch;
-  gap: 0.5em;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.9rem;
+  margin: -0.5rem 0 1.5rem;
   padding: 0;
   border: 0;
   background: none;
-  font-size: 0.6rem;
-  font-style: italic;
+  font-size: 0.7rem;
   color: var(--pst-color-text-muted);
+  font-style: italic;
 }
 
-.post-header__divider {
-  display: none;
+/* "Published:" is bold in the line's gray, not in the black of other bold text. */
+html[data-theme] .post-header strong {
+  color: inherit;
 }
 
-/* Every card centers its content, across and down. */
-.post-header__meta,
-.post-header .aor-tldr {
-  justify-content: center;
-  align-items: center;
-  align-content: center;
-  text-align: center;
-  padding: 0.5em 0.8em;
-  border: 1px solid color-mix(in srgb, var(--pst-color-border, #e5e7eb) 35%, transparent);
-  border-radius: 0.25rem;
-  background: var(--sd-color-card-background, var(--pst-color-background, #fff));
-}
-
-.post-header__meta {
-  display: flex;
-  white-space: nowrap;
-}
-
-.post-header .aor-tldr {
-  flex-wrap: nowrap;
-  row-gap: 0.3em;
-  white-space: nowrap;
-}
-
-@media (max-width: 959px) {
-  .bd-content blockquote.post-header {
-    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
-    justify-content: stretch;
-  }
-
-  .post-header__meta {
-    flex-direction: column;
-    gap: 0.15em;
-  }
-
-  .post-header__meta .post-header__sep {
-    display: none;
-  }
-
-  .post-header .aor-tldr {
-    flex-wrap: wrap;
-    white-space: normal;
-  }
-}
-
-@media (max-width: 560px) {
-  .bd-content blockquote.post-header {
-    grid-template-columns: 1fr;
-    gap: 0.5em;
-  }
-
-  .post-header__meta {
-    flex-direction: row;
-    flex-wrap: wrap;
-    white-space: normal;
-  }
-
-  .post-header__meta .post-header__sep {
-    display: inline;
-  }
-}
-
-.post-header__meta a {
+.post-header a {
   color: inherit;
   text-decoration: underline dotted;
   text-underline-offset: 0.2em;
 }
 
-.post-header__meta a:hover {
+.post-header a:hover {
   color: var(--pst-color-primary);
 }
 
-.post-header__sep {
-  margin: 0 0.4em;
+.post-header__actions {
+  display: inline-flex;
+  gap: 0.4rem;
 }
 
-.post-header .aor-tldr {
-  display: flex;
-  gap: 0.5em;
-  margin: 0;
+/* The dropdown buttons of the post header (scripts/share, _static/share.js). */
+.aor-menu {
+  position: relative;
+  display: inline-block;
 }
 
-.post-header .aor-tldr__marvin {
-  display: none;
-}
-
-.post-header .aor-tldr__copy {
-  flex-direction: row;
-  gap: 0.4em;
-}
-
-.post-header .aor-tldr__copy span {
-  font-size: inherit;
+.aor-menu__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--pst-color-text-base) 15%, transparent);
+  border-radius: 4px;
+  background: none;
   color: inherit;
+  font-family: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+  font-style: inherit;
 }
 
-.post-header .aor-tldr__copy strong {
-  font-size: inherit;
-  font-weight: 600;
+/* Link color and a caret, so the two read as something to click. */
+.post-header .aor-menu__btn {
+  color: var(--pst-color-primary);
 }
 
-/* Slightly smaller than the rest of the header (set on blockquote.post-header). */
-.post-header .aor-tldr__btn {
-  gap: 0.18rem;
-  padding: 0.02rem 0.35rem;
-  font-size: 0.92em;
-  font-style: normal;
-  border-color: color-mix(in srgb, var(--pst-color-border, #e5e7eb) 55%, transparent);
+.aor-menu__btn::after {
+  content: "";
+  width: 0.3em;
+  height: 0.3em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.1em) rotate(45deg);
 }
 
-.post-header .aor-tldr__btn:hover {
-  border-color: var(--pst-color-primary, #4078c0);
+.aor-menu__btn:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
+.aor-menu__btn:hover,
+.aor-menu__btn[aria-expanded="true"] {
+  border-color: var(--pst-color-primary);
+  color: var(--pst-color-primary, #4078c0);
+}
+
+.post-header .aor-share__icon,
 .post-header .aor-tldr__logo {
-  width: 9px;
-  height: 9px;
-}
-
-.post-header__rule {
-  margin: 0.75em 0 1em;
-}
-
-/* Share row of the post header (scripts/share, _static/share.js). It reuses
-   the AI TL;DR row styles; these rules cover the pill's menu. */
-.post-header .aor-share__icon {
   flex: 0 0 auto;
   width: 9px;
   height: 9px;
 }
 
-.aor-share__anchor {
-  position: relative;
-  display: inline-block;
+.post-header a.aor-menu__item {
+  text-decoration: none;
 }
 
-.aor-share button.aor-tldr__btn {
-  font-family: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.aor-share__btn[aria-expanded="true"] {
-  border-color: var(--pst-color-primary, #4078c0);
-  color: var(--pst-color-primary, #4078c0);
-}
-
-.aor-share__menu {
+.aor-menu__panel {
   position: absolute;
   top: calc(100% + 0.3rem);
   left: 0;
@@ -498,11 +427,11 @@ a.post-chip img.post-chip-avatar {
   font-style: normal;
 }
 
-.aor-share__menu[hidden] {
+.aor-menu__panel[hidden] {
   display: none;
 }
 
-.aor-share__item {
+.aor-menu__item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -512,30 +441,31 @@ a.post-chip img.post-chip-avatar {
   background: none;
   color: var(--pst-color-text-base, #374151);
   font-family: inherit;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 600;
+  white-space: nowrap;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
 
-.aor-share__item:hover,
-.aor-share__item:focus-visible {
+.aor-menu__item:hover,
+.aor-menu__item:focus-visible {
   background: var(--pst-color-surface, #f3f4f6);
   color: var(--pst-color-primary, #4078c0);
   text-decoration: none;
 }
 
-.aor-share__copy .aor-share__icon + .aor-share__icon,
-.aor-share__copy.is-copied .aor-share__icon:first-child {
+.aor-menu__copy .aor-share__icon + .aor-share__icon,
+.aor-menu__copy.is-copied .aor-share__icon:first-child {
   display: none;
 }
 
-.aor-share__copy.is-copied .aor-share__icon + .aor-share__icon {
+.aor-menu__copy.is-copied .aor-share__icon + .aor-share__icon {
   display: block;
 }
 
-.aor-share__copy.is-copied {
+.aor-menu__copy.is-copied {
   color: #16a34a;
 }
 
@@ -1337,7 +1267,8 @@ html body .bd-content div.highlight span.cpf {
   border-bottom: 1px solid var(--site-line);
 }
 
-.home-posts__head a {
+.home-posts__head a,
+.home-posts__all {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -1345,9 +1276,17 @@ html body .bd-content div.highlight span.cpf {
   text-decoration: none;
 }
 
-.home-posts__head .icon {
+.home-posts__head .icon,
+.home-posts__all .icon {
   width: 1rem;
   height: 1rem;
+}
+
+/* The same link again under the list. */
+.home-posts__all {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
 }
 
 .home-posts .post-row {
@@ -1368,8 +1307,9 @@ html body .bd-content div.highlight span.cpf {
 /* Author signature at the end of the posts (scripts/post_signature). */
 .post-signature {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
   margin: 2.5rem 0 1.5rem;
   padding: 1.5rem 0;
   border-top: 1px solid var(--site-line);
@@ -1377,15 +1317,15 @@ html body .bd-content div.highlight span.cpf {
 }
 
 .post-signature__photo {
-  width: 5.5rem;
-  height: 5.5rem;
+  width: 7rem;
+  height: 7rem;
   border-radius: 50%;
 }
 
 .post-signature .post-signature__text p {
-  margin: 0 0 0.6rem;
-  font-size: 0.88rem;
-  line-height: 1.55;
+  margin: 0 0 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .post-signature .post-signature__text p:last-child {
@@ -1394,13 +1334,13 @@ html body .bd-content div.highlight span.cpf {
 
 .post-signature .post-signature__text .post-signature__name {
   margin-bottom: 0.1rem;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 
 .post-signature .post-signature__text .post-signature__roles {
   color: var(--pst-color-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 600;
   text-align: left;
 }

@@ -1,9 +1,8 @@
 /*
- * Share row of the post header (scripts/share).
+ * Dropdown buttons of the post header ("AI TL;DR" and "Share", scripts/share).
  *
- * The "Share" pill toggles a small menu with LinkedIn, WhatsApp, Telegram and
- * "Copy link". Escape or a click outside closes it. "Copy link" puts the post
- * URL on the clipboard and reads "Copied" for a moment.
+ * Each button toggles its menu. Escape or a click outside closes it. "Copy
+ * link" puts the post URL on the clipboard and reads "Copied" for a moment.
  */
 (function () {
   "use strict";
@@ -29,12 +28,10 @@
     });
   }
 
-  function init(row) {
-    var url = row.dataset.url || location.href;
-    var anchor = row.querySelector(".aor-share__anchor");
-    var btn = row.querySelector(".aor-share__btn");
-    var menu = row.querySelector(".aor-share__menu");
-    var copy = row.querySelector(".aor-share__copy");
+  function init(box) {
+    var btn = box.querySelector(".aor-menu__btn");
+    var menu = box.querySelector(".aor-menu__panel");
+    var copy = box.querySelector(".aor-menu__copy");
 
     function setOpen(open) {
       menu.hidden = !open;
@@ -49,7 +46,8 @@
       if (e.target.closest("a")) setOpen(false);
     });
 
-    copy.addEventListener("click", function () {
+    if (copy) copy.addEventListener("click", function () {
+      var url = copy.dataset.url || location.href;
       copyText(url).then(function () {
         copy.classList.add("is-copied");
         copy.lastChild.textContent = "Copied";
@@ -65,7 +63,7 @@
     });
 
     document.addEventListener("click", function (e) {
-      if (!anchor.contains(e.target)) setOpen(false);
+      if (!box.contains(e.target)) setOpen(false);
     });
 
     document.addEventListener("keydown", function (e) {
@@ -77,7 +75,7 @@
   }
 
   function start() {
-    document.querySelectorAll(".aor-share").forEach(init);
+    document.querySelectorAll(".aor-menu").forEach(init);
   }
 
   if (document.readyState === "loading") {
