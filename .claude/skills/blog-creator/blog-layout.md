@@ -123,7 +123,8 @@ Close every post in this order. Do not write an author footer or a closing `---`
 ### Code blocks
 
 - Use ` ```opensearch ` for every OpenSearch API call (request line plus optional JSON body). Write the request line inside the block, not in a `:caption:`. The lexer lives in `scripts/opensearch_lexer/`.
-- Use only lexer names that Pygments knows. For log lines and Prometheus exposition output, use ` ```text `. For PromQL, use ` ```promql `.
+- Use ` ```prometheus ` for metrics in the exposition format (`/metrics` output). The lexer lives in `scripts/prometheus_lexer/`.
+- Otherwise, use only lexer names that Pygments knows. For log lines, use ` ```text `. For PromQL, use ` ```promql `.
 
 ### Animated diagrams
 
