@@ -144,7 +144,7 @@ The folder lives in `_static/<YEAR>/<YYYY-MM-DD>/`, is named `<post-slug>-<anima
 
 There is no separate full-length WebP. For the JSON-LD `image`, use the step file that best represents the post.
 
-Draw the frames for a white page with a transparent background: the player always shows them on a white card, in the dark theme too. Keep the header of the existing animations: a short uppercase kicker, a caption that says what happens in the step, and the progress dots.
+Draw the frames for a white page with a transparent background: the player always shows them on a white card. Keep the header of the existing animations: a short uppercase kicker, a caption that says what happens in the step, and the progress dots.
 
 The player is `_static/anim-stepper.js`, loaded only on pages that use the directive, with its styles in `_static/custom.css`. Reuse it as it is. The animation starts at step 1 when it scrolls into view and plays the steps in a loop. The reader controls it like this:
 
@@ -154,7 +154,7 @@ The player is `_static/anim-stepper.js`, loaded only on pages that use the direc
 - The card border is blue while playing and gray while paused, and the segmented bar under the image shows the progress. Each segment jumps to its step.
 - Without JavaScript, in feeds, and in link previews, the first step shows.
 
-Before finishing, build the site with `make live` and check every animation in the browser, in the light and dark themes.
+Before finishing, build the site with `make live` and check every animation in the browser.
 
 ### Links to the author's own posts
 

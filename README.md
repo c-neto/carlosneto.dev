@@ -58,7 +58,7 @@ sequenceDiagram
 1. **Collection.** `_templates/layout.html` loads GoatCounter's `count.js` on every page. On each page view it sends the path, title, referrer and screen size to `c-neto.goatcounter.com`. GoatCounter derives the country and browser from the request, then discards the IP. Visits from `localhost` are ignored, so `make live` does not count.
 2. **Export.** `.github/workflows/analytics.yml` runs every hour. It calls `scripts/goatcounter_export.py`, which reads the GoatCounter API (`/api/v0/stats/...`) for the last 30 days and the last 12 months, and commits only `_static/analytics.json` to the `gh-pages` branch. The site is not rebuilt.
    Because the site deploy (`.github/workflows/deploy.yml`) replaces the whole `gh-pages` branch, it first downloads the published `analytics.json` and builds it back into the site. Both workflows share the `gh-pages-publish` concurrency group, so they never push at the same time.
-3. **Render.** `analytics.md` holds the page markup. `_static/analytics.js` reads the JSON and draws the chart and lists, and `_static/analytics.css` styles them with the theme's colors, so light and dark mode work.
+3. **Render.** `analytics.md` holds the page markup. `_static/analytics.js` reads the JSON and draws the chart and lists, and `_static/analytics.css` styles them with the theme's colors.
 
 `_static/analytics.json` is git-ignored on `main`. It only exists on the `gh-pages` branch. GoatCounter itself keeps the raw data: use its dashboard, or export a CSV from **Settings → Export**.
 

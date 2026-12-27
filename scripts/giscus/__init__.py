@@ -20,10 +20,6 @@ GISCUS_TEMPLATE = """
 <div class="giscus" id="comments"></div>
 <script>
   (function () {
-    // Follow the PyData theme (html[data-theme]), which defaults to light.
-    function giscusTheme() {
-      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-    }
     var s = document.createElement("script");
     var attrs = {
       "src": "https://giscus.app/client.js",
@@ -36,23 +32,13 @@ GISCUS_TEMPLATE = """
       "data-reactions-enabled": "1",
       "data-emit-metadata": "0",
       "data-input-position": "bottom",
-      "data-theme": giscusTheme(),
+      "data-theme": "light",
       "data-lang": "en",
       "crossorigin": "anonymous"
     };
     for (var k in attrs) s.setAttribute(k, attrs[k]);
     s.async = true;
     document.currentScript.after(s);
-
-    // Tell the Giscus iframe when the reader toggles light/dark.
-    new MutationObserver(function () {
-      var frame = document.querySelector("iframe.giscus-frame");
-      if (!frame) return;
-      frame.contentWindow.postMessage(
-        { giscus: { setConfig: { theme: giscusTheme() } } },
-        "https://giscus.app"
-      );
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   })();
 </script>
 """

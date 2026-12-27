@@ -1,5 +1,14 @@
 {%- extends "pydata_sphinx_theme/layout.html" %}
 
+{#- The site is light only. The theme restores the color mode saved in the
+    browser, so it's overwritten here, before the page renders. #}
+{%- block css %}
+  {{- super() }}
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = document.documentElement.dataset.theme = "light";
+  </script>
+{%- endblock %}
+
 {%- block extrahead %}
   {#- pydata's extrahead repeats the viewport tag the Sphinx base layout already emits. #}
   {{ super() | replace('<meta name="viewport" content="width=device-width, initial-scale=1"/>', '') }}
