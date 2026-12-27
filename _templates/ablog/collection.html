@@ -24,6 +24,13 @@
     </div>
     <a class="post-list__clear" href="{{ pathto(ablog.blog_path) }}"{% if not kind %} hidden{% endif %}>Clear filters</a>
   </div>
+  {%- if is_all %}
+  <label class="post-list__search" hidden>
+    {{ icons.icon("search") }}
+    <span class="sr-only">Search posts by text</span>
+    <input type="search" placeholder='Search: word word  a | b  !without  "exact phrase"' autocomplete="off" />
+  </label>
+  {%- endif %}
   <details class="post-list__filters">
     <summary>{{ icons.icon("filter") }} Filter by tag or year</summary>
     {{ posts.filters() }}
@@ -36,6 +43,6 @@
     {%- endfor %}
   </section>
   {%- endfor %}
-  <p class="post-list__empty" hidden>No post matches all of these filters. Remove one of them, or clear them all.</p>
+  <p class="post-list__empty" hidden>No post matches this search and these filters. Change them, or clear them all.</p>
 </div>
 {%- endblock body %}

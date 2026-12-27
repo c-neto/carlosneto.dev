@@ -4,8 +4,11 @@ sys.path.append("scripts")
 sys.path.append(".")
 
 import os
+import json
 import re
+import shutil
 from pathlib import Path
+from docutils import nodes
 from social_media import add_social_media_js, SocialPost
 from tldr_ai import add_tldr_ai
 from giscus import add_giscus
@@ -163,7 +166,42 @@ def drop_docutils_viewport(app, pagename, templatename, context, doctree):
         context["metatags"] = re.sub(r'<meta name="viewport"[^>]*>\n?', "", metatags)
 
 
+def search_in_blog(app, pagename, templatename, context, doctree):
+    """/blog/ is the search page: whatever links to Sphinx's ``search`` page,
+    the Ctrl+K form included, goes there."""
+    pathto = context["pathto"]
+    context["pathto"] = lambda uri, *args: pathto("blog" if uri == "search" else uri, *args)
+
+
+def remove_search_page(app, exception):
+    """Sphinx can't build the search index without its search page, so the page
+    is deleted after the build."""
+    if exception is None:
+        shutil.rmtree(Path(app.outdir) / "search", ignore_errors=True)
+        (Path(app.outdir) / "search.html").unlink(missing_ok=True)
+
+
+def write_search_text(app, exception):
+    """The text of every post, which the search of /blog/ reads
+    (_static/post_filter.js)."""
+    if exception is not None:
+        return
+    texts = {}
+    for docname in sorted(app.env.found_docs):
+        if not docname.startswith("blog/"):
+            continue
+        doctree = app.env.get_doctree(docname)
+        # Embedded HTML and comments are not text the reader sees.
+        for node in list(doctree.findall(lambda n: isinstance(n, (nodes.raw, nodes.comment)))):
+            node.parent.remove(node)
+        texts[docname] = " ".join(doctree.astext().split())
+    (Path(app.outdir) / "blog-search.json").write_text(json.dumps(texts, ensure_ascii=False), encoding="utf-8")
+
+
 def setup(app):
+    app.connect("build-finished", write_search_text)
+    app.connect("html-page-context", search_in_blog)
+    app.connect("build-finished", remove_search_page)
     app.connect("html-page-context", drop_docutils_viewport)
     app.add_directive("socialpost", SocialPost)
     app.add_directive("animation", Animation)
