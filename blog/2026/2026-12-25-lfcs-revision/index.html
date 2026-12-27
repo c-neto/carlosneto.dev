@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-25-lfcs-revision/" />
 <meta property="og:site_name" content="Carlos Neto" />
 <meta property="og:description" content="My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM." />
-<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-25-lfcs-revision_e6dd1e97.png" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-25-lfcs-revision_fe06cbe6.png" />
 <meta property="og:image:alt" content="LFCS Exam Revision: Linux Foundation Certified System Administrator. My revision notes for the Linux Foundation Certified System Administrator (LFCS) exam, one section per domain, organized around the tasks the exam asks, with the fastest command or configuration example for each one, from find and cron to iptables and LVM" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -862,7 +862,27 @@ sysctl<span class="w"> </span>-w<span class="w"> </span>net.ipv4.ip_forward<span
 sysctl<span class="w"> </span>--system
 </pre></div>
 </div>
-<p>Processes are listed with <code class="docutils literal notranslate"><span class="pre">ps</span></code> and <code class="docutils literal notranslate"><span class="pre">top</span></code>, stopped with <code class="docutils literal notranslate"><span class="pre">kill</span></code> (SIGTERM by default, SIGKILL with <code class="docutils literal notranslate"><span class="pre">-9</span></code>), and their priority changed with <code class="docutils literal notranslate"><span class="pre">nice</span></code> and <code class="docutils literal notranslate"><span class="pre">renice</span></code>, from -20 (highest) to 19. SELinux and AppArmor confine programs, and the curriculum also covers VMs with <code class="docutils literal notranslate"><span class="pre">virsh</span></code>.</p>
+<p><strong>» Task: Let a web server use a custom directory and port under SELinux</strong></p>
+<p>File permissions are Discretionary Access Control (DAC), set by the owner. <a class="reference external" href="https://man7.org/linux/man-pages/man8/selinux.8.html">SELinux</a> is Mandatory Access Control (MAC), a system policy that blocks what it doesn't allow, even with <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">777</span></code>. Label the directory and the port instead of disabling it.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># exact syntax in the examples at the end</span>
+man<span class="w"> </span>semanage-fcontext
+
+<span class="c1"># mode, current labels, and denials</span>
+getenforce
+ls<span class="w"> </span>-dZ<span class="w"> </span>/srv/web
+ausearch<span class="w"> </span>-m<span class="w"> </span>AVC<span class="w"> </span>-ts<span class="w"> </span>recent
+
+<span class="c1"># label the directory, then apply it</span>
+semanage<span class="w"> </span>fcontext<span class="w"> </span>-a<span class="w"> </span>-t<span class="w"> </span>httpd_sys_content_t<span class="w"> </span><span class="s2">"/srv/web(/.*)?"</span>
+restorecon<span class="w"> </span>-Rv<span class="w"> </span>/srv/web
+
+<span class="c1"># allow the port, then test</span>
+semanage<span class="w"> </span>port<span class="w"> </span>-a<span class="w"> </span>-t<span class="w"> </span>http_port_t<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span><span class="m">8585</span>
+systemctl<span class="w"> </span>restart<span class="w"> </span>nginx
+curl<span class="w"> </span>-s<span class="w"> </span>localhost:8585
+</pre></div>
+</div>
+<p>Processes are listed with <code class="docutils literal notranslate"><span class="pre">ps</span></code> and <code class="docutils literal notranslate"><span class="pre">top</span></code>, stopped with <code class="docutils literal notranslate"><span class="pre">kill</span></code> (SIGTERM by default, SIGKILL with <code class="docutils literal notranslate"><span class="pre">-9</span></code>), and their priority changed with <code class="docutils literal notranslate"><span class="pre">nice</span></code> and <code class="docutils literal notranslate"><span class="pre">renice</span></code>, from -20 (highest) to 19. AppArmor is the MAC system Ubuntu enables by default, and the curriculum also covers VMs with <code class="docutils literal notranslate"><span class="pre">virsh</span></code>.</p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Exam Cue</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
@@ -942,11 +962,29 @@ sysctl<span class="w"> </span>--system
 <tr class="row-even"><td><p>Persist a kernel parameter</p></td>
 <td><p>A file in <code class="docutils literal notranslate"><span class="pre">/etc/sysctl.d/</span></code>, then <code class="docutils literal notranslate"><span class="pre">sysctl</span> <span class="pre">--system</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>SELinux mode</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">getenforce</span></code>, <code class="docutils literal notranslate"><span class="pre">setenforce</span> <span class="pre">0</span></code> (permissive)</p></td>
+<tr class="row-odd"><td><p>DAC and MAC</p></td>
+<td><p>Owner permissions and system policy, both must allow</p></td>
+</tr>
+<tr class="row-even"><td><p>SELinux mode</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">getenforce</span></code>, <code class="docutils literal notranslate"><span class="pre">sestatus</span></code>, <code class="docutils literal notranslate"><span class="pre">setenforce</span> <span class="pre">0</span></code> (permissive until reboot)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Persistent SELinux mode</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SELINUX=enforcing</span></code> in <code class="docutils literal notranslate"><span class="pre">/etc/selinux/config</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Find SELinux denials</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ausearch</span> <span class="pre">-m</span> <span class="pre">AVC</span> <span class="pre">-ts</span> <span class="pre">recent</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Persistent file label</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">semanage</span> <span class="pre">fcontext</span> <span class="pre">-a</span> <span class="pre">-t</span> <span class="pre">&lt;type&gt;</span> <span class="pre">&quot;&lt;dir&gt;(/.*)?&quot;</span></code>, then <code class="docutils literal notranslate"><span class="pre">restorecon</span> <span class="pre">-Rv</span> <span class="pre">&lt;dir&gt;</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Restore SELinux labels</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">restorecon</span> <span class="pre">-Rv</span> <span class="pre">&lt;path&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Custom port for a service</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">semanage</span> <span class="pre">port</span> <span class="pre">-a</span> <span class="pre">-t</span> <span class="pre">&lt;type&gt;</span> <span class="pre">-p</span> <span class="pre">tcp</span> <span class="pre">&lt;port&gt;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>SELinux booleans</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">getsebool</span> <span class="pre">-a</span></code>, <code class="docutils literal notranslate"><span class="pre">setsebool</span> <span class="pre">-P</span> <span class="pre">&lt;name&gt;</span> <span class="pre">on</span></code> to persist</p></td>
 </tr>
 </tbody>
 </table>
@@ -1426,6 +1464,10 @@ touch<span class="w"> </span>/nfs/terminal/share/test
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man5/crontab.5.html">crontab (man7.org)</a></p></li>
 <li><p><a class="reference external" href="https://docs.docker.com/reference/cli/docker/container/run/">docker container run (Docker)</a></p></li>
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man1/strace.1.html">strace (man7.org)</a></p></li>
+<li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/selinux.8.html">selinux (man7.org)</a></p></li>
+<li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/semanage-fcontext.8.html">semanage-fcontext (man7.org)</a></p></li>
+<li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/semanage-port.8.html">semanage-port (man7.org)</a></p></li>
+<li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/restorecon.8.html">restorecon (man7.org)</a></p></li>
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables.8.html">iptables (man7.org)</a></p></li>
 <li><p><a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables-extensions.8.html">iptables-extensions (man7.org)</a></p></li>
 <li><p><a class="reference external" href="https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html">ufw (Ubuntu Manpages)</a></p></li>

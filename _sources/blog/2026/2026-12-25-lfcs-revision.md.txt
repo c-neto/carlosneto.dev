@@ -474,7 +474,30 @@ echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/99-forward.conf
 sysctl --system
 ```
 
-Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by default, SIGKILL with `-9`), and their priority changed with `nice` and `renice`, from -20 (highest) to 19. SELinux and AppArmor confine programs, and the curriculum also covers VMs with `virsh`.
+**» Task: Let a web server use a custom directory and port under SELinux**
+
+File permissions are Discretionary Access Control (DAC), set by the owner. [SELinux](https://man7.org/linux/man-pages/man8/selinux.8.html) is Mandatory Access Control (MAC), a system policy that blocks what it doesn't allow, even with `chmod 777`. Label the directory and the port instead of disabling it.
+
+```bash
+# exact syntax in the examples at the end
+man semanage-fcontext
+
+# mode, current labels, and denials
+getenforce
+ls -dZ /srv/web
+ausearch -m AVC -ts recent
+
+# label the directory, then apply it
+semanage fcontext -a -t httpd_sys_content_t "/srv/web(/.*)?"
+restorecon -Rv /srv/web
+
+# allow the port, then test
+semanage port -a -t http_port_t -p tcp 8585
+systemctl restart nginx
+curl -s localhost:8585
+```
+
+Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by default, SIGKILL with `-9`), and their priority changed with `nice` and `renice`, from -20 (highest) to 19. AppArmor is the MAC system Ubuntu enables by default, and the curriculum also covers VMs with `virsh`.
 
 :::{dropdown} Exam Cue
 | Exam cue | What to remember |
@@ -502,8 +525,14 @@ Processes are listed with `ps` and `top`, stopped with `kill` (SIGTERM by defaul
 | Default signal of `kill` | SIGTERM (15). SIGKILL is 9 |
 | Nice range | -20 (highest) to 19 (lowest) |
 | Persist a kernel parameter | A file in `/etc/sysctl.d/`, then `sysctl --system` |
-| SELinux mode | `getenforce`, `setenforce 0` (permissive) |
+| DAC and MAC | Owner permissions and system policy, both must allow |
+| SELinux mode | `getenforce`, `sestatus`, `setenforce 0` (permissive until reboot) |
+| Persistent SELinux mode | `SELINUX=enforcing` in `/etc/selinux/config` |
+| Find SELinux denials | `ausearch -m AVC -ts recent` |
+| Persistent file label | `semanage fcontext -a -t <type> "<dir>(/.*)?"`, then `restorecon -Rv <dir>` |
 | Restore SELinux labels | `restorecon -Rv <path>` |
+| Custom port for a service | `semanage port -a -t <type> -p tcp <port>` |
+| SELinux booleans | `getsebool -a`, `setsebool -P <name> on` to persist |
 :::
 
 (lfcs-networking)=
@@ -874,6 +903,10 @@ touch /nfs/terminal/share/test
 - [crontab (man7.org)](https://man7.org/linux/man-pages/man5/crontab.5.html)
 - [docker container run (Docker)](https://docs.docker.com/reference/cli/docker/container/run/)
 - [strace (man7.org)](https://man7.org/linux/man-pages/man1/strace.1.html)
+- [selinux (man7.org)](https://man7.org/linux/man-pages/man8/selinux.8.html)
+- [semanage-fcontext (man7.org)](https://man7.org/linux/man-pages/man8/semanage-fcontext.8.html)
+- [semanage-port (man7.org)](https://man7.org/linux/man-pages/man8/semanage-port.8.html)
+- [restorecon (man7.org)](https://man7.org/linux/man-pages/man8/restorecon.8.html)
 - [iptables (man7.org)](https://man7.org/linux/man-pages/man8/iptables.8.html)
 - [iptables-extensions (man7.org)](https://man7.org/linux/man-pages/man8/iptables-extensions.8.html)
 - [ufw (Ubuntu Manpages)](https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html)

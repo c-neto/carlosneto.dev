@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-27T00:09:10.772876+00:00</updated>
+  <updated>2026-12-27T00:39:04.754641+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
@@ -1090,7 +1090,27 @@ sysctl&lt;span class="w"&gt; &lt;/span&gt;-w&lt;span class="w"&gt; &lt;/span&gt;
 sysctl&lt;span class="w"&gt; &lt;/span&gt;--system
 &lt;/pre&gt;&lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;Processes are listed with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ps&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;top&lt;/span&gt;&lt;/code&gt;, stopped with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kill&lt;/span&gt;&lt;/code&gt; (SIGTERM by default, SIGKILL with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-9&lt;/span&gt;&lt;/code&gt;), and their priority changed with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nice&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;renice&lt;/span&gt;&lt;/code&gt;, from -20 (highest) to 19. SELinux and AppArmor confine programs, and the curriculum also covers VMs with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;virsh&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;» Task: Let a web server use a custom directory and port under SELinux&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;File permissions are Discretionary Access Control (DAC), set by the owner. &lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/selinux.8.html"&gt;SELinux&lt;/a&gt; is Mandatory Access Control (MAC), a system policy that blocks what it doesn't allow, even with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;chmod&lt;/span&gt; &lt;span class="pre"&gt;777&lt;/span&gt;&lt;/code&gt;. Label the directory and the port instead of disabling it.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="c1"&gt;# exact syntax in the examples at the end&lt;/span&gt;
+man&lt;span class="w"&gt; &lt;/span&gt;semanage-fcontext
+
+&lt;span class="c1"&gt;# mode, current labels, and denials&lt;/span&gt;
+getenforce
+ls&lt;span class="w"&gt; &lt;/span&gt;-dZ&lt;span class="w"&gt; &lt;/span&gt;/srv/web
+ausearch&lt;span class="w"&gt; &lt;/span&gt;-m&lt;span class="w"&gt; &lt;/span&gt;AVC&lt;span class="w"&gt; &lt;/span&gt;-ts&lt;span class="w"&gt; &lt;/span&gt;recent
+
+&lt;span class="c1"&gt;# label the directory, then apply it&lt;/span&gt;
+semanage&lt;span class="w"&gt; &lt;/span&gt;fcontext&lt;span class="w"&gt; &lt;/span&gt;-a&lt;span class="w"&gt; &lt;/span&gt;-t&lt;span class="w"&gt; &lt;/span&gt;httpd_sys_content_t&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;"/srv/web(/.*)?"&lt;/span&gt;
+restorecon&lt;span class="w"&gt; &lt;/span&gt;-Rv&lt;span class="w"&gt; &lt;/span&gt;/srv/web
+
+&lt;span class="c1"&gt;# allow the port, then test&lt;/span&gt;
+semanage&lt;span class="w"&gt; &lt;/span&gt;port&lt;span class="w"&gt; &lt;/span&gt;-a&lt;span class="w"&gt; &lt;/span&gt;-t&lt;span class="w"&gt; &lt;/span&gt;http_port_t&lt;span class="w"&gt; &lt;/span&gt;-p&lt;span class="w"&gt; &lt;/span&gt;tcp&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;8585&lt;/span&gt;
+systemctl&lt;span class="w"&gt; &lt;/span&gt;restart&lt;span class="w"&gt; &lt;/span&gt;nginx
+curl&lt;span class="w"&gt; &lt;/span&gt;-s&lt;span class="w"&gt; &lt;/span&gt;localhost:8585
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Processes are listed with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ps&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;top&lt;/span&gt;&lt;/code&gt;, stopped with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kill&lt;/span&gt;&lt;/code&gt; (SIGTERM by default, SIGKILL with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;-9&lt;/span&gt;&lt;/code&gt;), and their priority changed with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;nice&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;renice&lt;/span&gt;&lt;/code&gt;, from -20 (highest) to 19. AppArmor is the MAC system Ubuntu enables by default, and the curriculum also covers VMs with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;virsh&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
 &lt;details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3"&gt;
 &lt;summary class="sd-summary-title sd-card-header"&gt;
 &lt;span class="sd-summary-text"&gt;Exam Cue&lt;/span&gt;&lt;span class="sd-summary-state-marker sd-summary-chevron-right"&gt;&lt;svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/summary&gt;&lt;div class="sd-summary-content sd-card-body docutils"&gt;
@@ -1170,11 +1190,29 @@ sysctl&lt;span class="w"&gt; &lt;/span&gt;--system
 &lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Persist a kernel parameter&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;A file in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/sysctl.d/&lt;/span&gt;&lt;/code&gt;, then &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sysctl&lt;/span&gt; &lt;span class="pre"&gt;--system&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
-&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;SELinux mode&lt;/p&gt;&lt;/td&gt;
-&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;getenforce&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;setenforce&lt;/span&gt; &lt;span class="pre"&gt;0&lt;/span&gt;&lt;/code&gt; (permissive)&lt;/p&gt;&lt;/td&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;DAC and MAC&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Owner permissions and system policy, both must allow&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;SELinux mode&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;getenforce&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sestatus&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;setenforce&lt;/span&gt; &lt;span class="pre"&gt;0&lt;/span&gt;&lt;/code&gt; (permissive until reboot)&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Persistent SELinux mode&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;SELINUX=enforcing&lt;/span&gt;&lt;/code&gt; in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;/etc/selinux/config&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Find SELinux denials&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ausearch&lt;/span&gt; &lt;span class="pre"&gt;-m&lt;/span&gt; &lt;span class="pre"&gt;AVC&lt;/span&gt; &lt;span class="pre"&gt;-ts&lt;/span&gt; &lt;span class="pre"&gt;recent&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Persistent file label&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;semanage&lt;/span&gt; &lt;span class="pre"&gt;fcontext&lt;/span&gt; &lt;span class="pre"&gt;-a&lt;/span&gt; &lt;span class="pre"&gt;-t&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;type&amp;gt;&lt;/span&gt; &lt;span class="pre"&gt;&amp;quot;&amp;lt;dir&amp;gt;(/.*)?&amp;quot;&lt;/span&gt;&lt;/code&gt;, then &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;restorecon&lt;/span&gt; &lt;span class="pre"&gt;-Rv&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;dir&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Restore SELinux labels&lt;/p&gt;&lt;/td&gt;
 &lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;restorecon&lt;/span&gt; &lt;span class="pre"&gt;-Rv&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;path&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Custom port for a service&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;semanage&lt;/span&gt; &lt;span class="pre"&gt;port&lt;/span&gt; &lt;span class="pre"&gt;-a&lt;/span&gt; &lt;span class="pre"&gt;-t&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;type&amp;gt;&lt;/span&gt; &lt;span class="pre"&gt;-p&lt;/span&gt; &lt;span class="pre"&gt;tcp&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;port&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;SELinux booleans&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;getsebool&lt;/span&gt; &lt;span class="pre"&gt;-a&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;setsebool&lt;/span&gt; &lt;span class="pre"&gt;-P&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;name&amp;gt;&lt;/span&gt; &lt;span class="pre"&gt;on&lt;/span&gt;&lt;/code&gt; to persist&lt;/p&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -1654,6 +1692,10 @@ touch&lt;span class="w"&gt; &lt;/span&gt;/nfs/terminal/share/test
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man5/crontab.5.html"&gt;crontab (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://docs.docker.com/reference/cli/docker/container/run/"&gt;docker container run (Docker)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man1/strace.1.html"&gt;strace (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/selinux.8.html"&gt;selinux (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/semanage-fcontext.8.html"&gt;semanage-fcontext (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/semanage-port.8.html"&gt;semanage-port (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/restorecon.8.html"&gt;restorecon (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables.8.html"&gt;iptables (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://man7.org/linux/man-pages/man8/iptables-extensions.8.html"&gt;iptables-extensions (man7.org)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
 &lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html"&gt;ufw (Ubuntu Manpages)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
