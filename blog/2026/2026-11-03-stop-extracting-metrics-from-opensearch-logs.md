@@ -210,7 +210,7 @@ pipeline:
 
 Prometheus scrapes the exporter and gets the same counter you would have written in the code. Fluent Bit prefixes the name with `log_metric_counter_` by default:
 
-```{code-block} shell
+```{code-block} prometheus
 :caption: $ curl -s http://127.0.0.1:9999/metrics
 
 # HELP log_metric_counter_payment_failures_total Total number of failed payment authorizations
