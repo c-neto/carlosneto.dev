@@ -279,7 +279,7 @@
       });
       status.textContent = shown + (shown === 1 ? " post" : " posts");
       empty.hidden = shown > 0;
-      clear.hidden = !(state.tag.length || state.year.length || state.q);
+      clear.hidden = !(state.tag.length || state.year.length);
       if (search.value !== state.q) search.value = state.q;
 
       active.textContent = "";
@@ -314,7 +314,8 @@
       if (a === clear) {
         if (!inPlace) return;
         e.preventDefault();
-        state = { tag: [], year: [], q: "" };
+        // The text in the search box stays.
+        state = { tag: [], year: [], q: state.q };
         apply();
         return;
       }
