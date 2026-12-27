@@ -101,7 +101,7 @@ Keep tables small, about five rows, with only the items that relate to the exam,
 
 ## Hands-On Exams
 
-The CKAD, CKA, CKS, and LFCS are taken in a terminal, so their revision follows this format instead of the domain blocks and the prose style above. It is the format for every practical exam, and the [CKAD Revision](/blog/2026/2026-12-22-ckad-revision.md) is the reference implementation, followed by the [CKA Revision](/blog/2026/2026-12-23-cka-revision.md) and the [CKS Revision](/blog/2026/2026-12-24-cks-revision.md). The goal is how to do each task fast, not how each thing works.
+The CKAD, CKA, CKS, LFCS, and ICA are taken in a terminal, so their revision follows this format instead of the domain blocks and the prose style above. It is the format for every practical exam, and the [CKAD Revision](/blog/2026/2026-12-22-ckad-revision.md) is the reference implementation, followed by the [CKA Revision](/blog/2026/2026-12-23-cka-revision.md) and the [CKS Revision](/blog/2026/2026-12-24-cks-revision.md). The goal is how to do each task fast, not how each thing works. The ICA is the exception, and explains how things work before the tasks (see "Theory Before the Tasks").
 
 ### Layout
 
@@ -109,7 +109,7 @@ The CKAD, CKA, CKS, and LFCS are taken in a terminal, so their revision follows 
 2. Right after it, one short italic quote line recommends the author's other posts for more details and tips (the Kubestronaut journey, Vim for the exams, and the workstation setup). Then the `toc` block.
 3. One H2 per domain, with the anchor, the weight, and the conclusion in an italic quote line under it, as in the CKAD Revision. No exam introduction and no author history in the first domain. Short first-person notes tied to a task stay, such as a task that cost time.
 4. Inside each domain, the content is organized around the tasks the exam asks, taken from real or mock exam questions. Each task starts with a bold label, `**» Task: <what the question asks, in the author's own words>**`, then one or two lines on why the solution works, the command blocks, and the check. Practice exam text (such as killer.sh) is paid and copyrighted, so paraphrase the task and use your own names (shop, web, api), never the question text, names, or solutions.
-5. Each domain has no Draw It For Me, no Key Takeaways, and no My Doubts. It has the prose, the command blocks, and the Exam Cue table. A doubt the author really asked goes into the prose or the Exam Cue, never into a block.
+5. Each domain has no Draw It For Me, no Key Takeaways, and no My Doubts. The exception is the animation in "Theory Before the Tasks". It has the prose, the command blocks, and the Exam Cue table. A doubt the author really asked goes into the prose or the Exam Cue, never into a block.
 6. One `## Extra: <Exam> ... Cheatsheet` section with the commands that save time in every question and a table of the kinds that have no `create` command, each with the documentation link to copy from. The LFCS has no such section.
 7. Domains that depend on another practical post link to it instead of repeating commands (the CKA links the CKAD for Deployments, Helm, and NetworkPolicy, and the CKS links the CKA for the upgrade).
 
@@ -117,11 +117,23 @@ The CKAD, CKA, CKS, and LFCS are taken in a terminal, so their revision follows 
 
 Explain each resource in one line ("A DaemonSet runs one pod per node"), then give the fastest way to create or change it. Commands outweigh theory, and the short explanations stay. Prefer, in this order, the imperative command (`kubectl create`, `set`, `label`, `expose`), a generated YAML (`--dry-run=client -o yaml`) edited in Vim, `kubectl edit` on the live object, a similar kind with the `kind` changed (a Deployment into a DaemonSet), and a documentation page to copy. Avoid `kubectl patch` with JSON, since nobody memorizes it in the exam. Use `kubectl edit` or the documentation example instead.
 
-When there is no imperative command, say so and name the shortcut, with the link to the exact page or anchor and the fields to edit. Copy-from-docs YAML (a complete example, with comments at the end of the line) stays in the post only when the edits are non-trivial.
+When there is no imperative command, say so and name the shortcut, with the link to the exact page or anchor and the fields to edit. When the author gives a set of mock questions, merge the ones that need the same solution into one task instead of answering each one. Copy-from-docs YAML (a complete example, with comments at the end of the line) stays in the post only when the edits are non-trivial.
 
 Give the command that checks the result right after the one that changes it (`aa-status`, `etcdutl snapshot status`, `kubectl get hpa`, `grep Seccomp /proc/1/status`). Include the failure path the exam uses, such as a manifest edit that takes the kube-apiserver down, and how to see it.
 
 Never state a command, flag, path, or version without being sure it exists. Check each documentation link, since pages move.
+
+### Theory Before the Tasks
+
+The ICA has almost no imperative commands, and its tasks depend on how the resources work together. For this reason, each domain of the [ICA Revision](/blog/2026/2026-12-27-ica-revision.md) has the name, a theoretical introduction, and then the tasks. Use the same format for another exam when the author asks for it.
+
+The introduction is the foundation for the tasks of that domain, so it explains everything they need and nothing they don't. Write it in practical language, saying what each thing is for ("it decides where a request goes") and how the parts connect, in short paragraphs. Each resource, mode, or concept opens its own paragraph with a bold linked label, and every term has a link to the documentation. Use the KodeKloud course and the official documentation as sources, and trust the documentation when they disagree.
+
+The tasks have only the solution, as steps in prose. Say which page to open, which example to copy, by its name or step number, which file to paste it into, which fields to change or delete, and which command to run. Name what the page leaves out, such as a `metadata` that was cut. The YAML in the post is the complete file after the edits, and the commands start with the `kubectl apply` of that file.
+
+Between the introduction and the first task goes one `**Draw It For Me**` animation per domain, which explains the introduction and not the tasks. It follows the [Draw It For Me](#draw-it-for-me) rules, with the same resource names, namespaces, and ports as the tasks. The opening sentence of the post mentions it.
+
+At the end, compare the introduction with the tasks and remove what appears in both. The "why" stays in the introduction and the "how" stays in the task. The Exam Cue can repeat a fact, since it's the cheat sheet.
 
 ### Code blocks
 
