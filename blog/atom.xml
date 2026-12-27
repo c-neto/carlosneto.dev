@@ -2,11 +2,587 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://carlosneto.dev</id>
   <title>Carlos Neto</title>
-  <updated>2026-12-27T01:59:07.754921+00:00</updated>
+  <updated>2026-12-27T13:43:36.418167+00:00</updated>
   <link href="https://carlosneto.dev"/>
   <link href="https://carlosneto.dev/blog/atom.xml" rel="self"/>
   <generator uri="https://ablog.readthedocs.io/" version="0.11.13">ABlog</generator>
   <subtitle>DevOps, Kubernetes, AWS, OpenSearch, and Python</subtitle>
+  <entry>
+    <id>https://carlosneto.dev/blog/2026/2026-12-27-ica-revision/</id>
+    <title>ICA Exam Revision: Istio Certified Associate</title>
+    <updated>2026-12-27T00:00:00+00:00</updated>
+    <author>
+      <name>Carlos Neto</name>
+    </author>
+    <content type="html">&lt;p&gt;&lt;em&gt;&lt;strong&gt;Publication Date:&lt;/strong&gt; 2026/12/27&lt;/em&gt;&lt;/p&gt;
+&lt;hr class="docutils" /&gt;
+&lt;section id="ica-exam-revision-istio-certified-associate"&gt;
+
+&lt;p&gt;This blog post covers my revision for the Istio Certified Associate (ICA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.&lt;/p&gt;
+&lt;div class="post-toc docutils container"&gt;
+&lt;p&gt;&lt;strong&gt;Table of Contents:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ica-installation"&gt;Installation, Upgrade and Configuration (20%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ica-traffic"&gt;Traffic Management (35%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ica-security"&gt;Securing Workloads (25%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ica-troubleshooting"&gt;Troubleshooting (20%)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference internal" href="#ica-ports"&gt;Extra: Istio Ports Cheatsheet&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;section id="ica-installation"&gt;
+&lt;span id="installation-upgrade-and-configuration-20"&gt;&lt;/span&gt;&lt;h2&gt;Installation, Upgrade and Configuration (20%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;Revisions Let Two Control Planes Run Side by Side During an Upgrade&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/overview/what-is-istio/"&gt;Istio&lt;/a&gt; is a service mesh. It moves traffic control, mTLS, and telemetry between services out of the application code and into proxies managed by a control plane, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt;. The ICA is a hands-on exam, with no AI and no Google, just a terminal and the Istio documentation, which is how I passed it.&lt;/p&gt;
+&lt;p&gt;The data plane runs in one of two modes. In &lt;strong&gt;sidecar&lt;/strong&gt; mode, an Envoy proxy is injected into every pod. In &lt;strong&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/ambient/overview/"&gt;ambient&lt;/a&gt;&lt;/strong&gt; mode, a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ztunnel&lt;/span&gt;&lt;/code&gt; DaemonSet handles L4 and mTLS per node, and an optional &lt;strong&gt;waypoint&lt;/strong&gt; proxy handles L7 per namespace or service, so pods run without sidecars.&lt;/p&gt;
+&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;install&lt;/span&gt;&lt;/code&gt; installs Istio from a &lt;a class="reference external" href="https://istio.io/latest/docs/setup/additional-setup/config-profiles/"&gt;profile&lt;/a&gt;, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;default&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;demo&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;minimal&lt;/span&gt;&lt;/code&gt;, or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ambient&lt;/span&gt;&lt;/code&gt;, customized with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--set&lt;/span&gt;&lt;/code&gt; or an &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;IstioOperator&lt;/span&gt;&lt;/code&gt; file. &lt;a class="reference external" href="https://istio.io/latest/docs/setup/install/helm/"&gt;Helm&lt;/a&gt; installs the same pieces as charts, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;base&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;gateway&lt;/span&gt;&lt;/code&gt;, plus &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cni&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ztunnel&lt;/span&gt;&lt;/code&gt; for ambient.&lt;/p&gt;
+&lt;p&gt;A namespace joins the mesh with a label. Sidecars only reach pods created after it, so existing pods need a restart.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;istioctl&lt;span class="w"&gt; &lt;/span&gt;install&lt;span class="w"&gt; &lt;/span&gt;--set&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;profile&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;default&lt;span class="w"&gt; &lt;/span&gt;--set&lt;span class="w"&gt; &lt;/span&gt;meshConfig.accessLogFile&lt;span class="o"&gt;=&lt;/span&gt;/dev/stdout&lt;span class="w"&gt; &lt;/span&gt;-y&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# Envoy access logs&lt;/span&gt;
+k&lt;span class="w"&gt; &lt;/span&gt;label&lt;span class="w"&gt; &lt;/span&gt;namespace&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt; &lt;/span&gt;istio-injection&lt;span class="o"&gt;=&lt;/span&gt;enabled&lt;span class="w"&gt;                                         &lt;/span&gt;&lt;span class="c1"&gt;# sidecar mode, default revision&lt;/span&gt;
+k&lt;span class="w"&gt; &lt;/span&gt;label&lt;span class="w"&gt; &lt;/span&gt;namespace&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt; &lt;/span&gt;istio.io/rev&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;1&lt;/span&gt;-27&lt;span class="w"&gt;                                               &lt;/span&gt;&lt;span class="c1"&gt;# sidecar mode, a specific revision&lt;/span&gt;
+k&lt;span class="w"&gt; &lt;/span&gt;label&lt;span class="w"&gt; &lt;/span&gt;namespace&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt; &lt;/span&gt;istio.io/dataplane-mode&lt;span class="o"&gt;=&lt;/span&gt;ambient&lt;span class="w"&gt;                                 &lt;/span&gt;&lt;span class="c1"&gt;# ambient mode, no restart needed&lt;/span&gt;
+k&lt;span class="w"&gt; &lt;/span&gt;rollout&lt;span class="w"&gt; &lt;/span&gt;restart&lt;span class="w"&gt; &lt;/span&gt;deployment&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt;                                                   &lt;/span&gt;&lt;span class="c1"&gt;# sidecars only reach new pods&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;A &lt;a class="reference external" href="https://istio.io/latest/docs/setup/upgrade/canary/"&gt;canary upgrade&lt;/a&gt; installs the new version as a second &lt;strong&gt;revision&lt;/strong&gt;, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;--revision&lt;/span&gt; &lt;span class="pre"&gt;1-27&lt;/span&gt;&lt;/code&gt;, next to the old one. Namespaces move to it by changing their &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio.io/rev&lt;/span&gt;&lt;/code&gt; label and restarting pods, and the old revision is removed at the end. &lt;strong&gt;Revision tags&lt;/strong&gt;, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;prod&lt;/span&gt;&lt;/code&gt;, point to a revision, so namespaces keep one label while the tag moves. An in-place upgrade replaces the control plane directly with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;upgrade&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;meshConfig&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; holds mesh-wide settings, such as access logs and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;outboundTrafficPolicy&lt;/span&gt;&lt;/code&gt;, which is &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ALLOW_ANY&lt;/span&gt;&lt;/code&gt; by default and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;REGISTRY_ONLY&lt;/span&gt;&lt;/code&gt; to block hosts not known to the mesh.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt; is the control plane, and the data plane is sidecars or ambient's ztunnel and waypoints.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Profiles set what &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;install&lt;/span&gt;&lt;/code&gt; deploys, and Helm installs the same pieces as charts.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;A namespace label adds workloads to the mesh, and sidecars need a pod restart.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Canary upgrades run two revisions side by side, and tags let namespaces move without relabeling.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;outboundTrafficPolicy&lt;/span&gt;&lt;/code&gt; is &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ALLOW_ANY&lt;/span&gt;&lt;/code&gt; by default, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;REGISTRY_ONLY&lt;/span&gt;&lt;/code&gt; blocks unknown hosts.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3"&gt;
+&lt;summary class="sd-summary-title sd-card-header"&gt;
+&lt;span class="sd-summary-text"&gt;Exam Cue&lt;/span&gt;&lt;span class="sd-summary-state-marker sd-summary-chevron-right"&gt;&lt;svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/summary&gt;&lt;div class="sd-summary-content sd-card-body docutils"&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Control plane&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt;, in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio-system&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Profiles&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;default&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;demo&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;minimal&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ambient&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;empty&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;remote&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Profile with an egress gateway and high tracing&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;demo&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Sidecar injection label&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio-injection=enabled&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Revision label&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio.io/rev=&amp;lt;revision&amp;gt;&lt;/span&gt;&lt;/code&gt;, and remove &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio-injection&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Ambient label&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio.io/dataplane-mode=ambient&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Existing pods after enabling injection&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Restart them&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Skip injection for one pod&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;sidecar.istio.io/inject:&lt;/span&gt; &lt;span class="pre"&gt;&amp;quot;false&amp;quot;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Canary upgrade&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;install&lt;/span&gt; &lt;span class="pre"&gt;--revision&lt;/span&gt; &lt;span class="pre"&gt;1-27&lt;/span&gt;&lt;/code&gt;, relabel, restart, remove the old revision&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Revision tags&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;tag&lt;/span&gt; &lt;span class="pre"&gt;set&lt;/span&gt; &lt;span class="pre"&gt;prod&lt;/span&gt; &lt;span class="pre"&gt;--revision&lt;/span&gt; &lt;span class="pre"&gt;1-27&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Check before installing or upgrading&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;x&lt;/span&gt; &lt;span class="pre"&gt;precheck&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Helm charts&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;base&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;gateway&lt;/span&gt;&lt;/code&gt;, plus &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cni&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ztunnel&lt;/span&gt;&lt;/code&gt; for ambient&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Access logs&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;meshConfig.accessLogFile=/dev/stdout&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Block unknown external hosts&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;outboundTrafficPolicy.mode:&lt;/span&gt; &lt;span class="pre"&gt;REGISTRY_ONLY&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/details&gt;&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="ica-traffic"&gt;
+&lt;span id="traffic-management-35"&gt;&lt;/span&gt;&lt;h2&gt;Traffic Management (35%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;VirtualServices Route, DestinationRules Shape, and ServiceEntries Add Hosts&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Traffic management is controlling how requests move between services without changing them. A &lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/virtual-service/"&gt;VirtualService&lt;/a&gt; says where a request goes, by host, path, headers, and weight. A &lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/destination-rule/"&gt;DestinationRule&lt;/a&gt; says how it's delivered once there, with subsets, load balancing, connection limits, and TLS.&lt;/p&gt;
+&lt;p&gt;An Istio &lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/gateway/"&gt;Gateway&lt;/a&gt; configures the ports, hosts, and TLS of an ingress or egress gateway, and a VirtualService bound to it routes the traffic. Istio also supports the Kubernetes &lt;a class="reference external" href="https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/"&gt;Gateway API&lt;/a&gt;, which ambient waypoints use.&lt;/p&gt;
+&lt;p&gt;Let's see the routing resources together in practice.&lt;/p&gt;
+&lt;div class="highlight-yaml notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="nt"&gt;apiVersion&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;networking.istio.io/v1&lt;/span&gt;
+&lt;span class="nt"&gt;kind&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;Gateway&lt;/span&gt;
+&lt;span class="nt"&gt;metadata&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;public&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;namespace&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;shop&lt;/span&gt;
+&lt;span class="nt"&gt;spec&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;selector&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;istio&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;ingressgateway&lt;/span&gt;&lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="c1"&gt;# the gateway pods this applies to&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;servers&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;port&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;number&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;443&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;https&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; protocol&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;HTTPS&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;hosts&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"shop.example.com"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;tls&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;mode&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;SIMPLE&lt;/span&gt;&lt;span class="w"&gt;                   &lt;/span&gt;&lt;span class="c1"&gt;# terminates TLS at the gateway&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;credentialName&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;shop-cert&lt;/span&gt;&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="c1"&gt;# a Secret in the gateway's namespace&lt;/span&gt;
+&lt;span class="nn"&gt;---&lt;/span&gt;
+&lt;span class="nt"&gt;apiVersion&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;networking.istio.io/v1&lt;/span&gt;
+&lt;span class="nt"&gt;kind&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;VirtualService&lt;/span&gt;
+&lt;span class="nt"&gt;metadata&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;reviews&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;namespace&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;shop&lt;/span&gt;
+&lt;span class="nt"&gt;spec&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;hosts&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"reviews"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;&lt;span class="w"&gt;                   &lt;/span&gt;&lt;span class="c1"&gt;# the destination as the client calls it&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;gateways&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"public"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;"mesh"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;&lt;span class="w"&gt;         &lt;/span&gt;&lt;span class="c1"&gt;# mesh applies it to sidecars too&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;http&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;match&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;headers&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="nt"&gt;end-user&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;exact&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;tester&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;route&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;destination&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;host&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;reviews&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; subset&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;v2&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;route&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;destination&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;host&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;reviews&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; subset&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;v1&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="nt"&gt;weight&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;90&lt;/span&gt;&lt;span class="w"&gt;                   &lt;/span&gt;&lt;span class="c1"&gt;# canary split&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;destination&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;host&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;reviews&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; subset&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;v2&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="nt"&gt;weight&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;10&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;timeout&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;2s&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;retries&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;attempts&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;3&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; perTryTimeout&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;500ms&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; retryOn&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;5xx&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;fault&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;delay&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;fixedDelay&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;5s&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; percentage&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;value&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;10&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}}&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# HTTP only&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="c1"&gt;# mirror: {host: reviews, subset: v3}               # copies traffic, ignores responses&lt;/span&gt;
+&lt;span class="nn"&gt;---&lt;/span&gt;
+&lt;span class="nt"&gt;apiVersion&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;networking.istio.io/v1&lt;/span&gt;
+&lt;span class="nt"&gt;kind&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;DestinationRule&lt;/span&gt;
+&lt;span class="nt"&gt;metadata&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;reviews&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;namespace&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;shop&lt;/span&gt;
+&lt;span class="nt"&gt;spec&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;host&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;reviews&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;trafficPolicy&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;loadBalancer&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;simple&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;LEAST_REQUEST&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;connectionPool&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;http&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;http1MaxPendingRequests&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;1&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="nt"&gt; maxRequestsPerConnection&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;1&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# circuit breaker limits&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;outlierDetection&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;consecutive5xxErrors&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;3&lt;/span&gt;&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="c1"&gt;# ejects a pod after three errors&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;interval&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;10s&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;baseEjectionTime&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;30s&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;subsets&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;v1&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;labels&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;version&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;v1&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="c1"&gt;# subsets are pod labels&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;v2&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;labels&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;version&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;v2&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;A &lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/service-entry/"&gt;ServiceEntry&lt;/a&gt; adds a host to the mesh's registry, such as an external API, with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;resolution&lt;/span&gt;&lt;/code&gt; &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DNS&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;STATIC&lt;/span&gt;&lt;/code&gt;, or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;NONE&lt;/span&gt;&lt;/code&gt;, so VirtualServices and DestinationRules can apply to it. A &lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/workload-entry/"&gt;WorkloadEntry&lt;/a&gt; adds a VM as an endpoint. The &lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/sidecar/"&gt;Sidecar&lt;/a&gt; resource limits which hosts a proxy knows, which cuts memory in large meshes.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/tasks/traffic-management/fault-injection/"&gt;Fault injection&lt;/a&gt; adds delays or aborts to test resilience, and &lt;a class="reference external" href="https://istio.io/latest/docs/tasks/traffic-management/circuit-breaking/"&gt;circuit breaking&lt;/a&gt; comes from &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connectionPool&lt;/span&gt;&lt;/code&gt; limits and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;outlierDetection&lt;/span&gt;&lt;/code&gt;. Both work on HTTP, so the proxy has to see the HTTP traffic. In ambient mode, every L7 feature here needs a waypoint.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;A VirtualService decides where a request goes, and a DestinationRule decides how it's delivered.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Subsets are pod labels, declared in the DestinationRule and used in the VirtualService.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Timeouts, retries, faults, and mirroring live in the VirtualService, and circuit breaking in the DestinationRule.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;A ServiceEntry adds external hosts to the registry, and a WorkloadEntry adds VMs.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;L7 features need the proxy to see HTTP, and ambient mode needs a waypoint for them.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3"&gt;
+&lt;summary class="sd-summary-title sd-card-header"&gt;
+&lt;span class="sd-summary-text"&gt;Exam Cue&lt;/span&gt;&lt;span class="sd-summary-state-marker sd-summary-chevron-right"&gt;&lt;svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/summary&gt;&lt;div class="sd-summary-content sd-card-body docutils"&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Route by header or weight&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;VirtualService&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Subsets, load balancing, connection limits&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;DestinationRule&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Subset not found (503)&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;The VirtualService uses a subset the DestinationRule doesn't declare&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Apply a VirtualService to a gateway and sidecars&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;gateways:&lt;/span&gt; &lt;span class="pre"&gt;[&amp;lt;gateway&amp;gt;,&lt;/span&gt; &lt;span class="pre"&gt;mesh]&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Gateway TLS certificate&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;credentialName&lt;/span&gt;&lt;/code&gt;, a Secret in the gateway's namespace&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Delay or abort requests&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;fault.delay&lt;/span&gt;&lt;/code&gt; or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;fault.abort&lt;/span&gt;&lt;/code&gt; in the VirtualService&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Timeout and retries&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;timeout&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;retries&lt;/span&gt;&lt;/code&gt; in the VirtualService&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Copy traffic to another version&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;mirror&lt;/span&gt;&lt;/code&gt;, with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;mirrorPercentage&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Circuit breaker&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;connectionPool&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;outlierDetection&lt;/span&gt;&lt;/code&gt; in the DestinationRule&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;External API in the mesh&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;ServiceEntry with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;location:&lt;/span&gt; &lt;span class="pre"&gt;MESH_EXTERNAL&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;ServiceEntry resolution&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DNS&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;STATIC&lt;/span&gt;&lt;/code&gt; (with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;endpoints&lt;/span&gt;&lt;/code&gt;), &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;NONE&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;VM in the mesh&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;WorkloadEntry&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Limit what a proxy sees&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Sidecar resource, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;egress.hosts&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;L7 routing in ambient&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;A waypoint, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;waypoint&lt;/span&gt; &lt;span class="pre"&gt;apply&lt;/span&gt; &lt;span class="pre"&gt;-n&lt;/span&gt; &lt;span class="pre"&gt;shop&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Use a waypoint&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio.io/use-waypoint&lt;/span&gt;&lt;/code&gt; label on the namespace or service&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/details&gt;&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;How do I add a delay to the traffic between two pods if my pod calls the other one by IP?&lt;/strong&gt;
+&lt;em&gt;A VirtualService matches by the host the client calls, so a rule written for the Service name doesn't catch traffic sent straight to a pod IP. Calling the Service name fixes it. Otherwise, a ServiceEntry with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;resolution:&lt;/span&gt; &lt;span class="pre"&gt;STATIC&lt;/span&gt;&lt;/code&gt;, the IP in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;addresses&lt;/span&gt;&lt;/code&gt;, and the pod in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;endpoints&lt;/span&gt;&lt;/code&gt; gives that IP a host the VirtualService can match. The delay is an HTTP fault, so it only works on plain HTTP, and in ambient mode only through a waypoint.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;Why doesn't my VirtualService delay apply to the OpenSearch coordinating Service, which uses HTTPS with a self-signed certificate?&lt;/strong&gt;
+&lt;em&gt;Because the application encrypts the traffic itself, so the proxy only sees TLS bytes and passes them through without reading the HTTP requests. An HTTP fault needs plain HTTP at the proxy, or TLS terminated there. The TLS connection error doesn't come from Istio's mTLS either, as the next answer explains.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;If I set &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;PeerAuthentication&lt;/span&gt;&lt;/code&gt; to &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;mtls:&lt;/span&gt; &lt;span class="pre"&gt;DISABLE&lt;/span&gt;&lt;/code&gt;, does the HTTPS error go away?&lt;/strong&gt;
+&lt;em&gt;No. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;PeerAuthentication&lt;/span&gt;&lt;/code&gt; only controls the mTLS Istio adds between proxies. It doesn't turn off the application's own HTTPS, and it doesn't make anything trust a self-signed certificate. Those are two separate TLS layers.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;/section&gt;
+&lt;section id="ica-security"&gt;
+&lt;span id="securing-workloads-25"&gt;&lt;/span&gt;&lt;h2&gt;Securing Workloads (25%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;PeerAuthentication Turns on mTLS, and AuthorizationPolicy Decides Who Gets In&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Securing workloads is proving who each workload is and deciding what it may call. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt; acts as a certificate authority and gives every workload an X.509 certificate with a &lt;a class="reference external" href="https://spiffe.io/"&gt;SPIFFE&lt;/a&gt; identity, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spiffe://cluster.local/ns/&amp;lt;namespace&amp;gt;/sa/&amp;lt;serviceaccount&amp;gt;&lt;/span&gt;&lt;/code&gt;, so the identity comes from the ServiceAccount, not the IP.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/security/peer_authentication/"&gt;PeerAuthentication&lt;/a&gt; sets the mTLS mode between proxies. &lt;strong&gt;PERMISSIVE&lt;/strong&gt;, the default, accepts mTLS and plain text, &lt;strong&gt;STRICT&lt;/strong&gt; accepts only mTLS, and &lt;strong&gt;DISABLE&lt;/strong&gt; turns it off. A policy in &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio-system&lt;/span&gt;&lt;/code&gt; applies to the whole mesh, one in a namespace to that namespace, and one with a &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;selector&lt;/span&gt;&lt;/code&gt; to specific workloads, with the most specific winning.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/security/request_authentication/"&gt;RequestAuthentication&lt;/a&gt; validates end-user JWTs against an issuer's &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;jwksUri&lt;/span&gt;&lt;/code&gt;. It rejects invalid tokens but lets requests without a token through, so an AuthorizationPolicy with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;requestPrincipals&lt;/span&gt;&lt;/code&gt; is what makes the token required.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/security/authorization-policy/"&gt;AuthorizationPolicy&lt;/a&gt; allows or denies requests by source, operation, and conditions. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;CUSTOM&lt;/span&gt;&lt;/code&gt; policies are evaluated first, then &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DENY&lt;/span&gt;&lt;/code&gt;, then &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ALLOW&lt;/span&gt;&lt;/code&gt;. Once any &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ALLOW&lt;/span&gt;&lt;/code&gt; policy selects a workload, requests that match none of them are denied. Let's see one in practice.&lt;/p&gt;
+&lt;div class="highlight-yaml notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;span class="nt"&gt;apiVersion&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;security.istio.io/v1&lt;/span&gt;
+&lt;span class="nt"&gt;kind&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;PeerAuthentication&lt;/span&gt;
+&lt;span class="nt"&gt;metadata&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;default&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;namespace&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;shop&lt;/span&gt;
+&lt;span class="nt"&gt;spec&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;mtls&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;mode&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;STRICT&lt;/span&gt;&lt;span class="w"&gt;                                   &lt;/span&gt;&lt;span class="c1"&gt;# PERMISSIVE by default&lt;/span&gt;
+&lt;span class="nn"&gt;---&lt;/span&gt;
+&lt;span class="nt"&gt;apiVersion&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;security.istio.io/v1&lt;/span&gt;
+&lt;span class="nt"&gt;kind&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;AuthorizationPolicy&lt;/span&gt;
+&lt;span class="nt"&gt;metadata&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;orders-allow-web&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;namespace&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;shop&lt;/span&gt;
+&lt;span class="nt"&gt;spec&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;selector&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;matchLabels&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;{&lt;/span&gt;&lt;span class="nt"&gt;app&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nv"&gt;orders&lt;/span&gt;&lt;span class="p p-Indicator"&gt;}&lt;/span&gt;&lt;span class="w"&gt;                     &lt;/span&gt;&lt;span class="c1"&gt;# without it, the whole namespace&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;action&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;ALLOW&lt;/span&gt;&lt;span class="w"&gt;                                    &lt;/span&gt;&lt;span class="c1"&gt;# DENY, CUSTOM, AUDIT&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;rules&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;from&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;source&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="nt"&gt;principals&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"cluster.local/ns/shop/sa/web"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;&lt;span class="w"&gt;   &lt;/span&gt;&lt;span class="c1"&gt;# needs mTLS, no spiffe:// prefix&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="c1"&gt;# namespaces: ["shop"]&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="c1"&gt;# requestPrincipals: ["https://issuer.example.com/*"]   # requires a JWT&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;to&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;operation&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="nt"&gt;methods&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"GET"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;"POST"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="nt"&gt;paths&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"/orders/*"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;when&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;key&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;request.headers[x-tenant]&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="nt"&gt;values&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;[&lt;/span&gt;&lt;span class="s"&gt;"acme"&lt;/span&gt;&lt;span class="p p-Indicator"&gt;]&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;An &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ALLOW&lt;/span&gt;&lt;/code&gt; policy with an empty &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spec&lt;/span&gt;&lt;/code&gt; denies everything in its scope, and one with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rules:&lt;/span&gt; &lt;span class="pre"&gt;[{}]&lt;/span&gt;&lt;/code&gt; allows everything. In ambient mode, ztunnel enforces L4 rules such as principals and ports, while paths, methods, and headers need a waypoint.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;Each workload's identity is a SPIFFE ID built from its namespace and ServiceAccount.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;PeerAuthentication is PERMISSIVE by default, and STRICT accepts only mTLS.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;RequestAuthentication rejects bad JWTs but allows missing ones, until an AuthorizationPolicy requires them.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;AuthorizationPolicies run CUSTOM, then DENY, then ALLOW.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;principals&lt;/span&gt;&lt;/code&gt; needs mTLS and takes the identity without &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spiffe://&lt;/span&gt;&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3"&gt;
+&lt;summary class="sd-summary-title sd-card-header"&gt;
+&lt;span class="sd-summary-text"&gt;Exam Cue&lt;/span&gt;&lt;span class="sd-summary-state-marker sd-summary-chevron-right"&gt;&lt;svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/summary&gt;&lt;div class="sd-summary-content sd-card-body docutils"&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Workload identity&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spiffe://&amp;lt;trust-domain&amp;gt;/ns/&amp;lt;ns&amp;gt;/sa/&amp;lt;sa&amp;gt;&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;principals&lt;/span&gt;&lt;/code&gt; format&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cluster.local/ns/&amp;lt;ns&amp;gt;/sa/&amp;lt;sa&amp;gt;&lt;/span&gt;&lt;/code&gt;, without &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spiffe://&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Default mTLS mode&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;PERMISSIVE&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Only mTLS&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;STRICT&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Mesh-wide policy&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;In the root namespace, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istio-system&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Policy precedence&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Workload, then namespace, then mesh&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Plain-text client against STRICT&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Connection reset&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Validate JWTs&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;RequestAuthentication with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;issuer&lt;/span&gt;&lt;/code&gt; and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;jwksUri&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;&amp;quot;RequestAuthentication requires a token&amp;quot;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;False. Requests without a token pass until an AuthorizationPolicy requires &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;requestPrincipals&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Evaluation order&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;CUSTOM&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;DENY&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;ALLOW&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Deny all in a namespace&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;AuthorizationPolicy&lt;/span&gt;&lt;/code&gt; with an empty &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spec&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Allow all&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;rules:&lt;/span&gt; &lt;span class="pre"&gt;[{}]&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Source by identity&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;from.source.principals&lt;/span&gt;&lt;/code&gt;, requires mTLS&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;L7 policy in ambient&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Needs a waypoint. ztunnel enforces L4 only&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Certificate lifetime&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;24h by default, rotated by the proxy&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/details&gt;&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;Why use SPIFFE?&lt;/strong&gt;
+&lt;em&gt;Because it gives every workload an identity that doesn't depend on its IP. The ID, built from the namespace and ServiceAccount, goes inside the X.509 certificate, so mTLS proves which workload is talking, and authorization policies can trust that name. It's an open standard, so other systems understand the same identity.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;strong&gt;Can I omit the &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spiffe://&lt;/span&gt;&lt;/code&gt; prefix?&lt;/strong&gt;
+&lt;em&gt;In an AuthorizationPolicy, you have to. The &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;principals&lt;/span&gt;&lt;/code&gt; field takes &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;cluster.local/ns/hello/sa/default&lt;/span&gt;&lt;/code&gt;, and Istio compares it with the identity from the peer's certificate, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;spiffe://cluster.local/ns/hello/sa/default&lt;/span&gt;&lt;/code&gt;. If the policy doesn't need to restrict by identity, leave &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;principals&lt;/span&gt;&lt;/code&gt; out entirely.&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;/section&gt;
+&lt;section id="ica-troubleshooting"&gt;
+&lt;span id="troubleshooting-20"&gt;&lt;/span&gt;&lt;h2&gt;Troubleshooting (20%)&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;div&gt;&lt;p&gt;&lt;em&gt;istioctl Shows What the Proxy Actually Received&lt;/em&gt;&lt;/p&gt;
+&lt;/div&gt;&lt;/blockquote&gt;
+&lt;p&gt;Troubleshooting Istio is comparing what you configured with what each proxy actually received. Most problems are a namespace without injection, a port without a protocol, a subset that doesn't exist, or an mTLS mode one side doesn't speak, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt;&lt;/code&gt; finds each of them.&lt;/p&gt;
+&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/commands/istioctl/#istioctl-analyze"&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;analyze&lt;/span&gt;&lt;/code&gt;&lt;/a&gt; checks the configuration for mistakes, such as a VirtualService pointing to a missing Gateway. &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;proxy-status&lt;/span&gt;&lt;/code&gt; shows whether each proxy is &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;SYNCED&lt;/span&gt;&lt;/code&gt; with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;proxy-config&lt;/span&gt;&lt;/code&gt; shows a proxy's listeners, routes, clusters, endpoints, and certificates.&lt;/p&gt;
+&lt;p&gt;Istio detects the protocol from the Service port name (&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;http-&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;grpc-&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;tcp-&lt;/span&gt;&lt;/code&gt;) or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;appProtocol&lt;/span&gt;&lt;/code&gt;. A port detected as TCP skips every HTTP rule, which is a common reason a VirtualService is ignored. The Envoy access log shows response flags, such as &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;UH&lt;/span&gt;&lt;/code&gt; for no healthy upstream, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;NR&lt;/span&gt;&lt;/code&gt; for no route, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;UF&lt;/span&gt;&lt;/code&gt; for an upstream connection failure.&lt;/p&gt;
+&lt;div class="highlight-bash notranslate"&gt;&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;istioctl&lt;span class="w"&gt; &lt;/span&gt;analyze&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt;                                     &lt;/span&gt;&lt;span class="c1"&gt;# configuration mistakes&lt;/span&gt;
+istioctl&lt;span class="w"&gt; &lt;/span&gt;proxy-status&lt;span class="w"&gt;                                        &lt;/span&gt;&lt;span class="c1"&gt;# SYNCED or STALE per proxy&lt;/span&gt;
+istioctl&lt;span class="w"&gt; &lt;/span&gt;proxy-config&lt;span class="w"&gt; &lt;/span&gt;routes&lt;span class="w"&gt; &lt;/span&gt;deploy/web&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="c1"&gt;# routes the proxy received&lt;/span&gt;
+istioctl&lt;span class="w"&gt; &lt;/span&gt;proxy-config&lt;span class="w"&gt; &lt;/span&gt;clusters&lt;span class="w"&gt; &lt;/span&gt;deploy/web&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt; &lt;/span&gt;--fqdn&lt;span class="w"&gt; &lt;/span&gt;reviews.shop.svc.cluster.local
+istioctl&lt;span class="w"&gt; &lt;/span&gt;proxy-config&lt;span class="w"&gt; &lt;/span&gt;endpoints&lt;span class="w"&gt; &lt;/span&gt;deploy/web&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt;           &lt;/span&gt;&lt;span class="c1"&gt;# healthy endpoints per cluster&lt;/span&gt;
+istioctl&lt;span class="w"&gt; &lt;/span&gt;proxy-config&lt;span class="w"&gt; &lt;/span&gt;secret&lt;span class="w"&gt; &lt;/span&gt;deploy/web&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt;              &lt;/span&gt;&lt;span class="c1"&gt;# mTLS certificates&lt;/span&gt;
+istioctl&lt;span class="w"&gt; &lt;/span&gt;x&lt;span class="w"&gt; &lt;/span&gt;describe&lt;span class="w"&gt; &lt;/span&gt;pod&lt;span class="w"&gt; &lt;/span&gt;web-6d8f9&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt;                    &lt;/span&gt;&lt;span class="c1"&gt;# which rules apply to a pod&lt;/span&gt;
+k&lt;span class="w"&gt; &lt;/span&gt;logs&lt;span class="w"&gt; &lt;/span&gt;deploy/web&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;shop&lt;span class="w"&gt; &lt;/span&gt;-c&lt;span class="w"&gt; &lt;/span&gt;istio-proxy&lt;span class="w"&gt;                     &lt;/span&gt;&lt;span class="c1"&gt;# Envoy access log and errors&lt;/span&gt;
+k&lt;span class="w"&gt; &lt;/span&gt;logs&lt;span class="w"&gt; &lt;/span&gt;-n&lt;span class="w"&gt; &lt;/span&gt;istio-system&lt;span class="w"&gt; &lt;/span&gt;ds/ztunnel&lt;span class="w"&gt;                            &lt;/span&gt;&lt;span class="c1"&gt;# ambient L4 traffic&lt;/span&gt;
+&lt;/pre&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;Draw It For Me&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;p&gt;&lt;strong&gt;Key Takeaways&lt;/strong&gt;&lt;/p&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;analyze&lt;/span&gt;&lt;/code&gt; finds configuration mistakes before traffic does.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;proxy-status&lt;/span&gt;&lt;/code&gt; shows sync with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istiod&lt;/span&gt;&lt;/code&gt;, and &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;proxy-config&lt;/span&gt;&lt;/code&gt; shows what a proxy received.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Port names or &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;appProtocol&lt;/span&gt;&lt;/code&gt; decide whether HTTP rules apply.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Envoy response flags in the access log point to the failure.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;In ambient mode, ztunnel logs show L4 traffic.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3"&gt;
+&lt;summary class="sd-summary-title sd-card-header"&gt;
+&lt;span class="sd-summary-text"&gt;Exam Cue&lt;/span&gt;&lt;span class="sd-summary-state-marker sd-summary-chevron-right"&gt;&lt;svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/summary&gt;&lt;div class="sd-summary-content sd-card-body docutils"&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Exam cue&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What to remember&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Validate configuration&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;analyze&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Proxy out of sync&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;proxy-status&lt;/span&gt;&lt;/code&gt; shows &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;STALE&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;What a proxy received&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;proxy-config&lt;/span&gt; &lt;span class="pre"&gt;listeners&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;routes&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;clusters&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;endpoints&lt;/span&gt;&lt;/code&gt;, &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;secret&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Rules applied to a pod&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;x&lt;/span&gt; &lt;span class="pre"&gt;describe&lt;/span&gt; &lt;span class="pre"&gt;pod&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Pod has one container&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Not injected. Check the namespace label and restart&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;VirtualService ignored&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Port detected as TCP. Name it &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;http-...&lt;/span&gt;&lt;/code&gt; or set &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;appProtocol&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;503 with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;UH&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;No healthy upstream&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;503 with &lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;NR&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;No route configured&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;503 after STRICT&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;A client without a sidecar sends plain text&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;Proxy logs&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;kubectl&lt;/span&gt; &lt;span class="pre"&gt;logs&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;pod&amp;gt;&lt;/span&gt; &lt;span class="pre"&gt;-c&lt;/span&gt; &lt;span class="pre"&gt;istio-proxy&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;Proxy log level&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;&lt;code class="docutils literal notranslate"&gt;&lt;span class="pre"&gt;istioctl&lt;/span&gt; &lt;span class="pre"&gt;proxy-config&lt;/span&gt; &lt;span class="pre"&gt;log&lt;/span&gt; &lt;span class="pre"&gt;&amp;lt;pod&amp;gt;&lt;/span&gt; &lt;span class="pre"&gt;--level&lt;/span&gt; &lt;span class="pre"&gt;debug&lt;/span&gt;&lt;/code&gt;&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/details&gt;&lt;p&gt;&lt;strong&gt;My Doubts&lt;/strong&gt;&lt;/p&gt;
+&lt;TODO&gt;
+&lt;/section&gt;
+&lt;section id="ica-ports"&gt;
+&lt;span id="extra-istio-ports-cheatsheet"&gt;&lt;/span&gt;&lt;h2&gt;Extra: Istio Ports Cheatsheet&lt;/h2&gt;
+&lt;p&gt;The default ports the exam asks about:&lt;/p&gt;
+&lt;div class="pst-scrollable-table-container"&gt;&lt;table class="table"&gt;
+&lt;thead&gt;
+&lt;tr class="row-odd"&gt;&lt;th class="head"&gt;&lt;p&gt;Port&lt;/p&gt;&lt;/th&gt;
+&lt;th class="head"&gt;&lt;p&gt;What listens&lt;/p&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;15001&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Envoy outbound traffic&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;15006&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Envoy inbound traffic&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;15000&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Envoy admin, localhost only&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;15020&lt;br&gt;15090&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Merged Prometheus metrics, Envoy metrics&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;15021&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;Health checks&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;15008&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;HBONE, ambient mTLS tunnel&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;15010&lt;br&gt;15012&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;istiod xDS, plain text and TLS&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-odd"&gt;&lt;td&gt;&lt;p&gt;15014&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;istiod monitoring&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr class="row-even"&gt;&lt;td&gt;&lt;p&gt;15017&lt;/p&gt;&lt;/td&gt;
+&lt;td&gt;&lt;p&gt;istiod webhooks&lt;/p&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="references"&gt;
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul class="simple"&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://training.linuxfoundation.org/certification/istio-certified-associate-ica/"&gt;Istio Certified Associate (ICA) (Linux Foundation)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/index"&gt;Prep Course Istio Certified Associate (ICA) (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Introduction/Demo-ICA-Overview/page"&gt;ICA Overview (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/mcp"&gt;KodeKloud Notes MCP Server (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Introduction/Ambient-Mesh/page"&gt;Ambient Mesh (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Installation-Configuration/Demo-Canary-Release-Istio-Upgrade/page"&gt;Demo Canary Release Istio Upgrade (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Traffic-Management/Virtual-Services/page"&gt;Virtual Services (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Traffic-Management/Destination-Rules/page"&gt;Destination Rules (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Traffic-Management/Service-Entries/page"&gt;Service Entries (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Traffic-Management/Fault-Injection/page"&gt;Fault Injection (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Securing-Workloads/Authentication/page"&gt;Authentication (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Securing-Workloads/Authorizaton/page"&gt;Authorization (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Istio-Certified-Associate-ICA-Certification/Troubleshooting/Tips-Tricks/page"&gt;Tips and Tricks (KodeKloud)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/setup/upgrade/canary/"&gt;Canary Upgrades (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/ambient/overview/"&gt;Ambient Mode Overview (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/virtual-service/"&gt;Virtual Service (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/destination-rule/"&gt;Destination Rule (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/networking/service-entry/"&gt;Service Entry (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/security/peer_authentication/"&gt;Peer Authentication (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/reference/config/security/authorization-policy/"&gt;Authorization Policy (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/ops/configuration/traffic-management/protocol-selection/"&gt;Protocol Selection (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/ops/deployment/application-requirements/#ports-used-by-istio"&gt;Ports Used by Istio (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a class="reference external" href="https://istio.io/latest/docs/ops/diagnostic-tools/proxy-cmd/"&gt;Debugging Envoy and Istiod (Istio)&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "ICA Exam Revision: Istio Certified Associate",
+      "description": "My revision notes for the Istio Certified Associate (ICA) exam, one section per domain, from canary upgrades and VirtualServices to mTLS and istioctl troubleshooting, with exam cues and the questions I asked.",
+      "datePublished": "2026-12-27",
+      "inLanguage": "en",
+      "url": "https://carlosneto.dev/blog/2026/2026-12-27-ica-revision/",
+      "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-27-ica-revision/",
+      "keywords": ["Istio", "ICA", "Istio Certified Associate", "Service Mesh", "Certification"],
+      "author": {"@id": "https://carlosneto.dev/#person"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://carlosneto.dev/#person",
+      "name": "Carlos Neto",
+      "url": "https://carlosneto.dev/",
+      "sameAs": ["https://www.linkedin.com/in/c-neto/", "https://github.com/c-neto"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
+        {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
+        {"@type": "ListItem", "position": 3, "name": "ICA Exam Revision: Istio Certified Associate"}
+      ]
+    }
+  ]
+}
+&lt;/script&gt;&lt;/section&gt;
+&lt;/section&gt;
+</content>
+    <link href="https://carlosneto.dev/blog/2026/2026-12-27-ica-revision/"/>
+    <summary>Publication Date: 2026/12/27This blog post covers my revision for the Istio Certified Associate (ICA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.</summary>
+    <category term="certification" label="certification"/>
+    <category term="exam-revision" label="exam-revision"/>
+    <category term="istio" label="istio"/>
+    <category term="kubernetes" label="kubernetes"/>
+    <published>2026-12-27T00:00:00+00:00</published>
+  </entry>
   <entry>
     <id>https://carlosneto.dev/blog/2026/2026-12-26-pca-revision/</id>
     <title>PCA Exam Revision: Prometheus Certified Associate</title>
