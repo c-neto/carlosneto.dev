@@ -13,6 +13,7 @@ from social_media import add_social_media_js, SocialPost
 from tldr_ai import add_tldr_ai
 from giscus import add_giscus
 from opensearch_lexer import OpenSearchLexer
+from prometheus_lexer import PrometheusLexer, PromQLModifierLexer
 from animation import Animation, add_animation_js
 
 
@@ -207,6 +208,8 @@ def setup(app):
     app.add_directive("animation", Animation)
     app.connect("html-page-context", add_animation_js)
     app.add_lexer("opensearch", OpenSearchLexer)
+    app.add_lexer("prometheus", PrometheusLexer)
+    app.add_lexer("promql", PromQLModifierLexer)
     app.connect("html-page-context", add_social_media_js)
     app.connect("html-page-context", add_tldr_ai)
     # Giscus runs late so it lands at the very bottom of the post body.
