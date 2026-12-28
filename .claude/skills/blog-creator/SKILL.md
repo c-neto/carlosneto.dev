@@ -9,7 +9,7 @@ This blog shares the author's own experience with the subjects, not generic tech
 
 The skill has two modes. Both follow [written-directives.md](./written-directives.md), the author's text conventions. Read it before writing or changing any text, even a single sentence.
 
-Exam revision posts, such as the CCA Revision, also follow [exam-revision-directives.md](./exam-revision-directives.md). It sets their layout (one section per exam domain, with an animation, Key Takeaways, Exam Cue, and My Doubts, plus Extra cheatsheets), the short-paragraph style, and the animation rules. Read it in both modes whenever the post is a revision for a certification exam, new or existing. For hands-on exams taken in a terminal (CKAD, CKA, CKS, LFCS, ICA), its "Hands-On Exams" section replaces that layout with the practical one, based on imperative commands and the fastest way to do each task.
+Exam revision posts, such as the CCA Revision, also follow [exam-revision-directives.md](./exam-revision-directives.md). It sets their layout (one section per exam domain, with an animation, Key Takeaways, Exam Cue, and My Doubts, plus Extra cheatsheets), the short-paragraph style, and the animation rules. Read it in both modes whenever the post is a revision for a certification exam, new or existing. For hands-on exams taken in a terminal (CKAD, CKA, CKS, LFCS, ICA, CNPE), its "Hands-On Exams" section replaces that layout with the practical one. Each domain has a short theory guided by the exam questions, one animation, the tasks with the fastest way to do each one, and the Exam Cue.
 
 ## Edit Mode
 
