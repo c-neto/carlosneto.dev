@@ -84,17 +84,17 @@ div.profile-pic img {
 }
 
 .name {
-  font-size: 1.5em;
+  font-size: 1.7em;
 }
 
 .focusareas {
-  font-size: .6em;
+  font-size: 0.875rem;
   font-weight: bold;
 }
 
 .whatido {
   margin-top: .8em;
-  font-size: 0.8em;
+  font-size: 0.92em;
   text-wrap: pretty;
 }
 
@@ -1104,6 +1104,7 @@ html body .bd-content div.highlight span.cpf {
 /* The names of the posts look like links in every list. */
 .post-row__title a,
 .recent-posts a,
+.most-relevant__card h3 a,
 .read-next__card h3 a {
   color: var(--pst-color-link);
   text-decoration: underline;
@@ -1114,6 +1115,7 @@ html body .bd-content div.highlight span.cpf {
 
 .post-row__title a:hover,
 .recent-posts a:hover,
+.most-relevant__card:hover h3 a,
 .read-next__card:hover h3 a {
   color: var(--pst-color-link-hover);
   text-decoration-color: currentColor;
@@ -1196,14 +1198,77 @@ html body .bd-content div.highlight span.cpf {
   margin: 0 auto;
 }
 
-.home-hello section p:last-of-type {
+.home-contact p {
   margin-bottom: 0;
+}
+
+/* The sidebar has the same links, so the paragraph is for the screens where
+   the sidebar is a menu. There, a line says who writes. */
+@media (min-width: 960px) {
+  .home-contact,
+  .home-author {
+    display: none !important;
+  }
+
+  .home-hello section > p:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.home-author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.home-author img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+}
+
+.bd-article .home-author p {
+  margin: 0;
+  color: var(--pst-color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.home-author strong {
+  display: block;
+  color: var(--pst-color-text-base);
+  font-size: 0.95rem;
+}
+
+/* Justified lines open wide gaps between words in a narrow column. */
+@media (max-width: 1199.98px) {
+  .bd-article .home p {
+    text-align: left;
+  }
+}
+
+/* Two lines of each description keep the list easy to scan. */
+.home-posts .post-row .post-row__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Hovered links stay in the blue of the site, a shade darker. */
+.home,
+.post-list,
+.read-next,
+.recent-posts {
+  --pst-color-link-hover: color-mix(in srgb, var(--pst-color-link) 70%, var(--pst-color-text-base));
 }
 
 .home-hello h1 {
   margin: 0 0 1rem;
   color: var(--pst-color-text-base);
-  font-size: clamp(2.25rem, 5vw, 3.25rem) !important;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem) !important;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -1239,10 +1304,6 @@ html body .bd-content div.highlight span.cpf {
   height: 1rem;
 }
 
-.author-links .icon--tex {
-  width: 1.333rem;
-}
-
 /* The sidebar is narrow, and "Certifications" needs the room. */
 @media (min-width: 960px) {
   .bd-sidebar-primary .author-links {
@@ -1252,7 +1313,7 @@ html body .bd-content div.highlight span.cpf {
   .bd-sidebar-primary .author-links a {
     gap: 0.3rem;
     padding: 0.2rem 0.25rem;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
   }
 }
 
@@ -1314,6 +1375,340 @@ html body .bd-content div.highlight span.cpf {
   }
 }
 
+/* "Most relevant" on the home page (_templates/site/most-relevant.html). Amber sets
+   the section apart from the blue of the links. */
+.most-relevant {
+  --most-relevant-star: #f59e0b;
+}
+
+.most-relevant h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  color: var(--pst-color-text-base);
+  font-size: 1.25rem !important;
+  font-weight: 700;
+}
+
+.most-relevant .icon--star {
+  fill: var(--most-relevant-star);
+  stroke: var(--most-relevant-star);
+}
+
+.most-relevant__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (max-width: 1199.98px) {
+  .most-relevant__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On phones the drawings would push the recent posts too far down. */
+@media (max-width: 640px) {
+  .most-relevant__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .most-relevant__art {
+    display: none;
+  }
+}
+
+.most-relevant__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-top: 3px solid var(--most-relevant-star);
+  border-radius: 10px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.most-relevant__card:hover,
+.most-relevant__card:focus-within {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--most-relevant-star) 25%, transparent);
+  transform: translateY(-2px);
+}
+
+.most-relevant__art {
+  padding: 0.2rem 0.65rem;
+  border-bottom: 1px solid var(--site-line);
+  background: color-mix(in srgb, var(--pst-color-primary) 6%, transparent);
+}
+
+.most-relevant__body {
+  padding: 0.45rem 0.65rem 0.55rem;
+}
+
+.most-relevant__card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.91rem !important;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The whole card is the link. */
+.most-relevant__card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.most-relevant .most-relevant__card p {
+  margin: 0;
+  color: var(--pst-color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.42;
+  text-align: left;
+}
+
+/* The drawings take the theme colors, and move while the card is hovered. */
+.most-relevant-art {
+  display: block;
+  width: 100%;
+  max-width: 14.5rem;
+  margin: 0 auto;
+  font-family: var(--pst-font-family-monospace);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.most-relevant-art text {
+  fill: var(--pst-color-text-base);
+}
+
+.most-relevant-art .ba-label {
+  fill: var(--pst-color-text-muted);
+}
+
+.ba-line {
+  fill: none;
+  stroke: var(--pst-color-primary);
+  stroke-width: 1.5;
+}
+
+.ba-dash {
+  stroke-dasharray: 5 5;
+}
+
+.ba-box,
+.ba-key rect,
+.ba-pill,
+.ba-hex path {
+  fill: var(--pst-color-background);
+  stroke: var(--pst-color-primary);
+  stroke-width: 1.5;
+}
+
+.ba-box,
+.ba-key rect {
+  stroke: color-mix(in srgb, var(--pst-color-text-base) 30%, transparent);
+}
+
+.ba-hex text,
+.ba-pilltext,
+.ba-shard text,
+.ba-key text {
+  font-weight: 700;
+}
+
+.ba-hex path,
+.ba-hex text {
+  transition: fill 0.25s ease calc(var(--i) * 0.12s);
+}
+
+.most-relevant__card:hover .ba-hex path {
+  fill: var(--pst-color-primary);
+}
+
+.most-relevant__card:hover .ba-hex text {
+  fill: var(--pst-color-background);
+}
+
+.ba-slot {
+  fill: none;
+  stroke: color-mix(in srgb, var(--pst-color-text-base) 30%, transparent);
+}
+
+.ba-doc {
+  stroke: var(--pst-color-primary);
+  stroke-width: 1.5;
+  transition: opacity 0.3s ease;
+}
+
+.ba-doc--dev {
+  fill: var(--pst-color-background);
+}
+
+.ba-doc--prod {
+  fill: var(--pst-color-primary);
+}
+
+.ba-alias rect {
+  transition: fill 0.3s ease;
+}
+
+.most-relevant-art .ba-alias text {
+  transition: fill 0.3s ease;
+}
+
+.most-relevant__card:hover .ba-alias--prod rect {
+  fill: var(--pst-color-primary);
+}
+
+.most-relevant__card:hover .ba-alias--prod text {
+  fill: var(--pst-color-background);
+}
+
+.most-relevant__card:hover .ba-doc--dev {
+  opacity: 0.15;
+}
+
+.most-relevant-art--zsh .ba-code,
+.most-relevant-art--vim .ba-code,
+.most-relevant-art--vim .ba-mode {
+  text-anchor: start;
+}
+
+.most-relevant-art .ba-mode {
+  fill: var(--pst-color-primary);
+  font-weight: 700;
+}
+
+.ba-cursor,
+.ba-packet {
+  fill: var(--pst-color-primary);
+}
+
+.ba-shard rect {
+  fill: var(--pst-color-background);
+  stroke: var(--pst-color-primary);
+  stroke-width: 1.5;
+  transition: fill 0.3s ease 0.5s;
+}
+
+.ba-shard--primary rect {
+  fill: var(--pst-color-primary);
+}
+
+.most-relevant-art .ba-shard text {
+  transition: fill 0.3s ease 0.5s, opacity 0.3s ease 0.5s;
+}
+
+.most-relevant-art .ba-shard--primary text,
+.most-relevant-art .ba-shard .ba-now {
+  fill: var(--pst-color-background);
+}
+
+.ba-now {
+  opacity: 0;
+}
+
+.ba-node {
+  transition: opacity 0.3s ease;
+}
+
+.most-relevant__card:hover .ba-node--1 {
+  opacity: 0.2;
+}
+
+.most-relevant__card:hover .ba-shard--promoted rect {
+  fill: var(--pst-color-primary);
+}
+
+.most-relevant__card:hover .ba-shard--promoted .ba-was {
+  opacity: 0;
+}
+
+.most-relevant__card:hover .ba-shard--promoted .ba-now {
+  opacity: 1;
+}
+
+.most-relevant-art .ba-accent {
+  fill: var(--pst-color-primary);
+  font-weight: 700;
+}
+
+.most-relevant-art .ba-valid {
+  fill: #15803d;
+  font-weight: 700;
+}
+
+/* The gray autosuggestion, accepted while the card is hovered. */
+.most-relevant-art .ba-suggest {
+  fill: color-mix(in srgb, var(--pst-color-text-base) 40%, transparent);
+  transition: fill 0.2s ease 0.6s;
+}
+
+.most-relevant__card:hover .ba-suggest {
+  fill: var(--pst-color-text-base);
+}
+
+/* The cursor jumps to the end of the accepted command. */
+.most-relevant__card:hover .most-relevant-art--zsh .ba-cursor {
+  transform: translateX(47px);
+}
+
+.most-relevant-art--zsh .ba-cursor {
+  transition: transform 0.1s ease 0.6s;
+}
+
+.most-relevant__card:hover .ba-cursor {
+  animation: ba-blink 1s steps(1) infinite;
+}
+
+.most-relevant__card:hover .ba-key {
+  animation: ba-press 1.6s ease calc(var(--i) * 0.8s) infinite;
+}
+
+.most-relevant__card:hover .most-relevant-art--cilium .ba-packet {
+  animation: ba-cross 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes ba-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes ba-press {
+  10% { transform: translateY(3px); }
+  20% { transform: translateY(0); }
+}
+
+@keyframes ba-cross {
+  from { transform: translateX(-48px); }
+  to { transform: translateX(48px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .most-relevant__card,
+  .ba-hex path,
+  .ba-hex text,
+  .ba-node,
+  .ba-doc,
+  .ba-alias rect,
+  .most-relevant-art .ba-alias text,
+  .ba-shard rect,
+  .most-relevant-art .ba-shard text,
+  .ba-suggest {
+    transition: none;
+  }
+
+  .most-relevant__card:hover {
+    transform: none;
+  }
+
+  .most-relevant__card:hover .most-relevant-art * {
+    animation: none !important;
+  }
+}
+
 /* On phones the whole line still fits in one row. */
 @media (max-width: 560px) {
   .bd-content blockquote.post-header {
@@ -1352,6 +1747,7 @@ html body .bd-content div.highlight span.cpf {
   margin: 0 0 0.45rem;
   font-size: 0.8rem;
   line-height: 1.5;
+  text-align: left;
 }
 
 .post-signature .post-signature__text p:last-child {
@@ -1368,7 +1764,6 @@ html body .bd-content div.highlight span.cpf {
   color: var(--pst-color-text-muted);
   font-size: 0.72rem;
   font-weight: 600;
-  text-align: left;
 }
 
 .post-signature__roles span {
