@@ -20,9 +20,6 @@ og:description: "My revision notes for the Certified Cloud Native Platform Engin
 
 This blog post covers my revision for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
-```{toc}
-```
-
 (cnpa-fundamentals)=
 ## Platform Engineering Core Fundamentals (36%)
 

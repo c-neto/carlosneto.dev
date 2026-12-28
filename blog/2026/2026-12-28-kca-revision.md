@@ -20,9 +20,6 @@ og:description: "My revision notes for the Kyverno Certified Associate (KCA) exa
 
 This blog post covers my revision for the Kyverno Certified Associate (KCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
-```{toc}
-```
-
 (kca-fundamentals)=
 ## Fundamentals of Kyverno (18%)
 

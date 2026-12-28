@@ -20,9 +20,6 @@ og:description: "My revision notes for the Linux Foundation Certified System Adm
 
 This blog post covers my revision for the Linux Foundation Certified System Administrator (LFCS) exam, organized by domain around the tasks the exam asks, with the fastest command or configuration example to solve each one and a cheat sheet of exam cues for each domain.
 
-```{toc}
-```
-
 (lfcs-essential-commands)=
 ## Essential Commands (20%)
 

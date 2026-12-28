@@ -20,9 +20,6 @@ og:description: "My revision notes for the Kubernetes and Cloud Native Associate
 
 This blog post covers my revision for the Kubernetes and Cloud Native Associate (KCNA) exam for anyone who is starting to study Kubernetes, with study source suggestions, a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
 
-```{toc}
-```
-
 (kcna-study-source)=
 ## Study Source Suggestions
 
