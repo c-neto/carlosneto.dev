@@ -1,0 +1,121 @@
+{#- "Most relevant" on the home page: the posts picked below, in this order, each
+    with a small drawing of its subject. The text under a title is the `card`
+    line of the post's front matter. To change the picks, edit `picks`; the
+    second value names one of the drawings in the `art` macro. -#}
+{%- set picks = [
+  ("blog/2026/2026-11-15-kubestronaut-journey", "kubestronaut"),
+  ("blog/2026/2026-07-15-vim-kubernetes-exams", "vim"),
+  ("blog/2024/2024-02-08-starship-zsh", "zsh"),
+  ("blog/2026/2026-11-08-opensearch-hot-instance-store", "opensearch"),
+  ("blog/2026/2026-11-11-opensearch-alias-filtered-by-field", "alias"),
+  ("blog/2026/2026-12-10-cilium-packet-flow", "cilium"),
+] -%}
+
+{%- import "site/icons.html" as icons -%}
+
+{%- macro art(name) -%}
+<svg class="most-relevant-art most-relevant-art--{{ name }}" viewBox="0 0 320 128" aria-hidden="true" focusable="false">
+{%- if name == "zsh" %}
+  <rect class="ba-box" x="40" y="14" width="240" height="100" rx="8"/>
+  <g class="ba-code">
+    <text x="56" y="42"><tspan class="ba-accent">~/blog</tspan> on main</text>
+    <text x="56" y="66" xml:space="preserve"><tspan class="ba-accent">❯</tspan> <tspan class="ba-valid">git</tspan> sta<tspan class="ba-suggest">sh pop</tspan></text>
+    <text class="ba-label" x="56" y="98">zsh + starship</text>
+  </g>
+  <rect class="ba-cursor" x="126.5" y="54" width="2" height="16"/>
+{%- elif name == "kubestronaut" %}
+  <path class="ba-line ba-dash" d="M46 80 103 48 160 80 217 48 274 80"/>
+  {%- for cert, x, y in [("KCNA", 46, 80), ("KCSA", 103, 48), ("CKA", 160, 80), ("CKAD", 217, 48), ("CKS", 274, 80)] %}
+  <g class="ba-hex" style="--i: {{ loop.index0 }}" transform="translate({{ x }} {{ y }})">
+    <path d="M0-27 23.4-13.5v27L0 27-23.4 13.5v-27Z"/>
+    <text y="4">{{ cert }}</text>
+  </g>
+  {%- endfor %}
+{%- elif name == "alias" %}
+  {#- One index, two filtered aliases. On hover the prod filter hides the dev documents. #}
+  <path class="ba-line ba-dash" d="M85 40v18M235 40v18"/>
+  {%- for env, x in [("dev", 13), ("prod", 163)] %}
+  <g class="ba-alias ba-alias--{{ env }}">
+    <rect class="ba-pill" x="{{ x }}" y="14" width="144" height="26" rx="13"/>
+    <text class="ba-pilltext" x="{{ x + 72 }}" y="31">my-app-logs-{{ env }}</text>
+  </g>
+  {%- endfor %}
+  <rect class="ba-box" x="18" y="58" width="284" height="42" rx="8"/>
+  {%- for x in [30, 97, 164, 231] %}
+  <rect class="ba-slot" x="{{ x }}" y="66" width="59" height="26" rx="5"/>
+  <circle class="ba-doc ba-doc--dev" cx="{{ x + 19 }}" cy="79" r="5"/>
+  <circle class="ba-doc ba-doc--prod" cx="{{ x + 40 }}" cy="79" r="5"/>
+  {%- endfor %}
+  <text class="ba-label" x="160" y="118">one index</text>
+{%- elif name == "vim" %}
+  <rect class="ba-box" x="14" y="14" width="220" height="100" rx="8"/>
+  <g class="ba-code">
+    <text x="26" y="37">spec:</text>
+    <text x="26" y="56" xml:space="preserve">  containers:</text>
+    <text x="26" y="75" xml:space="preserve">  - image: nginx:1.27</text>
+  </g>
+  <rect class="ba-cursor" x="195" y="63" width="8" height="15"/>
+  <text class="ba-mode" x="26" y="103">-- INSERT --</text>
+  {%- for key, y in [("esc", 24), (":wq", 72)] %}
+  <g class="ba-key" style="--i: {{ loop.index0 }}">
+    <rect x="248" y="{{ y }}" width="60" height="34" rx="7"/>
+    <text x="278" y="{{ y + 22 }}">{{ key }}</text>
+  </g>
+  {%- endfor %}
+{%- elif name == "cilium" %}
+  <text class="ba-label" x="160" y="24">Service IP → Pod IP</text>
+  {%- for node, pod, x in [("node 1", "frontend", 14), ("node 2", "backend", 208)] %}
+  <rect class="ba-box" x="{{ x }}" y="40" width="98" height="74" rx="8"/>
+  <rect class="ba-pill" x="{{ x + 12 }}" y="54" width="74" height="26" rx="13"/>
+  <text class="ba-pilltext" x="{{ x + 49 }}" y="71">{{ pod }}</text>
+  <text class="ba-label" x="{{ x + 49 }}" y="102">{{ node }}</text>
+  {%- endfor %}
+  <path class="ba-line ba-dash" d="M112 67h96"/>
+  <text class="ba-label" x="160" y="90">VXLAN</text>
+  <circle class="ba-packet" cx="160" cy="67" r="6"/>
+{%- elif name == "opensearch" %}
+  {#- hot-1 fails on hover, and the replica of shard 0 on hot-2 becomes the primary. #}
+  {%- for node, x, shards in [("hot-1", 30, ["P0", "R1"]), ("hot-2", 180, ["P1", "R0"])] %}
+  <g class="ba-node ba-node--{{ loop.index }}">
+    <rect class="ba-box" x="{{ x }}" y="14" width="110" height="82" rx="8"/>
+    <text class="ba-label" x="{{ x + 55 }}" y="33">{{ node }}</text>
+    {%- for shard in shards %}
+    {%- set promoted = node == "hot-2" and shard == "R0" %}
+    <g class="ba-shard{% if shard[0] == 'P' %} ba-shard--primary{% endif %}{% if promoted %} ba-shard--promoted{% endif %}">
+      <rect x="{{ x + 12 + loop.index0 * 46 }}" y="46" width="40" height="34" rx="6"/>
+      <text{% if promoted %} class="ba-was"{% endif %} x="{{ x + 32 + loop.index0 * 46 }}" y="67">{{ shard }}</text>
+      {%- if promoted %}
+      <text class="ba-now" x="{{ x + 32 + loop.index0 * 46 }}" y="67">P0</text>
+      {%- endif %}
+    </g>
+    {%- endfor %}
+  </g>
+  {%- endfor %}
+  <text class="ba-label" x="160" y="118">local NVMe</text>
+{%- endif %}
+</svg>
+{%- endmacro -%}
+
+{%- set cards = [] -%}
+{%- for docname, drawing in picks -%}
+  {%- for post in all_posts if post.docname == docname -%}
+    {%- set _ = cards.append((post, drawing)) -%}
+  {%- endfor -%}
+{%- endfor -%}
+
+{%- if cards %}
+<section class="most-relevant" aria-labelledby="most-relevant">
+  <h2 id="most-relevant">{{ icons.icon("star") }} Most relevant posts</h2>
+  <div class="most-relevant__cards">
+    {%- for post, drawing in cards %}
+    <article class="most-relevant__card">
+      <div class="most-relevant__art">{{ art(drawing) }}</div>
+      <div class="most-relevant__body">
+        <h3><a href="{{ pathto(post.docname) }}">{{ post.title }}</a></h3>
+        <p>{{ post | post_teaser }}</p>
+      </div>
+    </article>
+    {%- endfor %}
+  </div>
+</section>
+{%- endif %}

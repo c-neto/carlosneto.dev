@@ -2,6 +2,7 @@
 
 ``post_description`` is the text under a post's title: the ``description`` of
 its frontmatter, or the first paragraph of its excerpt when it has none.
+``post_teaser`` is the short ``card`` line, used by the most relevant posts of the home.
 ``by_count`` sorts the collections of an ABlog catalog, such as the tags, by
 number of posts and then by name. ``by_year`` groups posts as (year, posts),
 newest first, with posts without a date (drafts) under ``None``. They are used
@@ -25,6 +26,10 @@ def add_filters(app: Sphinx):
         texts = (node.astext() for node in post.excerpt)
         return next((t for t in texts if not t.startswith("Publication Date:")), "")
 
+    def post_teaser(post) -> str:
+        meta = app.env.metadata.get(post.docname, {})
+        return str(meta.get("card") or "") or post_description(post)
+
     def by_count(catalog) -> list:
         return sorted((c for c in catalog if len(c)), key=lambda c: (-len(c), str(c).lower()))
 
@@ -34,6 +39,7 @@ def add_filters(app: Sphinx):
 
     templates.environment.filters["by_year"] = by_year
     templates.environment.filters["post_description"] = post_description
+    templates.environment.filters["post_teaser"] = post_teaser
     templates.environment.filters["by_count"] = by_count
 
 
