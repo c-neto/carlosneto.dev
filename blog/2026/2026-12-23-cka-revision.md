@@ -4,12 +4,12 @@ date: "2026-12-23"
 author: Carlos Neto
 title: "CKA Exam Revision: Certified Kubernetes Administrator"
 card: "Knowing how to fix it isn't enough on the CKA. You need to fix it fast."
-description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane."
+description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane."
 myst:
   html_meta:
-    description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane."
+    description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane."
 og:title: "CKA Exam Revision: Certified Kubernetes Administrator"
-og:description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane."
+og:description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane."
 ---
 
 *__Publication Date:__ 2026/12/23*
@@ -18,9 +18,9 @@ og:description: "My revision notes for the Certified Kubernetes Administrator (C
 
 # CKA Exam Revision: Certified Kubernetes Administrator
 
-This blog post covers my revision for the Certified Kubernetes Administrator (CKA) exam, organized by domain around the tasks the exam asks, with the fastest command or documentation example to configure or fix each one and a cheat sheet of exam cues for each domain.
+This blog post covers my revision for the Certified Kubernetes Administrator (CKA) exam, organized by domain, with the theory that each task depends on, an animated diagram of it, the tasks the exam asks solved with the fastest command or documentation example, and a cheat sheet of exam cues for each domain.
 
-Every task in these exams is done on a remote node over SSH, so much of the work is editing YAML and config files in Vim. Before the domains, I recommend [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md), with the minimal configuration and the editing techniques I use in the exam. For more details and tips on the CNCF exams, see also [Kubestronaut: My Honest Journey (Including Procrastination and Retake)](/blog/2026/2026-11-15-kubestronaut-journey.md) and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md).
+> _This post assumes the aliases and Vim techniques described in [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md) and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md)._
 
 ```{toc}
 ```
@@ -30,11 +30,35 @@ Every task in these exams is done on a remote node over SSH, so much of the work
 
 > *kubeadm Builds and Upgrades the Cluster One Minor Version at a Time*
 
-[kubeadm](https://kubernetes.io/docs/reference/setup-tools/kubeadm/) bootstraps a cluster. `kubeadm init` creates the control plane as static pods in `/etc/kubernetes/manifests`, with certificates in `/etc/kubernetes/pki`, and `kubeadm join` adds nodes with a token. A CNI plugin has to be installed before pods get a network and nodes turn `Ready`.
+This domain is about building a cluster, keeping it up to date, and controlling who can use it. [kubeadm](https://kubernetes.io/docs/reference/setup-tools/kubeadm/) does the first two. `kubeadm init` creates the control plane, and `kubeadm join` adds nodes with a token. A CNI plugin has to be installed before pods get a network and nodes turn `Ready`.
+
+**[Control plane](https://kubernetes.io/docs/concepts/overview/components/#control-plane-components)**: its components run as static pods, from the manifests in `/etc/kubernetes/manifests`, with certificates in `/etc/kubernetes/pki` that kubeadm issues for one year. A [high availability](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/) control plane has more than one node behind a load balancer.
+
+**[Upgrade](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/)**: it goes one minor version at a time, control plane first, then each worker. A node that isn't in the cluster yet has nothing to upgrade. It only needs the packages at the control plane's version before joining.
+
+**[etcd](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/)**: it holds the whole cluster state, so a backup of the cluster is a snapshot of etcd. A restore writes the snapshot to a new data directory, and the etcd manifest is changed to point to it.
+
+**[kubeconfig](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/)**: it lists clusters, users, and the contexts that pair them. The certificates of a user can be inside the file, base64 encoded.
+
+**[RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)**: it grants access with Roles and ClusterRoles bound to users, groups, or ServiceAccounts. A Role with a ClusterRoleBinding isn't possible, while a ClusterRole with a RoleBinding grants it in one namespace only.
+
+**[CertificateSigningRequest](https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/)**: it's how a new user gets a client certificate signed by the cluster. Kubernetes has no object for users, so the CN of the certificate is the user name in RBAC.
+
+A pod has an identity too. It reaches the API through the `kubernetes.default` Service, and its [ServiceAccount](https://kubernetes.io/docs/concepts/security/service-accounts/) token and the cluster CA are mounted under `/var/run/secrets/kubernetes.io/serviceaccount`. Without the token, the request is `system:anonymous` and gets a 403.
+
+**[CRD](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)**: it adds a kind to the API, and an operator acts on it. The CNI, CSI, and CRI interfaces extend the cluster in another way. They plug in networking, storage, and runtimes.
+
+[Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) builds YAML from a base plus overlays, such as `staging` and `prod`, that patch it. A resource added to the base reaches every overlay. Kustomize keeps no state, so a resource removed from the files stays in the cluster until deleted by hand.
+
+**Draw It For Me**
+
+```{animation} /_static/2026/2026-12-23/cka-revision-architecture/
+Animated revision of the Cluster Architecture, Installation and Configuration domain, with the nodes, the files, or the objects in the middle and a box with what to remember below. kubeadm init creates the control plane, join adds nodes, and the CNI makes them Ready. The control plane runs as static pods, and kubeadm issues its certificates for one year. A high availability control plane has more than one node behind a load balancer. An upgrade goes one minor version at a time, the control plane first, then each worker. A backup of the cluster is a snapshot of etcd, and a restore goes to a new directory. A kubeconfig has clusters, users, and the contexts that pair them. The binding decides where the permissions of a role apply. A CertificateSigningRequest gives a new user a certificate signed by the cluster. A pod reaches the API with the token of its ServiceAccount. A CRD adds a kind to the API, and CNI, CSI, and CRI plug in the network, storage, and runtime. Kustomize builds each overlay from the base, and it keeps no state.
+```
 
 **» Task: Read contexts and credentials from a kubeconfig**
 
-A [kubeconfig](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/) lists clusters, users, and the contexts that pair them. `kubectl config` reads any file with `--kubeconfig`, and `--raw` shows the certificate data that `view` hides.
+`kubectl config` reads any file with `--kubeconfig`, and `--raw` shows the certificate data that `view` hides.
 
 ```bash
 # context names, one per line
@@ -48,6 +72,8 @@ k config view --raw --kubeconfig /opt/kubeconfig -o jsonpath='{.users[?(@.name==
 ```
 
 **» Task: Install a cluster or add a node with kubeadm**
+
+Run `kubeadm init` on the first node, copy the kubeconfig, and install the CNI. To add a node, print a join command with a new token and run it there.
 
 ```bash
 # first control plane node, the pod CIDR must match the CNI
@@ -67,7 +93,7 @@ kubeadm join 192.0.2.10:6443 --token <token> --discovery-token-ca-cert-hash sha2
 k get nodes
 ```
 
-For a [high availability](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/) control plane, `kubeadm init` gets a load balancer address and uploads the certificates, and the other control plane nodes join with the certificate key.
+For a high availability control plane, `kubeadm init` gets the load balancer address and uploads the certificates, and the other control plane nodes join with the certificate key.
 
 ```bash
 # first control plane node, behind a load balancer
@@ -79,9 +105,9 @@ kubeadm join lb.example.com:6443 --token <token> --discovery-token-ca-cert-hash 
 
 **» Task: Upgrade the cluster, or bring a node to the control plane's version and join it**
 
-[Upgrades](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/) go one minor version at a time, control plane first, then each worker. The package manager holds the Kubernetes packages, so unhold, install the exact version, and hold again.
+The steps are in [Upgrading kubeadm clusters](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/). The package manager holds the Kubernetes packages, so unhold, install the exact version, and hold again.
 
-A node that isn't in the cluster yet has nothing for `kubeadm upgrade node` to upgrade, and the command fails without `/etc/kubernetes/kubelet.conf`. Install the kubelet and kubectl at the control plane's exact version, then join it.
+For a node that isn't in the cluster yet, `kubeadm upgrade node` fails without `/etc/kubernetes/kubelet.conf`. Install the kubelet and kubectl at the control plane's exact version, then join it.
 
 ```bash
 # the control plane's version, the target for every node
@@ -112,7 +138,7 @@ k uncordon cp01
 
 **» Task: Back up etcd, or report how it's configured**
 
-**etcd** holds the whole cluster state, so a [backup](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/) is a snapshot taken with `etcdctl` and the etcd certificates. A restore writes the snapshot to a new data directory, and the etcd static pod manifest is changed to point to it. The same manifest answers questions about etcd itself, such as where the server key is and whether client certificates are required.
+`etcdctl` needs the endpoint and the etcd certificates, and all of them are in the etcd manifest. The same manifest answers questions about etcd itself, such as where the server key is and whether client certificates are required.
 
 ```bash
 # endpoint, certificates, key, and --client-cert-auth, all in the etcd manifest
@@ -140,7 +166,7 @@ vim /etc/kubernetes/manifests/etcd.yaml
 
 **» Task: Check and renew the cluster certificates**
 
-kubeadm issues the control plane certificates for one year. `openssl` reads the date from one file and `kubeadm certs` shows all of them, and both must agree. The renew command is `kubeadm certs renew` with the certificate name, as in [Certificate Management with kubeadm](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/).
+`openssl` reads the date from one file and `kubeadm certs` shows all of them, and both must agree. The renew command is `kubeadm certs renew` with the certificate name, as in [Certificate Management with kubeadm](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/).
 
 ```bash
 # expiry of the kube-apiserver server certificate
@@ -156,7 +182,7 @@ kubeadm certs renew all
 
 **» Task: Give a ServiceAccount or a user permissions with RBAC**
 
-[RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) grants access with Roles and ClusterRoles bound to users, groups, or ServiceAccounts, and all four have `create` commands. A Role with a ClusterRoleBinding isn't possible, while a ClusterRole with a RoleBinding grants it in one namespace only.
+The two roles and the two bindings have `create` commands. Test one permission that you granted and one that you didn't.
 
 ```bash
 # ServiceAccount, Role, and RoleBinding that only create Secrets and ConfigMaps
@@ -173,7 +199,7 @@ k create clusterrole node-reader --verb=get,list --resource=nodes
 k create clusterrolebinding jane-nodes --clusterrole=node-reader --user=jane
 ```
 
-A new user needs a client certificate, which has no `create` command. Copy the CertificateSigningRequest from [Certificate Signing Requests](https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/), set `signerName: kubernetes.io/kube-apiserver-client` and `usages: ["client auth"]`, and paste the base64 request.
+The request of a new user has no `create` command. Copy the CertificateSigningRequest from [Certificate Signing Requests](https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/), set `signerName: kubernetes.io/kube-apiserver-client` and `usages: ["client auth"]`, and paste the base64 request.
 
 ```bash
 # key and certificate request for the user, the CN is the user name
@@ -194,7 +220,7 @@ k config set-context jane --cluster=kubernetes --user=jane
 
 **» Task: Call the API from inside a pod with its ServiceAccount**
 
-A pod reaches the API through the `kubernetes.default` Service, and its ServiceAccount token and the cluster CA are mounted under `/var/run/secrets/kubernetes.io/serviceaccount`. Without the token, the request is `system:anonymous` and gets a 403, as in [Accessing the Kubernetes API from a Pod](https://kubernetes.io/docs/tasks/run-application/access-api-from-pod/).
+Create a pod with the ServiceAccount the question names, open a shell in it, and send the token in the `Authorization` header, as in [Accessing the Kubernetes API from a Pod](https://kubernetes.io/docs/tasks/run-application/access-api-from-pod/).
 
 ```bash
 # pod YAML, add namespace and serviceAccountName, then create it
@@ -213,7 +239,7 @@ k exec api-client -n shop -- cat /tmp/result.json > /opt/result.json
 
 **» Task: Install an operator with Helm and create its custom resource**
 
-A [CRD](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) adds a kind to the API and an operator acts on it. Many charts install their CRDs only when a value says so, such as `crds.enabled=true` in [cert-manager's chart](https://cert-manager.io/docs/installation/helm/). Helm and Kustomize have more commands in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md).
+Many charts install their CRDs only when a value says so, such as `crds.enabled=true` in [cert-manager's chart](https://cert-manager.io/docs/installation/helm/). Helm and Kustomize have more commands in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md).
 
 ```bash
 # release in its own namespace, with the CRDs
@@ -229,7 +255,7 @@ k apply -f /opt/cluster-issuer.yaml
 k get clusterissuer
 ```
 
-The CNI, CSI, and CRI interfaces plug in networking, storage, and runtimes.
+The question can also ask which CNI, CSI, or CRI the cluster uses, and part of the answer is on the node.
 
 ```bash
 # CNI configuration and binaries on the node
@@ -242,7 +268,7 @@ crictl info | head -20
 
 **» Task: Change a Kustomize base and its overlays**
 
-[Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) builds YAML from a base plus overlays, such as `staging` and `prod`, that patch it. A resource added to the base reaches every overlay, and a field that differs goes into the overlay's patch. Kustomize keeps no state, so a resource removed from the files stays in the cluster until deleted by hand.
+Add the new resource to the base, and put a field that differs in the overlay's patch. When you remove a resource, remove the patches that name it too, and run `kubectl delete` on the live one.
 
 ```bash
 # HPA YAML to paste into the base, without the namespace
@@ -298,11 +324,35 @@ k delete configmap old-config -n api-staging
 
 > *The Scheduler Filters Nodes by Requests, Taints, and Affinity*
 
-Workloads and scheduling is running applications and controlling where they land. Deployments, rollouts, ConfigMaps, and Secrets have their commands in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md). The CKA adds the [kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/), which filters out the nodes that can't fit a pod and scores the rest.
+Workloads and scheduling is running applications and controlling where they land. Deployments, rollouts, ConfigMaps, and Secrets have their theory and commands in the [CKAD revision](/blog/2026/2026-12-22-ckad-revision.md), and the CKA adds the scheduler.
+
+**[kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/)**: it filters out the nodes that can't fit a pod and scores the rest. A node is filtered out when it lacks the requested CPU or memory, carries a taint the pod doesn't tolerate, or doesn't match the pod's selector or affinity. If no node is left, the pod stays `Pending`.
+
+**[Taint and toleration](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)**: a taint keeps pods away from a node, and a toleration in the pod allows it there, without attracting it. The control plane carries the taint `node-role.kubernetes.io/control-plane:NoSchedule`.
+
+**[Node affinity](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/)**: it places pods by the labels of the node, as a hard rule or as a preference. `nodeSelector` is the simple form, with only a label match.
+
+**[Pod anti-affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity)**: it places pods by the pods that already run. With `topologyKey: kubernetes.io/hostname`, two pods with the same label don't share a node. [Topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/) do the same with `maxSkew: 1`.
+
+**[PriorityClass](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)**: it lets important pods evict less important ones when the cluster is full. **[Quality of Service](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)** decides which pods the kubelet evicts first when the node runs out of resources.
+
+There are three classes. **BestEffort** pods have no requests or limits and go first, **Burstable** pods have some, and **Guaranteed** pods have requests equal to limits for every container.
+
+**[Static pod](https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/)**: the kubelet creates it from a manifest file on the node, without the scheduler. A pod with `nodeName` set skips the scheduler too.
+
+**[Controller](https://kubernetes.io/docs/concepts/workloads/controllers/)**: it creates the pods and brings them back, so it's what you scale. A StatefulSet names its pods `name-0` and `name-1`, and a DaemonSet runs one pod on each node that accepts it.
+
+**[HorizontalPodAutoscaler](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/)**: it scales replicas from metrics-server data, and a target in percentage only works when the pods declare CPU requests.
+
+**Draw It For Me**
+
+```{animation} /_static/2026/2026-12-23/cka-revision-workloads/
+Animated revision of the Workloads and Scheduling domain, with the pod or its rule on the left, the nodes on the right, and a box with what to remember below. The scheduler filters out the nodes that can't take the pod, and scores the rest. A taint keeps pods away, and a toleration allows a pod without attracting it. Node affinity places pods by the labels of the node, as a hard rule or a preference. Pod anti-affinity keeps two pods with the same label off the same node. A PriorityClass lets an important pod take the place of a less important one. The Quality of Service class decides which pods the kubelet evicts first. The kubelet creates a static pod by itself, and nodeName also skips the scheduler. The controller creates the pods and brings them back, so it's what you scale. The autoscaler adds replicas when the usage passes a percentage of the CPU request.
+```
 
 **» Task: Scale the controller behind a set of pods**
 
-Pods named `name-0` and `name-1` belong to a StatefulSet, and the controller, not the pods, is what scales. `ownerReferences` names it when the name doesn't.
+The name of the pods usually shows the kind, and `ownerReferences` names it when the name doesn't. Scale that object, not the pods.
 
 ```bash
 # the kind that owns the pod
@@ -315,7 +365,7 @@ k scale sts db -n shop --replicas=1
 
 **» Task: Find the pods evicted first when a node runs out of resources**
 
-The kubelet evicts by [Quality of Service class](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/). **BestEffort** pods have no requests or limits and go first, **Burstable** pods have some, and **Guaranteed** pods have requests equal to limits for every container.
+The class of each pod is in `.status.qosClass`, so print it next to the name and filter `BestEffort`.
 
 ```bash
 # QoS class of each pod
@@ -327,7 +377,7 @@ k get pod -n shop -o jsonpath='{range .items[*]}{.metadata.name} {.status.qosCla
 
 **» Task: Run a DaemonSet on every node, control plane included**
 
-A [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) has no `create` command, so generate a Deployment and change the kind. The control plane carries the taint `node-role.kubernetes.io/control-plane:NoSchedule`, so the pods need a toleration for it to land there.
+A [DaemonSet](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/) has no `create` command, so generate a Deployment, change the kind, and add the toleration for the control plane.
 
 ```bash
 # start from a Deployment, then kind: DaemonSet, no replicas, strategy, or status
@@ -355,7 +405,7 @@ k get pod -n shop -l app=agent -o wide
 
 **» Task: Spread a Deployment so each node runs at most one of its pods**
 
-Pod anti-affinity with `topologyKey: kubernetes.io/hostname` keeps two pods with the same label off one node, and [topology spread constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/) do the same with `maxSkew: 1`. With more replicas than worker nodes, the extra pod stays `Pending`, and `describe` says why.
+Generate the Deployment and add the anti-affinity or the spread constraint, with the Deployment's own pod label. With more replicas than worker nodes, the extra pod stays `Pending`, and `describe` says why.
 
 ```yaml
     spec:
@@ -390,7 +440,7 @@ k describe pod <pending-pod> -n shop | tail -5
 
 **» Task: Place pods with taints, labels, and affinity**
 
-A node is filtered out when it lacks the requested CPU or memory, carries a [taint](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) the pod doesn't tolerate, or doesn't match the pod's `nodeSelector` or [node affinity](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/). Taints and labels have commands, and the pod side has no flag.
+Taints and labels have commands, and the pod side has no flag.
 
 ```bash
 # taint a node, a trailing - removes it
@@ -411,7 +461,7 @@ k run web --image=nginx --dry-run=client -o yaml > pod.yaml
 k get pods -o wide
 ```
 
-Affinity and tolerations have no flag, so copy them from the pages linked above and edit the keys and values.
+Copy the affinity and the tolerations from [Assign Pods to Nodes using Node Affinity](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/) and [Taints and Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/), and edit the keys and values.
 
 ```yaml
 apiVersion: v1
@@ -446,7 +496,7 @@ spec:
 
 **» Task: Create a static pod, a PriorityClass, or drain a node**
 
-A pod with `nodeName` set skips the scheduler. A [static pod](https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/) is created by the kubelet from a manifest file, so the fastest way is to generate the YAML straight into the manifest directory. A [PriorityClass](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/) lets important pods evict less important ones when the cluster is full.
+For a static pod, the fastest way is to generate the YAML straight into the manifest directory of the node. The other two have commands.
 
 ```bash
 # the directory the kubelet watches
@@ -466,7 +516,7 @@ k uncordon node01
 
 **» Task: Autoscale a Deployment**
 
-The [HorizontalPodAutoscaler](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/) scales replicas from metrics-server data, and it only works when the pods declare CPU requests. In recent kubectl versions the flag is `--cpu=70%`.
+`kubectl autoscale` creates it. In recent kubectl versions the flag is `--cpu=70%`. Set the CPU request first if the Deployment has none.
 
 ```bash
 # scale between 2 and 10 replicas at 70% of the CPU request
@@ -508,11 +558,31 @@ k set resources deployment web --requests=cpu=250m,memory=128Mi --limits=memory=
 
 > *CoreDNS Names the Service, and kube-proxy Makes Its IP Reach a Pod*
 
-Services and networking is how pods reach each other and how traffic reaches them from outside. Every pod gets an IP from the CNI plugin, a [Service](https://kubernetes.io/docs/concepts/services-networking/service/) gives a group of pods a stable virtual IP, [CoreDNS](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/) gives it a name, and kube-proxy programs the node so that IP reaches a pod.
+Services and networking is how pods reach each other and how traffic reaches them from outside. Every pod gets an IP from the CNI plugin, but that IP changes with the pod.
+
+**[Service](https://kubernetes.io/docs/concepts/services-networking/service/)**: it gives a group of pods a stable virtual IP. **ClusterIP** is the default and internal, **NodePort** opens a port on every node, and **LoadBalancer** asks the cloud for an external IP. A headless Service (`clusterIP: None`) returns the pod IPs directly from DNS, and a Service without a selector needs its EndpointSlices created by hand.
+
+**[kube-proxy](https://kubernetes.io/docs/reference/networking/virtual-ips/)**: it runs on every node and makes the Service IP reach a pod. In its default mode, it turns each Service into iptables rules, with the namespace and the name in a comment, and removes them when the Service goes away.
+
+**[Service CIDR](https://kubernetes.io/docs/tasks/network/extend-service-ip-ranges/)**: it's the range that Service IPs come from, set on the kube-apiserver and on the kube-controller-manager. It also lives in ServiceCIDR objects. Existing Services keep their IPs after a change, and only new ones get an address from the new range.
+
+**[CoreDNS](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)**: it gives each Service a name, `<service>.<namespace>.svc.cluster.local`. It reads its `Corefile` from the `coredns` ConfigMap in `kube-system`, where the `kubernetes` line lists the zones it answers for Services.
+
+**[Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)**: it routes HTTP by host and path with an ingress controller. The **[Gateway API](https://gateway-api.sigs.k8s.io/)** is its successor and splits the work in two. The operator owns the Gateway, with listeners and TLS, and the application team owns the HTTPRoute, with hostnames, paths, and backends.
+
+In an HTTPRoute, a path and a header in the same match item mean AND. The match with more header matches [takes precedence](https://gateway-api.sigs.k8s.io/references/spec/) over the plain one, whatever their order.
+
+**[NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)**: it restricts pod traffic by label, namespace, and IP block, and works only with a CNI that enforces it. Each egress rule pairs its `to` with its `ports`, and separate rules are joined by OR.
+
+**Draw It For Me**
+
+```{animation} /_static/2026/2026-12-23/cka-revision-networking/
+Animated revision of the Services and Networking domain, with the client on the left, the Service, the route, or the policy in the middle, the pods on the right, and a box with what to remember below. The IP of a pod changes with the pod, and the IP of the Service stays the same. The type of the Service decides who can reach it. kube-proxy turns each Service into rules on the node, and the kernel follows them. A new Service range only reaches the Services created after the change. CoreDNS gives each Service a name, and its Corefile lists the zones it answers. An Ingress is one object, and the Gateway API splits the work in two. In an HTTPRoute, a path and a header in the same match mean AND. Each egress rule pairs its destination with its port, and separate rules mean OR.
+```
 
 **» Task: Expose pods and check the Service**
 
-**ClusterIP** is the default and internal, **NodePort** opens a port on every node, and **LoadBalancer** asks the cloud for an external IP. A headless Service (`clusterIP: None`) returns the pod IPs directly from DNS, and a Service without a selector needs its EndpointSlices created by hand.
+`kubectl expose` copies the selector, and `kubectl create service` takes a fixed node port or `--clusterip=None`. Check the endpoints, then the name.
 
 ```bash
 # Service for a pod or Deployment, the selector is copied from it
@@ -534,7 +604,7 @@ k run tmp --image=busybox:1.28 --rm -it --restart=Never -- nslookup web-svc.shop
 
 **» Task: Show the iptables rules kube-proxy wrote for a Service**
 
-kube-proxy runs on every node and, in its default mode, turns each Service into iptables rules and removes them when the Service goes away. The rules carry the Service's namespace and name in a comment, so `grep` finds them.
+The rules carry the Service's name in a comment, so `grep` finds them on the node.
 
 ```bash
 # kube-proxy mode, empty means iptables, the logs say it too
@@ -551,7 +621,7 @@ iptables-save | grep web-svc
 
 **» Task: Change the Service CIDR**
 
-The Service range is set on the kube-apiserver and on the kube-controller-manager, both static pods. The range also lives in [ServiceCIDR](https://kubernetes.io/docs/tasks/network/extend-service-ip-ranges/) objects, so the new range needs one too. Existing Services keep their IPs, and only new ones get an address from the new range.
+Change the flag in the two static pod manifests, then create a ServiceCIDR object with the new range, as in [Extend Service IP Ranges](https://kubernetes.io/docs/tasks/network/extend-service-ip-ranges/).
 
 ```bash
 # change --service-cluster-ip-range in both manifests, then wait for both pods to come back
@@ -583,7 +653,7 @@ k get svc
 
 **» Task: Add a domain to CoreDNS**
 
-CoreDNS reads its `Corefile` from the `coredns` ConfigMap in `kube-system`. The `kubernetes` plugin line lists the zones it answers for Services, so a second domain is one more word on that line, as in [Customizing DNS Service](https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/). Back it up first, since a syntax error takes cluster DNS down.
+A second domain is one more word on the `kubernetes` line, as in [Customizing DNS Service](https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/). Back the ConfigMap up first, since a syntax error takes cluster DNS down.
 
 ```bash
 # backup that restores in one command
@@ -606,9 +676,9 @@ k -n kube-system rollout restart deployment coredns
 
 **» Task: Replace an Ingress with a Gateway API HTTPRoute**
 
-An [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) routes HTTP by host and path with an ingress controller, and `kubectl create ingress web --class=nginx --rule="shop.example.com/*=web:80"` writes it in one line. The [Gateway API](https://gateway-api.sigs.k8s.io/) is its successor and has no `create` command, so copy the Gateway and HTTPRoute from the [HTTP routing guide](https://gateway-api.sigs.k8s.io/guides/http-routing/) and edit the names. The operator owns the Gateway, with listeners and TLS, and the application team owns the HTTPRoute, with hostnames, paths, and backends.
+`kubectl create ingress web --class=nginx --rule="shop.example.com/*=web:80"` writes an Ingress in one line. The Gateway API has no `create` command, so copy the Gateway and HTTPRoute from the [HTTP routing guide](https://gateway-api.sigs.k8s.io/guides/http-routing/) and edit the names.
 
-To migrate an Ingress, each path becomes a rule with a `PathPrefix` match and a `backendRef`, and `parentRefs` names the existing Gateway. A path and a header in the same match item mean AND, and the match with more header matches [takes precedence](https://gateway-api.sigs.k8s.io/references/spec/) over the plain one, whatever their order.
+To migrate an Ingress, each path becomes a rule with a `PathPrefix` match and a `backendRef`, and `parentRefs` names the existing Gateway.
 
 ```bash
 # the Gateway to attach to, its listeners and allowed namespaces
@@ -670,7 +740,7 @@ curl shop.example.com:30080/auto
 
 **» Task: Restrict a pod's egress to specific pods and ports**
 
-A [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) restricts pod traffic by label, namespace, and IP block, and works only with a CNI that enforces it. It has no `create` command, so copy the example from the page. Each egress rule pairs its `to` with its `ports`, so "db1 on 1111 and db2 on 2222" needs two rules, and one rule with both selectors and both ports would also allow db2 on 1111.
+It has no `create` command, so copy the example from [NetworkPolicy resource](https://kubernetes.io/docs/concepts/services-networking/network-policies/#networkpolicy-resource). "db1 on 1111 and db2 on 2222" needs two rules, since one rule with both selectors and both ports would also allow db2 on 1111.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -741,9 +811,23 @@ k describe networkpolicy backend-egress -n shop
 
 > *A StorageClass Creates the Volume When the Claim Asks for It*
 
-Storage in Kubernetes is giving pods data that outlives them. A [PersistentVolume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) (PV) is a piece of storage in the cluster, a PersistentVolumeClaim (PVC) is a request for one, and a pod mounts the claim. A [StorageClass](https://kubernetes.io/docs/concepts/storage/storage-classes/) creates PVs on demand, so nobody pre-creates them. None of the three has a `create` command, so copy them from the documentation and edit the name, size, and class.
+Storage in Kubernetes is giving pods data that outlives them.
 
-A PVC binds to a PV that matches its size, access mode, and StorageClass. Access modes are `ReadWriteOnce` (one node), `ReadOnlyMany`, `ReadWriteMany`, and `ReadWriteOncePod` (one pod). The reclaim policy decides what happens to the PV when the claim is deleted, with `Retain` keeping the data and `Delete` removing it.
+**[PersistentVolume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)** (PV): it's a piece of storage in the cluster. A **PersistentVolumeClaim** (PVC) is a request for one, and a pod mounts the claim. A PVC binds to a PV that matches its size, access mode, and StorageClass.
+
+**[StorageClass](https://kubernetes.io/docs/concepts/storage/storage-classes/)**: it creates PVs on demand, so nobody pre-creates them. One class can be the default, for the claims that name none.
+
+**[Access modes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)**: they are `ReadWriteOnce` (one node), `ReadOnlyMany`, `ReadWriteMany`, and `ReadWriteOncePod` (one pod).
+
+**[Reclaim policy](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#reclaiming)**: it decides what happens to the PV when the claim is deleted, with `Retain` keeping the data and `Delete` removing it.
+
+**[Volume binding mode](https://kubernetes.io/docs/concepts/storage/storage-classes/#volume-binding-mode)**: it decides when the volume is created. With `WaitForFirstConsumer`, the claim stays `Pending` until a pod uses it, and the volume is created in the zone of that pod.
+
+**Draw It For Me**
+
+```{animation} /_static/2026/2026-12-23/cka-revision-storage/
+Animated revision of the Storage domain, with the pod and its claim on the left, the volume on the right, and a box with what to remember below. A pod mounts a claim, and the claim binds to a volume that matches it. A StorageClass creates the volume on demand, and one class can be the default. The access mode says how many nodes or pods can mount the volume. The reclaim policy decides what happens to the volume when the claim is deleted. With WaitForFirstConsumer, the volume is created in the zone of the first pod that uses it.
+```
 
 **» Task: Mount a hostPath PersistentVolume in a Deployment**
 
@@ -758,6 +842,8 @@ k describe pod -n shop -l app=files | grep -A2 Mounts
 ```
 
 **» Task: Create a StorageClass and a claim that uses it**
+
+Neither has a `create` command, so copy them from [Storage Classes](https://kubernetes.io/docs/concepts/storage/storage-classes/) and [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims), and edit the name, the size, and the class.
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -823,9 +909,27 @@ Changing the default class, growing a claim, and keeping a volume after its clai
 
 Troubleshooting is the largest domain, and it means finding why a node, a control plane component, a workload, or a Service doesn't work, and fixing it fast. The exam breaks something on purpose, such as a wrong flag in a static pod manifest, a stopped kubelet, or a Service with the wrong selector. My Killer Shell result was 37 out of 73, which showed how much faster I needed to be in this domain.
 
+**[kubelet](https://kubernetes.io/docs/reference/command-line-tools-reference/kubelet/)**: it runs the pods of its node and reports the node's state. A node goes `NotReady` when it stops reporting. It's a systemd service, so its state and logs come from `systemctl` and `journalctl`, and its configuration is in `/var/lib/kubelet/config.yaml`.
+
+**[Control plane components](https://kubernetes.io/docs/concepts/overview/components/#control-plane-components)**: they are static pods, so the kubelet recreates one a few seconds after its manifest is saved. When the kube-apiserver is down, `kubectl` stops working, and the only access left is the node.
+
+Each component breaks something different. Without the kube-scheduler, new pods stay `Pending` with no events. Without the kube-controller-manager, a Deployment doesn't scale.
+
+**[Container runtime](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/)**: it runs the containers, and `crictl` talks to it directly. It works without the API, but only on the node where the pod runs, as root. The logs are also in `/var/log/pods`.
+
+**[Pod status](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/)**: `Pending` means that no node accepted the pod or that a volume is missing, `ImagePullBackOff` means that the image didn't download, and `CrashLoopBackOff` means that the container keeps exiting.
+
+A Service reaches a pod through its selector, its endpoints, and its `targetPort`, and a client finds the Service through DNS. When it doesn't answer, one of these is wrong.
+
+**Draw It For Me**
+
+```{animation} /_static/2026/2026-12-23/cka-revision-troubleshooting/
+Animated revision of the Troubleshooting domain, with the part that broke on top, the command or the place to look below it, and a box with what to remember. A node goes NotReady when its kubelet stops reporting. When the kube-apiserver is down, the only access left is the node. Each component breaks something different, so the symptom tells you where to look. crictl talks to the container runtime directly, without the API. The status of a pod tells you which part failed. When a Service doesn't answer, check the parts of the path one by one.
+```
+
 **» Task: Bring a `NotReady` node back**
 
-A node goes `NotReady` when its **kubelet** stops reporting. On the node, `systemctl status kubelet` and `journalctl -u kubelet` show why, usually a wrong path or option in `/var/lib/kubelet/config.yaml` or a missing certificate. Fix it, then `systemctl daemon-reload` and `systemctl restart kubelet` bring it back.
+On the node, `systemctl status kubelet` and `journalctl -u kubelet` show why, usually a wrong path or option in the configuration or a missing certificate. Fix it, reload systemd, and restart the kubelet.
 
 ```bash
 # which node is NotReady and why
@@ -847,7 +951,7 @@ systemctl daemon-reload && systemctl restart kubelet
 
 **» Task: Fix a broken control plane component**
 
-The control plane components are static pods, so when the kube-apiserver is down, `kubectl` stops working. Then you work on the node, with `crictl` for the containers, logs under `/var/log/pods`, and the manifests in `/etc/kubernetes/manifests`. The kubelet recreates a static pod a few seconds after its manifest is saved.
+While the API answers, read the logs with `kubectl`. When it doesn't, work on the node, with `crictl` for the containers, logs under `/var/log/pods`, and the manifests in `/etc/kubernetes/manifests`.
 
 ```bash
 # control plane pods and their logs, while the API still answers
@@ -869,7 +973,7 @@ kubeadm certs renew all
 
 **» Task: Find a pod's container on the node and read it with crictl**
 
-`crictl` talks to the container runtime directly, so it works on the node where the pod runs, as root. `crictl inspect` shows details such as `info.runtimeType`, and `crictl logs` writes to both stdout and stderr, so redirect both.
+Find the node first, then the container ID there. `crictl inspect` shows details such as `info.runtimeType`, and `crictl logs` writes to both stdout and stderr, so redirect both.
 
 ```bash
 # the node the pod runs on
@@ -887,7 +991,7 @@ crictl logs <container-id> &> /tmp/web.log
 
 **» Task: Find why a workload doesn't run**
 
-For workloads, `kubectl describe` and the events explain `Pending`, `ImagePullBackOff`, and `CrashLoopBackOff`, and `kubectl logs --previous` shows the crashed container. A `Pending` pod with no events points to a stopped kube-scheduler, and a Deployment that doesn't scale points to the kube-controller-manager.
+`kubectl describe` and the events have the reason for most states, and `kubectl logs --previous` shows the crashed container. A `Pending` pod with no events sends you to the control plane.
 
 ```bash
 # why a pod doesn't run
@@ -1045,11 +1149,12 @@ openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -text
     {
       "@type": "BlogPosting",
       "headline": "CKA Exam Revision: Certified Kubernetes Administrator",
-      "description": "My revision notes for the Certified Kubernetes Administrator (CKA) exam, one section per domain, organized around the tasks the exam asks, with the fastest kubectl, kubeadm, and node commands for each one, from etcd backups to fixing a broken control plane.",
+      "description": "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane.",
       "datePublished": "2026-12-23",
       "inLanguage": "en",
       "url": "https://carlosneto.dev/blog/2026/2026-12-23-cka-revision/",
       "mainEntityOfPage": "https://carlosneto.dev/blog/2026/2026-12-23-cka-revision/",
+      "image": "https://carlosneto.dev/_static/2026/2026-12-23/cka-revision-architecture/step-1.webp",
       "keywords": ["Kubernetes", "CKA", "Certified Kubernetes Administrator", "kubeadm", "Certification"],
       "author": {"@id": "https://carlosneto.dev/#person"}
     },
