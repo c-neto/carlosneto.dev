@@ -219,3 +219,5 @@ def setup(app):
     app.add_js_file("post_filter.js", loading_method="defer")
     # Word wrap button of the code blocks.
     app.add_js_file("code_wrap.js", loading_method="defer")
+    # Source chips of the References section.
+    app.add_js_file("references.js", loading_method="defer")

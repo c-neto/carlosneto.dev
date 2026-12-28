@@ -79,7 +79,7 @@ Rules:
 Close every post in this order. Do not write an author footer or a closing `---` rule, since the build adds the author's signature after the post (`scripts/post_signature/`). Use `blog/2026/2026-11-10-opensearch-scale-down.md` as the reference.
 
 1. `## Key Takeaways`: short bullets with the main points. This replaces a separate conclusion section. Fold the author's opinion into the body or the last section.
-2. `## References`: titled links in the form `[Page title (Project)](url)`, mostly official documentation.
+2. `## References`: titled links in the form `[Page title (Project)](url)`, mostly official documentation. Write it as a plain list and end each title with its source in parentheses; the page groups a long list into one chip per source (`_static/references.js`).
 3. The JSON-LD block. `headline`, `description`, and `datePublished` must match the frontmatter. The slug in `url` and `mainEntityOfPage` is the filename without `.md`. Add `"image"` only when the post has a diagram in `_static/<year>/<date>/`, using its absolute URL.
 
    ````markdown
