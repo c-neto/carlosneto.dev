@@ -1526,6 +1526,69 @@ html body .bd-content div.highlight span.cpf {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--pst-color-primary, #4078c0) 28%, transparent);
 }
 
+/* The References of a post (_static/references.js): a row of source chips and,
+   below it, the links of the chosen one in a short panel. */
+.bd-content ul.refs {
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.refs__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.refs__bar .chip {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.refs__bar .chip.is-on .chip__count {
+  color: inherit;
+}
+
+.bd-content ul.refs[id] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  align-content: start;
+  column-gap: 2rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.9rem 0.7rem 2rem;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+}
+
+.bd-content ul.refs[hidden],
+.bd-content ul.refs li[hidden] {
+  display: none;
+}
+
+.bd-content ul.refs li p {
+  margin: 0 0 0.3rem;
+}
+
+.refs--single .refs__source {
+  display: none;
+}
+
+@media print {
+  .refs__bar {
+    display: none;
+  }
+
+  .bd-content ul.refs[id] {
+    display: block;
+    max-height: none;
+  }
+
+  .bd-content ul.refs li[hidden] {
+    display: list-item;
+  }
+}
+
 /* :name: emojis (scripts/shortcodes), sized with the text around them. */
 img.emoji {
   display: inline;

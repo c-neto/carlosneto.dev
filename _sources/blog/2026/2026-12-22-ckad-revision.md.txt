@@ -22,9 +22,6 @@ This blog post covers my revision for the Certified Kubernetes Application Devel
 
 > _This post assumes the aliases and Vim techniques described in [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md) and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md)._
 
-```{toc}
-```
-
 (ckad-design-build)=
 ## Application Design and Build (20%)
 
