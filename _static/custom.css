@@ -1265,12 +1265,14 @@ html body .bd-content div.highlight span.cpf {
   justify-content: center;
   gap: 0.4rem;
   padding: 0.2rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--pst-color-primary) 45%, transparent);
+  border: 1px solid transparent;
   border-radius: 8px;
-  color: var(--pst-color-primary);
+  background: color-mix(in srgb, var(--author-link-color) 75%, #fff);
+  color: #fff;
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 0.15s;
 }
 
 .author-links .icon {
@@ -1292,9 +1294,32 @@ html body .bd-content div.highlight span.cpf {
 }
 
 .author-links a:hover {
-  border-color: var(--pst-color-primary);
-  background: color-mix(in srgb, var(--pst-color-primary) 12%, transparent);
-  color: var(--pst-color-primary);
+  background: var(--author-link-color);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Each button takes the color of where it leads: the LinkedIn blue, the red of
+   a PDF, the Credly orange and the GitHub black. */
+.author-links__linkedin {
+  --author-link-color: #0a66c2;
+}
+
+.author-links__resume {
+  --author-link-color: #c4271b;
+}
+
+.author-links__certifications {
+  --author-link-color: #b54800;
+}
+
+.author-links__github {
+  --author-link-color: #1f2328;
+}
+
+/* On the dark page the GitHub black needs to stand out from the background. */
+html[data-theme="dark"] .author-links__github {
+  --author-link-color: #30363d;
 }
 
 .home-posts h2 {
