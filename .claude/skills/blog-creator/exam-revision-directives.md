@@ -20,7 +20,7 @@ The post follows [blog-layout.md](./blog-layout.md) for the frontmatter, the Ref
 
 0. The tags are the subject tag and `revision`.
 
-1. The title follows `<EXAM> Exam Revision: <Full Exam Name>`.
+1. The title follows `<EXAM> Revision: <Full Exam Name>`.
 2. The introduction is the usual single sentence, short enough for two lines. It names the exam and lists what the post has. For example, "Revision for the Cilium Certified Associate (CCA) exam, with domain summaries, animations, exam cues, and study Q&A."
 3. The table of contents that the build inserts after the introduction (see [blog-layout.md](./blog-layout.md)). It lists every H2 with its full heading text, so the Extra sections come last because they are the last H2s. Do not write the list by hand.
 4. One H2 per exam domain, each with an anchor (`(cca-ebpf)=`) and the domain's exam weight before the colon, so the generated table of contents shows the weights too.
