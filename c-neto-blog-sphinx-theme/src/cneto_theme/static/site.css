@@ -1,0 +1,551 @@
+/* A aparência do tema. Carrega depois de base.css. */
+
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: medium;
+}
+
+h1 {
+  font-size: 1.5em !important;
+}
+
+h2 {
+  font-size: 1.3em !important;
+}
+
+h3 {
+  font-size: 1.1em !important;
+}
+
+h4 {
+  font-size: 0.9em !important;
+}
+
+h5 {
+  font-size: 0.7em !important;
+}
+
+/* Bold text in pure black in light mode; the rest keeps the theme colors */
+html:root strong,
+html:root b {
+  color: #000;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  color: var(--cn-color-text-muted);
+}
+
+h1,
+h2 {
+  font-weight: initial;
+}
+
+
+
+/* Blog post comments */
+/* The text of the pages, larger than the sidebar and the top bar. Headings,
+   code and tables follow it, since they are sized in em. */
+.site-main .article-body {
+  font-size: 1.125rem;
+}
+
+@media (max-width: 560px) {
+  .site-main .article-body {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Justify the text of every page (Word-document style). The bio on the sidebar
+   is centered. */
+.article-body p,
+.article-body li {
+  text-align: justify;
+  text-justify: inter-word;
+  /* Never split words with a hyphen at the end of a line. */
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  text-align-last: left;
+}
+
+/* Bullet and numbered lists stay left aligned, where justifying short lines
+   would leave wide gaps between words. */
+.article-body ul li,
+.article-body ul li p,
+.article-body ol li,
+.article-body ol li p {
+  text-align: left;
+}
+
+/* Disable fixed/sticky top header */
+.site-header {
+  position: static !important;
+  top: auto !important;
+  width: 100% !important;
+}
+
+.site-header .site-header__inner {
+  position: static !important;
+}
+
+:root {
+  scroll-padding-top: 0 !important;
+}
+
+ol,
+ul {
+  padding-inline-start: 2rem;
+  padding-left: 16px;
+}
+
+/* Left-align all table text (headers and cells, overriding MyST/theme alignment) */
+.site-content table th,
+.site-content table td,
+.site-content table th p,
+.site-content table td p {
+  text-align: left !important;
+}
+
+
+/* Blockquotes: lighter background and smaller text than the body */
+.site-content blockquote {
+  background-color: color-mix(in srgb, var(--cn-color-surface) 40%, transparent);
+  font-size: 0.86em;
+  line-height: 1.5;
+  padding: 0.4em 0.8em;
+  margin: 0.75em 0;
+  border-left-width: 0.15em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.site-content blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Tables: compact and discreet. Smaller text, width that fits the content,
+   no outer border, vertical lines, or zebra rows, only hairline separators
+   between rows and a muted header. Overrides the theme's .table. */
+.site-content table.table {
+  --table-line: color-mix(in srgb, var(--cn-color-text-base) 12%, transparent);
+  width: auto;
+  max-width: 100%;
+  margin: 0.75rem 0 1.25rem;
+  border: none;
+  font-size: 0.82em;
+  line-height: 1.45;
+}
+
+.site-content table.table > :not(caption) > * > * {
+  padding: 0.3rem 1rem 0.3rem 0;
+  border-left: none;
+  border-bottom: 1px solid var(--table-line);
+}
+
+.site-content table.table > :not(caption) > * > *:last-child {
+  padding-right: 0;
+}
+
+.site-content table.table thead tr,
+.site-content table.table tbody tr:nth-child(odd),
+.site-content table.table tbody tr:nth-child(2n) {
+  background-color: transparent;
+  border-bottom: none;
+}
+
+.site-content table.table thead th {
+  color: var(--cn-color-text-muted);
+  font-weight: 600;
+  border-bottom-color: color-mix(in srgb, var(--cn-color-text-base) 30%, transparent);
+}
+
+.site-content table.table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+/* Break inline code in cells at spaces, not in the middle of a name.
+   Overrides the break-all rule for justified post text above. */
+.site-content table.table td code.literal,
+.site-content table.table td code.literal span.pre {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Inline code: discreet style. Use the body text color instead of the
+   theme's magenta, a hairline translucent border, and a faint neutral background.
+   Code inside links keeps the link color (theme rule a>code{color:inherit}). */
+html:root {
+  --cn-color-inline-code: var(--cn-color-text-base);
+}
+
+code.literal {
+  background-color: color-mix(in srgb, var(--cn-color-text-base) 6%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--cn-color-text-base) 15%, transparent);
+  border-radius: 0.2rem;
+  padding: 0.05rem 0.25rem;
+}
+
+
+/* Code comments: dim and italic, like an IDE theme, never louder than the
+   commands. The selectors are heavier than the Pygments rules of the theme
+   on purpose. */
+html body .site-content div.highlight span.c,
+html body .site-content div.highlight span.c1,
+html body .site-content div.highlight span.ch,
+html body .site-content div.highlight span.cm,
+html body .site-content div.highlight span.cs,
+html body .site-content div.highlight span.cp,
+html body .site-content div.highlight span.cpf {
+  color: color-mix(in srgb, var(--cn-color-text-base) 48%, transparent);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---------------------------------------------------------------------------
+   Shared by the top bar, the home page and the post lists
+   ------------------------------------------------------------------------- */
+:root {
+  --site-line: color-mix(in srgb, var(--cn-color-text-base) 12%, transparent);
+  --site-soft: color-mix(in srgb, var(--cn-color-text-base) 5%, transparent);
+}
+
+/* Top bar (_templates/topbar-*.html): brand and pages on the left, search,
+   color mode and links out on the right. */
+.site-header.site-navbar {
+  border-bottom: 1px solid var(--site-line);
+  box-shadow: none;
+}
+
+.site-header .site-header__start {
+  flex: 0 0 auto;
+  width: auto;
+  margin-right: 0;
+}
+
+.site-header .site-header__items {
+  padding-left: 1.5rem;
+}
+
+.site-header .site-header__end {
+  column-gap: 0.75rem;
+}
+
+.brand-link.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  color: var(--cn-color-text-base);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topbar-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.brand-link.topbar-brand:hover {
+  color: var(--cn-color-primary);
+}
+
+.topbar-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topbar-nav a {
+  display: block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  color: var(--cn-color-text-muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.topbar-nav a:hover {
+  background: var(--site-soft);
+  color: var(--cn-color-text-base);
+}
+
+.topbar-nav a[aria-current] {
+  background: color-mix(in srgb, var(--cn-color-primary) 12%, transparent);
+  color: var(--cn-color-primary);
+  font-weight: 600;
+}
+
+.button.topbar-search {
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.5rem 0 0.7rem;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  background: var(--site-soft);
+  color: var(--cn-color-text-muted);
+}
+
+.button.topbar-search:hover {
+  border-color: var(--cn-color-primary);
+  box-shadow: none;
+  color: var(--cn-color-text-base);
+}
+
+.topbar-search .topbar-search__text {
+  margin: 0 1.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.topbar-search .topbar-search__keys {
+  gap: 0.2rem;
+}
+
+.topbar-search kbd,
+.topbar-search kbd.topbar-search__mod {
+  min-width: 1.3rem;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid var(--site-line);
+  border-radius: 5px;
+  background: var(--cn-color-background);
+  box-shadow: none;
+  color: var(--cn-color-text-muted);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.topbar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cn-color-text-muted);
+  cursor: pointer;
+}
+
+.topbar-icon:hover {
+  background: var(--site-soft);
+  color: var(--cn-color-text-base);
+}
+
+.topbar-brand:focus-visible,
+.topbar-nav a:focus-visible,
+.topbar-icon:focus-visible,
+.button.topbar-search:focus-visible {
+  outline: 2px solid var(--cn-color-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* The menu button of narrow screens, in the same outline style. */
+.site-header button.menu-toggle > * {
+  display: none;
+}
+
+.site-header button.menu-toggle::after {
+  content: "";
+  width: 1.35rem;
+  height: 1.35rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (max-width: 959.98px) {
+  .site-sidebar .topbar-nav {
+    flex-direction: column;
+  }
+}
+
+/* Shown from 960px on, by the rules at the end of the sidebar block below. */
+.sidebar-switch {
+  display: none;
+}
+
+/* Room for the button where the margin of the post is too narrow for it. */
+@media (min-width: 960px) and (max-width: 1100px) {
+  .site-main:has(.sidebar-switch) .site-content .article-container {
+    padding-left: 3.5rem;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1450px) {
+  .site-main:has(.sidebar-switch[aria-expanded="true"]) .site-content .article-container {
+    padding-left: 3.5rem;
+  }
+}
+
+/* The header scrolls away with the page, so the sidebar sticks to the top. */
+@media (min-width: 960px) {
+  .site-sidebar {
+    top: 0;
+    max-height: 100vh;
+  }
+
+  /* The same width on every page, so the content doesn't move between them.
+     The page is at most 88rem wide. On wider screens the sidebar also takes the
+     empty space on its left (--gutter), and its padding keeps the content
+     centered between the edge of the screen and the vertical line. */
+  .site-sidebar {
+    --gutter: clamp(0rem, (100vw - 88rem) / 2, 16rem);
+    --side: 1.25rem;
+    width: calc(14.75rem + 2 * var(--side) + var(--gutter));
+    margin-left: calc(-1 * var(--gutter));
+    padding-right: calc(var(--side) + var(--gutter) / 2);
+    padding-left: calc(var(--side) + var(--gutter) / 2);
+  }
+
+  /* An open post starts with the sidebar collapsed, and the button in the
+     margin (_templates/layout.html) opens it. The menu of narrow screens
+     always has the filters and the recent posts. */
+  .site-container:has(.sidebar-switch[aria-expanded="false"]) .site-sidebar {
+    display: none;
+  }
+
+  .sidebar-switch {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0.75rem 0 -3rem 0.5rem;
+    padding: 0;
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    background: var(--cn-color-background);
+    color: var(--cn-color-text-muted);
+  }
+
+  .sidebar-switch:hover {
+    border-color: var(--cn-color-primary);
+    color: var(--cn-color-primary);
+  }
+
+  .sidebar-switch:focus-visible {
+    outline: 2px solid var(--cn-color-primary);
+    outline-offset: 2px;
+  }
+
+  .site-main .site-content .article-container .article-body:has(.blog-post) {
+    padding-left: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .site-sidebar {
+    --side: 1.75rem;
+  }
+}
+
+@media (max-width: 959.98px) {
+
+  /* The list has the filters itself, so the side menu leaves them out. */
+  .site-container:has(.post-list) .site-sidebar__items {
+    display: none;
+  }
+
+  .site-main .site-content .article-container .article-body:has(.post-list, .home) {
+    padding-left: 0;
+  }
+}
+
+
+
+
+
+
+
+
+/* Word wrap button of the code blocks (_static/code_wrap.js), placed and
+   shown like the copy button on its right. */
+div.highlight {
+  position: relative;
+}
+
+div.highlight.is-wrapped pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-right: 4.8em; /* room for the two buttons */
+}
+
+/* Índice da página, à direita, aberto pelo botão .toc-switch: o espelho da sidebar. */
+.toc-switch { position: sticky; top: .75rem; z-index: 10; display: inline-flex; align-items: center; align-self: flex-end; justify-content: center; width: 2.25rem; height: 2.25rem; margin: .75rem .5rem -3rem 0; padding: 0; border: 1px solid var(--site-line); border-radius: 8px; background: var(--cn-color-background); color: var(--cn-color-text-muted); cursor: pointer; }
+.toc-switch:hover { border-color: var(--cn-color-primary); color: var(--cn-color-primary); }
+.toc-switch:focus-visible { outline: 2px solid var(--cn-color-primary); outline-offset: 2px; }
+.toc-switch[aria-expanded="false"] .icon:last-child, .toc-switch[aria-expanded="true"] .icon:first-child { display: none; }
+.site-toc { display: none; box-sizing: border-box; overflow-y: auto; background: var(--cn-color-background); font-size: .9rem; line-height: 1.4; }
+.site-container:has(.toc-switch[aria-expanded="true"]) .site-toc { display: block; }
+.site-toc__title { margin: 0 0 .75rem; font-weight: 700; }
+.site-toc ul { margin: 0; padding: 0; list-style: none; }
+.site-toc ul ul { padding-left: .75rem; }
+.site-toc nav a { display: block; padding: .3rem 0; border: 0; color: var(--cn-color-text-muted); text-decoration: none; }
+.site-toc nav a:hover { color: var(--cn-color-primary); text-decoration: underline; }
+/* O título da página não se repete no índice. */
+.site-toc nav > ul > li:only-child > a { display: none; }
+.site-toc nav > ul > li:only-child > ul { padding-left: 0; }
+
+@media (min-width: 960px) {
+  .site-toc { --gutter: clamp(0rem, (100vw - 88rem) / 2, 16rem); --side: 1.25rem; position: sticky; top: 0; flex: 0 0 auto; align-self: flex-start; width: calc(14.75rem + 2 * var(--side) + var(--gutter)); height: 100vh; margin-right: calc(-1 * var(--gutter)); padding: 2rem calc(var(--side) + var(--gutter) / 2) 1rem; border-left: 1px solid var(--site-line); }
+}
+
+@media (min-width: 1200px) {
+  .site-toc { --side: 1.75rem; }
+}
+
+/* Lugar para o botão onde a margem do texto é estreita. */
+@media (min-width: 960px) and (max-width: 1100px) {
+  .site-main:has(.toc-switch) .site-content .article-container { padding-right: 3.5rem; }
+}
+
+@media (min-width: 960px) and (max-width: 1450px) {
+  .site-main:has(.toc-switch[aria-expanded="true"]) .site-content .article-container { padding-right: 3.5rem; }
+}
+
+@media (max-width: 959.98px) {
+  .toc-switch { position: fixed; top: auto; right: 1rem; bottom: 1rem; margin: 0; box-shadow: 0 .25rem 1rem rgb(0 0 0 / .2); }
+  .site-toc { position: fixed; z-index: 20; top: 0; right: 0; width: min(19rem, 85vw); height: 100%; padding: 2rem 1rem 1rem; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .5); font-size: 1.05rem; }
+}
+
+/* Com uma barra aberta abaixo de 1450px, ou com as duas, o texto não passa sob os botões. */
+@media (min-width: 960px) and (max-width: 1450px) {
+  .site-main:has(:is(.sidebar-switch, .toc-switch)[aria-expanded="true"]) .site-content .article-container { padding-inline: 3.5rem; }
+}
+
+@media (min-width: 1450.02px) {
+  .site-main:has(.sidebar-switch[aria-expanded="true"]):has(.toc-switch[aria-expanded="true"]) .site-content .article-container { padding-inline: 3.5rem; }
+}
+
+/* O topo tem um tom creme; a barra da esquerda, o fundo da página. Para trocar as
+   cores, mude estas duas variáveis. */
+:root { --cn-color-topbar: #fefdfa; --cn-color-sidebar: var(--cn-color-background); }
+.site-header, .site-header.site-navbar { background: var(--cn-color-topbar); }
+.site-sidebar { background: var(--cn-color-sidebar); }
+.site-header .button.topbar-search { background: var(--cn-color-background); }
+.site-header .topbar-nav a[aria-current] { background: color-mix(in srgb, var(--cn-color-primary) 16%, transparent); }
+
+/* O link do feed diz o que é, ao lado do ícone. */
+.topbar-icon.topbar-feed { width: auto; gap: .4rem; padding: 0 .5rem; font-size: .9rem; text-decoration: none; white-space: nowrap; }

@@ -1,0 +1,18 @@
+{#- Sidebar da home: foto, nome, cargos, bio e links, das opções blog_author_*. -#}
+{%- import "cneto_ext/icons.html" as icons -%}
+{%- if blog_author.photo %}
+<div class="profile-pic"><img src="{{ pathto(blog_author.photo, 1) }}" alt="{{ blog_author.name }}" /></div>
+{%- endif %}
+<div class="bio-info">
+  <div class="name">{{ blog_author.name }}</div>
+  <div class="focusareas">{{ blog_author.roles | join(" <br> ") | safe }}</div>
+  <div class="whatido">{{ blog_author.bio | replace("\n", "<br>") | safe }}</div>
+</div>
+{%- if blog_author.links %}
+<nav class="author-links" aria-label="Profiles">
+  {%- for link in blog_author.links %}
+  <a class="author-links__{{ link.slug }}" href="{{ link.url }}">{% if link.icon %}{{ icons.icon(link.icon) }} {% endif %}{{ link.label }}</a>
+  {%- endfor %}
+</nav>
+{%- endif %}
+<hr>

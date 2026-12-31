@@ -83,7 +83,7 @@ node.roles: [ warm ]
 node.search.cache.size: 80%
 ```
 
-> <i class="fa-solid fa-circle-info"></i> **About the naming overlap:**
+> :info: **About the naming overlap:**
 >
 > The `warm` node role is the OpenSearch feature behind searchable snapshots. In OpenSearch 2.x it was called `search`, and the rename was a [breaking change in 3.0](https://docs.opensearch.org/3.0/breaking-changes/): the `search` role now means something else (nodes for search-only shards), so update node roles before upgrading. None of this is related to the custom `node.attr.temp: warm` attribute used for the EBS warm tier. In most deployments these are separate node groups.
 

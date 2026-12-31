@@ -1,0 +1,24 @@
+{#- Post anterior e próximo, no lugar do ablog/postnavy.html: as setas do ABlog só
+    aparecem com o Font Awesome do tema. Setas: circle-arrow-left e circle-arrow-right,
+    Font Awesome Free, CC BY 4.0. -#}
+{%- set post = ablog[pagename] %}
+{%- if post.published and ablog.post_show_prev_next %}
+<nav class="ablog__prev-next" aria-label="Previous and next posts">
+  <span class="ablog__prev">
+    {%- if post.prev %}
+    <a href="{{ pathto(post.prev.docname) }}{{ anchor(post.prev) }}" rel="prev">
+      <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 448)" d="M256 -64C397 -64 512 51 512 192C512 333 397 448 256 448C115 448 0 333 0 192C0 51 115 -64 256 -64ZM135 209 215 289C224 298 240 298 249 289C258 280 258 264 249 255L210 216H360C373 216 384 205 384 192C384 179 373 168 360 168H210L249 129C258 120 258 104 249 95C240 86 224 86 215 95L135 175C126 185 126 200 135 209Z"/></svg>
+      <span><span class="sr-only">Previous: </span>{{ post.prev.title }}</span>
+    </a>
+    {%- endif %}
+  </span>
+  <span class="ablog__next">
+    {%- if post.next %}
+    <a href="{{ pathto(post.next.docname) }}{{ anchor(post.next) }}" rel="next">
+      <span><span class="sr-only">Next: </span>{{ post.next.title }}</span>
+      <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 448)" d="M256 -64C397 -64 512 51 512 192C512 333 397 448 256 448C115 448 0 333 0 192C0 51 115 -64 256 -64ZM297 95C288 86 272 86 263 95C254 104 254 120 263 129L302 168H152C139 168 128 179 128 192C128 205 139 216 152 216H302L263 255C254 264 254 279 263 289C273 298 288 298 297 289L377 209C386 199 386 184 377 175L297 95Z"/></svg>
+    </a>
+    {%- endif %}
+  </span>
+</nav>
+{%- endif %}

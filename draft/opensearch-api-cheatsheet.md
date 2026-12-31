@@ -110,7 +110,7 @@ GET <index-name>/_search
 }
 ```
 
-> <i class="fa-solid fa-circle-info"></i> **About leading wildcards:**
+> :info: **About leading wildcards:**
 >
 > Leading wildcards (`*abc`) are expensive, they cannot use the inverted index efficiently. Great for a one-off investigation, bad for hot-path queries.
 

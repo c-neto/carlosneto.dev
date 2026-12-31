@@ -110,7 +110,7 @@ curl -k --cert client.crt --key client.key https://localhost:8443
 That contrast is the entire idea of mTLS in two commands. The first caller is anonymous and gets rejected at the connection layer, while the second caller proves its identity with a certificate the server trusts and is let in.
 
 :::{note}
-I keep a fuller version of this as a Docker Compose lab, with a real server and automatic certificate generation, in my labs repository: <i class="fab fa-github"></i> [c-neto/my-devops-labs](https://github.com/c-neto/my-devops-labs/). It is handy for experimenting without polluting your workstation with throwaway certificates.
+I keep a fuller version of this as a Docker Compose lab, with a real server and automatic certificate generation, in my labs repository: :github: [c-neto/my-devops-labs](https://github.com/c-neto/my-devops-labs/). It is handy for experimenting without polluting your workstation with throwaway certificates.
 :::
 
 ## Conclusion (Author Opinion)

@@ -60,7 +60,7 @@ After 6 months, the data leaves the cluster disks. Each index has had a snapshot
 
 Data in S3 is not searchable until someone restores it. When an audit needs it, I restore the snapshot as a [searchable snapshot](https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/snapshots/searchable_snapshot/), an index that OpenSearch reads from the snapshot repository instead of copying it back to local disk. It runs on a dedicated node that also has no EBS, only local NVMe. That NVMe works as a cache in front of the snapshot. The authoritative copy stays in the bucket, and the node keeps locally only what it needs to answer queries quickly. Because the real data is safe in S3, these indexes are restored without replicas. If the searchable node dies, nothing is lost, and I restore again. The node roles and cache settings for this tier are in [OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide](/blog/2026/2026-11-12-opensearch-hot-warm-cold.md).
 
-> <i class="fa-solid fa-circle-info"></i> __Put a date in the rollover index name__
+> :info: __Put a date in the rollover index name__
 >
 > Use a date as the rollover suffix, for example `logs-2026.02.14-000001`. When you hunt through months of snapshots in S3 for an audit, the name tells you roughly which period the index covers, without opening each one to check timestamps.
 
@@ -197,7 +197,7 @@ Multi-AZ gives you availability, but it also means paying for [data transfer bet
 
 If you do run across zones, shard allocation awareness is mandatory.
 
-> <i class="fa-solid fa-triangle-exclamation"></i> __Nodes in three AZs do not make the cluster multi-AZ__
+> :warning: __Nodes in three AZs do not make the cluster multi-AZ__
 >
 > Spreading OpenSearch nodes across Availability Zones does not, by itself, protect your data from a zone failure. Running the cluster on Kubernetes does not change that. [OpenSearch, by default, allocates shard copies of a single shard across different nodes](https://docs.opensearch.org/latest/tuning-your-cluster/creating-a-cluster/#advanced-step-6-configure-shard-allocation-awareness-or-forced-awareness), and it has no idea which zone a node is in. A primary and its replica can land on two nodes in the same zone, and when that zone fails, both copies go with it.
 

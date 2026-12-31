@@ -75,9 +75,6 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
 ```
 
-::::{grid}
-
-:::{grid-item-card}
 ```{code-block} yaml
 :caption: values-dev.yaml
 
@@ -86,9 +83,7 @@ resources:
   requests:
     cpu: 100m
 ```
-:::
 
-:::{grid-item-card}
 ```{code-block} yaml
 :caption: values-prod.yaml
 
@@ -97,9 +92,6 @@ resources:
   requests:
     cpu: "1"
 ```
-:::
-
-::::
 
 ```{code-block} bash
 $ helm upgrade --install my-app ./my-app -f values-prod.yaml

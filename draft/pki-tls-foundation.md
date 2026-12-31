@@ -133,7 +133,7 @@ ls /etc/ssl/certs | head
 ```
 
 :::{note}
-A full hands-on lab with a local CA, a server certificate, and `mTLS` is something I keep in my labs repository: <i class="fab fa-github"></i> [c-neto/my-devops-labs](https://github.com/c-neto/my-devops-labs/). If you want to reproduce the handshake end to end, that is the place.
+A full hands-on lab with a local CA, a server certificate, and `mTLS` is something I keep in my labs repository: :github: [c-neto/my-devops-labs](https://github.com/c-neto/my-devops-labs/). If you want to reproduce the handshake end to end, that is the place.
 :::
 
 ## Conclusion (Author Opinion)

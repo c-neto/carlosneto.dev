@@ -8,18 +8,16 @@ Guidance for AI agents working in this repository.
 .
 ├── .claude/skills/         # Claude Code skills (blog-creator)
 ├── .github/                # GitHub Actions workflows and CI config
-├── _static/                # Static assets: images, custom.css, per-year post images (_static/<year>/)
-├── _templates/             # Sphinx HTML templates: top bar (topbar-*.html), home and post lists (site/, ablog/)
+├── _static/                # Static assets: home drawings (featured/), per-year post images (_static/<year>/)
+├── c-neto-blog-sphinx-ext/    # Blog features, a Sphinx extension that works with any theme
+├── c-neto-blog-sphinx-theme/  # The "cneto" theme (look only)
 ├── blog/                   # Published posts, organized by year: blog/<YEAR>/<YYYY-MM-DD>-<slug>.md
 ├── draft/                  # Draft posts not ready to publish
-├── scripts/                # Helper scripts (social_media/)
 ├── blog.md                 # Blog index page
 ├── index.md                # Site landing page
 ├── opensource.md           # Page with Open Source contributions
 ├── conf.py                 # Sphinx configuration
-├── myst.yml                # MyST project configuration
 ├── Makefile                # Build commands (make setup, make live)
-├── noxfile.py              # Nox automation sessions
 ├── requirements.txt        # Python dependencies for the site
 ├── feed.xml                # RSS feed
 ├── CNAME                   # Custom domain for GitHub Pages
@@ -30,8 +28,8 @@ Guidance for AI agents working in this repository.
 
 - **`blog/`**: The published posts. Each post lives under its year folder with a `YYYY-MM-DD` date prefix in the filename. This is where finished posts go.
 - **`draft/`**: Drafts in progress. Not published. Move a post to `blog/<YEAR>/` when it is ready.
-- **`_static/`**: All static assets. Post images go in `_static/<year>/`. Site-wide styles are in `custom.css`.
-- **`_templates/`**: Sphinx HTML layout overrides.
+- **`_static/`**: All static assets. Post images go in `_static/<year>/`.
+- **Blog features** (templates, extensions, JS, component CSS) live in `c-neto-blog-sphinx-ext/`; the look, in `c-neto-blog-sphinx-theme/`. The rest of the repository is content and `conf.py`.
 - **`.claude/skills/`**: The project skills. `blog-creator` is the single writing skill. It edits passages (Edit Mode), creates posts (New-Post Mode), and keeps the text conventions in `written-directives.md`. `humanizer` is installed per user in `~/.claude/skills/`.
 
 ## Writing Directives (always active)

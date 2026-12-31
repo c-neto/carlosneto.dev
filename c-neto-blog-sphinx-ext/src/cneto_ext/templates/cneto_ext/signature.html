@@ -1,0 +1,13 @@
+{#- Assinatura no fim de cada post. -#}
+<aside class="post-signature" aria-label="About the author">
+  {%- if blog_author.photo %}
+  <img class="post-signature__photo" src="{{ pathto(blog_author.photo, 1) }}" alt="" width="88" height="88" />
+  {%- endif %}
+  <div class="post-signature__text">
+    <p class="post-signature__name">{{ blog_author.name }}</p>
+    <p class="post-signature__roles">{% for role in blog_author.roles %}<span>{{ role }}</span> {% endfor %}</p>
+    <p class="post-signature__bio">{{ blog_author.bio | replace("\n", " ") }}</p>
+    {%- set linkedin = blog_author.links | selectattr("slug", "equalto", "linkedin") | list %}
+    <p>If you have questions or a different approach, <a href="#comments">leave a comment</a>{% if linkedin %} or contact me on <a href="{{ linkedin[0].url }}">LinkedIn</a>{% endif %}.</p>
+  </div>
+</aside>

@@ -93,7 +93,7 @@ curl 'http://localhost:9115/probe?module=http_2xx&target=https://carlosneto.dev'
 
 The most important metric here is `probe_success`. It is `1` when the probe succeeded and `0` when it failed. Everything else is extra context: `probe_duration_seconds` for latency, `probe_http_status_code` for the response code, and `probe_ssl_earliest_cert_expiry` for the certificate expiry date.
 
-> <i class="fa-solid fa-circle-info"></i> Add `&debug=true` to the probe URL to get a plain-text page with the full probe logs and module config. It is the first thing I reach for when a probe fails and I do not understand why.
+> :info: Add `&debug=true` to the probe URL to get a plain-text page with the full probe logs and module config. It is the first thing I reach for when a probe fails and I do not understand why.
 
 ## Wiring Prometheus: The Multi-Target Pattern
 

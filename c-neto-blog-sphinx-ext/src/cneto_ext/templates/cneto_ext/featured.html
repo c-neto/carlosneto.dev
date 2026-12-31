@@ -1,0 +1,25 @@
+{#- "Most relevant" da home: os posts de blog_featured, cada um com seu desenho. -#}
+{%- set cards = [] -%}
+{%- for docname, drawing in blog_featured -%}
+  {%- for post in all_posts if post.docname == docname -%}
+    {%- set _ = cards.append((post, drawing)) -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- if cards %}
+<section class="most-relevant" aria-labelledby="most-relevant">
+  <h2 id="most-relevant">{{ icons.icon("star") }} Most relevant posts</h2>
+  <div class="most-relevant__cards">
+    {%- for post, drawing in cards %}
+    <article class="most-relevant__card">
+      {%- if drawing %}
+      <div class="most-relevant__art">{{ inline_file(drawing) }}</div>
+      {%- endif %}
+      <div class="most-relevant__body">
+        <h3><a href="{{ pathto(post.docname) }}">{{ post.title }}</a></h3>
+        <p>{{ post | post_teaser }}</p>
+      </div>
+    </article>
+    {%- endfor %}
+  </div>
+</section>
+{%- endif %}

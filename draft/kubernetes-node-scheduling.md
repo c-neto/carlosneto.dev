@@ -122,7 +122,7 @@ A few rules on how the matching combines, because they are easy to get wrong:
 - Multiple `nodeSelectorTerms` are ORed: matching any one term is enough.
 - Multiple expressions inside a single `matchExpressions` are ANDed: all must match.
 
-> <i class="fa-solid fa-circle-info"></i> `IgnoredDuringExecution` means the rule is checked only at scheduling time. If a node's labels change after the Pod is already running, the Pod stays put. It is not re-evaluated and evicted.
+> :info: `IgnoredDuringExecution` means the rule is checked only at scheduling time. If a node's labels change after the Pod is already running, the Pod stays put. It is not re-evaluated and evicted.
 
 ## Taints and Tolerations: Pushing Pods Away
 

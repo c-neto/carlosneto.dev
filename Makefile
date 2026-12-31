@@ -12,7 +12,7 @@ setup:
 	python3 -m venv $(VENV)
 	$(VENV)/bin/pip3 install -r requirements.txt
 	$(VENV)/bin/pip3 install -r requirements-dev.txt
-	$(VENV)/bin/pre-commit install
+	$(VENV)/bin/pip3 install -e ./c-neto-blog-sphinx-ext -e ./c-neto-blog-sphinx-theme
 
 live:
 	SPHINX_FUTURE_POSTS=1 $(VENV)/bin/sphinx-autobuild --ignore _build -b dirhtml . _build/dirhtml/

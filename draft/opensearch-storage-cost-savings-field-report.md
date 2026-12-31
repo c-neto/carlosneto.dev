@@ -57,7 +57,7 @@ Data in S3 is not immediately indexed or queryable. When someone actually needs 
 
 Because the real data is safe in S3, these searchable indexes are restored with no replicas. If the searchable node dies, nothing is lost. The data is intact in the bucket, and you simply restore again.
 
-> <i class="fa-solid fa-circle-info"></i> **A practical tip that pays off here:**
+> :info: **A practical tip that pays off here:**
 >
 > Make your rollover index suffix a date (for example `logs-2026.02.14-000001`). When you are hunting through months of snapshots in S3 for an audit, the date in the index name instantly tells you the approximate time range the index covers. No guessing, no opening each one to check timestamps.
 

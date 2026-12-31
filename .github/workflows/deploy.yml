@@ -9,13 +9,13 @@ on:
       - blog/**
       - conf.py
       - index.md
+      - blog.md
       - opensource.md
-      - analytics.md
-      - _templates/**
-      # Sphinx extensions (social cards, post header, share) and site assets.
-      - scripts/**
+      - feed.xml
       - _static/**
       - requirements.txt
+      - c-neto-blog-sphinx-ext/**
+      - c-neto-blog-sphinx-theme/**
       - .github/workflows/deploy.yml
 
 permissions:
@@ -29,10 +29,6 @@ concurrency:
 jobs:
   deploy-site:
     runs-on: ubuntu-latest
-    # Shared with analytics.yml so the two never push to gh-pages at the same time.
-    concurrency:
-      group: gh-pages-publish
-      cancel-in-progress: false
     container:
       image: ghcr.io/${{ github.repository }}-builder:latest
       credentials:
@@ -44,20 +40,11 @@ jobs:
           # Full history: post_header counts the commits of each post.
           fetch-depth: 0
 
-      # The publish step below replaces everything on gh-pages, so carry over the
-      # analytics.json that analytics.yml keeps there. Missing file is fine.
-      - name: Keep published analytics data
+      # The local packages come from the checkout, so a change to them needs no new image.
+      - name: Install the blog packages
         run: |
-          python3 - <<'EOF'
-          import urllib.request
-          url = "https://raw.githubusercontent.com/${{ github.repository }}/gh-pages/_static/analytics.json"
-          try:
-              data = urllib.request.urlopen(url, timeout=30).read()
-              open("_static/analytics.json", "wb").write(data)
-              print(f"Kept analytics.json ({len(data)} bytes)")
-          except Exception as err:
-              print(f"::notice::No published analytics.json to keep: {err}")
-          EOF
+          python -m ensurepip
+          python -m pip install --no-deps ./c-neto-blog-sphinx-ext ./c-neto-blog-sphinx-theme
 
       - name: Build the site
         run: make dirhtml

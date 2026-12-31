@@ -1,0 +1,45 @@
+{#- Every list of posts: /blog/, the tag pages, the year pages and the drafts.
+    Replaces ABlog's template, so they all share one layout. On /blog/ the
+    filters run in place (_static/post_filter.js); on a tag or year page they
+    open /blog/ with the combined filters. -#}
+{%- import "cneto_ext/posts.html" as posts with context %}
+{%- import "cneto_ext/icons.html" as icons %}
+{%- set is_all = pagename == ablog.blog_path %}
+{%- set kind = "tag" if collection.catalog is sameas ablog.tags else "year" if collection.catalog is sameas ablog.archive else "" %}
+{%- set items = collection | list %}
+<div class="post-list" data-list="{{ 'all' if is_all else kind or 'other' }}">
+  <div class="post-list__head">
+    <h1>
+      {%- if is_all %}Blog
+      {%- elif kind %}Blog<span class="sr-only">: {{ header | lower }} {{ collection }}</span>
+      {%- else %}{{ title }}{% endif -%}
+    </h1>
+    <span class="post-list__status" aria-live="polite">{{ items | length }} post{{ "" if items | length == 1 else "s" }}</span>
+    <div class="post-list__active">
+      {%- if kind %}
+      <a class="chip is-on" data-filter="{{ kind }}" data-value="{{ collection }}" href="{{ pathto(ablog.blog_path) }}">{{ collection }}{{ icons.icon("x") }}</a>
+      {%- endif %}
+    </div>
+    <a class="post-list__clear" href="{{ pathto(ablog.blog_path) }}"{% if not kind %} hidden{% endif %}>Clear filters</a>
+  </div>
+  {%- if is_all %}
+  <label class="post-list__search" hidden>
+    {{ icons.icon("search") }}
+    <span class="sr-only">Search posts by text</span>
+    <input type="search" placeholder='Search: word word  a | b  !without  "exact phrase"' autocomplete="off" />
+  </label>
+  {%- endif %}
+  <details class="post-list__filters">
+    <summary>{{ icons.icon("filter") }} Filter by tag or year</summary>
+    {{ posts.filters() }}
+  </details>
+  {%- for year, group in items | by_year %}
+  <section class="post-year" data-year="{{ year or '' }}">
+    <h2 class="post-year__title">{{ year or "No date" }}</h2>
+    {%- for post in group %}
+    {{ posts.row(post) }}
+    {%- endfor %}
+  </section>
+  {%- endfor %}
+  <p class="post-list__empty" hidden>No post matches this search and these filters. Change them, or clear them all.</p>
+</div>

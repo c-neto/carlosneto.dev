@@ -73,7 +73,7 @@ Rules:
 
 ### End of the post
 
-Close every post in this order. Do not write an author footer or a closing `---` rule, since the build adds the author's signature after the post (`scripts/post_signature/`). Use `blog/2026/2026-11-10-opensearch-scale-down.md` as the reference.
+Close every post in this order. Do not write an author footer or a closing `---` rule, since the build adds the author's signature after the post (`c-neto-blog-sphinx-ext/src/cneto_ext/post_signature.py`). Use `blog/2026/2026-11-10-opensearch-scale-down.md` as the reference.
 
 1. `## Key Takeaways`: short bullets with the main points. This replaces a separate conclusion section. Fold the author's opinion into the body or the last section.
 2. `## References`: titled links in the form `[Page title (Project)](url)`, mostly official documentation. Write it as a plain list and end each title with its source in parentheses; the page groups a long list into one chip per source (`_static/references.js`).
@@ -119,15 +119,15 @@ Close every post in this order. Do not write an author footer or a closing `---`
 
 ### Code blocks
 
-- Use ` ```opensearch ` for every OpenSearch API call (request line plus optional JSON body). Write the request line inside the block, not in a `:caption:`. The lexer lives in `scripts/opensearch_lexer/`.
-- Use ` ```prometheus ` for metrics in the exposition format (`/metrics` output). The lexer lives in `scripts/prometheus_lexer/`.
+- Use ` ```opensearch ` for every OpenSearch API call (request line plus optional JSON body). Write the request line inside the block, not in a `:caption:`. The lexer lives in `c-neto-blog-sphinx-ext/src/cneto_ext/opensearch_lexer.py`.
+- Use ` ```prometheus ` for metrics in the exposition format (`/metrics` output). The lexer lives in `c-neto-blog-sphinx-ext/src/cneto_ext/prometheus_lexer.py`.
 - Otherwise, use only lexer names that Pygments knows. For log lines, use ` ```text `. For PromQL, use ` ```promql `.
 
 ### Animated diagrams
 
 Every animation in a post follows this scheme, with no exceptions: diagrams, packet flows, and any other animated image. Never embed an animation as a GIF, a full-length looping WebP, or a bare `<img>`, and never add per-post JavaScript or CSS for it.
 
-Embed it with the `animation` directive (`scripts/animation/`). The argument is the site path of the animation's folder, and the content is the alt text, which describes the whole animation:
+Embed it with the `animation` directive (`c-neto-blog-sphinx-ext/src/cneto_ext/animation.py`). The argument is the site path of the animation's folder, and the content is the alt text, which describes the whole animation:
 
 ````markdown
 ```{animation} /_static/2026/2026-12-13/kubernetes-services-clusterip/
@@ -144,7 +144,7 @@ There is no separate full-length WebP. For the JSON-LD `image`, use the step fil
 
 Draw the frames for a white page with a transparent background: the player always shows them on a white card. Keep the header of the existing animations: a short uppercase kicker, a caption that says what happens in the step, and the progress dots.
 
-The player is `_static/anim-stepper.js`, loaded only on pages that use the directive, with its styles in `_static/custom.css`. Reuse it as it is. The animation starts at step 1 when it scrolls into view and plays the steps in a loop. The reader controls it like this:
+The player is `c-neto-blog-sphinx-ext/src/cneto_ext/static/anim-stepper.js`, loaded only on pages that use the directive, with its styles in `c-neto-blog-sphinx-ext/src/cneto_ext/static/cneto_ext.css`. Reuse it as it is. The animation starts at step 1 when it scrolls into view and plays the steps in a loop. The reader controls it like this:
 
 - Clicking the left or right side of the image, or pressing the left or right arrow, changes the step. The chosen step plays once and holds.
 - Clicking the middle of the image, or pressing space, pauses or plays. The pause freezes the exact frame where the browser supports `ImageDecoder`, and lets the current step finish elsewhere.
@@ -156,11 +156,11 @@ Before finishing, build the site with `make live` and check every animation in t
 
 ### Links to the author's own posts
 
-When a post mentions another post from this blog, write a regular inline Markdown link with the target's absolute source path and `.md` extension, for example `[Helm Tips: Inspect Your Chart Context with JSON](/blog/2026/2026-02-25-helm-tips-inspect-context.md)`. Use the target post's title as the link text. The build turns every such link into a small inline chip with the author's photo, styled like inline code, with the target's `description` as the hover text (`scripts/post_card/`). Do not add any extra markup, and apply this when creating, editing, or refactoring a post. Links to external sites and to pages that are not posts stay as plain links.
+When a post mentions another post from this blog, write a regular inline Markdown link with the target's absolute source path and `.md` extension, for example `[Helm Tips: Inspect Your Chart Context with JSON](/blog/2026/2026-02-25-helm-tips-inspect-context.md)`. Use the target post's title as the link text. The build turns every such link into a small inline chip with the author's photo, styled like inline code, with the target's `description` as the hover text (`c-neto-blog-sphinx-ext/src/cneto_ext/post_card.py`). Do not add any extra markup, and apply this when creating, editing, or refactoring a post. Links to external sites and to pages that are not posts stay as plain links.
 
 ### Table of contents
 
-Every post has a table of contents, inserted by the build (`scripts/post_toc/`). Write nothing for it in the post.
+Every post has a table of contents, inserted by the build (`c-neto-blog-sphinx-ext/src/cneto_ext/post_toc.py`). Write nothing for it in the post.
 
 It is a bold "Table of Contents:" line and a list that links every H2 of the post, in order, with the heading text as the link text, placed after the opening sentence or after the quote that follows it. `## References` is left out. Never write the list by hand. Adding, renaming, or removing an H2 updates it on the next build. The list is generated after ABlog takes the post excerpt, so it never appears in post cards or the blog index. The full-text Atom feed carries it, since it is part of the post.
 

@@ -1,0 +1,23 @@
+{#- Home page: the text of index.md, the most relevant ones (featured.html), then the
+    newest posts. The author is on the sidebar (author.html). -#}
+{%- import "cneto_ext/posts.html" as posts with context -%}
+{%- import "cneto_ext/icons.html" as icons -%}
+{%- set all_posts = ablog.recent(1000, pagename) | list -%}
+<div class="home">
+  {#- Só aparece se o tema não desenhar as sidebars (cneto_ext.css). #}
+  <div class="home-author">{% include "cneto_ext/author.html" %}</div>
+  <div class="home-hello">
+    {{ body }}
+  </div>
+  {%- include "cneto_ext/featured.html" %}
+  <section class="home-posts">
+    <div class="home-posts__head">
+      <h2>Recent blog posts</h2>
+      <a href="{{ pathto(ablog.blog_path) }}">All {{ all_posts | length }} posts {{ icons.icon("arrow") }}</a>
+    </div>
+    {%- for post in all_posts[:6] %}
+    {{ posts.row(post, with_year=true) }}
+    {%- endfor %}
+    <a class="home-posts__all" href="{{ pathto(ablog.blog_path) }}">All {{ all_posts | length }} posts {{ icons.icon("arrow") }}</a>
+  </section>
+</div>

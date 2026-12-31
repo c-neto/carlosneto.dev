@@ -90,7 +90,7 @@ Simplicity is elegance. My Starship prompt shows only the information I care abo
 - [python](https://starship.rs/config/#python): the active virtualenv.
 - [kubernetes](https://starship.rs/config/#kubernetes): the Kubernetes context name. I style it differently depending on the name, so study, test, and production clusters are easy to tell apart.
 
-> *My full `~/.config/starship.toml`: <i class="fab fa-github"></i> [c-neto/ansible-configure-fedora/files/dotfiles/starship.toml](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/starship.toml)*
+> *My full `~/.config/starship.toml`: :github: [c-neto/ansible-configure-fedora/files/dotfiles/starship.toml](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/starship.toml)*
 
 ```{animation} /_static/2024/2024-02-08/starship-zsh-prompt/
 Animated diagram of a minimal Starship prompt in ZSH. The prompt starts with only the AWS profile name. After cd into a Git repository, a git segment shows only the branch, main. Activating a virtualenv adds a python segment with its name. Switching the Kubernetes context from study to production changes the kubernetes segment style, so the production cluster stands out
@@ -108,11 +108,11 @@ These are the options I enable:
 - `HIST_IGNORE_DUPS`: does not record a command that repeats the previous one.
 - `HIST_IGNORE_SPACE`: does not record commands that start with a space.
 
-> *My full `~/.zshrc`: <i class="fab fa-github"></i> [c-neto/ansible-configure-fedora/files/dotfiles/.zshrc](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/.zshrc)*
+> *My full `~/.zshrc`: :github: [c-neto/ansible-configure-fedora/files/dotfiles/.zshrc](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/.zshrc)*
 
 ## How to Set Up My ZSH + Starship From Scratch
 
-All my dotfiles are on GitHub: <i class="fab fa-github"></i> [c-neto/ansible-configure-fedora/files/dotfiles/](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/)
+All my dotfiles are on GitHub: :github: [c-neto/ansible-configure-fedora/files/dotfiles/](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/)
 
 - __1__ _optional_: Back up your current dotfiles (`~/.zshrc` and `~/.zsh_history`):
 
@@ -146,7 +146,7 @@ mkdir "$HOME/.config/"
 mkdir "$HOME/.my-custom-zsh/"
 ```
 
-- __5__: Download my <i class="fab fa-github"></i> [~/.config/starship.toml](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/starship.toml):
+- __5__: Download my :github: [~/.config/starship.toml](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/starship.toml):
 
 ```bash
 curl 'https://raw.githubusercontent.com/c-neto/ansible-configure-fedora/main/files/dotfiles/starship.toml' > "$HOME/.config/starship.toml"
@@ -165,13 +165,13 @@ git clone --depth 1 'https://github.com/zsh-users/zsh-syntax-highlighting.git' "
 git clone --depth 1 'https://github.com/zsh-users/zsh-autosuggestions' "$HOME/.my-custom-zsh/zsh-autosuggestions"
 ```
 
-- __7__: Download my <i class="fab fa-github"></i> [~/.zshrc](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/.zshrc):
+- __7__: Download my :github: [~/.zshrc](https://github.com/c-neto/ansible-configure-fedora/tree/main/files/dotfiles/.zshrc):
 
 ```bash
 curl 'https://raw.githubusercontent.com/c-neto/ansible-configure-fedora/main/files/dotfiles/.zshrc' > "$HOME/.zshrc"
 ```
 
-> <i class="fa-solid fa-circle-info"></i> __Key Binding Tip__
+> :info: __Key Binding Tip__
 >
 > You can change the `bindkey` values to your preference. To find the code for a key, run `cat -v` and press the key: its code appears in the shell. Then map functions such as `forward-word` and `backward-word` to that code.
 >

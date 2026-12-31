@@ -95,7 +95,7 @@ Animated diagram of modular Logstash pipelines. The pipeline directory holds one
 - __Easier troubleshooting__. Each application keeps its own pipeline, so the Logstash metrics API still shows which one is slow or failing.
 - __Easier tests__. Because inputs and outputs are chosen by an environment variable, you can test a `filter` with a mock `input` and `stdout` as the `output`, and check that the logic works before deploying it.
 
-I created a Docker Compose lab to try this structure. You can find it on my GitHub: <i class="fa-brands fa-github"></i> [c-neto/my-devops-labs/blog/2023-11-12](https://github.com/c-neto/my-devops-labs/tree/main/blog/2023-11-12/).
+I created a Docker Compose lab to try this structure. You can find it on my GitHub: :github: [c-neto/my-devops-labs/blog/2023-11-12](https://github.com/c-neto/my-devops-labs/tree/main/blog/2023-11-12/).
 
 ## When the Modular Structure Is Worth It
 

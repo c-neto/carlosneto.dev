@@ -145,7 +145,7 @@ POST pro-log-app-trace/_rollover
 
 With 12 primaries and 0 replicas on a 12-node tier, every node drives one primary at full write speed. This is a deliberate trade: you maximize ingest throughput at the cost of redundancy, so reserve it for well-understood, high-volume bursts, and restore replicas afterward.
 
-> <i class="fa-solid fa-circle-info"></i> **About `refresh_interval`:**
+> :info: **About `refresh_interval`:**
 >
 > During heavy indexing, raising the refresh interval (here, `10s`) reduces how often shards build new searchable segments, freeing I/O for writes. It is a complementary lever to sharding when tuning for ingestion.
 

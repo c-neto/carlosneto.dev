@@ -60,7 +60,7 @@ Second, and more important here, **the open connection**. Once the client has re
 
 Here is the subtle part. Deleting the Service object does not always tear down the ClusterIP routing instantly, and the client is holding a connection to an IP it resolved earlier. From the application's point of view, nothing changed. It is talking to an IP, not to a Kubernetes abstraction. That is why it kept working.
 
-> <i class="fa-solid fa-circle-info"></i> The JVM is the classic offender: its default DNS cache policy can keep a resolved address for the entire life of the process. Python is friendlier, but a `requests` Session with a connection pool will happily reuse a socket to a stale IP for a long time.
+> :info: The JVM is the classic offender: its default DNS cache policy can keep a resolved address for the entire life of the process. Python is friendlier, but a `requests` Session with a connection pool will happily reuse a socket to a stale IP for a long time.
 
 ## Where This Bites: Blue-Green Deployments
 
