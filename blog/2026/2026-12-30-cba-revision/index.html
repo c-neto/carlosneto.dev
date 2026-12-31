@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-30-cba-revision/" />
 <meta property="og:site_name" content="Carlos Neto" />
 <meta property="og:description" content="My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain." />
-<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-30-cba-revision_2a765dd1.png" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-30-cba-revision_646805b0.png" />
 <meta property="og:image:alt" content="CBA Revision: Certified Backstage Associate. My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -136,6 +136,7 @@
 <li><p><a class="reference internal" href="#cba-development">Backstage Development Workflow (24%)</a></p></li>
 <li><p><a class="reference internal" href="#cba-catalog">Backstage Catalog (22%)</a></p></li>
 <li><p><a class="reference internal" href="#cba-customizing">Customizing Backstage (32%)</a></p></li>
+<li><p><a class="reference internal" href="#cba-defaults">Extra: Backstage Defaults Cheatsheet</a></p></li>
 </ul>
 </div>
 <section id="cba-infrastructure">
@@ -143,14 +144,39 @@
 <blockquote>
 <div><p><em>A React Frontend and a Node.js Backend Read One Merged Configuration</em></p>
 </div></blockquote>
-<p><a class="reference external" href="https://backstage.io/docs/overview/what-is-backstage">Backstage</a> is an open source framework for building internal developer portals, created at Spotify and hosted by the CNCF. It gathers services, documentation, and tooling in one place, so developers find who owns what and create new services from approved templates instead of asking around. Its core features are the <a class="reference internal" href="#cba-catalog">Software Catalog</a>, Software Templates, TechDocs, and Search.</p>
-<p>Backstage isn't installed as a product but generated as an app you own, with <code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">&#64;backstage/create-app&#64;latest</span></code>. The app is a monorepo with a <strong>frontend</strong> in <code class="docutils literal notranslate"><span class="pre">packages/app</span></code>, a React single-page app, and a <strong>backend</strong> in <code class="docutils literal notranslate"><span class="pre">packages/backend</span></code>, a Node.js service that hosts the backend plugins. In development they run on ports 3000 and 7007, and in production the backend also serves the built frontend.</p>
-<p>Configuration lives in <code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code>, and files passed later, such as <code class="docutils literal notranslate"><span class="pre">app-config.local.yaml</span></code> or <code class="docutils literal notranslate"><span class="pre">app-config.production.yaml</span></code>, are merged on top of it. Values can come from environment variables with <code class="docutils literal notranslate"><span class="pre">${VAR}</span></code>. Development uses an in-memory SQLite database, and production uses PostgreSQL.</p>
+<p><a class="reference external" href="https://backstage.io/docs/overview/what-is-backstage">Backstage</a> is an open source framework for building internal developer portals, created at Spotify and hosted by the <a class="reference external" href="https://www.cncf.io/projects/backstage/">CNCF</a>. It gathers services, documentation, and tooling in one place, so developers find who owns what and create new services from approved templates instead of asking around.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Core feature</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/">Software Catalog</a></p></td>
+<td><p>Tracks ownership and metadata of all software</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://backstage.io/docs/features/software-templates/">Software Templates</a></p></td>
+<td><p>Create new projects from a skeleton</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://backstage.io/docs/features/techdocs/">TechDocs</a></p></td>
+<td><p>Publishes documentation kept next to the code</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://backstage.io/docs/features/search/">Search</a></p></td>
+<td><p>Searches the catalog, the docs, and other sources</p></td>
+</tr>
+</tbody>
+</table>
+<p>Backstage isn't installed as a finished product. <code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">&#64;backstage/create-app&#64;latest</span></code> <a class="reference external" href="https://backstage.io/docs/getting-started/">generates an app</a> that you own, change, and deploy, as a single repository with several packages.</p>
+<p>The app has a <a class="reference external" href="https://backstage.io/docs/overview/architecture-overview">client-server architecture</a>. The <strong>frontend</strong> in <code class="docutils literal notranslate"><span class="pre">packages/app</span></code> is a <a class="reference external" href="https://react.dev/">React</a> single-page app that runs in the browser, and the <strong>backend</strong> in <code class="docutils literal notranslate"><span class="pre">packages/backend</span></code> is a <a class="reference external" href="https://nodejs.org/">Node.js</a> service that hosts the backend plugins, talks to the database, and calls other systems.</p>
+<p>In development the frontend listens on port 3000 and the backend on port 7007, as two processes. In production the backend also serves the built frontend, so one container is enough. The <a class="reference external" href="https://backstage.io/docs/getting-started/config/database">database</a> is <a class="reference external" href="https://sqlite.org/">SQLite</a> in memory for development and <a class="reference external" href="https://www.postgresql.org/">PostgreSQL</a> for production.</p>
+<p><a class="reference external" href="https://backstage.io/docs/conf/">Configuration</a> lives in YAML files shared by both sides. Without flags, the backend loads <code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code> and then <code class="docutils literal notranslate"><span class="pre">app-config.local.yaml</span></code>, which is ignored by Git. Passing any <a class="reference external" href="https://backstage.io/docs/conf/writing"><code class="docutils literal notranslate"><span class="pre">--config</span></code> flag</a> replaces that default, so every file has to be listed, and the last one wins.</p>
+<p>Files are merged object by object, while arrays and single values are replaced whole. <code class="docutils literal notranslate"><span class="pre">APP_CONFIG_app_baseUrl</span></code> style environment variables override every file, <code class="docutils literal notranslate"><span class="pre">${VAR}</span></code> reads a variable inside a value, and <code class="docutils literal notranslate"><span class="pre">$env</span></code>, <code class="docutils literal notranslate"><span class="pre">$file</span></code>, and <code class="docutils literal notranslate"><span class="pre">$include</span></code> load values from elsewhere.</p>
+<p>The frontend only receives the keys that the <a class="reference external" href="https://backstage.io/docs/conf/defining#visibility">configuration schema</a> marks as visible to it, so secrets stay on the backend. <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">backstage-cli</span> <span class="pre">config:check</span></code> validates the files against the schema.</p>
 <p>Let's see a production configuration in practice.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">app</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">baseUrl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://backstage.example.com</span><span class="w">         </span><span class="c1"># the frontend URL</span>
 <span class="nt">backend</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">baseUrl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://backstage.example.com</span><span class="w">         </span><span class="c1"># same host in production, the backend serves the frontend</span>
+<span class="w">  </span><span class="nt">baseUrl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://backstage.example.com</span><span class="w">         </span><span class="c1"># same host, the backend serves the frontend</span>
 <span class="w">  </span><span class="nt">listen</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7007</span>
 <span class="w">  </span><span class="nt">database</span><span class="p">:</span>
@@ -164,27 +190,35 @@
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github.com</span>
 <span class="w">      </span><span class="nt">token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${GITHUB_TOKEN}</span><span class="w">                     </span><span class="c1"># reads repos for the catalog and templates</span>
 <span class="nt">auth</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span><span class="w">                        </span><span class="c1"># which block of each provider is used</span>
 <span class="w">  </span><span class="nt">providers</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">github</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">production</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">clientId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${AUTH_GITHUB_CLIENT_ID}</span>
 <span class="w">        </span><span class="nt">clientSecret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${AUTH_GITHUB_CLIENT_SECRET}</span>
+<span class="w">        </span><span class="nt">signIn</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">resolvers</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resolver</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">emailMatchingUserEntityProfileEmail</span><span class="w">   </span><span class="c1"># login to User entity</span>
 <span class="nt">proxy</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">endpoints</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">/grafana</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://grafana.example.com</span><span class="w">        </span><span class="c1"># frontend plugins call it through the backend</span>
+<span class="w">      </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://grafana.example.com</span><span class="w">        </span><span class="c1"># served at /api/proxy/grafana</span>
+<span class="w">      </span><span class="nt">credentials</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">require</span><span class="w">                       </span><span class="c1"># the default, callers must be signed in</span>
 </pre></div>
 </div>
-<p>The <strong>proxy</strong> lets frontend plugins reach third-party APIs through the backend, so tokens stay on the server. <strong>Auth providers</strong>, such as GitHub, Google, or Okta, sign users in, and a sign-in resolver maps each identity to a <code class="docutils literal notranslate"><span class="pre">User</span></code> entity in the catalog.</p>
+<p>An <a class="reference external" href="https://backstage.io/docs/integrations/">integration</a> lets Backstage read from and write to a source code system. An <a class="reference external" href="https://backstage.io/docs/auth/">auth provider</a>, such as GitHub, Google, or Okta, signs users in, and a <a class="reference external" href="https://backstage.io/docs/auth/identity-resolver">sign-in resolver</a> maps that login to a <code class="docutils literal notranslate"><span class="pre">User</span></code> entity. The guest provider is for local development.</p>
+<p>The <a class="reference external" href="https://backstage.io/docs/plugins/proxying">proxy</a> lets a frontend plugin reach a third-party API through the backend, so the token for that API never reaches the browser. Signing in doesn't limit what a user can do, which is the job of the <a class="reference external" href="https://backstage.io/docs/permissions/overview">permission framework</a>.</p>
+<p>To <a class="reference external" href="https://backstage.io/docs/deployment/">deploy</a> it, you run the backend image with a PostgreSQL database and the production configuration, for example on <a class="reference external" href="https://backstage.io/docs/deployment/k8s">Kubernetes</a>. The backend answers health probes on <a class="reference external" href="https://backstage.io/docs/backend-system/core-services/root-health"><code class="docutils literal notranslate"><span class="pre">/.backstage/health/v1/readiness</span></code></a> and <code class="docutils literal notranslate"><span class="pre">/liveness</span></code>.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p>Backstage is a framework you generate into your own app, not a packaged product.</p></li>
-<li><p>The frontend is React, and the backend is Node.js hosting backend plugins.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code> is merged with later files, and <code class="docutils literal notranslate"><span class="pre">${VAR}</span></code> reads environment variables.</p></li>
+<li><p>The frontend is React in the browser, and the backend is Node.js hosting backend plugins.</p></li>
+<li><p>Configuration files are merged, and later files and <code class="docutils literal notranslate"><span class="pre">APP_CONFIG_</span></code> variables win.</p></li>
 <li><p>Development uses SQLite in memory, and production uses PostgreSQL.</p></li>
 <li><p>The proxy keeps third-party tokens on the backend.</p></li>
+<li><p>Sign-in identifies users, and permissions limit what they can do.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -197,41 +231,65 @@
 <tr class="row-even"><td><p>What Backstage is</p></td>
 <td><p>A framework for building internal developer portals</p></td>
 </tr>
+<tr class="row-odd"><td><p>&quot;Backstage is a ready-made SaaS product&quot;</p></td>
+<td><p>False. You generate, own, and deploy the app</p></td>
+</tr>
+<tr class="row-even"><td><p>Core features</p></td>
+<td><p>Catalog, Templates, TechDocs, Search</p></td>
+</tr>
 <tr class="row-odd"><td><p>Create an app</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">&#64;backstage/create-app&#64;latest</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Frontend package</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packages/app</span></code>, React</p></td>
+<tr class="row-even"><td><p>Architecture</p></td>
+<td><p>Client-server, React frontend and Node.js backend</p></td>
 </tr>
-<tr class="row-odd"><td><p>Backend package</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packages/backend</span></code>, Node.js</p></td>
+<tr class="row-odd"><td><p>Frontend package</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">packages/app</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Development ports</p></td>
+<tr class="row-even"><td><p>Backend package</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">packages/backend</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Development ports</p></td>
 <td><p>3000 frontend, 7007 backend</p></td>
 </tr>
-<tr class="row-odd"><td><p>Production frontend</p></td>
+<tr class="row-even"><td><p>Production frontend</p></td>
 <td><p>Served by the backend</p></td>
 </tr>
-<tr class="row-even"><td><p>Configuration merge</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code>, then each <code class="docutils literal notranslate"><span class="pre">--config</span></code> file in order</p></td>
+<tr class="row-odd"><td><p>Default files loaded</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">app-config.local.yaml</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Local overrides</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">app-config.local.yaml</span></code>, not committed</p></td>
+<tr class="row-even"><td><p>&quot;<code class="docutils literal notranslate"><span class="pre">--config</span></code> adds to the default files&quot;</p></td>
+<td><p>False. It replaces them</p></td>
 </tr>
-<tr class="row-even"><td><p>Environment variables</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">${VAR}</span></code> in the YAML</p></td>
+<tr class="row-odd"><td><p>Arrays in merged files</p></td>
+<td><p>Replaced, not concatenated</p></td>
 </tr>
-<tr class="row-odd"><td><p>Database</p></td>
-<td><p>SQLite for development, PostgreSQL for production</p></td>
+<tr class="row-even"><td><p>Highest priority</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">APP_CONFIG_</span></code> environment variables</p></td>
 </tr>
-<tr class="row-even"><td><p>Call an external API from the frontend</p></td>
-<td><p>The proxy, <code class="docutils literal notranslate"><span class="pre">proxy.endpoints</span></code></p></td>
+<tr class="row-odd"><td><p>Value from the environment</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">${VAR}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Validate configuration</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">backstage-cli</span> <span class="pre">config:check</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;All configuration is visible to the frontend&quot;</p></td>
+<td><p>False. Only keys marked as visible</p></td>
+</tr>
+<tr class="row-even"><td><p>Database</p></td>
+<td><p>SQLite in memory for development, PostgreSQL for production</p></td>
+</tr>
+<tr class="row-odd"><td><p>Call an external API from the frontend</p></td>
+<td><p>The proxy, under <code class="docutils literal notranslate"><span class="pre">/api/proxy</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Default proxy <code class="docutils literal notranslate"><span class="pre">credentials</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">require</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Link a signed-in user to the catalog</p></td>
 <td><p>Sign-in resolver</p></td>
 </tr>
-<tr class="row-even"><td><p>Source code access</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">integrations</span></code> with tokens or apps</p></td>
+<tr class="row-even"><td><p>Who can do what</p></td>
+<td><p>Permission framework</p></td>
 </tr>
 </tbody>
 </table>
@@ -245,12 +303,37 @@
 <blockquote>
 <div><p><em>Yarn Workspaces Build It, and One Docker Image Ships It</em></p>
 </div></blockquote>
-<p>The development workflow is how you run, build, test, and ship your Backstage app. It's a TypeScript monorepo managed with <strong>Yarn</strong> workspaces and the <code class="docutils literal notranslate"><span class="pre">backstage-cli</span></code>, so every package, the app, the backend, and each plugin, builds and tests the same way.</p>
-<p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">install</span></code> installs dependencies, <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">start</span></code> runs the frontend and backend together with hot reload, and <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">tsc</span></code> checks types across the repo. <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">new</span></code> scaffolds a plugin or package, and <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">backstage-cli</span> <span class="pre">versions:bump</span></code> upgrades every <code class="docutils literal notranslate"><span class="pre">&#64;backstage/*</span></code> package together, since they're released as a set.</p>
-<p>For production, <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">build:backend</span></code> bundles the backend with the frontend, and the <code class="docutils literal notranslate"><span class="pre">packages/backend/Dockerfile</span></code> turns it into an image. The default is a <strong>host build</strong>, compiled on the machine or CI and copied into the image, and a <strong>multi-stage build</strong> compiles inside Docker instead.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yarn<span class="w"> </span>install<span class="w"> </span>--immutable<span class="w">                                     </span><span class="c1"># exact versions from yarn.lock</span>
+<p>The development workflow is how you run, build, test, and ship your Backstage app. It is a <a class="reference external" href="https://www.typescriptlang.org/">TypeScript</a> monorepo managed with <a class="reference external" href="https://yarnpkg.com/concepts/workspaces">Yarn workspaces</a> and the <a class="reference external" href="https://backstage.io/docs/tooling/cli/overview"><code class="docutils literal notranslate"><span class="pre">backstage-cli</span></code></a>, so the app, the backend, and each plugin are built and tested the same way.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Path</p></th>
+<th class="head"><p>What it holds</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">packages/app</span></code></p></td>
+<td><p>The frontend</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">packages/backend</span></code></p></td>
+<td><p>The backend and its Dockerfile</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plugins/</span></code></p></td>
+<td><p>Your own plugins</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code></p></td>
+<td><p>Configuration</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">package.json</span></code><br><code class="docutils literal notranslate"><span class="pre">yarn.lock</span></code></p></td>
+<td><p>Workspaces and scripts<br>Exact dependency versions</p></td>
+</tr>
+</tbody>
+</table>
+<p>You need one of the two latest <a class="reference external" href="https://backstage.io/docs/overview/versioning-policy#nodejs-releases">LTS versions of Node.js</a> and Yarn 4, enabled through <a class="reference external" href="https://github.com/nodejs/corepack">Corepack</a>. <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">install</span></code> downloads the dependencies of all packages at once, and <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">--cwd</span> <span class="pre">packages/app</span> <span class="pre">add</span></code> installs one into a single package.</p>
+<p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">tsc</span></code> compiles the whole repository with the TypeScript compiler. It reports type errors and writes type declarations to <code class="docutils literal notranslate"><span class="pre">dist-types/</span></code>, which the production build uses. <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">start</span></code> doesn't type check, so a type error can run locally and still fail in CI.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>corepack<span class="w"> </span><span class="nb">enable</span><span class="w">                                              </span><span class="c1"># provides the right Yarn</span>
+yarn<span class="w"> </span>install<span class="w"> </span>--immutable<span class="w">                                     </span><span class="c1"># exact versions from yarn.lock</span>
 yarn<span class="w"> </span>start<span class="w">                                                   </span><span class="c1"># frontend and backend, hot reload</span>
-yarn<span class="w"> </span>tsc<span class="w">                                                     </span><span class="c1"># type check the whole repo</span>
+yarn<span class="w"> </span>tsc<span class="w">                                                     </span><span class="c1"># type check, writes dist-types</span>
 yarn<span class="w"> </span><span class="nb">test</span><span class="w">                                                    </span><span class="c1"># Jest</span>
 yarn<span class="w"> </span>lint<span class="w">                                                    </span><span class="c1"># ESLint</span>
 yarn<span class="w"> </span>new<span class="w">                                                     </span><span class="c1"># scaffold a plugin or package</span>
@@ -259,14 +342,17 @@ yarn<span class="w"> </span>build:backend<span class="w">                       
 docker<span class="w"> </span>image<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-f<span class="w"> </span>packages/backend/Dockerfile<span class="w"> </span>--tag<span class="w"> </span>backstage<span class="w">   </span><span class="c1"># host build image</span>
 </pre></div>
 </div>
+<p>Backstage releases its packages together, monthly on the main line and weekly on <code class="docutils literal notranslate"><span class="pre">next</span></code>. <a class="reference external" href="https://backstage.io/docs/getting-started/keeping-backstage-updated"><code class="docutils literal notranslate"><span class="pre">versions:bump</span></code></a> moves every <code class="docutils literal notranslate"><span class="pre">&#64;backstage</span></code> dependency to a matching release, which avoids mixing versions by hand.</p>
+<p>There are two ways to <a class="reference external" href="https://backstage.io/docs/deployment/docker">build the image</a>. In the <strong>host build</strong>, which is the recommended one, you install, type check, and build on the machine or in CI, and the Dockerfile only copies the result. A <strong>multi-stage build</strong> does all of it inside Docker.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p>Backstage apps are TypeScript monorepos managed with Yarn workspaces.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">start</span></code> runs both halves in development.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">start</span></code> runs both halves in development, and <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">tsc</span></code> checks types.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">new</span></code> scaffolds plugins, and <code class="docutils literal notranslate"><span class="pre">versions:bump</span></code> upgrades all Backstage packages together.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">build:backend</span></code> plus the backend Dockerfile produces the production image.</p></li>
+<li><p>A host build runs <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">install</span></code>, <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">tsc</span></code>, and <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">build:backend</span></code> before Docker.</p></li>
+<li><p>A multi-stage build compiles inside Docker.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -282,32 +368,44 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <tr class="row-odd"><td><p>Language</p></td>
 <td><p>TypeScript</p></td>
 </tr>
-<tr class="row-even"><td><p>Run locally</p></td>
+<tr class="row-even"><td><p>Node.js version</p></td>
+<td><p>One of the two latest LTS versions</p></td>
+</tr>
+<tr class="row-odd"><td><p>Run locally</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">start</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Type check</p></td>
+<tr class="row-even"><td><p>Type check</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">tsc</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Tests</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">test</span></code>, Jest</p></td>
+<tr class="row-odd"><td><p>&quot;<code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">start</span></code> fails on type errors&quot;</p></td>
+<td><p>False. Run <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">tsc</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>New plugin</p></td>
+<tr class="row-even"><td><p>Tests and lint</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">lint</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>New plugin or package</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">new</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Upgrade Backstage</p></td>
+<tr class="row-even"><td><p>Add a dependency to the frontend</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">--cwd</span> <span class="pre">packages/app</span> <span class="pre">add</span> <span class="pre">&lt;package&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Upgrade Backstage</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">backstage-cli</span> <span class="pre">versions:bump</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Reproducible install</p></td>
+<tr class="row-even"><td><p>Reproducible install</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">install</span> <span class="pre">--immutable</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Production bundle</p></td>
+<tr class="row-odd"><td><p>Production bundle</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">build:backend</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Docker image</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">packages/backend/Dockerfile</span></code>, host build or multi-stage</p></td>
+<tr class="row-even"><td><p>Dockerfile location</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">packages/backend/Dockerfile</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Node.js version</p></td>
-<td><p>An active LTS release</p></td>
+<tr class="row-odd"><td><p>Recommended image build</p></td>
+<td><p>Host build</p></td>
+</tr>
+<tr class="row-even"><td><p>Steps before <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">build</span></code> in a host build</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">install</span></code>, <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">tsc</span></code>, <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">build:backend</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -321,8 +419,33 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <blockquote>
 <div><p><em>Every Entity Is a YAML File Next to the Code It Describes</em></p>
 </div></blockquote>
-<p>The <a class="reference external" href="https://backstage.io/docs/features/software-catalog/">Software Catalog</a> is the central registry of everything in the organization's software, such as services, websites, APIs, infrastructure, teams, and people. Each item is an <strong>entity</strong> described in a <code class="docutils literal notranslate"><span class="pre">catalog-info.yaml</span></code> file, usually next to its code, so ownership and metadata stay versioned with the project.</p>
-<p>The core kinds are <strong>Component</strong> (software such as a service or website), <strong>API</strong>, <strong>Resource</strong> (infrastructure such as a database), <strong>System</strong> (a group of components and APIs), <strong>Domain</strong> (a business area), <strong>Group</strong>, <strong>User</strong>, <strong>Location</strong> (points to other entity files), and <strong>Template</strong>. Let's see entities in practice.</p>
+<p>The <a class="reference external" href="https://backstage.io/docs/features/software-catalog/">Software Catalog</a> is the central registry of an organization's software and of the teams that own it. It answers who owns a service, where its code and docs are, and what depends on it. Each item is an <strong>entity</strong>, usually described in a <code class="docutils literal notranslate"><span class="pre">catalog-info.yaml</span></code> file next to its code.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind</p></th>
+<th class="head"><p>Describes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/system-model">Component<br>API<br>Resource</a></p></td>
+<td><p>Software such as a service or website<br>An interface between components<br>Infrastructure such as a database</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/system-model#ecosystem-modeling">System<br>Domain</a></p></td>
+<td><p>Components that work together<br>A business area</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/system-model#organizational-entities">Group<br>User</a></p></td>
+<td><p>A team<br>A person</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/system-model#location">Location</a></p></td>
+<td><p>A pointer to other entity files</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://backstage.io/docs/features/software-templates/writing-templates">Template</a></p></td>
+<td><p>A recipe to create new software</p></td>
+</tr>
+</tbody>
+</table>
+<p>Every entity has the same <a class="reference external" href="https://backstage.io/docs/features/software-catalog/descriptor-format">envelope</a>, <code class="docutils literal notranslate"><span class="pre">apiVersion</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">metadata</span></code>, and <code class="docutils literal notranslate"><span class="pre">spec</span></code>. A name has 1 to 63 letters and digits, separated by <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">_</span></code>, or <code class="docutils literal notranslate"><span class="pre">.</span></code>, and is unique per kind and namespace.</p>
+<p>Let's see a Component and its API.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">backstage.io/v1alpha1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Component</span>
 <span class="nt">metadata</span><span class="p">:</span>
@@ -333,9 +456,9 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <span class="w">    </span><span class="nt">backstage.io/techdocs-ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dir:.</span><span class="w">               </span><span class="c1"># docs live in this repo</span>
 <span class="w">    </span><span class="nt">backstage.io/kubernetes-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span><span class="w">               </span><span class="c1"># the Kubernetes plugin finds the pods</span>
 <span class="nt">spec</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service</span><span class="w">                                    </span><span class="c1"># free text, service and website are common</span>
-<span class="w">  </span><span class="nt">lifecycle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span><span class="w">                            </span><span class="c1"># experimental, production, deprecated</span>
-<span class="w">  </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">group:default/payments</span><span class="w">                    </span><span class="c1"># an entity reference</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service</span><span class="w">                                    </span><span class="c1"># required, free text</span>
+<span class="w">  </span><span class="nt">lifecycle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span><span class="w">                            </span><span class="c1"># required, such as experimental or deprecated</span>
+<span class="w">  </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">group:default/payments</span><span class="w">                    </span><span class="c1"># required, an entity reference</span>
 <span class="w">  </span><span class="nt">system</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">checkout</span>
 <span class="w">  </span><span class="nt">providesApis</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">shop-api</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="nt">dependsOn</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">resource</span><span class="p p-Indicator">:</span><span class="nv">default/shop-db</span><span class="p p-Indicator">]</span>
@@ -352,17 +475,60 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <span class="w">    </span><span class="nt">$text</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./openapi.yaml</span><span class="w">                          </span><span class="c1"># loaded from a file</span>
 </pre></div>
 </div>
-<p>Entities enter the catalog three ways. They're <strong>registered manually</strong> in the UI with the URL of a <code class="docutils literal notranslate"><span class="pre">catalog-info.yaml</span></code>, listed as static <code class="docutils literal notranslate"><span class="pre">catalog.locations</span></code> in <code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code>, or <strong>discovered automatically</strong> by entity providers, such as GitHub discovery for repositories and the GitHub, LDAP, or Microsoft Graph providers for users and groups.</p>
-<p>Each entity goes through ingestion, <strong>processing</strong> by processors that validate it and emit relations, and <strong>stitching</strong> into the final entity. <code class="docutils literal notranslate"><span class="pre">catalog.rules</span></code> lists which kinds may be ingested, so an entity of a kind not allowed for its location never appears. Processing errors show on the entity and in the backend logs.</p>
+<p>An <a class="reference external" href="https://backstage.io/docs/features/software-catalog/references">entity reference</a> has the form <code class="docutils literal notranslate"><span class="pre">[kind:][namespace/]name</span></code>, with <code class="docutils literal notranslate"><span class="pre">default</span></code> as the namespace when it is left out. The catalog turns fields such as <code class="docutils literal notranslate"><span class="pre">owner</span></code> and <code class="docutils literal notranslate"><span class="pre">dependsOn</span></code> into <a class="reference external" href="https://backstage.io/docs/features/software-catalog/well-known-relations">relations</a> in both directions, such as <code class="docutils literal notranslate"><span class="pre">ownedBy</span></code> and <code class="docutils literal notranslate"><span class="pre">ownerOf</span></code>.</p>
+<p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/well-known-annotations">Annotations</a> connect an entity to plugins and external systems.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Annotation</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backstage.io/techdocs-ref</span></code></p></td>
+<td><p>Where the documentation source is</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backstage.io/kubernetes-id</span></code></p></td>
+<td><p>Which Kubernetes objects belong to it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">github.com/project-slug</span></code></p></td>
+<td><p>Which GitHub repository it has</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backstage.io/managed-by-location</span></code></p></td>
+<td><p>Where it was read from, added by the catalog</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backstage.io/orphan</span></code></p></td>
+<td><p>Nothing keeps it registered, added by the catalog</p></td>
+</tr>
+</tbody>
+</table>
+<p>Entities enter the catalog in three ways. They are <strong>registered manually</strong> in the UI with the URL of a <code class="docutils literal notranslate"><span class="pre">catalog-info.yaml</span></code>, listed as static <code class="docutils literal notranslate"><span class="pre">catalog.locations</span></code>, or <strong>ingested automatically</strong> by <a class="reference external" href="https://backstage.io/docs/features/software-catalog/external-integrations/">entity providers</a>, such as <a class="reference external" href="https://backstage.io/docs/integrations/github/discovery">GitHub discovery</a> for repositories.</p>
+<p>Users and teams usually come from an identity system, through the providers for <a class="reference external" href="https://backstage.io/docs/integrations/github/org">GitHub organizations</a>, <a class="reference external" href="https://backstage.io/docs/integrations/ldap/org">LDAP</a>, or <a class="reference external" href="https://backstage.io/docs/integrations/azure/org">Microsoft Entra ID</a>. Each provider is a backend module that has to be installed.</p>
+<p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/configuration"><code class="docutils literal notranslate"><span class="pre">catalog.rules</span></code></a> lists the kinds that may be ingested. By default only <code class="docutils literal notranslate"><span class="pre">Component</span></code>, <code class="docutils literal notranslate"><span class="pre">API</span></code>, and <code class="docutils literal notranslate"><span class="pre">Location</span></code> are allowed, and setting the key replaces that list. A location can allow extra kinds of its own.</p>
+<p>Let's see static locations and rules.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">catalog</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">allow</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Component</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">API</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">System</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Resource</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Location</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># replaces the default list</span>
+<span class="w">  </span><span class="nt">locations</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">url</span><span class="w">                                             </span><span class="c1"># a file in a repository</span>
+<span class="w">      </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/example/org/blob/main/org.yaml</span>
+<span class="w">      </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">allow</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Group</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">User</span><span class="p p-Indicator">]</span><span class="w">                              </span><span class="c1"># extra kinds, only from here</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">file</span><span class="w">                                            </span><span class="c1"># a file on the backend's disk</span>
+<span class="w">      </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">../../examples/entities.yaml</span>
+</pre></div>
+</div>
+<p>Each entity goes through <a class="reference external" href="https://backstage.io/docs/features/software-catalog/life-of-an-entity">three stages</a>. <strong>Ingestion</strong> fetches the raw data, <strong>processing</strong> validates it and emits relations, errors, and child entities, and <strong>stitching</strong> assembles the final entity. Processing repeats on an interval, so a change in Git shows up by itself.</p>
+<p>When an entity is missing, check the errors on its <code class="docutils literal notranslate"><span class="pre">Location</span></code>, the backend logs, the <a class="reference external" href="https://backstage.io/docs/features/software-catalog/unprocessed-entities">unprocessed entities</a> page, and <code class="docutils literal notranslate"><span class="pre">catalog.rules</span></code>. Orphaned entities are removed by default. Deleting an entity that a location still declares only brings it back, so you unregister the location instead.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
-<li><p>Each entity is a <code class="docutils literal notranslate"><span class="pre">catalog-info.yaml</span></code> file, usually next to its code.</p></li>
+<li><p>Each entity is a YAML document, usually in a <code class="docutils literal notranslate"><span class="pre">catalog-info.yaml</span></code> next to its code.</p></li>
 <li><p>Components, APIs, and Resources group into Systems and Domains, owned by Groups.</p></li>
 <li><p>Entities come from manual registration, static locations, or entity providers.</p></li>
-<li><p>Processors validate entities and build relations, then stitching produces the final entity.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">catalog.rules</span></code> decides which kinds can be ingested.</p></li>
+<li><p>Ingestion fetches, processing validates and relates, and stitching assembles.</p></li>
+<li><p>Only Component, API, and Location are allowed until <code class="docutils literal notranslate"><span class="pre">catalog.rules</span></code> says otherwise.</p></li>
+<li><p>Annotations connect entities to plugins.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -372,53 +538,74 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Entity file</p></td>
+<tr class="row-even"><td><p>Why the catalog</p></td>
+<td><p>Ownership and discovery of all software</p></td>
+</tr>
+<tr class="row-odd"><td><p>Entity file</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">catalog-info.yaml</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">apiVersion</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">apiVersion</span></code> of catalog kinds</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">backstage.io/v1alpha1</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Required fields</p></td>
+<tr class="row-odd"><td><p>Required in every entity</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">apiVersion</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">metadata.name</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Default namespace</p></td>
+<tr class="row-even"><td><p>Required in a Component spec</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">lifecycle</span></code>, <code class="docutils literal notranslate"><span class="pre">owner</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Name length</p></td>
+<td><p>1 to 63 characters</p></td>
+</tr>
+<tr class="row-even"><td><p>Default namespace</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Entity reference</p></td>
+<tr class="row-odd"><td><p>Entity reference</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">kind:namespace/name</span></code>, such as <code class="docutils literal notranslate"><span class="pre">component:default/shop</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Software unit</p></td>
+<tr class="row-even"><td><p>Software unit</p></td>
 <td><p>Component</p></td>
 </tr>
-<tr class="row-even"><td><p>Infrastructure such as a database</p></td>
+<tr class="row-odd"><td><p>Infrastructure such as a database</p></td>
 <td><p>Resource</p></td>
 </tr>
-<tr class="row-odd"><td><p>Group of components and APIs</p></td>
+<tr class="row-even"><td><p>Group of components, APIs, and resources</p></td>
 <td><p>System</p></td>
 </tr>
-<tr class="row-even"><td><p>Business area</p></td>
+<tr class="row-odd"><td><p>Business area</p></td>
 <td><p>Domain</p></td>
 </tr>
-<tr class="row-odd"><td><p>Lifecycle values</p></td>
+<tr class="row-even"><td><p>Lifecycle values</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">experimental</span></code>, <code class="docutils literal notranslate"><span class="pre">production</span></code>, <code class="docutils literal notranslate"><span class="pre">deprecated</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Register by hand</p></td>
-<td><p>&quot;Register existing component&quot; in the UI</p></td>
+<tr class="row-odd"><td><p>Register by hand</p></td>
+<td><p>&quot;Register Existing Component&quot; in the UI</p></td>
 </tr>
-<tr class="row-odd"><td><p>Register in config</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">catalog.locations</span></code></p></td>
+<tr class="row-even"><td><p>Register in configuration</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">catalog.locations</span></code>, type <code class="docutils literal notranslate"><span class="pre">url</span></code> or <code class="docutils literal notranslate"><span class="pre">file</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Automatic discovery</p></td>
-<td><p>Entity providers, such as GitHub discovery</p></td>
+<tr class="row-odd"><td><p>Automatic ingestion</p></td>
+<td><p>Entity providers</p></td>
 </tr>
-<tr class="row-odd"><td><p>Users and groups from an IdP</p></td>
-<td><p>GitHub org, LDAP, or Microsoft Graph providers</p></td>
+<tr class="row-even"><td><p>Users and groups</p></td>
+<td><p>GitHub org, LDAP, or Microsoft Entra ID providers</p></td>
 </tr>
-<tr class="row-even"><td><p>Kind not appearing</p></td>
-<td><p>Not allowed by <code class="docutils literal notranslate"><span class="pre">catalog.rules</span></code></p></td>
+<tr class="row-odd"><td><p>Kinds allowed by default</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Component</span></code>, <code class="docutils literal notranslate"><span class="pre">API</span></code>, <code class="docutils literal notranslate"><span class="pre">Location</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>TechDocs location</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">backstage.io/techdocs-ref</span></code> annotation</p></td>
+<tr class="row-even"><td><p>&quot;<code class="docutils literal notranslate"><span class="pre">catalog.rules</span></code> adds to the default kinds&quot;</p></td>
+<td><p>False. It replaces them</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingestion stages</p></td>
+<td><p>Ingestion, processing, stitching</p></td>
+</tr>
+<tr class="row-even"><td><p>&quot;A deleted entity is gone for good&quot;</p></td>
+<td><p>False. A location that declares it brings it back</p></td>
+</tr>
+<tr class="row-odd"><td><p>Orphaned entities</p></td>
+<td><p>Removed automatically by default</p></td>
+</tr>
+<tr class="row-even"><td><p>TechDocs location</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">backstage.io/techdocs-ref</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -432,21 +619,44 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <blockquote>
 <div><p><em>Plugins Are the Unit of Everything, on the Frontend and the Backend</em></p>
 </div></blockquote>
-<p>Customizing Backstage is changing what the portal shows and does, and in Backstage almost everything is a <strong>plugin</strong>. A <strong>frontend plugin</strong> is React code that adds pages, entity tabs, or cards, and a <strong>backend plugin</strong> adds API routes and background work to the backend. Most features come as a pair, such as <code class="docutils literal notranslate"><span class="pre">&#64;backstage/plugin-kubernetes</span></code> and <code class="docutils literal notranslate"><span class="pre">&#64;backstage/plugin-kubernetes-backend</span></code>.</p>
-<p>Installing a plugin means adding the package to the right workspace and wiring it in. A frontend plugin goes into <code class="docutils literal notranslate"><span class="pre">packages/app</span></code>, and its components are added to <code class="docutils literal notranslate"><span class="pre">App.tsx</span></code> for pages or <code class="docutils literal notranslate"><span class="pre">EntityPage.tsx</span></code> for entity tabs. A backend plugin goes into <code class="docutils literal notranslate"><span class="pre">packages/backend</span></code> and is added with one line in its <code class="docutils literal notranslate"><span class="pre">index.ts</span></code>.</p>
-<div class="highlight-typescript notranslate"><div class="highlight"><pre><span></span><span class="c1">// packages/backend/src/index.ts, the new backend system</span>
+<p>Customizing Backstage is changing what the portal shows and does, and almost every feature is a <a class="reference external" href="https://backstage.io/docs/plugins/">plugin</a>. A <strong>frontend plugin</strong> is React code that adds pages, entity tabs, or cards. A <strong>backend plugin</strong> adds API routes and background jobs to the backend.</p>
+<p>Many features come as a pair, such as <code class="docutils literal notranslate"><span class="pre">&#64;backstage/plugin-kubernetes</span></code> and <code class="docutils literal notranslate"><span class="pre">&#64;backstage/plugin-kubernetes-backend</span></code>. A plugin can be <strong>standalone</strong>, running only in the browser, <strong>service backed</strong>, calling a service your organization runs, or <strong>third-party backed</strong>, calling one outside it.</p>
+<p>A frontend plugin is installed into <code class="docutils literal notranslate"><span class="pre">packages/app</span></code>. New apps use the <a class="reference external" href="https://backstage.io/docs/frontend-system/">new frontend system</a>, which <a class="reference external" href="https://backstage.io/docs/frontend-system/building-apps/installing-plugins">discovers installed plugins</a> with <code class="docutils literal notranslate"><span class="pre">app.packages:</span> <span class="pre">all</span></code> and configures their pages and cards under <code class="docutils literal notranslate"><span class="pre">app.extensions</span></code> in <code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code>.</p>
+<p>In the old frontend system, which many apps still use, you wire each plugin in code, with a route in <code class="docutils literal notranslate"><span class="pre">App.tsx</span></code> for a page and an entry in <code class="docutils literal notranslate"><span class="pre">EntityPage.tsx</span></code> for an entity tab or card.</p>
+<p>A backend plugin goes into <code class="docutils literal notranslate"><span class="pre">packages/backend</span></code> and takes one line in its <code class="docutils literal notranslate"><span class="pre">index.ts</span></code> with the <a class="reference external" href="https://backstage.io/docs/backend-system/">backend system</a>. A <a class="reference external" href="https://backstage.io/docs/backend-system/architecture/modules">module</a> adds features to a plugin through its <a class="reference external" href="https://backstage.io/docs/backend-system/architecture/extension-points">extension points</a>, such as a new provider for the catalog.</p>
+<div class="highlight-typescript notranslate"><div class="highlight"><pre><span></span><span class="c1">// packages/backend/src/index.ts</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createBackend</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@backstage/backend-defaults'</span><span class="p">;</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createBackend</span><span class="p">();</span>
-<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-catalog-backend'</span><span class="p">));</span><span class="w">          </span><span class="c1">// core plugins</span>
-<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-scaffolder-backend'</span><span class="p">));</span>
+<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-app-backend'</span><span class="p">));</span><span class="w">                    </span><span class="c1">// serves the frontend</span>
+<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-catalog-backend'</span><span class="p">));</span><span class="w">                </span><span class="c1">// a plugin</span>
+<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-catalog-backend-module-github'</span><span class="p">));</span><span class="w">  </span><span class="c1">// a module of it</span>
+<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-scaffolder-backend'</span><span class="p">));</span><span class="w">             </span><span class="c1">// Software Templates</span>
 <span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-techdocs-backend'</span><span class="p">));</span>
-<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-kubernetes-backend'</span><span class="p">));</span><span class="w">       </span><span class="c1">// installed with yarn --cwd packages/backend add</span>
+<span class="nx">backend</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="k">import</span><span class="p">(</span><span class="s1">'@backstage/plugin-kubernetes-backend'</span><span class="p">));</span>
 <span class="nx">backend</span><span class="p">.</span><span class="nx">start</span><span class="p">();</span>
 </pre></div>
 </div>
-<p>Frontend code uses React with <a class="reference external" href="https://mui.com/">Material UI</a> and Backstage's <code class="docutils literal notranslate"><span class="pre">core-components</span></code>, such as <code class="docutils literal notranslate"><span class="pre">Page</span></code>, <code class="docutils literal notranslate"><span class="pre">Header</span></code>, <code class="docutils literal notranslate"><span class="pre">Content</span></code>, <code class="docutils literal notranslate"><span class="pre">InfoCard</span></code>, and <code class="docutils literal notranslate"><span class="pre">Table</span></code>. A custom theme is created with <code class="docutils literal notranslate"><span class="pre">createUnifiedTheme</span></code> and a palette, then registered in the app's <code class="docutils literal notranslate"><span class="pre">themes</span></code>. Backend plugins get services such as the logger, database, config, and HTTP router by dependency injection.</p>
-<p><strong>Software Templates</strong> create new projects from a skeleton. A <code class="docutils literal notranslate"><span class="pre">Template</span></code> entity has <code class="docutils literal notranslate"><span class="pre">parameters</span></code>, a JSON Schema form the user fills in, and <code class="docutils literal notranslate"><span class="pre">steps</span></code>, actions such as <code class="docutils literal notranslate"><span class="pre">fetch:template</span></code>, <code class="docutils literal notranslate"><span class="pre">publish:github</span></code>, and <code class="docutils literal notranslate"><span class="pre">catalog:register</span></code>. Custom actions are written with <code class="docutils literal notranslate"><span class="pre">createTemplateAction</span></code>.</p>
+<p>Your own plugins start with <code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">new</span></code>. They are created with <code class="docutils literal notranslate"><span class="pre">createFrontendPlugin</span></code> or <code class="docutils literal notranslate"><span class="pre">createBackendPlugin</span></code>, and a backend plugin asks for <a class="reference external" href="https://backstage.io/docs/backend-system/core-services/index">core services</a>, such as the logger, database, config, and HTTP router, by dependency injection.</p>
+<p>Frontend code is React with <a class="reference external" href="https://mui.com/">Material UI</a> and Backstage's <a class="reference external" href="https://backstage.io/storybook/"><code class="docutils literal notranslate"><span class="pre">core-components</span></code></a>, such as <code class="docutils literal notranslate"><span class="pre">Page</span></code>, <code class="docutils literal notranslate"><span class="pre">Header</span></code>, <code class="docutils literal notranslate"><span class="pre">Content</span></code>, <code class="docutils literal notranslate"><span class="pre">InfoCard</span></code>, and <code class="docutils literal notranslate"><span class="pre">Table</span></code>. Let's see a card for the entity page.</p>
+<div class="highlight-tsx notranslate"><div class="highlight"><pre><span></span><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useEntity</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@backstage/plugin-catalog-react'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">InfoCard</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@backstage/core-components'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">Typography</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@material-ui/core/Typography'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">OwnerCard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">entity</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useEntity</span><span class="p">();</span><span class="w">                      </span><span class="c1">// the entity of the current page</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">InfoCard</span><span class="w"> </span><span class="na">title</span><span class="o">=</span><span class="s">"Owner"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Typography</span><span class="w"> </span><span class="na">variant</span><span class="o">=</span><span class="s">"body1"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nb">String</span><span class="p">(</span><span class="nx">entity</span><span class="p">.</span><span class="nx">spec</span><span class="o">?</span><span class="p">.</span><span class="nx">owner</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'unknown'</span><span class="p">)}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">Typography</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">InfoCard</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>A <a class="reference external" href="https://backstage.io/docs/conf/user-interface/">custom theme</a> for Material UI is built with <code class="docutils literal notranslate"><span class="pre">createUnifiedTheme</span></code> and a palette, then registered in the app. Backstage is also adding its own design system, Backstage UI, themed with CSS variables.</p>
+<p><a class="reference external" href="https://backstage.io/docs/features/software-templates/">Software Templates</a> create new projects. A <code class="docutils literal notranslate"><span class="pre">Template</span></code> entity has <code class="docutils literal notranslate"><span class="pre">parameters</span></code>, a <a class="reference external" href="https://json-schema.org/">JSON Schema</a> form that the user fills in, and <code class="docutils literal notranslate"><span class="pre">steps</span></code> that run in order in the backend, using <a class="reference external" href="https://backstage.io/docs/features/software-templates/builtin-actions">actions</a>. Custom actions are written with <a class="reference external" href="https://backstage.io/docs/features/software-templates/writing-custom-actions"><code class="docutils literal notranslate"><span class="pre">createTemplateAction</span></code></a>.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scaffolder.backstage.io/v1beta3</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Template</span>
 <span class="nt">metadata</span><span class="p">:</span>
@@ -454,12 +664,12 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">group:default/platform</span>
 <span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service</span>
-<span class="w">  </span><span class="nt">parameters</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">parameters</span><span class="p">:</span><span class="w">                                    </span><span class="c1"># the form</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Service details</span>
 <span class="w">      </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">name</span><span class="p p-Indicator">]</span>
 <span class="w">      </span><span class="nt">properties</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">string</span><span class="p p-Indicator">,</span><span class="nt"> title</span><span class="p">:</span><span class="w"> </span><span class="nv">Name</span><span class="p p-Indicator">}</span>
-<span class="w">  </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">steps</span><span class="p">:</span><span class="w">                                         </span><span class="c1"># run in order</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fetch</span>
 <span class="w">      </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fetch:template</span><span class="w">                     </span><span class="c1"># renders the skeleton with the inputs</span>
 <span class="w">      </span><span class="nt">input</span><span class="p">:</span>
@@ -476,14 +686,17 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <span class="w">        </span><span class="nt">catalogInfoPath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/catalog-info.yaml</span>
 </pre></div>
 </div>
-<p><a class="reference external" href="https://backstage.io/docs/features/techdocs/">TechDocs</a> is docs-like-code. Markdown and an <code class="docutils literal notranslate"><span class="pre">mkdocs.yml</span></code> live in the repo, MkDocs builds them, and the <code class="docutils literal notranslate"><span class="pre">backstage.io/techdocs-ref</span></code> annotation links them to the entity. The <code class="docutils literal notranslate"><span class="pre">local</span></code> builder builds inside Backstage, and the recommended production setup builds in CI with <code class="docutils literal notranslate"><span class="pre">techdocs-cli</span></code> and publishes to storage such as S3 or GCS. <strong>Search</strong> indexes the catalog and TechDocs through collators, with Lunr in memory by default and PostgreSQL or Elasticsearch for production.</p>
+<p><a class="reference external" href="https://backstage.io/docs/features/techdocs/">TechDocs</a> is docs as code. Markdown and an <code class="docutils literal notranslate"><span class="pre">mkdocs.yml</span></code> live in the repository, <a class="reference external" href="https://www.mkdocs.org/">MkDocs</a> builds them into HTML, and the <code class="docutils literal notranslate"><span class="pre">backstage.io/techdocs-ref</span></code> annotation links them to the entity.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">builder:</span> <span class="pre">local</span></code>, the default, Backstage builds the docs itself. The <a class="reference external" href="https://backstage.io/docs/features/techdocs/architecture">recommended setup</a> builds them in CI with <a class="reference external" href="https://backstage.io/docs/features/techdocs/cli"><code class="docutils literal notranslate"><span class="pre">techdocs-cli</span></code></a>, publishes to storage such as S3 or GCS, and sets <code class="docutils literal notranslate"><span class="pre">builder:</span> <span class="pre">external</span></code> so Backstage only reads.</p>
+<p><a class="reference external" href="https://backstage.io/docs/features/search/">Search</a> indexes content through <strong>collators</strong>, one per source, such as the catalog and TechDocs. The <a class="reference external" href="https://backstage.io/docs/features/search/search-engines">search engine</a> is Lunr in memory by default, with PostgreSQL, Elasticsearch, and OpenSearch for production.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p>Frontend plugins add React pages and cards, and backend plugins add routes and jobs.</p></li>
-<li><p>Frontend plugins are wired in <code class="docutils literal notranslate"><span class="pre">App.tsx</span></code> and <code class="docutils literal notranslate"><span class="pre">EntityPage.tsx</span></code>, and backend plugins with <code class="docutils literal notranslate"><span class="pre">backend.add</span></code>.</p></li>
-<li><p>Themes come from <code class="docutils literal notranslate"><span class="pre">createUnifiedTheme</span></code>, and UI pieces from Material UI and <code class="docutils literal notranslate"><span class="pre">core-components</span></code>.</p></li>
+<li><p>New apps discover frontend plugins, and old ones wire them in <code class="docutils literal notranslate"><span class="pre">App.tsx</span></code> and <code class="docutils literal notranslate"><span class="pre">EntityPage.tsx</span></code>.</p></li>
+<li><p>Backend plugins and modules are added with <code class="docutils literal notranslate"><span class="pre">backend.add</span></code>.</p></li>
+<li><p>Cards use <code class="docutils literal notranslate"><span class="pre">useEntity</span></code>, <code class="docutils literal notranslate"><span class="pre">core-components</span></code>, and Material UI.</p></li>
 <li><p>Templates have JSON Schema <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and action <code class="docutils literal notranslate"><span class="pre">steps</span></code>.</p></li>
 <li><p>TechDocs builds MkDocs sites, locally or in CI with <code class="docutils literal notranslate"><span class="pre">techdocs-cli</span></code>.</p></li>
 </ul>
@@ -498,47 +711,68 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <tr class="row-even"><td><p>Frontend versus backend plugin</p></td>
 <td><p>React UI in <code class="docutils literal notranslate"><span class="pre">packages/app</span></code> versus API routes in <code class="docutils literal notranslate"><span class="pre">packages/backend</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Add a page</p></td>
-<td><p>Route in <code class="docutils literal notranslate"><span class="pre">App.tsx</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Add an entity tab or card</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">EntityPage.tsx</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Add a backend plugin</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">backend.add(import('&lt;package&gt;'))</span></code></p></td>
+<tr class="row-odd"><td><p>Plugin types</p></td>
+<td><p>Standalone, service backed, third-party backed</p></td>
 </tr>
 <tr class="row-even"><td><p>Install into a workspace</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">--cwd</span> <span class="pre">packages/app</span> <span class="pre">add</span> <span class="pre">&lt;package&gt;</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>UI library</p></td>
+<tr class="row-odd"><td><p>Add a page, old frontend system</p></td>
+<td><p>Route in <code class="docutils literal notranslate"><span class="pre">App.tsx</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Add an entity tab or card, old frontend system</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EntityPage.tsx</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>New frontend system</p></td>
+<td><p>Plugins are discovered, configured in <code class="docutils literal notranslate"><span class="pre">app.extensions</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Add a backend plugin</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">backend.add(import('&lt;package&gt;'))</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Extend a backend plugin</p></td>
+<td><p>A module, through extension points</p></td>
+</tr>
+<tr class="row-even"><td><p>Create a plugin</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">yarn</span> <span class="pre">new</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Backend services</p></td>
+<td><p>Injected, such as logger, database, config, httpRouter</p></td>
+</tr>
+<tr class="row-even"><td><p>Entity of the current page</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">useEntity()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>UI libraries</p></td>
 <td><p>Material UI and <code class="docutils literal notranslate"><span class="pre">&#64;backstage/core-components</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Custom theme</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">createUnifiedTheme</span></code> with a palette</p></td>
 </tr>
-<tr class="row-odd"><td><p>Backend services</p></td>
-<td><p>Injected, such as logger, database, config, httpRouter</p></td>
+<tr class="row-odd"><td><p>Template <code class="docutils literal notranslate"><span class="pre">apiVersion</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scaffolder.backstage.io/v1beta3</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Template kind</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scaffolder.backstage.io/v1beta3</span></code>, <code class="docutils literal notranslate"><span class="pre">Template</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Template form</p></td>
+<tr class="row-even"><td><p>Template form</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code>, JSON Schema</p></td>
 </tr>
-<tr class="row-even"><td><p>Built-in actions</p></td>
+<tr class="row-odd"><td><p>Template actions</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">fetch:template</span></code>, <code class="docutils literal notranslate"><span class="pre">publish:github</span></code>, <code class="docutils literal notranslate"><span class="pre">catalog:register</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Custom action</p></td>
+<tr class="row-even"><td><p>Custom action</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">createTemplateAction</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>TechDocs engine</p></td>
+<tr class="row-odd"><td><p>TechDocs engine</p></td>
 <td><p>MkDocs, with <code class="docutils literal notranslate"><span class="pre">mkdocs.yml</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>TechDocs in production</p></td>
-<td><p>Build in CI with <code class="docutils literal notranslate"><span class="pre">techdocs-cli</span></code>, publish to S3 or GCS, <code class="docutils literal notranslate"><span class="pre">builder:</span> <span class="pre">external</span></code></p></td>
+<tr class="row-even"><td><p>Default TechDocs builder</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Search engines</p></td>
-<td><p>Lunr (default), PostgreSQL, Elasticsearch or OpenSearch</p></td>
+<tr class="row-odd"><td><p>TechDocs in production</p></td>
+<td><p>Build in CI, publish to storage, <code class="docutils literal notranslate"><span class="pre">builder:</span> <span class="pre">external</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>&quot;Search needs Elasticsearch&quot;</p></td>
+<td><p>False. Lunr is the default</p></td>
+</tr>
+<tr class="row-odd"><td><p>What feeds the search index</p></td>
+<td><p>Collators</p></td>
 </tr>
 </tbody>
 </table>
@@ -547,24 +781,69 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <p><strong>My Doubts</strong></p>
 <TODO>
 </section>
+<section id="cba-defaults">
+<span id="extra-backstage-defaults-cheatsheet"></span><h2>Extra: Backstage Defaults Cheatsheet<a class="headerlink" href="#cba-defaults" title="Link to this heading">¶</a></h2>
+<p>The values the exam may ask about:</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Frontend port in development</p></td>
+<td><p>3000</p></td>
+</tr>
+<tr class="row-odd"><td><p>Backend port</p></td>
+<td><p>7007</p></td>
+</tr>
+<tr class="row-even"><td><p>Configuration files</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">app-config.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">app-config.local.yaml</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Development database</p></td>
+<td><p>SQLite in memory</p></td>
+</tr>
+<tr class="row-even"><td><p>Entity namespace</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Kinds allowed in the catalog</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Component</span></code>, <code class="docutils literal notranslate"><span class="pre">API</span></code>, <code class="docutils literal notranslate"><span class="pre">Location</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Orphaned entities</p></td>
+<td><p>Removed</p></td>
+</tr>
+<tr class="row-odd"><td><p>Proxy <code class="docutils literal notranslate"><span class="pre">credentials</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">require</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>TechDocs <code class="docutils literal notranslate"><span class="pre">builder</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Search engine</p></td>
+<td><p>Lunr</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://training.linuxfoundation.org/certification/certified-backstage-associate-cba/">Certified Backstage Associate (CBA) (Linux Foundation)</a></p></li>
+<li><p><a class="reference external" href="https://github.com/cncf/curriculum/blob/main/CBA_Curriculum.pdf">CBA Curriculum (CNCF)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Certified-Backstage-Associate-CBA-Certification/index">Prep Course Certified Backstage Associate (CBA) (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Certified-Backstage-Associate-CBA-Certification/Introduction/Exam-Overview/page">Exam Overview (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/mcp">KodeKloud Notes MCP Server (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://backstage.io/docs/overview/what-is-backstage">What Is Backstage (Backstage)</a></p></li>
 <li><p><a class="reference external" href="https://backstage.io/docs/overview/architecture-overview">Architecture Overview (Backstage)</a></p></li>
-<li><p><a class="reference external" href="https://backstage.io/docs/conf/">Static Configuration (Backstage)</a></p></li>
+<li><p><a class="reference external" href="https://backstage.io/docs/conf/writing">Writing Configuration (Backstage)</a></p></li>
 <li><p><a class="reference external" href="https://backstage.io/docs/deployment/docker">Deploying with Docker (Backstage)</a></p></li>
-<li><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/">Software Catalog (Backstage)</a></p></li>
 <li><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/descriptor-format">Descriptor Format of Catalog Entities (Backstage)</a></p></li>
 <li><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/life-of-an-entity">The Life of an Entity (Backstage)</a></p></li>
+<li><p><a class="reference external" href="https://backstage.io/docs/features/software-catalog/configuration">Catalog Configuration (Backstage)</a></p></li>
+<li><p><a class="reference external" href="https://backstage.io/docs/getting-started/configure-app-with-plugins">Configure App with Plugins (Backstage)</a></p></li>
 <li><p><a class="reference external" href="https://backstage.io/docs/backend-system/">Backend System (Backstage)</a></p></li>
 <li><p><a class="reference external" href="https://backstage.io/docs/features/software-templates/">Software Templates (Backstage)</a></p></li>
-<li><p><a class="reference external" href="https://backstage.io/docs/features/techdocs/">TechDocs (Backstage)</a></p></li>
-<li><p><a class="reference external" href="https://backstage.io/docs/features/search/">Search (Backstage)</a></p></li>
+<li><p><a class="reference external" href="https://backstage.io/docs/features/techdocs/architecture">TechDocs Architecture (Backstage)</a></p></li>
+<li><p><a class="reference external" href="https://backstage.io/docs/features/search/search-engines">Search Engines (Backstage)</a></p></li>
 </ul>
 <script type="application/ld+json">
 {
@@ -681,6 +960,7 @@ docker<span class="w"> </span>image<span class="w"> </span>build<span class="w">
 <li><a class="reference internal" href="#cba-development">Backstage Development Workflow (24%)</a></li>
 <li><a class="reference internal" href="#cba-catalog">Backstage Catalog (22%)</a></li>
 <li><a class="reference internal" href="#cba-customizing">Customizing Backstage (32%)</a></li>
+<li><a class="reference internal" href="#cba-defaults">Extra: Backstage Defaults Cheatsheet</a></li>
 <li><a class="reference internal" href="#references">References</a></li>
 </ul>
 </li>

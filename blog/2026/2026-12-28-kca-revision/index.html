@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-28-kca-revision/" />
 <meta property="og:site_name" content="Carlos Neto" />
 <meta property="og:description" content="My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain." />
-<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-28-kca-revision_72ed8459.png" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-28-kca-revision_a0516c90.png" />
 <meta property="og:image:alt" content="KCA Revision: Kyverno Certified Associate. My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -138,25 +138,75 @@
 <li><p><a class="reference internal" href="#kca-applying-policies">Applying Policies (10%)</a></p></li>
 <li><p><a class="reference internal" href="#kca-policy-management">Policy Management (10%)</a></p></li>
 <li><p><a class="reference internal" href="#kca-cli">Kyverno CLI (12%)</a></p></li>
+<li><p><a class="reference internal" href="#kca-annotations">Extra: Kyverno Annotations and Labels Cheatsheet</a></p></li>
+<li><p><a class="reference internal" href="#kca-defaults">Extra: Kyverno Defaults Cheatsheet</a></p></li>
 </ul>
 </div>
 <section id="kca-fundamentals">
 <span id="fundamentals-of-kyverno-18"></span><h2>Fundamentals of Kyverno (18%)<a class="headerlink" href="#kca-fundamentals" title="Link to this heading">¶</a></h2>
 <blockquote>
-<div><p><em>Policies Are Kubernetes Resources, So No New Language Is Needed</em></p>
+<div><p><em>Policies Are Kubernetes Resources, Written in YAML Instead of Rego</em></p>
 </div></blockquote>
-<p><a class="reference external" href="https://kyverno.io/docs/introduction/">Kyverno</a> is a policy engine built for Kubernetes. It validates, mutates, generates, and cleans up resources, and verifies image signatures, with policies written as Kubernetes YAML. Unlike OPA Gatekeeper, which uses Rego, there's no new language, and the same <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> tools manage the policies.</p>
-<p>Kyverno runs as an admission webhook, so the kube-apiserver sends it each request after authentication and authorization. It also runs <strong>background scans</strong> on resources that already exist and records the results in <strong>policy reports</strong>.</p>
-<p>A <a class="reference external" href="https://kyverno.io/docs/writing-policies/policy-settings/">ClusterPolicy</a> applies to the whole cluster and a <strong>Policy</strong> to one namespace. Each policy has rules, and each rule has a <code class="docutils literal notranslate"><span class="pre">match</span></code>, an optional <code class="docutils literal notranslate"><span class="pre">exclude</span></code>, and one action, <code class="docutils literal notranslate"><span class="pre">validate</span></code>, <code class="docutils literal notranslate"><span class="pre">mutate</span></code>, <code class="docutils literal notranslate"><span class="pre">generate</span></code>, or <code class="docutils literal notranslate"><span class="pre">verifyImages</span></code>. Cleanup has its own kinds, covered in <a class="reference internal" href="#kca-policy-management">Policy Management</a>.</p>
-<p>Kyverno is split into controllers. The <strong>admission controller</strong> handles webhook requests, the <strong>background controller</strong> runs generate and mutate-existing rules, the <strong>reports controller</strong> writes policy reports, and the <strong>cleanup controller</strong> deletes resources on schedule.</p>
+<p><a class="reference external" href="https://kyverno.io/docs/introduction/">Kyverno</a> is a policy engine built for Kubernetes. It validates, mutates, generates, and deletes resources and verifies image signatures, with policies that are Kubernetes resources written in YAML. Teams manage them with <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> and GitOps like any other manifest, while <a class="reference external" href="https://open-policy-agent.github.io/gatekeeper/website/docs/">OPA Gatekeeper</a> asks for <a class="reference external" href="https://www.openpolicyagent.org/docs/policy-language">Rego</a>.</p>
+<p><strong><a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/">Admission controllers</a></strong> check API requests after authentication and authorization, before the object is stored in etcd. Mutating ones run first and can change the object, then validating ones accept or reject it. Kyverno plugs into both as <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/">admission webhooks</a>, and it also scans resources that already exist.</p>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/overview/">ClusterPolicy</a></strong> applies to the whole cluster and a <strong>Policy</strong> to one namespace. Each has a list of rules, and each rule has a <code class="docutils literal notranslate"><span class="pre">match</span></code>, an optional <code class="docutils literal notranslate"><span class="pre">exclude</span></code>, and one action, <code class="docutils literal notranslate"><span class="pre">validate</span></code>, <code class="docutils literal notranslate"><span class="pre">mutate</span></code>, <code class="docutils literal notranslate"><span class="pre">generate</span></code>, or <code class="docutils literal notranslate"><span class="pre">verifyImages</span></code>. Cleanup has its own kinds, covered in <a class="reference internal" href="#kca-writing-policies">Writing Policies</a>.</p>
+<p>The curriculum speaks of rules, preconditions, and JSON patches, which belong to <code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code>, so this post writes policies that way. Kyverno 1.19 <a class="reference external" href="https://kyverno.io/docs/installation/upgrading/">deprecated it</a> and <a class="reference external" href="https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20/">1.20 stopped running it</a>, replacing it with <a class="reference external" href="https://kyverno.io/docs/policy-types/overview/">CEL policy types</a> in <code class="docutils literal notranslate"><span class="pre">policies.kyverno.io/v1</span></code>.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code> feature</p></th>
+<th class="head"><p>CEL policy type</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">validate</span></code> rules</p></td>
+<td><p><a class="reference external" href="https://kyverno.io/docs/policy-types/validating-policy/">ValidatingPolicy</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mutate</span></code> rules</p></td>
+<td><p><a class="reference external" href="https://kyverno.io/docs/policy-types/mutating-policy/">MutatingPolicy</a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generate</span></code> rules</p></td>
+<td><p><a class="reference external" href="https://kyverno.io/docs/policy-types/generating-policy/">GeneratingPolicy</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verifyImages</span></code> rules</p></td>
+<td><p><a class="reference external" href="https://kyverno.io/docs/policy-types/image-validating-policy/">ImageValidatingPolicy</a></p></td>
+</tr>
+<tr class="row-even"><td><p>CleanupPolicy</p></td>
+<td><p><a class="reference external" href="https://kyverno.io/docs/policy-types/deleting-policy/">DeletingPolicy</a></p></td>
+</tr>
+</tbody>
+</table>
+<p>Kyverno is split into four <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/high-availability/">controllers</a>, each one a Deployment.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Controller</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Admission</p></td>
+<td><p>Handles webhook requests and manages the webhook configurations and certificates</p></td>
+</tr>
+<tr class="row-odd"><td><p>Background</p></td>
+<td><p>Runs <code class="docutils literal notranslate"><span class="pre">generate</span></code> rules and mutations of existing resources</p></td>
+</tr>
+<tr class="row-even"><td><p>Reports</p></td>
+<td><p>Runs background scans and writes policy reports</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cleanup</p></td>
+<td><p>Deletes resources for cleanup policies and TTL labels</p></td>
+</tr>
+</tbody>
+</table>
+<p>An <a class="reference external" href="https://github.com/opencontainers/image-spec">OCI image</a> is a container image in the standard format, a manifest, a configuration, and layers, stored in a registry. A policy can read that manifest and configuration with the <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/external-data-sources/#variables-from-image-registries"><code class="docutils literal notranslate"><span class="pre">imageRegistry</span></code> context</a>, for example to reject images that run as root, and <code class="docutils literal notranslate"><span class="pre">verifyImages</span></code> checks their signatures.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
-<li><p>Kyverno policies are Kubernetes YAML, with no separate language.</p></li>
-<li><p>Kyverno runs as an admission webhook and also scans existing resources in the background.</p></li>
+<li><p>Kyverno policies are Kubernetes resources in YAML, with no Rego.</p></li>
+<li><p>Admission runs mutating webhooks first and validating ones after, and Kyverno plugs into both.</p></li>
 <li><p>ClusterPolicy is cluster-wide, and Policy is namespaced.</p></li>
 <li><p>Each rule matches resources and does one thing, validate, mutate, generate, or verify images.</p></li>
+<li><p>Kyverno 1.20 replaced <code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code> with CEL policy types.</p></li>
 <li><p>Admission, background, reports, and cleanup are separate controllers.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
@@ -168,28 +218,43 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Policy language</p></td>
-<td><p>YAML, plus JMESPath and CEL expressions. No Rego</p></td>
+<td><p>YAML, with JMESPath and CEL expressions. No Rego</p></td>
 </tr>
-<tr class="row-odd"><td><p>Where it runs in the API flow</p></td>
+<tr class="row-odd"><td><p>&quot;Kyverno policies are written in Rego&quot;</p></td>
+<td><p>False. Gatekeeper uses Rego, Kyverno uses YAML</p></td>
+</tr>
+<tr class="row-even"><td><p>Where it runs in the API flow</p></td>
 <td><p>Admission webhooks, after authentication and authorization</p></td>
 </tr>
-<tr class="row-even"><td><p>Rule types</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">validate</span></code>, <code class="docutils literal notranslate"><span class="pre">mutate</span></code>, <code class="docutils literal notranslate"><span class="pre">generate</span></code>, <code class="docutils literal notranslate"><span class="pre">verifyImages</span></code>, plus cleanup policies</p></td>
+<tr class="row-odd"><td><p>Admission order</p></td>
+<td><p>Mutating webhooks, then validating</p></td>
 </tr>
-<tr class="row-odd"><td><p>Cluster-wide versus namespaced</p></td>
+<tr class="row-even"><td><p>Rule types</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validate</span></code>, <code class="docutils literal notranslate"><span class="pre">mutate</span></code>, <code class="docutils literal notranslate"><span class="pre">generate</span></code>, <code class="docutils literal notranslate"><span class="pre">verifyImages</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;One rule can validate and mutate&quot;</p></td>
+<td><p>False. One action per rule</p></td>
+</tr>
+<tr class="row-even"><td><p>Cluster-wide versus namespaced</p></td>
 <td><p>ClusterPolicy versus Policy</p></td>
 </tr>
-<tr class="row-even"><td><p>Rule structure</p></td>
+<tr class="row-odd"><td><p>Rule structure</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">match</span></code>, optional <code class="docutils literal notranslate"><span class="pre">exclude</span></code>, one action</p></td>
 </tr>
-<tr class="row-odd"><td><p>Existing resources</p></td>
+<tr class="row-even"><td><p>Existing resources</p></td>
 <td><p>Background scans, <code class="docutils literal notranslate"><span class="pre">background:</span> <span class="pre">true</span></code> by default</p></td>
 </tr>
-<tr class="row-even"><td><p>Kyverno versus Gatekeeper</p></td>
-<td><p>YAML policies, mutation, and generation built in versus Rego</p></td>
+<tr class="row-odd"><td><p>Kyverno versus Gatekeeper</p></td>
+<td><p>YAML, resource generation, and image verification versus Rego</p></td>
 </tr>
-<tr class="row-odd"><td><p>Controllers</p></td>
+<tr class="row-even"><td><p>Controllers</p></td>
 <td><p>Admission, background, reports, cleanup</p></td>
+</tr>
+<tr class="row-odd"><td><p>Image metadata in a policy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">imageRegistry</span></code> context</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code> status</p></td>
+<td><p>Deprecated in 1.19, not executed from 1.20</p></td>
 </tr>
 </tbody>
 </table>
@@ -203,18 +268,93 @@
 <blockquote>
 <div><p><em>Helm Installs Kyverno, and Three Replicas Keep the Webhook Available</em></p>
 </div></blockquote>
-<p>Installing Kyverno means deploying its controllers, CRDs, and webhook configurations, usually with the <a class="reference external" href="https://kyverno.io/docs/installation/methods/">Helm chart</a> into the <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> namespace. Kyverno creates and updates its own webhook configurations from the installed policies, so they don't need manual edits.</p>
-<p>If Kyverno is down, a webhook with <code class="docutils literal notranslate"><span class="pre">failurePolicy:</span> <span class="pre">Fail</span></code> blocks every matching request in the cluster, so production runs the admission controller with three replicas for <a class="reference external" href="https://kyverno.io/docs/installation/methods/#high-availability-installation">high availability</a>. <code class="docutils literal notranslate"><span class="pre">Ignore</span></code> lets requests through unchecked while Kyverno is unavailable.</p>
+<p>Installing Kyverno is deploying its four controllers, their RBAC, its CRDs, and its ConfigMaps. The usual way is the <a class="reference external" href="https://kyverno.io/docs/installation/installation/">Helm chart</a> in the <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> namespace. Kyverno creates and updates its webhook configurations from the installed policies, so nobody edits them by hand.</p>
+<p>Let's see a highly available installation.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>helm<span class="w"> </span>repo<span class="w"> </span>add<span class="w"> </span>kyverno<span class="w"> </span>https://kyverno.github.io/kyverno/
+helm<span class="w"> </span>repo<span class="w"> </span>update
 helm<span class="w"> </span>install<span class="w"> </span>kyverno<span class="w"> </span>kyverno/kyverno<span class="w"> </span>-n<span class="w"> </span>kyverno<span class="w"> </span>--create-namespace<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>admissionController.replicas<span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>backgroundController.replicas<span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>cleanupController.replicas<span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span>reportsController.replicas<span class="o">=</span><span class="m">2</span>
-helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w"> </span>kyverno/kyverno<span class="w"> </span>-n<span class="w"> </span>kyverno<span class="w">      </span><span class="c1"># CRDs come with the chart</span>
+helm<span class="w"> </span>install<span class="w"> </span>kyverno-policies<span class="w"> </span>kyverno/kyverno-policies<span class="w"> </span>-n<span class="w"> </span>kyverno<span class="w">   </span><span class="c1"># Pod Security policies</span>
+helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w"> </span>kyverno/kyverno<span class="w"> </span>-n<span class="w"> </span>kyverno<span class="w">                     </span><span class="c1"># CRDs come with the chart</span>
 </pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> ConfigMap holds global settings, such as <code class="docutils literal notranslate"><span class="pre">resourceFilters</span></code>, which lists kinds and namespaces Kyverno ignores, and <code class="docutils literal notranslate"><span class="pre">webhooks</span></code>, which excludes namespaces from the webhook. Container flags set features such as policy exceptions, and the controllers expose Prometheus metrics. Upgrades go through Helm, one minor version at a time, after checking the release notes.</p>
+<p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/high-availability/">High availability</a> needs at least three admission controller replicas, and all of them serve requests. The reports and background controllers use leader election, so their extra replicas only cover failures.</p>
+<p>It matters because a webhook with <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/#failure-policy"><code class="docutils literal notranslate"><span class="pre">failurePolicy:</span> <span class="pre">Fail</span></code></a>, the default, rejects matching requests while Kyverno is down. <code class="docutils literal notranslate"><span class="pre">Ignore</span></code> lets them through unchecked.</p>
+<p>These are the <a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">CRDs</a> the exam asks about.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>CRD</p></th>
+<th class="head"><p>Holds</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/overview/"><code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code><br><code class="docutils literal notranslate"><span class="pre">Policy</span></code></a></p></td>
+<td><p>Rules, cluster-wide or namespaced</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cleanup-policy/"><code class="docutils literal notranslate"><span class="pre">ClusterCleanupPolicy</span></code><br><code class="docutils literal notranslate"><span class="pre">CleanupPolicy</span></code></a></p></td>
+<td><p>Scheduled deletions</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/exceptions/"><code class="docutils literal notranslate"><span class="pre">PolicyException</span></code></a></p></td>
+<td><p>Resources that skip a rule</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/reports/"><code class="docutils literal notranslate"><span class="pre">ClusterPolicyReport</span></code><br><code class="docutils literal notranslate"><span class="pre">PolicyReport</span></code></a></p></td>
+<td><p>Policy results</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">UpdateRequest</span></code></p></td>
+<td><p>Internal queue of generate and mutate-existing work</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/installation/customization/#role-based-access-controls">RBAC</a></strong> gives each controller its own ServiceAccount and an <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/#aggregated-clusterroles">aggregated ClusterRole</a>. The defaults leave out custom resources and security critical ones, so a rule that generates them fails until you add a ClusterRole with the controller's label.</p>
+<p>Let's see how to let generate rules manage Deployments.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterRole</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kyverno:create-deployments</span>
+<span class="w">  </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">rbac.kyverno.io/aggregate-to-background-controller</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span><span class="w">   </span><span class="c1"># or admission, reports, cleanup</span>
+<span class="nt">rules</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiGroups</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"apps"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"deployments"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">verbs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"create"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"update"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"delete"</span><span class="p p-Indicator">]</span><span class="w">                        </span><span class="c1"># the view role already grants reads</span>
+</pre></div>
+</div>
+<p><strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/installation/customization/#container-flags">Container flags</a></strong> change how a controller behaves, and the <a class="reference external" href="https://github.com/kyverno/kyverno/blob/release-1.19/charts/kyverno/README.md">chart values</a> set the common ones, such as <code class="docutils literal notranslate"><span class="pre">features.policyExceptions.enabled</span></code>.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Flag</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Controls</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">enablePolicyException</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>Whether PolicyExceptions work</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exceptionNamespace</span></code></p></td>
+<td><p>none</p></td>
+<td><p>Where exceptions are accepted</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundScanInterval</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1h</span></code></p></td>
+<td><p>How often reports rescan</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">webhookTimeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
+<td><p>Webhook timeout in seconds</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">forceFailurePolicyIgnore</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>Forces <code class="docutils literal notranslate"><span class="pre">failurePolicy</span></code> to <code class="docutils literal notranslate"><span class="pre">Ignore</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/installation/customization/#configmap-keys"><code class="docutils literal notranslate"><span class="pre">kyverno</span></code> ConfigMap</a></strong> holds settings that load without a restart. <code class="docutils literal notranslate"><span class="pre">resourceFilters</span></code> lists what Kyverno ignores, <code class="docutils literal notranslate"><span class="pre">excludeGroups</span></code> skips requests from some groups, and <code class="docutils literal notranslate"><span class="pre">webhooks</span></code> excludes namespaces from the webhooks, <code class="docutils literal notranslate"><span class="pre">kube-system</span></code> and <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> by default.</p>
+<p><a class="reference external" href="https://kyverno.io/docs/installation/upgrading/">Upgrades</a> go through <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">upgrade</span></code>, after reading the release notes of every minor version you skip. An installation from YAML manifests can't be upgraded directly, and the upgrade to 1.20 stops while legacy policies still exist.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
@@ -222,7 +362,9 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <li><p>Helm installs Kyverno into the <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> namespace with its CRDs.</p></li>
 <li><p>Kyverno manages its own webhook configurations.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">failurePolicy:</span> <span class="pre">Fail</span></code> blocks requests when Kyverno is down, so production needs three admission replicas.</p></li>
-<li><p>The <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> ConfigMap sets resource filters and webhook exclusions.</p></li>
+<li><p>Each controller has its own ServiceAccount, and permissions are added with labeled ClusterRoles.</p></li>
+<li><p>Container flags change controller behavior, and the <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> ConfigMap sets filters and exclusions.</p></li>
+<li><p>Upgrades go through Helm, after reading the release notes.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -235,29 +377,47 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <tr class="row-even"><td><p>Install method</p></td>
 <td><p>Helm chart <code class="docutils literal notranslate"><span class="pre">kyverno/kyverno</span></code>, namespace <code class="docutils literal notranslate"><span class="pre">kyverno</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>HA admission controller</p></td>
-<td><p>Three replicas</p></td>
+<tr class="row-odd"><td><p>Pod Security policies as a chart</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kyverno/kyverno-policies</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Kyverno down, <code class="docutils literal notranslate"><span class="pre">failurePolicy:</span> <span class="pre">Fail</span></code></p></td>
+<tr class="row-even"><td><p>HA admission controller</p></td>
+<td><p>Three replicas, all serving requests</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reports and background controllers</p></td>
+<td><p>Leader election, one replica works at a time</p></td>
+</tr>
+<tr class="row-even"><td><p>&quot;More background replicas speed up generation&quot;</p></td>
+<td><p>False. Only the leader does the work</p></td>
+</tr>
+<tr class="row-odd"><td><p>Kyverno down, <code class="docutils literal notranslate"><span class="pre">failurePolicy:</span> <span class="pre">Fail</span></code></p></td>
 <td><p>Matching requests are rejected</p></td>
 </tr>
-<tr class="row-odd"><td><p>Kyverno down, <code class="docutils literal notranslate"><span class="pre">failurePolicy:</span> <span class="pre">Ignore</span></code></p></td>
+<tr class="row-even"><td><p>Kyverno down, <code class="docutils literal notranslate"><span class="pre">failurePolicy:</span> <span class="pre">Ignore</span></code></p></td>
 <td><p>Requests pass unchecked</p></td>
 </tr>
-<tr class="row-even"><td><p>Default <code class="docutils literal notranslate"><span class="pre">failurePolicy</span></code></p></td>
+<tr class="row-odd"><td><p>Default <code class="docutils literal notranslate"><span class="pre">failurePolicy</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Fail</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Ignore some kinds or namespaces globally</p></td>
+<tr class="row-even"><td><p>Ignore some kinds or namespaces globally</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">resourceFilters</span></code> in the <code class="docutils literal notranslate"><span class="pre">kyverno</span></code> ConfigMap</p></td>
 </tr>
-<tr class="row-even"><td><p>Who creates the webhook configurations</p></td>
+<tr class="row-odd"><td><p>Who creates the webhook configurations</p></td>
 <td><p>Kyverno itself</p></td>
 </tr>
-<tr class="row-odd"><td><p>Webhook timeout</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">webhookTimeoutSeconds</span></code>, 10s by default</p></td>
+<tr class="row-even"><td><p>Permission over a custom resource</p></td>
+<td><p>ClusterRole with <code class="docutils literal notranslate"><span class="pre">rbac.kyverno.io/aggregate-to-&lt;controller&gt;:</span> <span class="pre">&quot;true&quot;</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Monitoring</p></td>
-<td><p>Prometheus metrics from each controller</p></td>
+<tr class="row-odd"><td><p>Generate rule can't create the resource</p></td>
+<td><p>The background controller is missing permission</p></td>
+</tr>
+<tr class="row-even"><td><p>Turn on PolicyExceptions</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">features.policyExceptions.enabled=true</span></code> in Helm</p></td>
+</tr>
+<tr class="row-odd"><td><p>Webhook timeout</p></td>
+<td><p>10s by default, from 1 to 30</p></td>
+</tr>
+<tr class="row-even"><td><p>Upgrade from a YAML manifest</p></td>
+<td><p>Not supported. Uninstall and install again</p></td>
 </tr>
 </tbody>
 </table>
@@ -271,11 +431,47 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <blockquote>
 <div><p><em>Patterns Validate, Patches Mutate, and Generate Rules Create What's Missing</em></p>
 </div></blockquote>
-<p>Writing policies is the heaviest domain, and it covers each rule type and the tools that pick resources and data. A <strong>validate</strong> rule checks a resource against a <code class="docutils literal notranslate"><span class="pre">pattern</span></code>, an <code class="docutils literal notranslate"><span class="pre">anyPattern</span></code> (OR), <code class="docutils literal notranslate"><span class="pre">deny</span></code> conditions, <code class="docutils literal notranslate"><span class="pre">podSecurity</span></code> profiles, or CEL expressions, and <code class="docutils literal notranslate"><span class="pre">failureAction</span></code> decides whether a violation is blocked (<code class="docutils literal notranslate"><span class="pre">Enforce</span></code>) or only reported (<code class="docutils literal notranslate"><span class="pre">Audit</span></code>, the default).</p>
-<p>Patterns use <strong>wildcards</strong> (<code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">?</span></code>), <strong>operators</strong> (<code class="docutils literal notranslate"><span class="pre">&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!</span></code>, <code class="docutils literal notranslate"><span class="pre">|</span></code>, and <code class="docutils literal notranslate"><span class="pre">-</span></code> for ranges), and <strong>anchors</strong>. A conditional anchor <code class="docutils literal notranslate"><span class="pre">()</span></code> applies the rest only if it matches, equality <code class="docutils literal notranslate"><span class="pre">=()</span></code> checks a field only if present, existence <code class="docutils literal notranslate"><span class="pre">^()</span></code> requires one element of a list to match, global <code class="docutils literal notranslate"><span class="pre">&lt;()</span></code> makes the whole rule depend on it, and negation <code class="docutils literal notranslate"><span class="pre">X()</span></code> forbids a field.</p>
-<p>A <strong>mutate</strong> rule changes resources with <code class="docutils literal notranslate"><span class="pre">patchStrategicMerge</span></code> or <code class="docutils literal notranslate"><span class="pre">patchesJson6902</span></code>, and the add-if-not-present anchor <code class="docutils literal notranslate"><span class="pre">+()</span></code> sets a default only when it's missing. <code class="docutils literal notranslate"><span class="pre">mutateExistingOnPolicyUpdate</span></code> and <code class="docutils literal notranslate"><span class="pre">targets</span></code> change resources that already exist, through the background controller.</p>
-<p>A <strong>generate</strong> rule creates a resource when another appears, such as a default-deny NetworkPolicy in every new namespace, from inline <code class="docutils literal notranslate"><span class="pre">data</span></code> or by <code class="docutils literal notranslate"><span class="pre">clone</span></code> or <code class="docutils literal notranslate"><span class="pre">cloneList</span></code> from a source. <code class="docutils literal notranslate"><span class="pre">synchronize:</span> <span class="pre">true</span></code> keeps the generated resource in line with the policy or source.</p>
-<p><strong>verifyImages</strong> checks image signatures and attestations with Cosign keys, keyless identities, or Notary certificates, and can pin tags to digests. Let's see the rule types together in practice.</p>
+<p>A <strong>rule</strong> is a <code class="docutils literal notranslate"><span class="pre">match</span></code> that picks resources plus one action that says what happens to them. Writing policies is choosing that action and feeding it with data.</p>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/">validate</a></strong> rule accepts or rejects a resource with a <code class="docutils literal notranslate"><span class="pre">pattern</span></code>, an <code class="docutils literal notranslate"><span class="pre">anyPattern</span></code> (at least one matches), <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#deny-rules"><code class="docutils literal notranslate"><span class="pre">deny</span></code></a> conditions, a <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#pod-security"><code class="docutils literal notranslate"><span class="pre">podSecurity</span></code></a> profile, or CEL expressions. <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#failure-action"><code class="docutils literal notranslate"><span class="pre">failureAction</span></code></a> blocks the request (<code class="docutils literal notranslate"><span class="pre">Enforce</span></code>) or only reports it (<code class="docutils literal notranslate"><span class="pre">Audit</span></code>, the default).</p>
+<p>A <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#patterns">pattern</a> mirrors the resource, with <code class="docutils literal notranslate"><span class="pre">*</span></code> and <code class="docutils literal notranslate"><span class="pre">?</span></code> as <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#wildcards">wildcards</a> and <code class="docutils literal notranslate"><span class="pre">&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!</span></code>, <code class="docutils literal notranslate"><span class="pre">|</span></code>, and <code class="docutils literal notranslate"><span class="pre">-</span></code> as <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#operators">operators</a>. <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#anchors">Anchors</a> make parts of it conditional.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Anchor</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">(key)</span></code></p></td>
+<td><p>Conditional</p></td>
+<td><p>If it matches, apply the rest of the pattern</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">=(key)</span></code></p></td>
+<td><p>Equality</p></td>
+<td><p>Check only when the field exists</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">^(list)</span></code></p></td>
+<td><p>Existence</p></td>
+<td><p>At least one element matches</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;(key)</span></code></p></td>
+<td><p>Global</p></td>
+<td><p>If it doesn't match, skip the whole rule</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">X(key)</span></code></p></td>
+<td><p>Negation</p></td>
+<td><p>The field must not exist</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/preconditions/">Preconditions</a></strong> decide whether a rule runs at all, while <code class="docutils literal notranslate"><span class="pre">deny</span></code> conditions decide whether to block. Both use <code class="docutils literal notranslate"><span class="pre">any</span></code> and <code class="docutils literal notranslate"><span class="pre">all</span></code> blocks with operators such as <code class="docutils literal notranslate"><span class="pre">Equals</span></code>, <code class="docutils literal notranslate"><span class="pre">NotEquals</span></code>, <code class="docutils literal notranslate"><span class="pre">AnyIn</span></code>, <code class="docutils literal notranslate"><span class="pre">AllNotIn</span></code>, and <code class="docutils literal notranslate"><span class="pre">GreaterThan</span></code>.</p>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/mutate/">mutate</a></strong> rule changes a resource before validation. It takes a <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/mutate/#strategic-merge-patch">strategic merge patch</a>, which looks like the resource and supports <code class="docutils literal notranslate"><span class="pre">+()</span></code> to add a value only when it's missing, or an <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/mutate/#rfc-6902-jsonpatch">RFC 6902 JSON patch</a> with <code class="docutils literal notranslate"><span class="pre">add</span></code>, <code class="docutils literal notranslate"><span class="pre">replace</span></code>, and <code class="docutils literal notranslate"><span class="pre">remove</span></code>.</p>
+<p>JSON patches don't support conditional anchors and aren't autogenerated for Pod controllers. To change resources that already exist, <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/mutate/#mutate-existing-resources"><code class="docutils literal notranslate"><span class="pre">targets</span></code></a> and <code class="docutils literal notranslate"><span class="pre">mutateExistingOnPolicyUpdate</span></code> hand the work to the background controller.</p>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/generate/">generate</a></strong> rule creates a resource when another one appears, such as a default deny <a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">NetworkPolicy</a> in every new namespace. The content comes from inline <code class="docutils literal notranslate"><span class="pre">data</span></code>, from a <code class="docutils literal notranslate"><span class="pre">clone</span></code> of one resource, or from a <code class="docutils literal notranslate"><span class="pre">cloneList</span></code> of several.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">synchronize:</span> <span class="pre">true</span></code>, Kyverno reverts edits to the generated resource and deletes it when its trigger goes away. <code class="docutils literal notranslate"><span class="pre">generateExisting</span></code> covers resources created before the policy.</p>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/verify-images/overview/">verifyImages</a></strong> rule checks signatures and attestations with <a class="reference external" href="https://docs.sigstore.dev/">Sigstore Cosign</a> keys or keyless identities, or with <a class="reference external" href="https://notaryproject.dev/">Notary</a> certificates. By default it rejects unverified images, replaces tags with digests (<code class="docutils literal notranslate"><span class="pre">mutateDigest</span></code>), and demands a digest.</p>
+<p><strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/variables/">Variables</a></strong> are written as <code class="docutils literal notranslate"><span class="pre">{{</span> <span class="pre">}}</span></code> and come from the request or from a rule's <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/external-data-sources/"><code class="docutils literal notranslate"><span class="pre">context</span></code></a>, which reads a ConfigMap, an API call, an image registry, or a global context entry. <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/jmespath/">JMESPath</a> transforms them, and <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#foreach"><code class="docutils literal notranslate"><span class="pre">foreach</span></code></a> repeats a check for each item of a list.</p>
+<p>Let's see the rule types together in practice.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kyverno.io/v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterPolicy</span>
 <span class="nt">metadata</span><span class="p">:</span>
@@ -301,17 +497,54 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <span class="w">              </span><span class="nt">team</span><span class="p">:</span><span class="w"> </span><span class="s">"?*"</span><span class="w">                   </span><span class="c1"># any non-empty value</span>
 <span class="w">          </span><span class="nt">spec</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">=(hostNetwork)</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">          </span><span class="c1"># checked only if present</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trusted-registry</span>
+<span class="w">      </span><span class="nt">match</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">any</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Pod"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allowed</span><span class="w">                    </span><span class="c1"># reads a ConfigMap</span>
+<span class="w">          </span><span class="nt">configMap</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">registry-config</span>
+<span class="w">            </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kyverno</span>
+<span class="w">      </span><span class="nt">validate</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">failureAction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Enforce</span>
+<span class="w">        </span><span class="nt">message</span><span class="p">:</span><span class="w"> </span><span class="s">"Images</span><span class="nv"> </span><span class="s">must</span><span class="nv"> </span><span class="s">come</span><span class="nv"> </span><span class="s">from</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">allowed</span><span class="nv"> </span><span class="s">registry."</span>
+<span class="w">        </span><span class="nt">foreach</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">list</span><span class="p">:</span><span class="w"> </span><span class="s">"request.object.spec.containers"</span><span class="w">           </span><span class="c1"># once per container</span>
+<span class="w">            </span><span class="nt">deny</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">conditions</span><span class="p">:</span>
+<span class="w">                </span><span class="nt">all</span><span class="p">:</span>
+<span class="w">                  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">element.image</span><span class="nv"> </span><span class="s">}}"</span>
+<span class="w">                    </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NotEquals</span>
+<span class="w">                    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">allowed.data.registry</span><span class="nv"> </span><span class="s">}}/*"</span><span class="w">   </span><span class="c1"># wildcard match</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default-pull-policy</span>
 <span class="w">      </span><span class="nt">match</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">any</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
 <span class="w">              </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Pod"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">preconditions</span><span class="p">:</span><span class="w">                       </span><span class="c1"># the rule runs only when true</span>
+<span class="w">        </span><span class="nt">all</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">request.operation</span><span class="nv"> </span><span class="s">||</span><span class="nv"> </span><span class="s">'BACKGROUND'</span><span class="nv"> </span><span class="s">}}"</span>
+<span class="w">            </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Equals</span>
+<span class="w">            </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CREATE</span>
 <span class="w">      </span><span class="nt">mutate</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">patchStrategicMerge</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">spec</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">containers</span><span class="p">:</span>
 <span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">(name)</span><span class="p">:</span><span class="w"> </span><span class="s">"*"</span><span class="w">                </span><span class="c1"># conditional anchor, every container</span>
-<span class="w">                </span><span class="nt">+(imagePullPolicy)</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IfNotPresent</span><span class="w">   </span><span class="c1"># adds only when missing</span>
+<span class="w">                </span><span class="nt">+(imagePullPolicy)</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IfNotPresent</span><span class="w">             </span><span class="c1"># adds only when missing</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">add-owner</span>
+<span class="w">      </span><span class="nt">match</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">any</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"ConfigMap"</span><span class="p p-Indicator">]</span>
+<span class="w">              </span><span class="nt">namespaces</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"shop"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">mutate</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">patchesJson6902</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|-</span>
+<span class="w">          </span><span class="no">- op: add                        # add, replace, or remove</span>
+<span class="w">            </span><span class="no">path: /data/owner</span>
+<span class="w">            </span><span class="no">value: payments</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default-deny</span>
 <span class="w">      </span><span class="nt">match</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">any</span><span class="p">:</span>
@@ -321,7 +554,7 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <span class="w">        </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">networking.k8s.io/v1</span>
 <span class="w">        </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NetworkPolicy</span>
 <span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default-deny</span>
-<span class="w">        </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="s">"{{request.object.metadata.name}}"</span><span class="w">   </span><span class="c1"># variable from the request</span>
+<span class="w">        </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="s">"{{request.object.metadata.name}}"</span><span class="w">        </span><span class="c1"># variable from the request</span>
 <span class="w">        </span><span class="nt">synchronize</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                  </span><span class="c1"># keeps it in line with the policy</span>
 <span class="w">        </span><span class="nt">data</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">spec</span><span class="p">:</span>
@@ -333,7 +566,8 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
 <span class="w">              </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Pod"</span><span class="p p-Indicator">]</span>
 <span class="w">      </span><span class="nt">verifyImages</span><span class="p">:</span>
-<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">imageReferences</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"registry.example.com/*"</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">imageReferences</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"registry.example.com/*"</span><span class="p p-Indicator">]</span><span class="w">        </span><span class="c1"># no variables here</span>
+<span class="w">          </span><span class="nt">failureAction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Enforce</span>
 <span class="w">          </span><span class="nt">attestors</span><span class="p">:</span>
 <span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">entries</span><span class="p">:</span>
 <span class="w">                </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">keys</span><span class="p">:</span>
@@ -343,17 +577,57 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <span class="w">                      </span><span class="no">-----END PUBLIC KEY-----</span>
 </pre></div>
 </div>
-<p><a class="reference external" href="https://kyverno.io/docs/writing-policies/variables/">Variables</a> come from the request (<code class="docutils literal notranslate"><span class="pre">request.object</span></code>, <code class="docutils literal notranslate"><span class="pre">request.userInfo</span></code>), from a ConfigMap or an API call in the rule's <code class="docutils literal notranslate"><span class="pre">context</span></code>, from an image registry, or from a global context entry. <a class="reference external" href="https://kyverno.io/docs/writing-policies/jmespath/">JMESPath</a> queries and transforms them, <code class="docutils literal notranslate"><span class="pre">preconditions</span></code> decide whether a rule runs, and <code class="docutils literal notranslate"><span class="pre">foreach</span></code> repeats a rule for each item of a list, such as each container.</p>
-<p>Rules written for Pods are <strong>autogenerated</strong> for Deployments, StatefulSets, DaemonSets, Jobs, and CronJobs, so a violation is caught at the controller instead of on each pod. The <code class="docutils literal notranslate"><span class="pre">pod-policies.kyverno.io/autogen-controllers</span></code> annotation changes or turns this off.</p>
+<p>Rules written for Pods are <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/autogen/">autogenerated</a> for Deployments, StatefulSets, DaemonSets, ReplicaSets, Jobs, and CronJobs. Autogen is skipped when the rule filters by <code class="docutils literal notranslate"><span class="pre">names</span></code>, <code class="docutils literal notranslate"><span class="pre">selector</span></code>, or <code class="docutils literal notranslate"><span class="pre">annotations</span></code>, and the <code class="docutils literal notranslate"><span class="pre">pod-policies.kyverno.io/autogen-controllers</span></code> annotation changes or disables it.</p>
+<p><a class="reference external" href="https://kubernetes.io/docs/reference/using-api/cel/">CEL</a> is the expression language of Kubernetes admission. A <code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code> takes it in <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/validate/#common-expression-language-cel"><code class="docutils literal notranslate"><span class="pre">validate.cel</span></code></a>, and the newer policy types are written entirely in it. Let's see the label check as a ValidatingPolicy.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">policies.kyverno.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ValidatingPolicy</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">require-team-label</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">validationActions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Deny"</span><span class="p p-Indicator">]</span><span class="w">              </span><span class="c1"># or Audit, Warn</span>
+<span class="w">  </span><span class="nt">matchConstraints</span><span class="p">:</span><span class="w">                        </span><span class="c1"># replaces match</span>
+<span class="w">    </span><span class="nt">resourceRules</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiGroups</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">""</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">apiVersions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"v1"</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"pods"</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">operations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"CREATE"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"UPDATE"</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">validations</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">expression</span><span class="p">:</span><span class="w"> </span><span class="s">"has(object.metadata.labels)</span><span class="nv"> </span><span class="s">&amp;&amp;</span><span class="nv"> </span><span class="s">'team'</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">object.metadata.labels"</span>
+<span class="w">      </span><span class="nt">message</span><span class="p">:</span><span class="w"> </span><span class="s">"Pods</span><span class="nv"> </span><span class="s">need</span><span class="nv"> </span><span class="s">a</span><span class="nv"> </span><span class="s">team</span><span class="nv"> </span><span class="s">label."</span>
+</pre></div>
+</div>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cleanup-policy/">cleanup policy</a></strong>, a <code class="docutils literal notranslate"><span class="pre">CleanupPolicy</span></code> in a namespace or a <code class="docutils literal notranslate"><span class="pre">ClusterCleanupPolicy</span></code>, deletes matching resources on a cron schedule. The <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cleanup-policy/#cleanup-label"><code class="docutils literal notranslate"><span class="pre">cleanup.kyverno.io/ttl</span></code></a> label deletes a single resource after a duration, without any policy.</p>
+<p>The cleanup controller needs permission to delete the kind. Let's see a cleanup policy.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kyverno.io/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterCleanupPolicy</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete-old-debug-pods</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">schedule</span><span class="p">:</span><span class="w"> </span><span class="s">"0</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*"</span><span class="w">                    </span><span class="c1"># cron, every hour</span>
+<span class="w">  </span><span class="nt">match</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">any</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Pod"</span><span class="p p-Indicator">]</span>
+<span class="w">          </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">purpose</span><span class="p">:</span><span class="w"> </span><span class="nv">debug</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">conditions</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">all</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">time_since('',</span><span class="nv"> </span><span class="s">'{{</span><span class="nv"> </span><span class="s">target.metadata.creationTimestamp</span><span class="nv"> </span><span class="s">}}',</span><span class="nv"> </span><span class="s">'')</span><span class="nv"> </span><span class="s">}}"</span>
+<span class="w">        </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GreaterThan</span>
+<span class="w">        </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">24h</span>
+</pre></div>
+</div>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">failureAction</span></code> is <code class="docutils literal notranslate"><span class="pre">Audit</span></code> by default, and <code class="docutils literal notranslate"><span class="pre">Enforce</span></code> blocks the request.</p></li>
 <li><p>Anchors make patterns conditional, and <code class="docutils literal notranslate"><span class="pre">+()</span></code> adds a value only when it's missing.</p></li>
+<li><p>Preconditions decide whether a rule runs, and <code class="docutils literal notranslate"><span class="pre">deny</span></code> decides whether it blocks.</p></li>
 <li><p>Generate rules create resources from <code class="docutils literal notranslate"><span class="pre">data</span></code> or by cloning, and <code class="docutils literal notranslate"><span class="pre">synchronize</span></code> keeps them updated.</p></li>
 <li><p>Variables come from the request, ConfigMaps, API calls, registries, and global context.</p></li>
 <li><p>Pod rules are autogenerated for the controllers that create pods.</p></li>
+<li><p>Cleanup policies delete on a schedule, and the TTL label expires one resource.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -370,7 +644,7 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <td><p><code class="docutils literal notranslate"><span class="pre">failureAction:</span> <span class="pre">Enforce</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Different action per namespace</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">failureActionOverrides</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">failureActionOverrides</span></code>, ClusterPolicy only</p></td>
 </tr>
 <tr class="row-odd"><td><p>OR between patterns</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">anyPattern</span></code></p></td>
@@ -385,34 +659,52 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <td><p>OR versus AND</p></td>
 </tr>
 <tr class="row-odd"><td><p>Conditional anchor</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(field)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(key)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Equality anchor</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">=(field)</span></code>, only if present</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">=(key)</span></code>, only when the field exists</p></td>
 </tr>
 <tr class="row-odd"><td><p>Existence anchor</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">^(list)</span></code>, at least one element matches</p></td>
 </tr>
 <tr class="row-even"><td><p>Global anchor</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&lt;(field)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;(key)</span></code>, skips the rule when it doesn't match</p></td>
 </tr>
 <tr class="row-odd"><td><p>Negation anchor</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">X(field)</span></code>, the field must not exist</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">X(key)</span></code>, the field must not exist</p></td>
 </tr>
 <tr class="row-even"><td><p>Add if not present</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">+(field)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">+(key)</span></code>, in mutate rules</p></td>
 </tr>
 <tr class="row-odd"><td><p>Any non-empty value</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;?*&quot;</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Mutate methods</p></td>
+<tr class="row-even"><td><p>Numbers and ranges</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&gt;=2&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;1-5&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Mutate methods</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">patchStrategicMerge</span></code>, <code class="docutils literal notranslate"><span class="pre">patchesJson6902</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Generate sources</p></td>
+<tr class="row-even"><td><p>&quot;A JSON patch supports anchors&quot;</p></td>
+<td><p>False. Use preconditions</p></td>
+</tr>
+<tr class="row-odd"><td><p>Mutation and validation order</p></td>
+<td><p>Mutation runs first</p></td>
+</tr>
+<tr class="row-even"><td><p>Generate sources</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">data</span></code>, <code class="docutils literal notranslate"><span class="pre">clone</span></code>, <code class="docutils literal notranslate"><span class="pre">cloneList</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Keep generated resources updated</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">synchronize:</span> <span class="pre">true</span></code></p></td>
+<tr class="row-odd"><td><p>Default <code class="docutils literal notranslate"><span class="pre">synchronize</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>A synced resource is deleted by hand</p></td>
+<td><p>Kyverno recreates it</p></td>
+</tr>
+<tr class="row-odd"><td><p>Keep generated resources after deleting the policy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">orphanDownstreamOnPolicyDelete:</span> <span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Resources older than the policy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generateExisting</span></code>, or <code class="docutils literal notranslate"><span class="pre">mutateExistingOnPolicyUpdate</span></code> with <code class="docutils literal notranslate"><span class="pre">targets</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Variable from the request</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{{request.object.metadata.name}}</span></code></p></td>
@@ -432,6 +724,18 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <tr class="row-even"><td><p>Image signatures</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">verifyImages</span></code> with Cosign keys, keyless, or Notary</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mutateDigest</span></code> default</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, tags become digests</p></td>
+</tr>
+<tr class="row-even"><td><p>Scheduled deletion</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CleanupPolicy</span></code> or <code class="docutils literal notranslate"><span class="pre">ClusterCleanupPolicy</span></code> with <code class="docutils literal notranslate"><span class="pre">schedule</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Delete one resource after a time</p></td>
+<td><p>Label <code class="docutils literal notranslate"><span class="pre">cleanup.kyverno.io/ttl:</span> <span class="pre">&quot;24h&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>CEL replacement for validate rules</p></td>
+<td><p>ValidatingPolicy</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -444,13 +748,53 @@ helm<span class="w"> </span>upgrade<span class="w"> </span>kyverno<span class="w
 <blockquote>
 <div><p><em>Admission Checks New Requests, Background Scans Check What Already Exists</em></p>
 </div></blockquote>
-<p>Applying policies is how a policy reaches resources. At <strong>admission</strong>, Kyverno checks each create or update request as it arrives. In the <strong>background</strong>, it periodically re-evaluates resources that already exist, which is the only way to catch resources created before the policy. Both are on by default, with <code class="docutils literal notranslate"><span class="pre">admission:</span> <span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">background:</span> <span class="pre">true</span></code>.</p>
-<p>Background scans never block, since the resource already exists, so their results only go to reports. A rule that depends on <code class="docutils literal notranslate"><span class="pre">request.userInfo</span></code> can't run in the background, because there is no request to read it from.</p>
-<p><a class="reference external" href="https://kyverno.io/docs/policy-reports/">Policy reports</a> are CRDs, a <code class="docutils literal notranslate"><span class="pre">PolicyReport</span></code> per namespace and a <code class="docutils literal notranslate"><span class="pre">ClusterPolicyReport</span></code> for cluster-scoped resources. Each result is <code class="docutils literal notranslate"><span class="pre">pass</span></code>, <code class="docutils literal notranslate"><span class="pre">fail</span></code>, <code class="docutils literal notranslate"><span class="pre">warn</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>, or <code class="docutils literal notranslate"><span class="pre">skip</span></code>, linked to the policy, rule, and resource.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>k<span class="w"> </span>get<span class="w"> </span>policyreport<span class="w"> </span>-A<span class="w">                                   </span><span class="c1"># one per namespace</span>
-k<span class="w"> </span>get<span class="w"> </span>clusterpolicyreport<span class="w">                               </span><span class="c1"># cluster-scoped resources</span>
-k<span class="w"> </span>get<span class="w"> </span>policyreport<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B3<span class="w"> </span><span class="s1">'result: fail'</span><span class="w">   </span><span class="c1"># failing results</span>
-k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>--field-selector<span class="w"> </span><span class="nv">reason</span><span class="o">=</span>PolicyViolation<span class="w">   </span><span class="c1"># violations as events</span>
+<p>Applying a policy is creating it in the cluster so it reaches resources. After <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">apply</span></code>, the <code class="docutils literal notranslate"><span class="pre">READY</span></code> column of <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">clusterpolicy</span></code> shows that Kyverno registered the webhooks for it.</p>
+<p>At <strong>admission</strong>, Kyverno checks each matching request as it arrives. In the <strong>background</strong>, the reports controller rescans existing resources every hour, which is the way to judge what was created before the policy. Both are on by default.</p>
+<p>A background scan never blocks, since the resource already exists. Rules that depend on who sent the request, through <code class="docutils literal notranslate"><span class="pre">request.userInfo</span></code>, <code class="docutils literal notranslate"><span class="pre">subjects</span></code>, <code class="docutils literal notranslate"><span class="pre">roles</span></code>, or <code class="docutils literal notranslate"><span class="pre">clusterRoles</span></code>, must set <code class="docutils literal notranslate"><span class="pre">background:</span> <span class="pre">false</span></code>, because there is no request to read.</p>
+<p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/policy-settings/">Policy settings</a> apply to every rule of a policy.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Controls</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">admission</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p>Checks requests</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">background</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p>Scans existing resources</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">applyRules</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">All</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">One</span></code> stops at the first matching rule</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">webhookConfiguration.failurePolicy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Fail</span></code></p></td>
+<td><p>What happens when Kyverno doesn't answer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">webhookConfiguration.timeoutSeconds</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
+<td><p>Webhook timeout, from 1 to 30</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/match-exclude/">Resource selection</a></strong> is done by <code class="docutils literal notranslate"><span class="pre">match</span></code> and <code class="docutils literal notranslate"><span class="pre">exclude</span></code>, under <code class="docutils literal notranslate"><span class="pre">any</span></code> (OR) or <code class="docutils literal notranslate"><span class="pre">all</span></code> (AND). Inside <code class="docutils literal notranslate"><span class="pre">resources</span></code>, <code class="docutils literal notranslate"><span class="pre">kinds</span></code> is mandatory, and <code class="docutils literal notranslate"><span class="pre">names</span></code>, <code class="docutils literal notranslate"><span class="pre">namespaces</span></code>, <code class="docutils literal notranslate"><span class="pre">selector</span></code>, <code class="docutils literal notranslate"><span class="pre">namespaceSelector</span></code>, <code class="docutils literal notranslate"><span class="pre">annotations</span></code>, and <code class="docutils literal notranslate"><span class="pre">operations</span></code> narrow it. A resource is processed when it matches and isn't excluded.</p>
+<p>Let's see the filters together.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">match</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">any</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"apps/v1/Deployment"</span><span class="p p-Indicator">]</span><span class="w">      </span><span class="c1"># group, version, and kind</span>
+<span class="w">        </span><span class="nt">namespaces</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"prod-*"</span><span class="p p-Indicator">]</span><span class="w">             </span><span class="c1"># wildcards work</span>
+<span class="w">        </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tier</span><span class="p">:</span><span class="w"> </span><span class="nv">critical</span><span class="p p-Indicator">}</span>
+<span class="w">        </span><span class="nt">operations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"DELETE"</span><span class="p p-Indicator">]</span>
+<span class="nt">exclude</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">any</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">clusterRoles</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"cluster-admin"</span><span class="p p-Indicator">]</span><span class="w">      </span><span class="c1"># needs background: false</span>
 </pre></div>
 </div>
 <p><strong>Draw It For Me</strong></p>
@@ -459,8 +803,8 @@ k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </spa
 <ul class="simple">
 <li><p>Admission checks new requests, and background scans check existing resources.</p></li>
 <li><p>Background scans only report, they never block.</p></li>
-<li><p>Rules that use <code class="docutils literal notranslate"><span class="pre">request.userInfo</span></code> can't run in the background.</p></li>
-<li><p>PolicyReports are per namespace, and ClusterPolicyReports cover cluster-scoped resources.</p></li>
+<li><p>Rules that depend on who sent the request need <code class="docutils literal notranslate"><span class="pre">background:</span> <span class="pre">false</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">match</span></code> picks resources, <code class="docutils literal notranslate"><span class="pre">exclude</span></code> removes some, and <code class="docutils literal notranslate"><span class="pre">kinds</span></code> is mandatory.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -476,23 +820,29 @@ k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </spa
 <tr class="row-odd"><td><p>Default for <code class="docutils literal notranslate"><span class="pre">admission</span></code> and <code class="docutils literal notranslate"><span class="pre">background</span></code></p></td>
 <td><p>Both <code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Background scan blocks a resource</p></td>
-<td><p>Never. It only reports</p></td>
+<tr class="row-even"><td><p>&quot;A background scan deletes or blocks violations&quot;</p></td>
+<td><p>False. It only reports</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request.userInfo</span></code> in a background rule</p></td>
-<td><p>Not allowed</p></td>
+<tr class="row-odd"><td><p>How often background scans run</p></td>
+<td><p>Every hour, <code class="docutils literal notranslate"><span class="pre">backgroundScanInterval</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Namespaced results</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">PolicyReport</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">request.userInfo</span></code> in a rule</p></td>
+<td><p>Needs <code class="docutils literal notranslate"><span class="pre">background:</span> <span class="pre">false</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Cluster-scoped results</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ClusterPolicyReport</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">any</span></code> versus <code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
+<td><p>OR versus AND</p></td>
 </tr>
-<tr class="row-even"><td><p>Result values</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pass</span></code>, <code class="docutils literal notranslate"><span class="pre">fail</span></code>, <code class="docutils literal notranslate"><span class="pre">warn</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>, <code class="docutils literal notranslate"><span class="pre">skip</span></code></p></td>
+<tr class="row-even"><td><p>Mandatory field under <code class="docutils literal notranslate"><span class="pre">resources</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kinds</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Violation visible to users</p></td>
-<td><p>Kubernetes events and the admission error message</p></td>
+<tr class="row-odd"><td><p>Only the first matching rule</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">applyRules:</span> <span class="pre">One</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Is the policy ready</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">get</span> <span class="pre">clusterpolicy</span></code>, <code class="docutils literal notranslate"><span class="pre">READY</span></code> column</p></td>
+</tr>
+<tr class="row-odd"><td><p>Try a policy without blocking anyone</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">failureAction:</span> <span class="pre">Audit</span></code>, then read the reports</p></td>
 </tr>
 </tbody>
 </table>
@@ -504,54 +854,90 @@ k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </spa
 <section id="kca-policy-management">
 <span id="policy-management-10"></span><h2>Policy Management (10%)<a class="headerlink" href="#kca-policy-management" title="Link to this heading">¶</a></h2>
 <blockquote>
-<div><p><em>Exceptions Skip a Rule for Named Resources, and Cleanup Policies Delete on Schedule</em></p>
+<div><p><em>Reports Show What Policies Found, and Exceptions Let Named Resources Through</em></p>
 </div></blockquote>
-<p>Policy management is running policies over time, with exceptions for the resources that legitimately can't comply and cleanup for resources that should expire. A <a class="reference external" href="https://kyverno.io/docs/exceptions/">PolicyException</a> lets named resources skip specific rules of a policy without changing the policy itself.</p>
-<p>Exceptions have to be enabled with <code class="docutils literal notranslate"><span class="pre">--enablePolicyException</span></code>, and <code class="docutils literal notranslate"><span class="pre">--exceptionNamespace</span></code> limits where they can be created, so only trusted teams can grant them. A <code class="docutils literal notranslate"><span class="pre">podSecurity</span></code> rule can also exempt specific controls or images.</p>
+<p>Policy management is running policies over time, reading what they found, letting through what can't comply, and watching how Kyverno performs.</p>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/reports/">policy report</a></strong> is a CRD with the results for one resource, owned by it. Namespaced resources get a <code class="docutils literal notranslate"><span class="pre">PolicyReport</span></code>, and cluster-scoped ones a <code class="docutils literal notranslate"><span class="pre">ClusterPolicyReport</span></code>. Each result is <code class="docutils literal notranslate"><span class="pre">pass</span></code>, <code class="docutils literal notranslate"><span class="pre">fail</span></code>, <code class="docutils literal notranslate"><span class="pre">warn</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>, or <code class="docutils literal notranslate"><span class="pre">skip</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">skip</span></code> means a precondition, anchor, or exception bypassed the rule. A request blocked by <code class="docutils literal notranslate"><span class="pre">Enforce</span></code> creates no resource, so it has no report. Look for it in Kubernetes events or metrics.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">failureAction</span></code> with <code class="docutils literal notranslate"><span class="pre">background:</span> <span class="pre">true</span></code></p></th>
+<th class="head"><p>New resource</p></th>
+<th class="head"><p>Existing resource</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Enforce</span></code></p></td>
+<td><p>Only passes</p></td>
+<td><p>Reported</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Audit</span></code></p></td>
+<td><p>Reported</p></td>
+<td><p>Reported</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>k<span class="w"> </span>get<span class="w"> </span>policyreport<span class="w"> </span>-A<span class="w">                                          </span><span class="c1"># one report per namespaced resource</span>
+k<span class="w"> </span>get<span class="w"> </span>clusterpolicyreport<span class="w">                                      </span><span class="c1"># cluster-scoped resources</span>
+k<span class="w"> </span>get<span class="w"> </span>policyreport<span class="w"> </span>-n<span class="w"> </span>shop<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B3<span class="w"> </span><span class="s1">'result: fail'</span><span class="w">   </span><span class="c1"># failing results</span>
+k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-A<span class="w"> </span>--field-selector<span class="w"> </span><span class="nv">reason</span><span class="o">=</span>PolicyViolation<span class="w">        </span><span class="c1"># violations as events</span>
+</pre></div>
+</div>
+<p>A <strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/exceptions/">PolicyException</a></strong> lets matching resources skip specific rules without changing the policy. It is disabled by default, and <code class="docutils literal notranslate"><span class="pre">exceptionNamespace</span></code> limits where exceptions are accepted, so only trusted teams can grant them.</p>
+<p>Let's see an exception for the label rule.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kyverno.io/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PolicyException</span>
 <span class="nt">metadata</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-monitoring-hostnetwork</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-node-exporter</span>
 <span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kyverno-exceptions</span><span class="w">            </span><span class="c1"># must be an allowed exception namespace</span>
 <span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">exceptions</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">policyName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop-baseline</span>
-<span class="w">      </span><span class="nt">ruleNames</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"require-team-label"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">ruleNames</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">require-team-label</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">autogen-require-team-label</span><span class="w">       </span><span class="c1"># the autogen rule for DaemonSets</span>
 <span class="w">  </span><span class="nt">match</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">any</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
-<span class="w">          </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Pod"</span><span class="p p-Indicator">]</span>
+<span class="w">          </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Pod"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"DaemonSet"</span><span class="p p-Indicator">]</span>
 <span class="w">          </span><span class="nt">namespaces</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"monitoring"</span><span class="p p-Indicator">]</span>
-<span class="w">          </span><span class="nt">names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"node-exporter-*"</span><span class="p p-Indicator">]</span>
-<span class="nn">---</span>
-<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kyverno.io/v2</span>
-<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterCleanupPolicy</span>
-<span class="nt">metadata</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delete-old-debug-pods</span>
-<span class="nt">spec</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">schedule</span><span class="p">:</span><span class="w"> </span><span class="s">"0</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*"</span><span class="w">                    </span><span class="c1"># cron, every hour</span>
-<span class="w">  </span><span class="nt">match</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">any</span><span class="p">:</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">resources</span><span class="p">:</span>
-<span class="w">          </span><span class="nt">kinds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"Pod"</span><span class="p p-Indicator">]</span>
-<span class="w">          </span><span class="nt">selector</span><span class="p">:</span>
-<span class="w">            </span><span class="nt">matchLabels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">purpose</span><span class="p">:</span><span class="w"> </span><span class="nv">debug</span><span class="p p-Indicator">}</span>
-<span class="w">  </span><span class="nt">conditions</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">all</span><span class="p">:</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">time_since('',</span><span class="nv"> </span><span class="s">'{{</span><span class="nv"> </span><span class="s">target.metadata.creationTimestamp</span><span class="nv"> </span><span class="s">}}',</span><span class="nv"> </span><span class="s">'')</span><span class="nv"> </span><span class="s">}}"</span>
-<span class="w">        </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GreaterThan</span>
-<span class="w">        </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">24h</span>
+<span class="w">          </span><span class="nt">names</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"node-exporter*"</span><span class="p p-Indicator">]</span>
 </pre></div>
 </div>
-<p><a class="reference external" href="https://kyverno.io/docs/policy-types/cleanup-policy/">Cleanup policies</a>, a <code class="docutils literal notranslate"><span class="pre">CleanupPolicy</span></code> per namespace or a <code class="docutils literal notranslate"><span class="pre">ClusterCleanupPolicy</span></code>, delete matching resources on a cron schedule. For one-off resources, the <code class="docutils literal notranslate"><span class="pre">cleanup.kyverno.io/ttl</span></code> label deletes a resource after a duration, such as <code class="docutils literal notranslate"><span class="pre">24h</span></code>, without any policy.</p>
+<p><strong><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/monitoring/">Metrics</a></strong> are exposed in the <a class="reference external" href="https://prometheus.io/docs/introduction/overview/">Prometheus</a> format by each controller, through a Service on port 8000.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Metric</p></th>
+<th class="head"><p>Tells</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/reference/metrics/#policy-and-rule-execution"><code class="docutils literal notranslate"><span class="pre">kyverno_policy_results</span></code></a></p></td>
+<td><p>Rule results, from admission or background scans</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kyverno_policy_rule_info_total</span></code></p></td>
+<td><p>Which rules exist and their mode</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kyverno_policy_execution_duration_seconds</span></code></p></td>
+<td><p>How long rules take</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kyverno_admission_review_duration_seconds</span></code></p></td>
+<td><p>Latency added to API requests</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kyverno_admission_requests_total</span></code></p></td>
+<td><p>Requests Kyverno received</p></td>
+</tr>
+</tbody>
+</table>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
-<li><p>A PolicyException skips named rules for matching resources without editing the policy.</p></li>
-<li><p>Exceptions must be enabled, and their namespaces restricted.</p></li>
-<li><p>Cleanup policies delete matching resources on a cron schedule.</p></li>
-<li><p>The <code class="docutils literal notranslate"><span class="pre">cleanup.kyverno.io/ttl</span></code> label expires a single resource.</p></li>
+<li><p>A policy report belongs to one resource, and requests blocked at admission don't get one.</p></li>
+<li><p>Results are <code class="docutils literal notranslate"><span class="pre">pass</span></code>, <code class="docutils literal notranslate"><span class="pre">fail</span></code>, <code class="docutils literal notranslate"><span class="pre">warn</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>, or <code class="docutils literal notranslate"><span class="pre">skip</span></code>.</p></li>
+<li><p>A PolicyException skips named rules without editing the policy.</p></li>
+<li><p>Exceptions are disabled by default, and their namespace should be restricted.</p></li>
+<li><p>Each controller exposes Prometheus metrics on port 8000.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -561,26 +947,44 @@ k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </spa
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p>Namespaced results</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PolicyReport</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cluster-scoped results</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ClusterPolicyReport</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Result values</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pass</span></code>, <code class="docutils literal notranslate"><span class="pre">fail</span></code>, <code class="docutils literal notranslate"><span class="pre">warn</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>, <code class="docutils literal notranslate"><span class="pre">skip</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;A blocked request appears in a PolicyReport&quot;</p></td>
+<td><p>False. Check events and metrics</p></td>
+</tr>
+<tr class="row-even"><td><p>Why a result is <code class="docutils literal notranslate"><span class="pre">skip</span></code></p></td>
+<td><p>Precondition, anchor, or exception</p></td>
+</tr>
+<tr class="row-odd"><td><p>Turn <code class="docutils literal notranslate"><span class="pre">fail</span></code> into <code class="docutils literal notranslate"><span class="pre">warn</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policies.kyverno.io/scored:</span> <span class="pre">&quot;false&quot;</span></code></p></td>
+</tr>
 <tr class="row-even"><td><p>Skip a rule for some resources</p></td>
 <td><p>PolicyException</p></td>
 </tr>
-<tr class="row-odd"><td><p>Enable exceptions</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--enablePolicyException</span></code></p></td>
+<tr class="row-odd"><td><p>&quot;PolicyExceptions work out of the box&quot;</p></td>
+<td><p>False. They are disabled by default</p></td>
 </tr>
 <tr class="row-even"><td><p>Restrict where exceptions live</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--exceptionNamespace</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exceptionNamespace</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Exempt controls in Pod Security rules</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">podSecurity.exclude</span></code></p></td>
+<tr class="row-odd"><td><p>Exempt controls of a Pod Security rule</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">podSecurity.exclude</span></code>, or <code class="docutils literal notranslate"><span class="pre">podSecurity</span></code> in the exception</p></td>
 </tr>
-<tr class="row-even"><td><p>Scheduled deletion</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">CleanupPolicy</span></code> or <code class="docutils literal notranslate"><span class="pre">ClusterCleanupPolicy</span></code> with <code class="docutils literal notranslate"><span class="pre">schedule</span></code></p></td>
+<tr class="row-even"><td><p>Exception for a Deployment</p></td>
+<td><p>Include the <code class="docutils literal notranslate"><span class="pre">autogen-</span></code> rule names</p></td>
 </tr>
-<tr class="row-odd"><td><p>Delete one resource after a time</p></td>
-<td><p>Label <code class="docutils literal notranslate"><span class="pre">cleanup.kyverno.io/ttl:</span> <span class="pre">&quot;24h&quot;</span></code></p></td>
+<tr class="row-odd"><td><p>Metrics port</p></td>
+<td><p>8000</p></td>
 </tr>
-<tr class="row-even"><td><p>Who runs cleanup</p></td>
-<td><p>The cleanup controller</p></td>
+<tr class="row-even"><td><p>Rule latency metric</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kyverno_policy_execution_duration_seconds</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -594,17 +998,41 @@ k<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </spa
 <blockquote>
 <div><p><em>The CLI Tests Policies Before They Reach the Cluster</em></p>
 </div></blockquote>
-<p>The <a class="reference external" href="https://kyverno.io/docs/kyverno-cli/">Kyverno CLI</a> runs policies outside the cluster, so they can be tested in CI before being applied. <code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">apply</span></code> applies policies to resource files or to a live cluster and prints the result, and <code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">test</span></code> runs declared test cases with expected results.</p>
-<p>A test is a <code class="docutils literal notranslate"><span class="pre">kyverno-test.yaml</span></code> file that lists policies, resources, and the expected result per rule and resource. <code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">jp</span></code> evaluates JMESPath expressions, useful for debugging variables, and the CLI also works as a <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> plugin.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w">                 </span><span class="c1"># policy against a file</span>
-kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--cluster<span class="w">                           </span><span class="c1"># against the live cluster</span>
-kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w"> </span>-p<span class="w">              </span><span class="c1"># prints the policy report</span>
-kyverno<span class="w"> </span>apply<span class="w"> </span>mutate.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w"> </span>-o<span class="w"> </span>out/<span class="w">         </span><span class="c1"># writes mutated resources</span>
-kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w"> </span>--values-file<span class="w"> </span>values.yaml<span class="w">   </span><span class="c1"># variables for context</span>
-kyverno<span class="w"> </span><span class="nb">test</span><span class="w"> </span>.<span class="w">                                                </span><span class="c1"># runs every kyverno-test.yaml under the dir</span>
-kyverno<span class="w"> </span>jp<span class="w"> </span>query<span class="w"> </span><span class="s2">"spec.containers[].image"</span><span class="w"> </span>-i<span class="w"> </span>pod.yaml<span class="w">        </span><span class="c1"># evaluates JMESPath</span>
-kyverno<span class="w"> </span>create<span class="w"> </span><span class="nb">test</span><span class="w">                                           </span><span class="c1"># scaffolds a test file</span>
+<p>The <strong><a class="reference external" href="https://kyverno.io/docs/kyverno-cli/reference/kyverno/">Kyverno CLI</a></strong> is a binary that runs the Kyverno engine outside the cluster, so policies are tested in CI before they are applied. <a class="reference external" href="https://kyverno.io/docs/kyverno-cli/reference/kyverno_apply/"><code class="docutils literal notranslate"><span class="pre">apply</span></code></a> runs policies on resources, <a class="reference external" href="https://kyverno.io/docs/kyverno-cli/reference/kyverno_test/"><code class="docutils literal notranslate"><span class="pre">test</span></code></a> compares results with expected ones, and <a class="reference external" href="https://release-1-19-0.kyverno.io/docs/kyverno-cli/reference/kyverno_jp_query/"><code class="docutils literal notranslate"><span class="pre">jp</span></code></a> evaluates JMESPath.</p>
+<p>It installs with <a class="reference external" href="https://brew.sh/">Homebrew</a>, with <a class="reference external" href="https://krew.sigs.k8s.io/">Krew</a> as a <code class="docutils literal notranslate"><span class="pre">kubectl</span></code> plugin, or from the <a class="reference external" href="https://github.com/kyverno/kyverno/releases">releases page</a>. Homebrew and Krew give the latest version, which no longer runs <code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code>, so take a 1.19 binary for the policies in this post.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>brew<span class="w"> </span>install<span class="w"> </span>kyverno<span class="w">                                              </span><span class="c1"># or: kubectl krew install kyverno</span>
+kyverno<span class="w"> </span>version
+kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w">                     </span><span class="c1"># policy against a file</span>
+kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--cluster<span class="w">                               </span><span class="c1"># against the live cluster</span>
+kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w"> </span>-p<span class="w">                  </span><span class="c1"># prints a policy report</span>
+kyverno<span class="w"> </span>apply<span class="w"> </span>mutate.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w"> </span>-o<span class="w"> </span>out/<span class="w">             </span><span class="c1"># writes mutated resources</span>
+kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w"> </span>-f<span class="w"> </span>values.yaml<span class="w">      </span><span class="c1"># values for variables</span>
+kyverno<span class="w"> </span>apply<span class="w"> </span>policy.yaml<span class="w"> </span>--resource<span class="w"> </span>pod.yaml<span class="w"> </span>-e<span class="w"> </span>exception.yaml<span class="w">   </span><span class="c1"># with a PolicyException</span>
+kyverno<span class="w"> </span><span class="nb">test</span><span class="w"> </span>.<span class="w">                                                    </span><span class="c1"># every kyverno-test.yaml under the dir</span>
+kyverno<span class="w"> </span><span class="nb">test</span><span class="w"> </span>.<span class="w"> </span>--fail-only<span class="w">                                        </span><span class="c1"># shows only failures</span>
+kyverno<span class="w"> </span>jp<span class="w"> </span>query<span class="w"> </span><span class="s2">"spec.containers[].image"</span><span class="w"> </span>-i<span class="w"> </span>pod.yaml<span class="w">            </span><span class="c1"># evaluates JMESPath</span>
+kyverno<span class="w"> </span>create<span class="w"> </span><span class="nb">test</span><span class="w">                                               </span><span class="c1"># scaffolds a test file</span>
 </pre></div>
+</div>
+<p>A test declares the policies, the resources, and the expected result of each rule. Let's see one.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">kyverno-test.yaml</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cli.kyverno.io/v1alpha1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Test</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop-baseline</span>
+<span class="nt">policies</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop-baseline.yaml</span>
+<span class="nt">resources</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pods.yaml</span>
+<span class="nt">results</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop-baseline</span>
+<span class="w">    </span><span class="nt">rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">require-team-label</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"web-without-team"</span><span class="p p-Indicator">]</span><span class="w">        </span><span class="c1"># names inside pods.yaml</span>
+<span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pod</span>
+<span class="w">    </span><span class="nt">result</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fail</span><span class="w">                           </span><span class="c1"># pass, fail, or skip</span>
+</pre></div>
+</div>
 </div>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
@@ -612,8 +1040,9 @@ kyverno<span class="w"> </span>create<span class="w"> </span><span class="nb">te
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">apply</span></code> runs policies against files or the live cluster.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">test</span></code> compares results with the expected ones in <code class="docutils literal notranslate"><span class="pre">kyverno-test.yaml</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--values-file</span></code> supplies the variables that would come from the cluster.</p></li>
+<li><p>A values file supplies the variables that would come from the cluster.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">jp</span></code> debugs JMESPath expressions.</p></li>
+<li><p>The CLI version has to run the policy type you wrote.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -623,31 +1052,40 @@ kyverno<span class="w"> </span>create<span class="w"> </span><span class="nb">te
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p>Install the CLI</p></td>
+<td><p>Homebrew, Krew, or a release binary</p></td>
+</tr>
+<tr class="row-odd"><td><p>As a kubectl plugin</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">kyverno</span></code></p></td>
+</tr>
 <tr class="row-even"><td><p>Test a policy on a file</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">apply</span> <span class="pre">policy.yaml</span> <span class="pre">--resource</span> <span class="pre">pod.yaml</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Test against the cluster</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">apply</span> <span class="pre">policy.yaml</span> <span class="pre">--cluster</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>See the report</p></td>
+<tr class="row-even"><td><p>&quot;<code class="docutils literal notranslate"><span class="pre">apply</span></code> installs the policy in the cluster&quot;</p></td>
+<td><p>False. It only evaluates it</p></td>
+</tr>
+<tr class="row-odd"><td><p>See the report</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">-p</span></code> or <code class="docutils literal notranslate"><span class="pre">--policy-report</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Save mutated output</p></td>
+<tr class="row-even"><td><p>Save mutated output</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">-o</span> <span class="pre">&lt;dir&gt;</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Variables for <code class="docutils literal notranslate"><span class="pre">context</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--values-file</span></code></p></td>
+<tr class="row-odd"><td><p>Variables for a policy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-f</span></code> with a values file, or <code class="docutils literal notranslate"><span class="pre">--set</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Declarative tests</p></td>
+<tr class="row-even"><td><p>Declarative tests</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">test</span> <span class="pre">&lt;dir&gt;</span></code> with <code class="docutils literal notranslate"><span class="pre">kyverno-test.yaml</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Expected result field</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">result:</span> <span class="pre">pass</span></code> or <code class="docutils literal notranslate"><span class="pre">fail</span></code> per policy, rule, and resource</p></td>
+<tr class="row-odd"><td><p>Expected result field</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">result</span></code> per policy, rule, and resource</p></td>
 </tr>
-<tr class="row-odd"><td><p>JMESPath debugging</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">jp</span></code></p></td>
+<tr class="row-even"><td><p>JMESPath debugging</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kyverno</span> <span class="pre">jp</span> <span class="pre">query</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Used in pipelines</p></td>
+<tr class="row-odd"><td><p>Used in pipelines</p></td>
 <td><p>Yes, to test policies before applying them</p></td>
 </tr>
 </tbody>
@@ -657,10 +1095,91 @@ kyverno<span class="w"> </span>create<span class="w"> </span><span class="nb">te
 <p><strong>My Doubts</strong></p>
 <TODO>
 </section>
+<section id="kca-annotations">
+<span id="extra-kyverno-annotations-and-labels-cheatsheet"></span><h2>Extra: Kyverno Annotations and Labels Cheatsheet<a class="headerlink" href="#kca-annotations" title="Link to this heading">¶</a></h2>
+<p>The annotations and labels that change how Kyverno behaves:</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Where</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pod-policies.kyverno.io/autogen-controllers</span></code></p></td>
+<td><p>Policy annotation</p></td>
+<td><p>Picks the controllers autogen covers, or <code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">policies.kyverno.io/scored</span></code></p></td>
+<td><p>Policy annotation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> turns <code class="docutils literal notranslate"><span class="pre">fail</span></code> into <code class="docutils literal notranslate"><span class="pre">warn</span></code> in reports</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">policies.kyverno.io/category</span></code><br><code class="docutils literal notranslate"><span class="pre">policies.kyverno.io/severity</span></code></p></td>
+<td><p>Policy annotations</p></td>
+<td><p>Copied to each report result</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cleanup.kyverno.io/ttl</span></code></p></td>
+<td><p>Resource label</p></td>
+<td><p>Deletes the resource after a duration</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rbac.kyverno.io/aggregate-to-&lt;controller&gt;</span></code></p></td>
+<td><p>ClusterRole label</p></td>
+<td><p>Adds permissions to a controller</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="kca-defaults">
+<span id="extra-kyverno-defaults-cheatsheet"></span><h2>Extra: Kyverno Defaults Cheatsheet<a class="headerlink" href="#kca-defaults" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">ClusterPolicy</span></code> era defaults the exam asks about:</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">failureAction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Audit</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">failurePolicy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Fail</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">admission</span></code><br><code class="docutils literal notranslate"><span class="pre">background</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">applyRules</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">All</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Webhook timeout</p></td>
+<td><p>10s, from 1 to 30</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundScanInterval</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1h</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">synchronize</span></code><br><code class="docutils literal notranslate"><span class="pre">generateExisting</span></code><br><code class="docutils literal notranslate"><span class="pre">orphanDownstreamOnPolicyDelete</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">required</span></code><br><code class="docutils literal notranslate"><span class="pre">mutateDigest</span></code><br><code class="docutils literal notranslate"><span class="pre">verifyDigest</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">enablePolicyException</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Metrics port</p></td>
+<td><p>8000</p></td>
+</tr>
+<tr class="row-even"><td><p>Namespaces outside the webhooks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kube-system</span></code><br><code class="docutils literal notranslate"><span class="pre">kyverno</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://training.linuxfoundation.org/certification/kyverno-certified-associate-kca/">Kyverno Certified Associate (KCA) (Linux Foundation)</a></p></li>
+<li><p><a class="reference external" href="https://github.com/cncf/curriculum/blob/main/KCA_Curriculum.pdf">KCA Curriculum (CNCF)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/index">Prep Course Kyverno Certified Associate (KCA) (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/mcp">KodeKloud Notes MCP Server (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Kyverno-Introduction/Kyverno-Architecture-Part-1/page">Kyverno Architecture Part 1 (KodeKloud)</a></p></li>
@@ -668,19 +1187,21 @@ kyverno<span class="w"> </span>create<span class="w"> </span><span class="nb">te
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Validate-Rules/Patterns-Anchors-Part-1/page">Patterns Anchors Part 1 (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Mutate-Rules/Strategic-Merge-Patch/page">Strategic Merge Patch (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Generate-Rules/Data-Source-Syncronization-Effect/page">Data Source Synchronization Effect (KodeKloud)</a></p></li>
+<li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/External-Data-Sources/Variables-from-Image-Registeries/page">Variables from Image Registries (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/ImageVerify-Rules/Verify-Image-Attestations/page">Verify Image Attestations (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Policy-Exceptions/Policy-Exceptions/page">Policy Exceptions (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Cleanup-Policies/Cleanup-Label/page">Cleanup Label (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Reporting/PolicyReport-from-Background-Scan/page">PolicyReport from Background Scan (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Kyverno-Certified-Associate-KCA-Certification/Kyverno-CLI/test-Command/page">test Command (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://kyverno.io/docs/introduction/">Introduction (Kyverno)</a></p></li>
-<li><p><a class="reference external" href="https://kyverno.io/docs/installation/methods/">Installation Methods (Kyverno)</a></p></li>
-<li><p><a class="reference external" href="https://kyverno.io/docs/writing-policies/validate/">Validate Rules (Kyverno)</a></p></li>
-<li><p><a class="reference external" href="https://kyverno.io/docs/writing-policies/mutate/">Mutate Rules (Kyverno)</a></p></li>
-<li><p><a class="reference external" href="https://kyverno.io/docs/writing-policies/generate/">Generate Rules (Kyverno)</a></p></li>
-<li><p><a class="reference external" href="https://kyverno.io/docs/exceptions/">Policy Exceptions (Kyverno)</a></p></li>
-<li><p><a class="reference external" href="https://kyverno.io/docs/policy-reports/">Policy Reports (Kyverno)</a></p></li>
-<li><p><a class="reference external" href="https://kyverno.io/docs/kyverno-cli/">Kyverno CLI (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://kyverno.io/docs/installation/installation/">Installation (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://kyverno.io/docs/installation/upgrading/">Upgrading Kyverno (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20/">Announcing Kyverno 1.20 (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/policy-types/cluster-policy/overview/">ClusterPolicy Overview (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://kyverno.io/docs/policy-types/overview/">Policy Types (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/exceptions/">Policy Exceptions (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://release-1-19-0.kyverno.io/docs/guides/reports/">Policy Reports (Kyverno)</a></p></li>
+<li><p><a class="reference external" href="https://kyverno.io/docs/kyverno-cli/reference/kyverno/">Kyverno CLI (Kyverno)</a></p></li>
 </ul>
 <script type="application/ld+json">
 {
@@ -799,6 +1320,8 @@ kyverno<span class="w"> </span>create<span class="w"> </span><span class="nb">te
 <li><a class="reference internal" href="#kca-applying-policies">Applying Policies (10%)</a></li>
 <li><a class="reference internal" href="#kca-policy-management">Policy Management (10%)</a></li>
 <li><a class="reference internal" href="#kca-cli">Kyverno CLI (12%)</a></li>
+<li><a class="reference internal" href="#kca-annotations">Extra: Kyverno Annotations and Labels Cheatsheet</a></li>
+<li><a class="reference internal" href="#kca-defaults">Extra: Kyverno Defaults Cheatsheet</a></li>
 <li><a class="reference internal" href="#references">References</a></li>
 </ul>
 </li>

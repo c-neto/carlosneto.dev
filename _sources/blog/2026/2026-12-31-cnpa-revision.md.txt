@@ -25,15 +25,48 @@ Revision for the Certified Cloud Native Platform Engineering Associate (CNPA) ex
 
 > *A Platform Is a Product for Developers, and Golden Paths Are Its Features*
 
-Platform engineering is the discipline of building and running an internal platform that gives application teams self-service access to the infrastructure and tools they need. It lowers their **cognitive load**, so they ship features instead of learning every tool, while the platform team keeps security, cost, and reliability consistent behind the scenes.
+Platform engineering is the discipline of building and running an internal platform that gives application teams self-service access to the infrastructure and tools they need. It lowers their **cognitive load**, so they ship features instead of learning every tool, while security, cost, and reliability stay consistent.
 
-The platform is treated as a **product**. Its users are the developers, so the platform team does user research, keeps a roadmap, and measures adoption, and teams use it because it's the easiest path, not because it's mandatory. A **golden path** is an opinionated, supported way to do a common task, such as creating a service, that stays optional.
+The [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/) describes the platform as a layer between the application teams and the providers of capabilities, internal or external. Developers consume it through portals, APIs, CLIs, and templates, and behind those interfaces the platform automates the providers.
 
-The **thinnest viable platform** starts as small as possible, even a wiki page of conventions, and grows with demand. [Team Topologies](https://teamtopologies.com/key-concepts) names the teams around it. **Stream-aligned** teams deliver features, the **platform** team serves them **as a service**, **enabling** teams coach, and **complicated-subsystem** teams own specialist areas.
+| Capability | Examples |
+| --- | --- |
+| Interfaces | Web portals, APIs, CLIs, golden path templates, and docs |
+| Automation | Building, testing, delivering, and verifying services |
+| Development | Hosted IDEs and remote development environments |
+| Runtime services | Compute, network, storage, databases, messaging |
+| Cross-cutting | Observability, identity, secrets, security, artifact storage |
 
-The [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/) describes the platform's capabilities, and the [Platform Engineering Maturity Model](https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/) rates five aspects, investment, adoption, interfaces, operations, and measurement, across four levels, **Provisional**, **Operational**, **Scalable**, and **Optimizing**.
+The platform is treated as a **product**. Its users are the developers, so the platform team does user research, keeps a roadmap, and measures adoption. A good platform has documentation and onboarding, works by self-service, is secure by default, and stays optional and composable.
 
-Platforms are built on **declarative** configuration, where you describe the desired state and a controller reconciles it, rather than imperative scripts that list steps. Kubernetes is the usual foundation, since its control loops reconcile any resource the platform defines.
+A **golden path** is an opinionated, supported way to do a common task, such as creating a service. The **thinnest viable platform** starts as small as possible, even a wiki page of conventions, and grows with demand.
+
+[DevOps](https://dora.dev/capabilities/) is a way of working where development and operations share the responsibility for software, supported by automation and feedback. Platform engineering doesn't replace it. It packages practices such as CI, delivery, infrastructure as code, and monitoring into self-service, so each team doesn't build them alone.
+
+[Team Topologies](https://teamtopologies.com/key-concepts) names four team types and how they interact. A platform team mostly works **as a service**, with **collaboration** while something new is discovered and **facilitating** when the goal is to teach.
+
+| Team type | What it does |
+| --- | --- |
+| Stream-aligned | Delivers features for one flow of business value |
+| Platform | Provides internal services that the others consume |
+| Enabling | Coaches teams to gain a capability |
+| Complicated-subsystem | Owns a part that needs rare specialist knowledge |
+
+The [Platform Engineering Maturity Model](https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/) rates five aspects across four levels. It is a tool to find the next step, and a higher level isn't a goal for every organization.
+
+| Aspect | Provisional → Operational → Scalable → Optimizing |
+| --- | --- |
+| Investment | Voluntary or temporary → dedicated team → as product → enabled ecosystem |
+| Adoption | Erratic → extrinsic push → intrinsic pull → participatory |
+| Interfaces | Custom processes → standard tooling → self-service → integrated services |
+| Operations | By request → centrally tracked → centrally enabled → managed services |
+| Measurement | Ad hoc → consistent collection → insights → quantitative and qualitative |
+
+[Declarative management](https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/) describes the desired state and lets a controller reach it, as `kubectl apply` does with files. Imperative management lists the steps or commands. Platforms prefer declarative resources because they can be versioned, reviewed, and reconciled again after a change.
+
+An **environment** is a place where the application runs with its own configuration and access, such as development, staging, and production. A preview environment is created for a pull request and destroyed after it. The same artifact moves through them, and only the configuration changes.
+
+[Continuous integration](https://dora.dev/capabilities/continuous-integration/) merges small changes often and builds and tests each one. [Continuous delivery](https://dora.dev/capabilities/continuous-delivery/) keeps every change ready to release, and continuous deployment releases it with no manual step. Both are covered in [Continuous Delivery](#cnpa-continuous-delivery).
 
 **Draw It For Me**
 
@@ -44,24 +77,30 @@ Platforms are built on **declarative** configuration, where you describe the des
 - Platform engineering gives developers self-service and lowers their cognitive load.
 - The platform is a product, with developers as its users.
 - Golden paths are supported defaults, not mandates.
-- Team Topologies separates stream-aligned, platform, enabling, and complicated-subsystem teams.
+- DevOps is a way of working, and the platform turns its practices into self-service.
+- Team Topologies has stream-aligned, platform, enabling, and complicated-subsystem teams.
 - The CNCF maturity model goes from Provisional to Operational, Scalable, and Optimizing.
+- Declarative resources describe the desired state, and controllers reconcile it.
 
 :::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Main goal of a platform | Self-service that reduces developers' cognitive load |
 | Platform as a product | Developers are customers, with research, roadmap, and feedback |
+| "The platform team builds what it finds interesting" | False. It builds what its users need |
 | Golden path | Opinionated, supported, optional way to do a common task |
-| "Developers must be forced to use the platform" | False. Adoption should come from it being the easiest path |
+| "Developers must be forced to use the platform" | False. Adoption should come from it being useful and easy |
 | Thinnest viable platform | Start small and grow with demand |
+| "Platform engineering replaces DevOps" | False. It scales DevOps practices through self-service |
 | Team that delivers features | Stream-aligned |
-| Platform team interaction | X-as-a-Service |
 | Team that coaches others | Enabling |
+| Platform team interaction | X-as-a-Service |
 | Maturity levels | Provisional, Operational, Scalable, Optimizing |
 | Maturity aspects | Investment, adoption, interfaces, operations, measurement |
+| Adoption at the Scalable level | Intrinsic pull |
 | Declarative versus imperative | Desired state reconciled versus steps executed |
-| DevOps versus platform engineering | A culture versus a team that productizes the shared tooling |
+| Continuous delivery versus deployment | Ready to release versus released automatically |
+| "Each environment rebuilds the image" | False. Build once and promote the same artifact |
 :::
 
 **My Doubts**
@@ -73,9 +112,15 @@ Platforms are built on **declarative** configuration, where you describe the des
 
 > *The Portal Is the Front Door, and the Platform Is the House Behind It*
 
-An **internal developer platform** (IDP) is the full set of tools, APIs, and automation the platform team provides. An **internal developer portal** is the user interface in front of it, where developers find services, documentation, and templates, with [Backstage](/blog/2026/2026-12-30-cba-revision.md) as the best-known example. A portal without a platform behind it is only a catalog.
+An **internal developer platform** (IDP) is the set of tools, APIs, and automation that the platform team provides. An **internal developer portal** is the web interface in front of it, where developers find services, documentation, and templates. A portal with no platform behind it can show information but can't provision anything.
 
-Developer experience is how easy the platform is to use. Developers reach it through a portal, a CLI, or an API, the same capabilities through each interface. Good experience means fast onboarding, templates that create a working service in minutes, documentation next to the code, and fewer tickets waiting on another team.
+Developer experience is how easy the platform is to use. The same capabilities are reached through the portal, a CLI, or an API, so a developer picks the interface that fits the work and automation uses the API. Self-service replaces the ticket queue.
+
+An **API-driven service catalog** lists what exists and what can be requested, each with an owner, documentation, and an API behind it. [Backstage](/blog/2026/2026-12-30-cba-revision.md) is the best-known portal framework, and its [software catalog](https://backstage.io/docs/features/software-catalog/) and templates cover ownership and creation.
+
+A portal helps adoption when it is where the daily work happens. Good signs are a new developer shipping on the first days, a template that creates a working service in minutes, and documentation next to the code.
+
+[AI and ML](https://www.cncf.io/reports/cloud-native-artificial-intelligence-whitepaper/) help a platform detect anomalies, group related alerts, forecast capacity, and answer questions about the documentation. Changes they suggest still go through the same Git review and [policies](#cnpa-observability-security) as any other change.
 
 **Draw It For Me**
 
@@ -83,20 +128,25 @@ Developer experience is how easy the platform is to use. Developers reach it thr
 
 **Key Takeaways**
 
-- The platform is the capabilities, and the portal is the interface to them.
-- Backstage is the common portal framework.
+- The platform is the capabilities, and the portal is an interface to them.
 - Self-service works through a portal, a CLI, or an API.
-- Templates and docs-like-code shorten onboarding and remove tickets.
+- A service catalog records what exists, who owns it, and how to request more.
+- Templates and docs next to the code shorten onboarding and remove tickets.
+- AI helps with detection and answers, inside the same controls as other changes.
 
 :::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
 | Internal developer platform | The capabilities, tools, and automation |
-| Internal developer portal | The UI in front of the platform |
+| Internal developer portal | The web interface in front of the platform |
+| "A portal is a platform" | False. The portal is one interface to it |
 | Portal example | Backstage |
 | Self-service interfaces | Portal, CLI, API |
-| Ticket-based provisioning | The anti-pattern self-service replaces |
-| Faster onboarding | Templates, golden paths, and documentation next to the code |
+| What self-service replaces | Ticket-based provisioning |
+| Find the owner of a service | Service catalog |
+| Faster onboarding | Templates, golden paths, and docs next to the code |
+| AI in platform automation | Anomaly detection, alert grouping, forecasting, assistants |
+| "AI changes can skip policy and review" | False. The same controls apply |
 :::
 
 **My Doubts**
@@ -108,24 +158,52 @@ Developer experience is how easy the platform is to use. Developers reach it thr
 
 > *Custom Resources Turn Infrastructure into an API the Platform Reconciles*
 
-A platform API is the contract developers use to ask for capabilities, such as a database or a namespace, without knowing how they're built. On Kubernetes, the API is a **CustomResourceDefinition** (CRD), and a **controller** or **operator** reconciles each custom resource into real infrastructure, continuously correcting drift.
+A platform API is the contract developers use to ask for a capability, such as a database or a namespace, without knowing how it is built. On Kubernetes, a [CustomResourceDefinition](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) (CRD) adds a new kind to the API, with a schema, and RBAC controls who can use it.
 
-[Crossplane](https://docs.crossplane.io/) builds these APIs for cloud infrastructure. A **CompositeResourceDefinition** (XRD) defines the API, a **Composition** maps it to provider resources, such as an RDS instance plus its security group, and developers create a claim or composite resource. Let's see a developer's request in practice.
+A [controller](https://kubernetes.io/docs/concepts/architecture/controller/) runs a **reconciliation loop**. It observes the actual state, compares it with the desired state, and acts to close the gap, again and again. Drift made by hand is corrected, and a failed step is retried on the next pass.
+
+The [operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) combines a CRD with a controller that holds the operational knowledge of one application, such as how to back up, upgrade, or fail over a database. It is how an external system gets integrated into the Kubernetes API.
+
+[Crossplane](https://docs.crossplane.io/latest/whats-new/) builds platform APIs without writing a controller. A [CompositeResourceDefinition](https://docs.crossplane.io/latest/composition/composite-resource-definitions/) (XRD) defines the API, a [Composition](https://docs.crossplane.io/latest/composition/compositions/) maps it to real resources, and [providers](https://docs.crossplane.io/latest/packages/providers/) add the resources of each cloud.
+
+In Crossplane v2 a developer creates the composite resource directly in a namespace. The claims of earlier versions exist only for backward compatibility. Let's see the API and a request.
 
 ```yaml
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: databases.platform.example.com        # <plural>.<group>
+spec:
+  scope: Namespaced                           # the default in v2
+  group: platform.example.com
+  names:
+    kind: Database
+    plural: databases
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true                     # the version Compositions use
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                engine: {type: string}
+                size: {type: string, enum: [small, large]}   # what developers choose
+---
 apiVersion: platform.example.com/v1alpha1
-kind: Database                         # an API defined by the platform team's XRD
+kind: Database                                # the developer's request
 metadata:
   name: orders-db
   namespace: shop
 spec:
   engine: postgres
-  size: small                          # the Composition decides what small means
-  writeConnectionSecretToRef:
-    name: orders-db-conn               # credentials land in a Secret for the app
+  size: small                                 # the Composition decides what small means
 ```
 
-Terraform also provisions infrastructure as code, but it applies changes when someone runs it, while Crossplane and other controllers reconcile all the time. [Cluster API](https://cluster-api.sigs.k8s.io/) applies the same idea to whole Kubernetes clusters, and GitOps tools apply these resources from Git, as covered in [Continuous Delivery](#cnpa-continuous-delivery).
+[Cluster API](https://cluster-api.sigs.k8s.io/) applies the same idea to whole Kubernetes clusters. [Terraform](https://developer.hashicorp.com/terraform/intro) also describes infrastructure as code and keeps a state file, but it changes things when someone runs it, while a controller reconciles all the time.
 
 **Draw It For Me**
 
@@ -134,7 +212,8 @@ Terraform also provisions infrastructure as code, but it applies changes when so
 **Key Takeaways**
 
 - A platform API hides how a capability is built behind a simple contract.
-- On Kubernetes, CRDs define the API and controllers reconcile it.
+- CRDs define the API, and controllers reconcile it.
+- An operator is a controller with the operational knowledge of an application.
 - Crossplane uses XRDs for the API and Compositions for the implementation.
 - Terraform applies on demand, and controllers reconcile continuously.
 - Cluster API manages clusters as Kubernetes resources.
@@ -142,14 +221,18 @@ Terraform also provisions infrastructure as code, but it applies changes when so
 :::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
-| Extend the Kubernetes API | CRD plus a controller |
-| Operator | A controller with domain knowledge for an application |
+| Extend the Kubernetes API | CRD |
+| "A CRD alone provisions a database" | False. A controller has to act on it |
+| Reconciliation loop | Observe, compare with desired state, act, repeat |
+| Manual change to a managed resource | Reverted by the controller |
+| Operator | CRD plus a controller with domain knowledge |
 | Crossplane API definition | CompositeResourceDefinition (XRD) |
 | Crossplane implementation | Composition |
 | Crossplane cloud integration | Providers |
+| Developer request in Crossplane v2 | A namespaced composite resource |
 | Terraform versus Crossplane | Run on demand versus continuous reconciliation |
 | Clusters as resources | Cluster API |
-| Credentials for the app | A Secret written by the provisioning controller |
+| Self-service with guardrails | A schema that limits the choices, plus RBAC and policy |
 :::
 
 **My Doubts**
@@ -161,11 +244,33 @@ Terraform also provisions infrastructure as code, but it applies changes when so
 
 > *GitOps Makes Every Change a Commit the Cluster Reconciles*
 
-Continuous delivery is the automated path from a merged change to production, and the platform provides it as a golden path so teams don't build their own pipelines. CI builds and tests each change into an artifact, and CD deploys it through environments.
+Continuous delivery is the automated path from a merged change to production, and the platform offers it as a golden path so teams don't build their own pipelines. A CI pipeline typically checks out the code, runs tests and scans, builds an image, and pushes it to a registry, with [Tekton](https://tekton.dev/) as a Kubernetes-native option.
 
-[GitOps](https://opengitops.dev/) is the platform's usual CD model. The desired state is declarative, versioned and immutable in Git, pulled automatically by an agent such as [Argo CD](/blog/2026/2026-12-29-capa-revision.md) or Flux, and continuously reconciled, so drift is reverted and every change has an audit trail.
+CI produces one versioned artifact, and CD deploys that artifact through the environments. In a push model the pipeline applies it to the cluster with its own credentials. In a pull model CI only updates the configuration repository, and an agent in the cluster applies the change.
 
-Deployment strategies reduce the risk of each release. **Rolling** replaces pods gradually, **blue/green** switches all traffic at once, and **canary** shifts a small share first. **Progressive delivery** automates canaries with metric analysis, through Argo Rollouts or Flagger, and **feature flags**, standardized by [OpenFeature](https://openfeature.dev/), separate deploying code from releasing a feature. [Tekton](https://tekton.dev/) runs CI pipelines as Kubernetes resources.
+[GitOps](https://opengitops.dev/) is the pull model with four principles. The desired state is declarative, versioned and immutable, pulled automatically by an agent such as [Argo CD](/blog/2026/2026-12-29-capa-revision.md) or [Flux](https://fluxcd.io/), and continuously reconciled. Every change has an author and history, and rollback is a revert.
+
+For several environments, one configuration repository keeps the shared manifests once and the differences per environment, with [Kustomize](https://kustomize.io/) overlays or Helm values. Promotion is a pull request that changes the version in the next environment.
+
+```text
+config/
+├── base/                          # manifests shared by every environment
+└── envs/
+    ├── dev/kustomization.yaml     # CI updates the image tag here
+    ├── staging/kustomization.yaml # promoted by pull request
+    └── prod/kustomization.yaml    # promoted by pull request, with approval
+```
+
+| Strategy | How the new version gets traffic |
+| --- | --- |
+| [Recreate](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment) | Old pods stop before new ones start, with downtime |
+| [Rolling](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) | Pods are replaced gradually |
+| Blue/green | All traffic switches at once between two versions |
+| Canary | A small share goes first and grows |
+
+**Progressive delivery** automates canaries with metric analysis, through [Argo Rollouts](https://argo-rollouts.readthedocs.io/en/stable/) or [Flagger](https://flagger.app/). [Feature flags](https://openfeature.dev/) separate deploying code from releasing a feature, and OpenFeature is a vendor-neutral API for them.
+
+[Incident response](https://sre.google/sre-book/managing-incidents/) is detecting a problem, assigning clear roles, mitigating it first, often with a rollback, and finding the cause later. A [blameless postmortem](https://sre.google/sre-book/postmortem-culture/) records what happened and what will change. The platform helps with shared alerts, runbooks, and a change history.
 
 **Draw It For Me**
 
@@ -175,23 +280,30 @@ Deployment strategies reduce the risk of each release. **Rolling** replaces pods
 
 - CI produces tested artifacts, and CD deploys them through environments.
 - GitOps is declarative, versioned and immutable, pulled automatically, and continuously reconciled.
+- Environments differ by configuration, and promotion is a pull request.
 - Rolling, blue/green, and canary trade speed against risk.
-- Progressive delivery automates canaries with metrics.
 - Feature flags separate deploying from releasing.
+- In an incident, mitigate first, then learn from a blameless postmortem.
 
 :::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
+| What CI produces | A tested, versioned artifact |
+| Push versus pull deployment | CI applies to the cluster versus an agent pulls from Git |
+| "GitOps needs CI to hold cluster credentials" | False. The agent runs inside and pulls |
 | GitOps principles | Declarative, versioned and immutable, pulled automatically, continuously reconciled |
 | GitOps tools | Argo CD, Flux |
-| Push versus pull deployment | CI applies to the cluster versus an agent pulls from Git |
 | Drift | Reverted by reconciliation |
+| Rollback in GitOps | Revert the commit |
+| Promote between environments | Change the version in Git, by pull request |
 | Switch all traffic at once | Blue/green |
 | Small share first | Canary |
+| Downtime during the update | Recreate |
 | Automated canary analysis | Progressive delivery, Argo Rollouts or Flagger |
 | Deploy without releasing | Feature flags, OpenFeature |
 | Kubernetes-native CI pipelines | Tekton |
-| Rollback in GitOps | Revert the commit |
+| First goal in an incident | Restore the service |
+| Blameless postmortem | Looks for causes in the system, not culprits |
 :::
 
 **My Doubts**
@@ -203,13 +315,34 @@ Deployment strategies reduce the risk of each release. **Rolling** replaces pods
 
 > *Policy as Code and Built-In Telemetry Make Every Golden Path Safe by Default*
 
-This domain is making every workload on the platform observable and secure by default, and proving it complies. The platform bakes telemetry, security controls, and policies into its golden paths, so each team gets them without setting them up.
+This domain is making every workload on the platform observable and secure by default, and proving that it complies. The platform builds telemetry, security controls, and policies into its golden paths, so each team gets them without setting them up.
 
-For observability, [OpenTelemetry](/blog/2026/2026-12-19-otca-revision.md) standardizes how traces, metrics, and logs are produced, and backends such as Prometheus store them. The four **golden signals** are latency, traffic, errors, and saturation.
+Observability is being able to explain what a system is doing from the data it emits. [OpenTelemetry](/blog/2026/2026-12-19-otca-revision.md) standardizes how that data is produced and collected, and backends store it.
 
-For security, **policy as code** with [Kyverno](/blog/2026/2026-12-28-kca-revision.md) or OPA Gatekeeper enforces rules at admission, such as no privileged pods. The supply chain is protected with SBOMs, signatures from Sigstore, and SLSA levels. Secrets come from a manager such as Vault through the External Secrets Operator, and RBAC and namespaces separate tenants.
+| Signal | What it answers |
+| --- | --- |
+| [Traces](https://opentelemetry.io/docs/concepts/signals/traces/) | Where a request spent its time across services |
+| [Metrics](https://opentelemetry.io/docs/concepts/signals/metrics/) | How much and how often, over time |
+| [Logs](https://opentelemetry.io/docs/concepts/signals/logs/) | What a component recorded at a moment |
+| [Events](https://kubernetes.io/docs/reference/kubernetes-api/core/event-v1/) | What changed in the cluster, such as a failed scheduling |
 
-**Conformance** is proving the platform meets a standard, such as the CIS Benchmark checked by kube-bench or the [Certified Kubernetes](https://www.cncf.io/training/certification/software-conformance/) conformance program. Running these checks continuously, as code, is what turns compliance from an audit event into a property of the platform.
+The four [golden signals](https://sre.google/sre-book/monitoring-distributed-systems/) are latency, traffic, errors, and saturation. An [SLO](https://sre.google/sre-book/service-level-objectives/) is a target for a measured indicator (SLI), and what is left below 100% is the error budget for risky changes.
+
+**Secure service communication** means that each workload proves its identity and the traffic is encrypted. [Mutual TLS](https://istio.io/latest/docs/concepts/security/#mutual-tls-authentication) does both, usually through a service mesh such as [Istio](https://istio.io/) or [Linkerd](https://linkerd.io/2-edge/features/automatic-mtls/), with [cert-manager](https://cert-manager.io/docs/) or [SPIFFE](https://spiffe.io/) for certificates and identities.
+
+A **policy engine** checks requests at [admission](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) against rules kept in Git, such as no privileged pods. [Kyverno](/blog/2026/2026-12-28-kca-revision.md) writes them in YAML, [OPA Gatekeeper](https://open-policy-agent.github.io/gatekeeper/website/docs/) in Rego, and Kubernetes has [ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) with CEL.
+
+| Kubernetes control | What it protects |
+| --- | --- |
+| [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) | Who can do what in the API |
+| [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) | Which pods can talk to each other |
+| [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) | What a pod may ask for, from Privileged to Restricted |
+| [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) | Sensitive values, base64 encoded, not encrypted by default |
+| [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) | How much a namespace can consume |
+
+In CI/CD, the pipeline scans code and images, for example with [Trivy](https://trivy.dev/), produces an SBOM, signs the artifact with [Sigstore](https://www.sigstore.dev/), and records provenance, which [SLSA](https://slsa.dev/) grades in levels. Secrets come from a manager through the [External Secrets Operator](https://external-secrets.io/), never from Git in plain text.
+
+**Conformance** is proving that the platform meets a standard. [kube-bench](https://github.com/aquasecurity/kube-bench) checks the CIS Kubernetes Benchmark, and [Sonobuoy](https://sonobuoy.io/) runs the tests behind [Certified Kubernetes](https://www.cncf.io/training/certification/software-conformance/). Running checks continuously makes compliance a property of the platform instead of an audit event.
 
 **Draw It For Me**
 
@@ -219,24 +352,31 @@ For security, **policy as code** with [Kyverno](/blog/2026/2026-12-28-kca-revisi
 
 - The platform provides telemetry, security, and policy by default in its golden paths.
 - OpenTelemetry standardizes signals, and the golden signals are latency, traffic, errors, and saturation.
-- Policy as code enforces rules at admission with Kyverno or Gatekeeper.
-- SBOMs, Sigstore, and SLSA protect the supply chain.
+- Mutual TLS authenticates and encrypts traffic between services.
+- Policy engines enforce rules at admission.
+- SBOMs, signatures, and provenance protect the supply chain.
 - Conformance is checked continuously, as code.
 
 :::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
+| Observability signals | Traces, metrics, logs, events |
+| Follow one request across services | Traces |
 | Golden signals | Latency, traffic, errors, saturation |
 | Telemetry standard | OpenTelemetry |
-| Policy as code | Kyverno, OPA Gatekeeper |
+| SLI versus SLO | Measurement versus target |
+| Encrypt and authenticate service traffic | Mutual TLS, often through a service mesh |
+| Policy as code | Kyverno, OPA Gatekeeper, ValidatingAdmissionPolicy |
 | Where policies are enforced | Admission control |
+| "Kubernetes Secrets are encrypted by default" | False. They are base64 encoded |
+| "Pods are isolated from each other by default" | False. Traffic is allowed until a NetworkPolicy selects them |
+| Pod Security Standards | Privileged, Baseline, Restricted |
 | Software components list | SBOM |
 | Image signing | Sigstore cosign |
 | Build integrity levels | SLSA |
-| Secrets from an external manager | External Secrets Operator with Vault or a cloud provider |
-| Tenant separation | Namespaces, RBAC, NetworkPolicies, quotas |
+| Secrets from an external manager | External Secrets Operator |
 | Benchmark checks | CIS Benchmark with kube-bench |
-| Kubernetes conformance | Certified Kubernetes program, Sonobuoy tests |
+| Kubernetes conformance tests | Sonobuoy |
 :::
 
 **My Doubts**
@@ -248,11 +388,23 @@ For security, **policy as code** with [Kyverno](/blog/2026/2026-12-28-kca-revisi
 
 > *DORA Measures Delivery, and Adoption Measures Whether the Platform Is Wanted*
 
-Measuring the platform is proving it delivers value, to developers and to the business. A platform that isn't measured can't show its return, and its roadmap is guesswork.
+Measuring the platform is showing that it delivers value, to developers and to the business. A platform that isn't measured can't show its return, and its roadmap is guesswork. Numbers come with a baseline, so the change after a platform feature is visible.
 
-The [DORA metrics](https://dora.dev/guides/dora-metrics/) measure software delivery. **Deployment frequency** and **lead time for changes** show speed, and **change failure rate** and **time to restore service** show stability. The [SPACE framework](https://queue.acm.org/detail.cfm?id=3454124) measures developer productivity across satisfaction, performance, activity, communication and collaboration, and efficiency and flow.
+The [DORA metrics](https://dora.dev/guides/dora-metrics/) measure software delivery, in two groups, throughput and instability.
 
-Platform metrics add **adoption**, such as how many teams use the golden paths, **developer satisfaction** from surveys, time to onboard a new service, and SLOs for the platform's own services.
+| Metric | What it measures |
+| --- | --- |
+| Change lead time | Time from commit to running in production |
+| Deployment frequency | How often deployments happen |
+| Failed deployment recovery time | Time to recover from a deployment that fails |
+| Change fail rate | Share of deployments that need immediate intervention |
+| Deployment rework rate | Share of deployments that are unplanned, caused by an incident |
+
+The first three are throughput, and the last two are instability. The exam may still show the older **four keys**, which leave out rework rate and call recovery time to restore service. DORA's research finds that speed and stability tend to go together.
+
+The [SPACE framework](https://queue.acm.org/detail.cfm?id=3454124) measures developer productivity across satisfaction and well-being, performance, activity, communication and collaboration, and efficiency and flow. No single dimension is enough on its own.
+
+Platform metrics add **adoption**, such as how many teams use a golden path, **developer satisfaction** from surveys, time to the first deployment of a new service, tickets avoided, cost, and SLOs for the platform's own services.
 
 **Draw It For Me**
 
@@ -260,39 +412,67 @@ Platform metrics add **adoption**, such as how many teams use the golden paths, 
 
 **Key Takeaways**
 
-- DORA measures speed with deployment frequency and lead time, and stability with change failure rate and time to restore.
+- DORA measures throughput and instability of software delivery.
 - SPACE measures developer productivity in five dimensions.
 - Adoption and satisfaction show whether developers want the platform.
+- A baseline is needed to show that the platform changed anything.
 - The platform's own services need SLOs.
 
 :::{dropdown} Exam Cue
 | Exam cue | What to remember |
 | --- | --- |
-| DORA speed metrics | Deployment frequency, lead time for changes |
-| DORA stability metrics | Change failure rate, time to restore service |
+| DORA throughput | Change lead time, deployment frequency, failed deployment recovery time |
+| DORA instability | Change fail rate, deployment rework rate |
+| Older four keys | Deployment frequency, lead time, change failure rate, time to restore service |
+| "Faster delivery means less stability" | False. DORA finds they tend to go together |
 | SPACE | Satisfaction, performance, activity, communication and collaboration, efficiency and flow |
+| "More commits means more productivity" | False. Activity is only one SPACE dimension |
 | Is the platform wanted | Adoption rate and developer satisfaction |
 | Onboarding metric | Time to the first deployment of a new service |
+| Team efficiency | Fewer tickets and less waiting |
 | Platform reliability | SLOs on the platform's services |
-| "More activity means more productivity" | False. Activity alone is one of five SPACE dimensions |
 :::
 
 **My Doubts**
 
 <TODO>
 
+(cnpa-tools)=
+## Extra: Platform Tools Cheatsheet
+
+The projects the exam pairs with each capability:
+
+| Capability | Tools |
+| --- | --- |
+| Developer portal | Backstage |
+| CI pipelines | Tekton |
+| GitOps | Argo CD, Flux |
+| Progressive delivery | Argo Rollouts, Flagger |
+| Feature flags | OpenFeature |
+| Infrastructure provisioning | Crossplane, Cluster API |
+| Policy | Kyverno, OPA Gatekeeper |
+| Runtime security | [Falco](https://falco.org/) |
+| Secrets and certificates | External Secrets Operator, cert-manager |
+| Workload identity | SPIFFE, SPIRE |
+| Service mesh | Istio, Linkerd |
+| Telemetry | OpenTelemetry, [Prometheus](https://prometheus.io/), [Jaeger](https://www.jaegertracing.io/), [Fluent Bit](https://fluentbit.io/) |
+| Artifact registry | [Harbor](https://goharbor.io/) |
+| Signing and scanning | Sigstore, Trivy |
+
 ## References
 
 - [Certified Cloud Native Platform Engineering Associate (CNPA) (Linux Foundation)](https://training.linuxfoundation.org/certification/certified-cloud-native-platform-engineering-associate-cnpa/)
+- [CNPA Curriculum (CNCF)](https://github.com/cncf/curriculum/blob/main/CNPA_Curriculum.pdf)
 - [Prep Course Certified Cloud Native Platform Engineering Associate (CNPA) (KodeKloud)](https://notes.kodekloud.com/docs/Prep-Course-Certified-Cloud-Native-Platform-Engineering-Associate-CNPA/index)
 - [CNPA Exam Blueprint (KodeKloud)](https://notes.kodekloud.com/docs/Prep-Course-Certified-Cloud-Native-Platform-Engineering-Associate-CNPA/Pre-requisites/CNPA-Exam-Blueprint/page)
 - [KodeKloud Notes MCP Server (KodeKloud)](https://notes.kodekloud.com/mcp)
 - [CNCF Platforms White Paper (CNCF TAG App Delivery)](https://tag-app-delivery.cncf.io/whitepapers/platforms/)
 - [Platform Engineering Maturity Model (CNCF TAG App Delivery)](https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/)
 - [Team Topologies Key Concepts (Team Topologies)](https://teamtopologies.com/key-concepts)
-- [Crossplane Concepts (Crossplane)](https://docs.crossplane.io/)
+- [What's New in Crossplane (Crossplane)](https://docs.crossplane.io/latest/whats-new/)
 - [OpenGitOps Principles (OpenGitOps)](https://opengitops.dev/)
-- [OpenFeature (OpenFeature)](https://openfeature.dev/)
+- [Managing Incidents (Google SRE Book)](https://sre.google/sre-book/managing-incidents/)
+- [Pod Security Standards (Kubernetes)](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
 - [DORA's Software Delivery Metrics (DORA)](https://dora.dev/guides/dora-metrics/)
 - [The SPACE of Developer Productivity (ACM Queue)](https://queue.acm.org/detail.cfm?id=3454124)
 

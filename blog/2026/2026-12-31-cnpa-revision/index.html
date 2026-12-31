@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://carlosneto.dev/blog/2026/2026-12-31-cnpa-revision/" />
 <meta property="og:site_name" content="Carlos Neto" />
 <meta property="og:description" content="My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain." />
-<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-31-cnpa-revision_ef3a1049.png" />
+<meta property="og:image" content="https://carlosneto.dev/_images/social_cards/blog_2026_2026-12-31-cnpa-revision_fae1eb3b.png" />
 <meta property="og:image:alt" content="CNPA Revision: Certified Cloud Native Platform Engineering Associate. My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -138,6 +138,7 @@
 <li><p><a class="reference internal" href="#cnpa-continuous-delivery">Continuous Delivery and Platform Engineering (16%)</a></p></li>
 <li><p><a class="reference internal" href="#cnpa-observability-security">Platform Observability, Security, and Conformance (20%)</a></p></li>
 <li><p><a class="reference internal" href="#cnpa-measuring">Measuring Your Platform (8%)</a></p></li>
+<li><p><a class="reference internal" href="#cnpa-tools">Extra: Platform Tools Cheatsheet</a></p></li>
 </ul>
 </div>
 <section id="cnpa-fundamentals">
@@ -145,11 +146,85 @@
 <blockquote>
 <div><p><em>A Platform Is a Product for Developers, and Golden Paths Are Its Features</em></p>
 </div></blockquote>
-<p>Platform engineering is the discipline of building and running an internal platform that gives application teams self-service access to the infrastructure and tools they need. It lowers their <strong>cognitive load</strong>, so they ship features instead of learning every tool, while the platform team keeps security, cost, and reliability consistent behind the scenes.</p>
-<p>The platform is treated as a <strong>product</strong>. Its users are the developers, so the platform team does user research, keeps a roadmap, and measures adoption, and teams use it because it's the easiest path, not because it's mandatory. A <strong>golden path</strong> is an opinionated, supported way to do a common task, such as creating a service, that stays optional.</p>
-<p>The <strong>thinnest viable platform</strong> starts as small as possible, even a wiki page of conventions, and grows with demand. <a class="reference external" href="https://teamtopologies.com/key-concepts">Team Topologies</a> names the teams around it. <strong>Stream-aligned</strong> teams deliver features, the <strong>platform</strong> team serves them <strong>as a service</strong>, <strong>enabling</strong> teams coach, and <strong>complicated-subsystem</strong> teams own specialist areas.</p>
-<p>The <a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platforms/">CNCF Platforms White Paper</a> describes the platform's capabilities, and the <a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/">Platform Engineering Maturity Model</a> rates five aspects, investment, adoption, interfaces, operations, and measurement, across four levels, <strong>Provisional</strong>, <strong>Operational</strong>, <strong>Scalable</strong>, and <strong>Optimizing</strong>.</p>
-<p>Platforms are built on <strong>declarative</strong> configuration, where you describe the desired state and a controller reconciles it, rather than imperative scripts that list steps. Kubernetes is the usual foundation, since its control loops reconcile any resource the platform defines.</p>
+<p>Platform engineering is the discipline of building and running an internal platform that gives application teams self-service access to the infrastructure and tools they need. It lowers their <strong>cognitive load</strong>, so they ship features instead of learning every tool, while security, cost, and reliability stay consistent.</p>
+<p>The <a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platforms/">CNCF Platforms White Paper</a> describes the platform as a layer between the application teams and the providers of capabilities, internal or external. Developers consume it through portals, APIs, CLIs, and templates, and behind those interfaces the platform automates the providers.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Capability</p></th>
+<th class="head"><p>Examples</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Interfaces</p></td>
+<td><p>Web portals, APIs, CLIs, golden path templates, and docs</p></td>
+</tr>
+<tr class="row-odd"><td><p>Automation</p></td>
+<td><p>Building, testing, delivering, and verifying services</p></td>
+</tr>
+<tr class="row-even"><td><p>Development</p></td>
+<td><p>Hosted IDEs and remote development environments</p></td>
+</tr>
+<tr class="row-odd"><td><p>Runtime services</p></td>
+<td><p>Compute, network, storage, databases, messaging</p></td>
+</tr>
+<tr class="row-even"><td><p>Cross-cutting</p></td>
+<td><p>Observability, identity, secrets, security, artifact storage</p></td>
+</tr>
+</tbody>
+</table>
+<p>The platform is treated as a <strong>product</strong>. Its users are the developers, so the platform team does user research, keeps a roadmap, and measures adoption. A good platform has documentation and onboarding, works by self-service, is secure by default, and stays optional and composable.</p>
+<p>A <strong>golden path</strong> is an opinionated, supported way to do a common task, such as creating a service. The <strong>thinnest viable platform</strong> starts as small as possible, even a wiki page of conventions, and grows with demand.</p>
+<p><a class="reference external" href="https://dora.dev/capabilities/">DevOps</a> is a way of working where development and operations share the responsibility for software, supported by automation and feedback. Platform engineering doesn't replace it. It packages practices such as CI, delivery, infrastructure as code, and monitoring into self-service, so each team doesn't build them alone.</p>
+<p><a class="reference external" href="https://teamtopologies.com/key-concepts">Team Topologies</a> names four team types and how they interact. A platform team mostly works <strong>as a service</strong>, with <strong>collaboration</strong> while something new is discovered and <strong>facilitating</strong> when the goal is to teach.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Team type</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Stream-aligned</p></td>
+<td><p>Delivers features for one flow of business value</p></td>
+</tr>
+<tr class="row-odd"><td><p>Platform</p></td>
+<td><p>Provides internal services that the others consume</p></td>
+</tr>
+<tr class="row-even"><td><p>Enabling</p></td>
+<td><p>Coaches teams to gain a capability</p></td>
+</tr>
+<tr class="row-odd"><td><p>Complicated-subsystem</p></td>
+<td><p>Owns a part that needs rare specialist knowledge</p></td>
+</tr>
+</tbody>
+</table>
+<p>The <a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/">Platform Engineering Maturity Model</a> rates five aspects across four levels. It is a tool to find the next step, and a higher level isn't a goal for every organization.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Aspect</p></th>
+<th class="head"><p>Provisional → Operational → Scalable → Optimizing</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Investment</p></td>
+<td><p>Voluntary or temporary → dedicated team → as product → enabled ecosystem</p></td>
+</tr>
+<tr class="row-odd"><td><p>Adoption</p></td>
+<td><p>Erratic → extrinsic push → intrinsic pull → participatory</p></td>
+</tr>
+<tr class="row-even"><td><p>Interfaces</p></td>
+<td><p>Custom processes → standard tooling → self-service → integrated services</p></td>
+</tr>
+<tr class="row-odd"><td><p>Operations</p></td>
+<td><p>By request → centrally tracked → centrally enabled → managed services</p></td>
+</tr>
+<tr class="row-even"><td><p>Measurement</p></td>
+<td><p>Ad hoc → consistent collection → insights → quantitative and qualitative</p></td>
+</tr>
+</tbody>
+</table>
+<p><a class="reference external" href="https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/">Declarative management</a> describes the desired state and lets a controller reach it, as <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">apply</span></code> does with files. Imperative management lists the steps or commands. Platforms prefer declarative resources because they can be versioned, reviewed, and reconciled again after a change.</p>
+<p>An <strong>environment</strong> is a place where the application runs with its own configuration and access, such as development, staging, and production. A preview environment is created for a pull request and destroyed after it. The same artifact moves through them, and only the configuration changes.</p>
+<p><a class="reference external" href="https://dora.dev/capabilities/continuous-integration/">Continuous integration</a> merges small changes often and builds and tests each one. <a class="reference external" href="https://dora.dev/capabilities/continuous-delivery/">Continuous delivery</a> keeps every change ready to release, and continuous deployment releases it with no manual step. Both are covered in <a class="reference internal" href="#cnpa-continuous-delivery">Continuous Delivery</a>.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
@@ -157,8 +232,10 @@
 <li><p>Platform engineering gives developers self-service and lowers their cognitive load.</p></li>
 <li><p>The platform is a product, with developers as its users.</p></li>
 <li><p>Golden paths are supported defaults, not mandates.</p></li>
-<li><p>Team Topologies separates stream-aligned, platform, enabling, and complicated-subsystem teams.</p></li>
+<li><p>DevOps is a way of working, and the platform turns its practices into self-service.</p></li>
+<li><p>Team Topologies has stream-aligned, platform, enabling, and complicated-subsystem teams.</p></li>
 <li><p>The CNCF maturity model goes from Provisional to Operational, Scalable, and Optimizing.</p></li>
+<li><p>Declarative resources describe the desired state, and controllers reconcile it.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -174,23 +251,29 @@
 <tr class="row-odd"><td><p>Platform as a product</p></td>
 <td><p>Developers are customers, with research, roadmap, and feedback</p></td>
 </tr>
-<tr class="row-even"><td><p>Golden path</p></td>
+<tr class="row-even"><td><p>&quot;The platform team builds what it finds interesting&quot;</p></td>
+<td><p>False. It builds what its users need</p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden path</p></td>
 <td><p>Opinionated, supported, optional way to do a common task</p></td>
 </tr>
-<tr class="row-odd"><td><p>&quot;Developers must be forced to use the platform&quot;</p></td>
-<td><p>False. Adoption should come from it being the easiest path</p></td>
+<tr class="row-even"><td><p>&quot;Developers must be forced to use the platform&quot;</p></td>
+<td><p>False. Adoption should come from it being useful and easy</p></td>
 </tr>
-<tr class="row-even"><td><p>Thinnest viable platform</p></td>
+<tr class="row-odd"><td><p>Thinnest viable platform</p></td>
 <td><p>Start small and grow with demand</p></td>
+</tr>
+<tr class="row-even"><td><p>&quot;Platform engineering replaces DevOps&quot;</p></td>
+<td><p>False. It scales DevOps practices through self-service</p></td>
 </tr>
 <tr class="row-odd"><td><p>Team that delivers features</p></td>
 <td><p>Stream-aligned</p></td>
 </tr>
-<tr class="row-even"><td><p>Platform team interaction</p></td>
-<td><p>X-as-a-Service</p></td>
-</tr>
-<tr class="row-odd"><td><p>Team that coaches others</p></td>
+<tr class="row-even"><td><p>Team that coaches others</p></td>
 <td><p>Enabling</p></td>
+</tr>
+<tr class="row-odd"><td><p>Platform team interaction</p></td>
+<td><p>X-as-a-Service</p></td>
 </tr>
 <tr class="row-even"><td><p>Maturity levels</p></td>
 <td><p>Provisional, Operational, Scalable, Optimizing</p></td>
@@ -198,11 +281,17 @@
 <tr class="row-odd"><td><p>Maturity aspects</p></td>
 <td><p>Investment, adoption, interfaces, operations, measurement</p></td>
 </tr>
-<tr class="row-even"><td><p>Declarative versus imperative</p></td>
+<tr class="row-even"><td><p>Adoption at the Scalable level</p></td>
+<td><p>Intrinsic pull</p></td>
+</tr>
+<tr class="row-odd"><td><p>Declarative versus imperative</p></td>
 <td><p>Desired state reconciled versus steps executed</p></td>
 </tr>
-<tr class="row-odd"><td><p>DevOps versus platform engineering</p></td>
-<td><p>A culture versus a team that productizes the shared tooling</p></td>
+<tr class="row-even"><td><p>Continuous delivery versus deployment</p></td>
+<td><p>Ready to release versus released automatically</p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;Each environment rebuilds the image&quot;</p></td>
+<td><p>False. Build once and promote the same artifact</p></td>
 </tr>
 </tbody>
 </table>
@@ -216,16 +305,20 @@
 <blockquote>
 <div><p><em>The Portal Is the Front Door, and the Platform Is the House Behind It</em></p>
 </div></blockquote>
-<p>An <strong>internal developer platform</strong> (IDP) is the full set of tools, APIs, and automation the platform team provides. An <strong>internal developer portal</strong> is the user interface in front of it, where developers find services, documentation, and templates, with <a class="post-chip reference internal" href="../2026-12-30-cba-revision/" title="My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Backstage</span></a> as the best-known example. A portal without a platform behind it is only a catalog.</p>
-<p>Developer experience is how easy the platform is to use. Developers reach it through a portal, a CLI, or an API, the same capabilities through each interface. Good experience means fast onboarding, templates that create a working service in minutes, documentation next to the code, and fewer tickets waiting on another team.</p>
+<p>An <strong>internal developer platform</strong> (IDP) is the set of tools, APIs, and automation that the platform team provides. An <strong>internal developer portal</strong> is the web interface in front of it, where developers find services, documentation, and templates. A portal with no platform behind it can show information but can't provision anything.</p>
+<p>Developer experience is how easy the platform is to use. The same capabilities are reached through the portal, a CLI, or an API, so a developer picks the interface that fits the work and automation uses the API. Self-service replaces the ticket queue.</p>
+<p>An <strong>API-driven service catalog</strong> lists what exists and what can be requested, each with an owner, documentation, and an API behind it. <a class="post-chip reference internal" href="../2026-12-30-cba-revision/" title="My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Backstage</span></a> is the best-known portal framework, and its <a class="reference external" href="https://backstage.io/docs/features/software-catalog/">software catalog</a> and templates cover ownership and creation.</p>
+<p>A portal helps adoption when it is where the daily work happens. Good signs are a new developer shipping on the first days, a template that creates a working service in minutes, and documentation next to the code.</p>
+<p><a class="reference external" href="https://www.cncf.io/reports/cloud-native-artificial-intelligence-whitepaper/">AI and ML</a> help a platform detect anomalies, group related alerts, forecast capacity, and answer questions about the documentation. Changes they suggest still go through the same Git review and <a class="reference internal" href="#cnpa-observability-security">policies</a> as any other change.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
-<li><p>The platform is the capabilities, and the portal is the interface to them.</p></li>
-<li><p>Backstage is the common portal framework.</p></li>
+<li><p>The platform is the capabilities, and the portal is an interface to them.</p></li>
 <li><p>Self-service works through a portal, a CLI, or an API.</p></li>
-<li><p>Templates and docs-like-code shorten onboarding and remove tickets.</p></li>
+<li><p>A service catalog records what exists, who owns it, and how to request more.</p></li>
+<li><p>Templates and docs next to the code shorten onboarding and remove tickets.</p></li>
+<li><p>AI helps with detection and answers, inside the same controls as other changes.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -239,19 +332,31 @@
 <td><p>The capabilities, tools, and automation</p></td>
 </tr>
 <tr class="row-odd"><td><p>Internal developer portal</p></td>
-<td><p>The UI in front of the platform</p></td>
+<td><p>The web interface in front of the platform</p></td>
 </tr>
-<tr class="row-even"><td><p>Portal example</p></td>
+<tr class="row-even"><td><p>&quot;A portal is a platform&quot;</p></td>
+<td><p>False. The portal is one interface to it</p></td>
+</tr>
+<tr class="row-odd"><td><p>Portal example</p></td>
 <td><p>Backstage</p></td>
 </tr>
-<tr class="row-odd"><td><p>Self-service interfaces</p></td>
+<tr class="row-even"><td><p>Self-service interfaces</p></td>
 <td><p>Portal, CLI, API</p></td>
 </tr>
-<tr class="row-even"><td><p>Ticket-based provisioning</p></td>
-<td><p>The anti-pattern self-service replaces</p></td>
+<tr class="row-odd"><td><p>What self-service replaces</p></td>
+<td><p>Ticket-based provisioning</p></td>
+</tr>
+<tr class="row-even"><td><p>Find the owner of a service</p></td>
+<td><p>Service catalog</p></td>
 </tr>
 <tr class="row-odd"><td><p>Faster onboarding</p></td>
-<td><p>Templates, golden paths, and documentation next to the code</p></td>
+<td><p>Templates, golden paths, and docs next to the code</p></td>
+</tr>
+<tr class="row-even"><td><p>AI in platform automation</p></td>
+<td><p>Anomaly detection, alert grouping, forecasting, assistants</p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;AI changes can skip policy and review&quot;</p></td>
+<td><p>False. The same controls apply</p></td>
 </tr>
 </tbody>
 </table>
@@ -265,27 +370,53 @@
 <blockquote>
 <div><p><em>Custom Resources Turn Infrastructure into an API the Platform Reconciles</em></p>
 </div></blockquote>
-<p>A platform API is the contract developers use to ask for capabilities, such as a database or a namespace, without knowing how they're built. On Kubernetes, the API is a <strong>CustomResourceDefinition</strong> (CRD), and a <strong>controller</strong> or <strong>operator</strong> reconciles each custom resource into real infrastructure, continuously correcting drift.</p>
-<p><a class="reference external" href="https://docs.crossplane.io/">Crossplane</a> builds these APIs for cloud infrastructure. A <strong>CompositeResourceDefinition</strong> (XRD) defines the API, a <strong>Composition</strong> maps it to provider resources, such as an RDS instance plus its security group, and developers create a claim or composite resource. Let's see a developer's request in practice.</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">platform.example.com/v1alpha1</span>
-<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Database</span><span class="w">                         </span><span class="c1"># an API defined by the platform team's XRD</span>
+<p>A platform API is the contract developers use to ask for a capability, such as a database or a namespace, without knowing how it is built. On Kubernetes, a <a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">CustomResourceDefinition</a> (CRD) adds a new kind to the API, with a schema, and RBAC controls who can use it.</p>
+<p>A <a class="reference external" href="https://kubernetes.io/docs/concepts/architecture/controller/">controller</a> runs a <strong>reconciliation loop</strong>. It observes the actual state, compares it with the desired state, and acts to close the gap, again and again. Drift made by hand is corrected, and a failed step is retried on the next pass.</p>
+<p>The <a class="reference external" href="https://kubernetes.io/docs/concepts/extend-kubernetes/operator/">operator pattern</a> combines a CRD with a controller that holds the operational knowledge of one application, such as how to back up, upgrade, or fail over a database. It is how an external system gets integrated into the Kubernetes API.</p>
+<p><a class="reference external" href="https://docs.crossplane.io/latest/whats-new/">Crossplane</a> builds platform APIs without writing a controller. A <a class="reference external" href="https://docs.crossplane.io/latest/composition/composite-resource-definitions/">CompositeResourceDefinition</a> (XRD) defines the API, a <a class="reference external" href="https://docs.crossplane.io/latest/composition/compositions/">Composition</a> maps it to real resources, and <a class="reference external" href="https://docs.crossplane.io/latest/packages/providers/">providers</a> add the resources of each cloud.</p>
+<p>In Crossplane v2 a developer creates the composite resource directly in a namespace. The claims of earlier versions exist only for backward compatibility. Let's see the API and a request.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apiextensions.crossplane.io/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CompositeResourceDefinition</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">databases.platform.example.com</span><span class="w">        </span><span class="c1"># &lt;plural&gt;.&lt;group&gt;</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Namespaced</span><span class="w">                           </span><span class="c1"># the default in v2</span>
+<span class="w">  </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">platform.example.com</span>
+<span class="w">  </span><span class="nt">names</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Database</span>
+<span class="w">    </span><span class="nt">plural</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">databases</span>
+<span class="w">  </span><span class="nt">versions</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1alpha1</span>
+<span class="w">      </span><span class="nt">served</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">      </span><span class="nt">referenceable</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                     </span><span class="c1"># the version Compositions use</span>
+<span class="w">      </span><span class="nt">schema</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">openAPIV3Schema</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">object</span>
+<span class="w">          </span><span class="nt">properties</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">object</span>
+<span class="w">              </span><span class="nt">properties</span><span class="p">:</span>
+<span class="w">                </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">string</span><span class="p p-Indicator">}</span>
+<span class="w">                </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">string</span><span class="p p-Indicator">,</span><span class="nt"> enum</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">small</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">large</span><span class="p p-Indicator">]}</span><span class="w">   </span><span class="c1"># what developers choose</span>
+<span class="nn">---</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">platform.example.com/v1alpha1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Database</span><span class="w">                                </span><span class="c1"># the developer's request</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-db</span>
 <span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop</span>
 <span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
-<span class="w">  </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">small</span><span class="w">                          </span><span class="c1"># the Composition decides what small means</span>
-<span class="w">  </span><span class="nt">writeConnectionSecretToRef</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-db-conn</span><span class="w">               </span><span class="c1"># credentials land in a Secret for the app</span>
+<span class="w">  </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">small</span><span class="w">                                 </span><span class="c1"># the Composition decides what small means</span>
 </pre></div>
 </div>
-<p>Terraform also provisions infrastructure as code, but it applies changes when someone runs it, while Crossplane and other controllers reconcile all the time. <a class="reference external" href="https://cluster-api.sigs.k8s.io/">Cluster API</a> applies the same idea to whole Kubernetes clusters, and GitOps tools apply these resources from Git, as covered in <a class="reference internal" href="#cnpa-continuous-delivery">Continuous Delivery</a>.</p>
+<p><a class="reference external" href="https://cluster-api.sigs.k8s.io/">Cluster API</a> applies the same idea to whole Kubernetes clusters. <a class="reference external" href="https://developer.hashicorp.com/terraform/intro">Terraform</a> also describes infrastructure as code and keeps a state file, but it changes things when someone runs it, while a controller reconciles all the time.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p>A platform API hides how a capability is built behind a simple contract.</p></li>
-<li><p>On Kubernetes, CRDs define the API and controllers reconcile it.</p></li>
+<li><p>CRDs define the API, and controllers reconcile it.</p></li>
+<li><p>An operator is a controller with the operational knowledge of an application.</p></li>
 <li><p>Crossplane uses XRDs for the API and Compositions for the implementation.</p></li>
 <li><p>Terraform applies on demand, and controllers reconcile continuously.</p></li>
 <li><p>Cluster API manages clusters as Kubernetes resources.</p></li>
@@ -299,19 +430,31 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Extend the Kubernetes API</p></td>
-<td><p>CRD plus a controller</p></td>
+<td><p>CRD</p></td>
 </tr>
-<tr class="row-odd"><td><p>Operator</p></td>
-<td><p>A controller with domain knowledge for an application</p></td>
+<tr class="row-odd"><td><p>&quot;A CRD alone provisions a database&quot;</p></td>
+<td><p>False. A controller has to act on it</p></td>
 </tr>
-<tr class="row-even"><td><p>Crossplane API definition</p></td>
+<tr class="row-even"><td><p>Reconciliation loop</p></td>
+<td><p>Observe, compare with desired state, act, repeat</p></td>
+</tr>
+<tr class="row-odd"><td><p>Manual change to a managed resource</p></td>
+<td><p>Reverted by the controller</p></td>
+</tr>
+<tr class="row-even"><td><p>Operator</p></td>
+<td><p>CRD plus a controller with domain knowledge</p></td>
+</tr>
+<tr class="row-odd"><td><p>Crossplane API definition</p></td>
 <td><p>CompositeResourceDefinition (XRD)</p></td>
 </tr>
-<tr class="row-odd"><td><p>Crossplane implementation</p></td>
+<tr class="row-even"><td><p>Crossplane implementation</p></td>
 <td><p>Composition</p></td>
 </tr>
-<tr class="row-even"><td><p>Crossplane cloud integration</p></td>
+<tr class="row-odd"><td><p>Crossplane cloud integration</p></td>
 <td><p>Providers</p></td>
+</tr>
+<tr class="row-even"><td><p>Developer request in Crossplane v2</p></td>
+<td><p>A namespaced composite resource</p></td>
 </tr>
 <tr class="row-odd"><td><p>Terraform versus Crossplane</p></td>
 <td><p>Run on demand versus continuous reconciliation</p></td>
@@ -319,8 +462,8 @@
 <tr class="row-even"><td><p>Clusters as resources</p></td>
 <td><p>Cluster API</p></td>
 </tr>
-<tr class="row-odd"><td><p>Credentials for the app</p></td>
-<td><p>A Secret written by the provisioning controller</p></td>
+<tr class="row-odd"><td><p>Self-service with guardrails</p></td>
+<td><p>A schema that limits the choices, plus RBAC and policy</p></td>
 </tr>
 </tbody>
 </table>
@@ -334,18 +477,51 @@
 <blockquote>
 <div><p><em>GitOps Makes Every Change a Commit the Cluster Reconciles</em></p>
 </div></blockquote>
-<p>Continuous delivery is the automated path from a merged change to production, and the platform provides it as a golden path so teams don't build their own pipelines. CI builds and tests each change into an artifact, and CD deploys it through environments.</p>
-<p><a class="reference external" href="https://opengitops.dev/">GitOps</a> is the platform's usual CD model. The desired state is declarative, versioned and immutable in Git, pulled automatically by an agent such as <a class="post-chip reference internal" href="../2026-12-29-capa-revision/" title="My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Argo CD</span></a> or Flux, and continuously reconciled, so drift is reverted and every change has an audit trail.</p>
-<p>Deployment strategies reduce the risk of each release. <strong>Rolling</strong> replaces pods gradually, <strong>blue/green</strong> switches all traffic at once, and <strong>canary</strong> shifts a small share first. <strong>Progressive delivery</strong> automates canaries with metric analysis, through Argo Rollouts or Flagger, and <strong>feature flags</strong>, standardized by <a class="reference external" href="https://openfeature.dev/">OpenFeature</a>, separate deploying code from releasing a feature. <a class="reference external" href="https://tekton.dev/">Tekton</a> runs CI pipelines as Kubernetes resources.</p>
+<p>Continuous delivery is the automated path from a merged change to production, and the platform offers it as a golden path so teams don't build their own pipelines. A CI pipeline typically checks out the code, runs tests and scans, builds an image, and pushes it to a registry, with <a class="reference external" href="https://tekton.dev/">Tekton</a> as a Kubernetes-native option.</p>
+<p>CI produces one versioned artifact, and CD deploys that artifact through the environments. In a push model the pipeline applies it to the cluster with its own credentials. In a pull model CI only updates the configuration repository, and an agent in the cluster applies the change.</p>
+<p><a class="reference external" href="https://opengitops.dev/">GitOps</a> is the pull model with four principles. The desired state is declarative, versioned and immutable, pulled automatically by an agent such as <a class="post-chip reference internal" href="../2026-12-29-capa-revision/" title="My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Argo CD</span></a> or <a class="reference external" href="https://fluxcd.io/">Flux</a>, and continuously reconciled. Every change has an author and history, and rollback is a revert.</p>
+<p>For several environments, one configuration repository keeps the shared manifests once and the differences per environment, with <a class="reference external" href="https://kustomize.io/">Kustomize</a> overlays or Helm values. Promotion is a pull request that changes the version in the next environment.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>config/
+├── base/                          # manifests shared by every environment
+└── envs/
+    ├── dev/kustomization.yaml     # CI updates the image tag here
+    ├── staging/kustomization.yaml # promoted by pull request
+    └── prod/kustomization.yaml    # promoted by pull request, with approval
+</pre></div>
+</div>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strategy</p></th>
+<th class="head"><p>How the new version gets traffic</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment">Recreate</a></p></td>
+<td><p>Old pods stop before new ones start, with downtime</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment">Rolling</a></p></td>
+<td><p>Pods are replaced gradually</p></td>
+</tr>
+<tr class="row-even"><td><p>Blue/green</p></td>
+<td><p>All traffic switches at once between two versions</p></td>
+</tr>
+<tr class="row-odd"><td><p>Canary</p></td>
+<td><p>A small share goes first and grows</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Progressive delivery</strong> automates canaries with metric analysis, through <a class="reference external" href="https://argo-rollouts.readthedocs.io/en/stable/">Argo Rollouts</a> or <a class="reference external" href="https://flagger.app/">Flagger</a>. <a class="reference external" href="https://openfeature.dev/">Feature flags</a> separate deploying code from releasing a feature, and OpenFeature is a vendor-neutral API for them.</p>
+<p><a class="reference external" href="https://sre.google/sre-book/managing-incidents/">Incident response</a> is detecting a problem, assigning clear roles, mitigating it first, often with a rollback, and finding the cause later. A <a class="reference external" href="https://sre.google/sre-book/postmortem-culture/">blameless postmortem</a> records what happened and what will change. The platform helps with shared alerts, runbooks, and a change history.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p>CI produces tested artifacts, and CD deploys them through environments.</p></li>
 <li><p>GitOps is declarative, versioned and immutable, pulled automatically, and continuously reconciled.</p></li>
+<li><p>Environments differ by configuration, and promotion is a pull request.</p></li>
 <li><p>Rolling, blue/green, and canary trade speed against risk.</p></li>
-<li><p>Progressive delivery automates canaries with metrics.</p></li>
 <li><p>Feature flags separate deploying from releasing.</p></li>
+<li><p>In an incident, mitigate first, then learn from a blameless postmortem.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
 <div class="cn-dropdown__content"><table class="table docutils align-default">
@@ -355,17 +531,29 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>GitOps principles</p></td>
+<tr class="row-even"><td><p>What CI produces</p></td>
+<td><p>A tested, versioned artifact</p></td>
+</tr>
+<tr class="row-odd"><td><p>Push versus pull deployment</p></td>
+<td><p>CI applies to the cluster versus an agent pulls from Git</p></td>
+</tr>
+<tr class="row-even"><td><p>&quot;GitOps needs CI to hold cluster credentials&quot;</p></td>
+<td><p>False. The agent runs inside and pulls</p></td>
+</tr>
+<tr class="row-odd"><td><p>GitOps principles</p></td>
 <td><p>Declarative, versioned and immutable, pulled automatically, continuously reconciled</p></td>
 </tr>
-<tr class="row-odd"><td><p>GitOps tools</p></td>
+<tr class="row-even"><td><p>GitOps tools</p></td>
 <td><p>Argo CD, Flux</p></td>
-</tr>
-<tr class="row-even"><td><p>Push versus pull deployment</p></td>
-<td><p>CI applies to the cluster versus an agent pulls from Git</p></td>
 </tr>
 <tr class="row-odd"><td><p>Drift</p></td>
 <td><p>Reverted by reconciliation</p></td>
+</tr>
+<tr class="row-even"><td><p>Rollback in GitOps</p></td>
+<td><p>Revert the commit</p></td>
+</tr>
+<tr class="row-odd"><td><p>Promote between environments</p></td>
+<td><p>Change the version in Git, by pull request</p></td>
 </tr>
 <tr class="row-even"><td><p>Switch all traffic at once</p></td>
 <td><p>Blue/green</p></td>
@@ -373,17 +561,23 @@
 <tr class="row-odd"><td><p>Small share first</p></td>
 <td><p>Canary</p></td>
 </tr>
-<tr class="row-even"><td><p>Automated canary analysis</p></td>
+<tr class="row-even"><td><p>Downtime during the update</p></td>
+<td><p>Recreate</p></td>
+</tr>
+<tr class="row-odd"><td><p>Automated canary analysis</p></td>
 <td><p>Progressive delivery, Argo Rollouts or Flagger</p></td>
 </tr>
-<tr class="row-odd"><td><p>Deploy without releasing</p></td>
+<tr class="row-even"><td><p>Deploy without releasing</p></td>
 <td><p>Feature flags, OpenFeature</p></td>
 </tr>
-<tr class="row-even"><td><p>Kubernetes-native CI pipelines</p></td>
+<tr class="row-odd"><td><p>Kubernetes-native CI pipelines</p></td>
 <td><p>Tekton</p></td>
 </tr>
-<tr class="row-odd"><td><p>Rollback in GitOps</p></td>
-<td><p>Revert the commit</p></td>
+<tr class="row-even"><td><p>First goal in an incident</p></td>
+<td><p>Restore the service</p></td>
+</tr>
+<tr class="row-odd"><td><p>Blameless postmortem</p></td>
+<td><p>Looks for causes in the system, not culprits</p></td>
 </tr>
 </tbody>
 </table>
@@ -397,18 +591,67 @@
 <blockquote>
 <div><p><em>Policy as Code and Built-In Telemetry Make Every Golden Path Safe by Default</em></p>
 </div></blockquote>
-<p>This domain is making every workload on the platform observable and secure by default, and proving it complies. The platform bakes telemetry, security controls, and policies into its golden paths, so each team gets them without setting them up.</p>
-<p>For observability, <a class="post-chip reference internal" href="../2026-12-19-otca-revision/" title="My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">OpenTelemetry</span></a> standardizes how traces, metrics, and logs are produced, and backends such as Prometheus store them. The four <strong>golden signals</strong> are latency, traffic, errors, and saturation.</p>
-<p>For security, <strong>policy as code</strong> with <a class="post-chip reference internal" href="../2026-12-28-kca-revision/" title="My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Kyverno</span></a> or OPA Gatekeeper enforces rules at admission, such as no privileged pods. The supply chain is protected with SBOMs, signatures from Sigstore, and SLSA levels. Secrets come from a manager such as Vault through the External Secrets Operator, and RBAC and namespaces separate tenants.</p>
-<p><strong>Conformance</strong> is proving the platform meets a standard, such as the CIS Benchmark checked by kube-bench or the <a class="reference external" href="https://www.cncf.io/training/certification/software-conformance/">Certified Kubernetes</a> conformance program. Running these checks continuously, as code, is what turns compliance from an audit event into a property of the platform.</p>
+<p>This domain is making every workload on the platform observable and secure by default, and proving that it complies. The platform builds telemetry, security controls, and policies into its golden paths, so each team gets them without setting them up.</p>
+<p>Observability is being able to explain what a system is doing from the data it emits. <a class="post-chip reference internal" href="../2026-12-19-otca-revision/" title="My revision notes for the OpenTelemetry Certified Associate (OTCA) exam, which I passed with 87%, one section per domain, from observability fundamentals to the Collector, with exam cues and the questions I asked."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">OpenTelemetry</span></a> standardizes how that data is produced and collected, and backends store it.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Signal</p></th>
+<th class="head"><p>What it answers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://opentelemetry.io/docs/concepts/signals/traces/">Traces</a></p></td>
+<td><p>Where a request spent its time across services</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://opentelemetry.io/docs/concepts/signals/metrics/">Metrics</a></p></td>
+<td><p>How much and how often, over time</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://opentelemetry.io/docs/concepts/signals/logs/">Logs</a></p></td>
+<td><p>What a component recorded at a moment</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://kubernetes.io/docs/reference/kubernetes-api/core/event-v1/">Events</a></p></td>
+<td><p>What changed in the cluster, such as a failed scheduling</p></td>
+</tr>
+</tbody>
+</table>
+<p>The four <a class="reference external" href="https://sre.google/sre-book/monitoring-distributed-systems/">golden signals</a> are latency, traffic, errors, and saturation. An <a class="reference external" href="https://sre.google/sre-book/service-level-objectives/">SLO</a> is a target for a measured indicator (SLI), and what is left below 100% is the error budget for risky changes.</p>
+<p><strong>Secure service communication</strong> means that each workload proves its identity and the traffic is encrypted. <a class="reference external" href="https://istio.io/latest/docs/concepts/security/#mutual-tls-authentication">Mutual TLS</a> does both, usually through a service mesh such as <a class="reference external" href="https://istio.io/">Istio</a> or <a class="reference external" href="https://linkerd.io/2-edge/features/automatic-mtls/">Linkerd</a>, with <a class="reference external" href="https://cert-manager.io/docs/">cert-manager</a> or <a class="reference external" href="https://spiffe.io/">SPIFFE</a> for certificates and identities.</p>
+<p>A <strong>policy engine</strong> checks requests at <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/">admission</a> against rules kept in Git, such as no privileged pods. <a class="post-chip reference internal" href="../2026-12-28-kca-revision/" title="My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Kyverno</span></a> writes them in YAML, <a class="reference external" href="https://open-policy-agent.github.io/gatekeeper/website/docs/">OPA Gatekeeper</a> in Rego, and Kubernetes has <a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/">ValidatingAdmissionPolicy</a> with CEL.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kubernetes control</p></th>
+<th class="head"><p>What it protects</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">RBAC</a></p></td>
+<td><p>Who can do what in the API</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">NetworkPolicy</a></p></td>
+<td><p>Which pods can talk to each other</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Pod Security Standards</a></p></td>
+<td><p>What a pod may ask for, from Privileged to Restricted</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/configuration/secret/">Secrets</a></p></td>
+<td><p>Sensitive values, base64 encoded, not encrypted by default</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://kubernetes.io/docs/concepts/policy/resource-quotas/">ResourceQuota</a></p></td>
+<td><p>How much a namespace can consume</p></td>
+</tr>
+</tbody>
+</table>
+<p>In CI/CD, the pipeline scans code and images, for example with <a class="reference external" href="https://trivy.dev/">Trivy</a>, produces an SBOM, signs the artifact with <a class="reference external" href="https://www.sigstore.dev/">Sigstore</a>, and records provenance, which <a class="reference external" href="https://slsa.dev/">SLSA</a> grades in levels. Secrets come from a manager through the <a class="reference external" href="https://external-secrets.io/">External Secrets Operator</a>, never from Git in plain text.</p>
+<p><strong>Conformance</strong> is proving that the platform meets a standard. <a class="reference external" href="https://github.com/aquasecurity/kube-bench">kube-bench</a> checks the CIS Kubernetes Benchmark, and <a class="reference external" href="https://sonobuoy.io/">Sonobuoy</a> runs the tests behind <a class="reference external" href="https://www.cncf.io/training/certification/software-conformance/">Certified Kubernetes</a>. Running checks continuously makes compliance a property of the platform instead of an audit event.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
 <li><p>The platform provides telemetry, security, and policy by default in its golden paths.</p></li>
 <li><p>OpenTelemetry standardizes signals, and the golden signals are latency, traffic, errors, and saturation.</p></li>
-<li><p>Policy as code enforces rules at admission with Kyverno or Gatekeeper.</p></li>
-<li><p>SBOMs, Sigstore, and SLSA protect the supply chain.</p></li>
+<li><p>Mutual TLS authenticates and encrypts traffic between services.</p></li>
+<li><p>Policy engines enforce rules at admission.</p></li>
+<li><p>SBOMs, signatures, and provenance protect the supply chain.</p></li>
 <li><p>Conformance is checked continuously, as code.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
@@ -419,38 +662,56 @@
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p>Observability signals</p></td>
+<td><p>Traces, metrics, logs, events</p></td>
+</tr>
+<tr class="row-odd"><td><p>Follow one request across services</p></td>
+<td><p>Traces</p></td>
+</tr>
 <tr class="row-even"><td><p>Golden signals</p></td>
 <td><p>Latency, traffic, errors, saturation</p></td>
 </tr>
 <tr class="row-odd"><td><p>Telemetry standard</p></td>
 <td><p>OpenTelemetry</p></td>
 </tr>
+<tr class="row-even"><td><p>SLI versus SLO</p></td>
+<td><p>Measurement versus target</p></td>
+</tr>
+<tr class="row-odd"><td><p>Encrypt and authenticate service traffic</p></td>
+<td><p>Mutual TLS, often through a service mesh</p></td>
+</tr>
 <tr class="row-even"><td><p>Policy as code</p></td>
-<td><p>Kyverno, OPA Gatekeeper</p></td>
+<td><p>Kyverno, OPA Gatekeeper, ValidatingAdmissionPolicy</p></td>
 </tr>
 <tr class="row-odd"><td><p>Where policies are enforced</p></td>
 <td><p>Admission control</p></td>
 </tr>
-<tr class="row-even"><td><p>Software components list</p></td>
+<tr class="row-even"><td><p>&quot;Kubernetes Secrets are encrypted by default&quot;</p></td>
+<td><p>False. They are base64 encoded</p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;Pods are isolated from each other by default&quot;</p></td>
+<td><p>False. Traffic is allowed until a NetworkPolicy selects them</p></td>
+</tr>
+<tr class="row-even"><td><p>Pod Security Standards</p></td>
+<td><p>Privileged, Baseline, Restricted</p></td>
+</tr>
+<tr class="row-odd"><td><p>Software components list</p></td>
 <td><p>SBOM</p></td>
 </tr>
-<tr class="row-odd"><td><p>Image signing</p></td>
+<tr class="row-even"><td><p>Image signing</p></td>
 <td><p>Sigstore cosign</p></td>
 </tr>
-<tr class="row-even"><td><p>Build integrity levels</p></td>
+<tr class="row-odd"><td><p>Build integrity levels</p></td>
 <td><p>SLSA</p></td>
 </tr>
-<tr class="row-odd"><td><p>Secrets from an external manager</p></td>
-<td><p>External Secrets Operator with Vault or a cloud provider</p></td>
-</tr>
-<tr class="row-even"><td><p>Tenant separation</p></td>
-<td><p>Namespaces, RBAC, NetworkPolicies, quotas</p></td>
+<tr class="row-even"><td><p>Secrets from an external manager</p></td>
+<td><p>External Secrets Operator</p></td>
 </tr>
 <tr class="row-odd"><td><p>Benchmark checks</p></td>
 <td><p>CIS Benchmark with kube-bench</p></td>
 </tr>
-<tr class="row-even"><td><p>Kubernetes conformance</p></td>
-<td><p>Certified Kubernetes program, Sonobuoy tests</p></td>
+<tr class="row-even"><td><p>Kubernetes conformance tests</p></td>
+<td><p>Sonobuoy</p></td>
 </tr>
 </tbody>
 </table>
@@ -464,16 +725,43 @@
 <blockquote>
 <div><p><em>DORA Measures Delivery, and Adoption Measures Whether the Platform Is Wanted</em></p>
 </div></blockquote>
-<p>Measuring the platform is proving it delivers value, to developers and to the business. A platform that isn't measured can't show its return, and its roadmap is guesswork.</p>
-<p>The <a class="reference external" href="https://dora.dev/guides/dora-metrics/">DORA metrics</a> measure software delivery. <strong>Deployment frequency</strong> and <strong>lead time for changes</strong> show speed, and <strong>change failure rate</strong> and <strong>time to restore service</strong> show stability. The <a class="reference external" href="https://queue.acm.org/detail.cfm?id=3454124">SPACE framework</a> measures developer productivity across satisfaction, performance, activity, communication and collaboration, and efficiency and flow.</p>
-<p>Platform metrics add <strong>adoption</strong>, such as how many teams use the golden paths, <strong>developer satisfaction</strong> from surveys, time to onboard a new service, and SLOs for the platform's own services.</p>
+<p>Measuring the platform is showing that it delivers value, to developers and to the business. A platform that isn't measured can't show its return, and its roadmap is guesswork. Numbers come with a baseline, so the change after a platform feature is visible.</p>
+<p>The <a class="reference external" href="https://dora.dev/guides/dora-metrics/">DORA metrics</a> measure software delivery, in two groups, throughput and instability.</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Metric</p></th>
+<th class="head"><p>What it measures</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Change lead time</p></td>
+<td><p>Time from commit to running in production</p></td>
+</tr>
+<tr class="row-odd"><td><p>Deployment frequency</p></td>
+<td><p>How often deployments happen</p></td>
+</tr>
+<tr class="row-even"><td><p>Failed deployment recovery time</p></td>
+<td><p>Time to recover from a deployment that fails</p></td>
+</tr>
+<tr class="row-odd"><td><p>Change fail rate</p></td>
+<td><p>Share of deployments that need immediate intervention</p></td>
+</tr>
+<tr class="row-even"><td><p>Deployment rework rate</p></td>
+<td><p>Share of deployments that are unplanned, caused by an incident</p></td>
+</tr>
+</tbody>
+</table>
+<p>The first three are throughput, and the last two are instability. The exam may still show the older <strong>four keys</strong>, which leave out rework rate and call recovery time to restore service. DORA's research finds that speed and stability tend to go together.</p>
+<p>The <a class="reference external" href="https://queue.acm.org/detail.cfm?id=3454124">SPACE framework</a> measures developer productivity across satisfaction and well-being, performance, activity, communication and collaboration, and efficiency and flow. No single dimension is enough on its own.</p>
+<p>Platform metrics add <strong>adoption</strong>, such as how many teams use a golden path, <strong>developer satisfaction</strong> from surveys, time to the first deployment of a new service, tickets avoided, cost, and SLOs for the platform's own services.</p>
 <p><strong>Draw It For Me</strong></p>
 <TODO>
 <p><strong>Key Takeaways</strong></p>
 <ul class="simple">
-<li><p>DORA measures speed with deployment frequency and lead time, and stability with change failure rate and time to restore.</p></li>
+<li><p>DORA measures throughput and instability of software delivery.</p></li>
 <li><p>SPACE measures developer productivity in five dimensions.</p></li>
 <li><p>Adoption and satisfaction show whether developers want the platform.</p></li>
+<li><p>A baseline is needed to show that the platform changed anything.</p></li>
 <li><p>The platform's own services need SLOs.</p></li>
 </ul>
 <details class="cn-dropdown"><summary class="cn-dropdown__title"><span>Exam Cue</span></summary>
@@ -484,26 +772,35 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>DORA speed metrics</p></td>
-<td><p>Deployment frequency, lead time for changes</p></td>
+<tr class="row-even"><td><p>DORA throughput</p></td>
+<td><p>Change lead time, deployment frequency, failed deployment recovery time</p></td>
 </tr>
-<tr class="row-odd"><td><p>DORA stability metrics</p></td>
-<td><p>Change failure rate, time to restore service</p></td>
+<tr class="row-odd"><td><p>DORA instability</p></td>
+<td><p>Change fail rate, deployment rework rate</p></td>
+</tr>
+<tr class="row-even"><td><p>Older four keys</p></td>
+<td><p>Deployment frequency, lead time, change failure rate, time to restore service</p></td>
+</tr>
+<tr class="row-odd"><td><p>&quot;Faster delivery means less stability&quot;</p></td>
+<td><p>False. DORA finds they tend to go together</p></td>
 </tr>
 <tr class="row-even"><td><p>SPACE</p></td>
 <td><p>Satisfaction, performance, activity, communication and collaboration, efficiency and flow</p></td>
 </tr>
-<tr class="row-odd"><td><p>Is the platform wanted</p></td>
+<tr class="row-odd"><td><p>&quot;More commits means more productivity&quot;</p></td>
+<td><p>False. Activity is only one SPACE dimension</p></td>
+</tr>
+<tr class="row-even"><td><p>Is the platform wanted</p></td>
 <td><p>Adoption rate and developer satisfaction</p></td>
 </tr>
-<tr class="row-even"><td><p>Onboarding metric</p></td>
+<tr class="row-odd"><td><p>Onboarding metric</p></td>
 <td><p>Time to the first deployment of a new service</p></td>
+</tr>
+<tr class="row-even"><td><p>Team efficiency</p></td>
+<td><p>Fewer tickets and less waiting</p></td>
 </tr>
 <tr class="row-odd"><td><p>Platform reliability</p></td>
 <td><p>SLOs on the platform's services</p></td>
-</tr>
-<tr class="row-even"><td><p>&quot;More activity means more productivity&quot;</p></td>
-<td><p>False. Activity alone is one of five SPACE dimensions</p></td>
 </tr>
 </tbody>
 </table>
@@ -512,19 +809,76 @@
 <p><strong>My Doubts</strong></p>
 <TODO>
 </section>
+<section id="cnpa-tools">
+<span id="extra-platform-tools-cheatsheet"></span><h2>Extra: Platform Tools Cheatsheet<a class="headerlink" href="#cnpa-tools" title="Link to this heading">¶</a></h2>
+<p>The projects the exam pairs with each capability:</p>
+<table class="table docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Capability</p></th>
+<th class="head"><p>Tools</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Developer portal</p></td>
+<td><p>Backstage</p></td>
+</tr>
+<tr class="row-odd"><td><p>CI pipelines</p></td>
+<td><p>Tekton</p></td>
+</tr>
+<tr class="row-even"><td><p>GitOps</p></td>
+<td><p>Argo CD, Flux</p></td>
+</tr>
+<tr class="row-odd"><td><p>Progressive delivery</p></td>
+<td><p>Argo Rollouts, Flagger</p></td>
+</tr>
+<tr class="row-even"><td><p>Feature flags</p></td>
+<td><p>OpenFeature</p></td>
+</tr>
+<tr class="row-odd"><td><p>Infrastructure provisioning</p></td>
+<td><p>Crossplane, Cluster API</p></td>
+</tr>
+<tr class="row-even"><td><p>Policy</p></td>
+<td><p>Kyverno, OPA Gatekeeper</p></td>
+</tr>
+<tr class="row-odd"><td><p>Runtime security</p></td>
+<td><p><a class="reference external" href="https://falco.org/">Falco</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Secrets and certificates</p></td>
+<td><p>External Secrets Operator, cert-manager</p></td>
+</tr>
+<tr class="row-odd"><td><p>Workload identity</p></td>
+<td><p>SPIFFE, SPIRE</p></td>
+</tr>
+<tr class="row-even"><td><p>Service mesh</p></td>
+<td><p>Istio, Linkerd</p></td>
+</tr>
+<tr class="row-odd"><td><p>Telemetry</p></td>
+<td><p>OpenTelemetry, <a class="reference external" href="https://prometheus.io/">Prometheus</a>, <a class="reference external" href="https://www.jaegertracing.io/">Jaeger</a>, <a class="reference external" href="https://fluentbit.io/">Fluent Bit</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Artifact registry</p></td>
+<td><p><a class="reference external" href="https://goharbor.io/">Harbor</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Signing and scanning</p></td>
+<td><p>Sigstore, Trivy</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://training.linuxfoundation.org/certification/certified-cloud-native-platform-engineering-associate-cnpa/">Certified Cloud Native Platform Engineering Associate (CNPA) (Linux Foundation)</a></p></li>
+<li><p><a class="reference external" href="https://github.com/cncf/curriculum/blob/main/CNPA_Curriculum.pdf">CNPA Curriculum (CNCF)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Certified-Cloud-Native-Platform-Engineering-Associate-CNPA/index">Prep Course Certified Cloud Native Platform Engineering Associate (CNPA) (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/docs/Prep-Course-Certified-Cloud-Native-Platform-Engineering-Associate-CNPA/Pre-requisites/CNPA-Exam-Blueprint/page">CNPA Exam Blueprint (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://notes.kodekloud.com/mcp">KodeKloud Notes MCP Server (KodeKloud)</a></p></li>
 <li><p><a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platforms/">CNCF Platforms White Paper (CNCF TAG App Delivery)</a></p></li>
 <li><p><a class="reference external" href="https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/">Platform Engineering Maturity Model (CNCF TAG App Delivery)</a></p></li>
 <li><p><a class="reference external" href="https://teamtopologies.com/key-concepts">Team Topologies Key Concepts (Team Topologies)</a></p></li>
-<li><p><a class="reference external" href="https://docs.crossplane.io/">Crossplane Concepts (Crossplane)</a></p></li>
+<li><p><a class="reference external" href="https://docs.crossplane.io/latest/whats-new/">What's New in Crossplane (Crossplane)</a></p></li>
 <li><p><a class="reference external" href="https://opengitops.dev/">OpenGitOps Principles (OpenGitOps)</a></p></li>
-<li><p><a class="reference external" href="https://openfeature.dev/">OpenFeature (OpenFeature)</a></p></li>
+<li><p><a class="reference external" href="https://sre.google/sre-book/managing-incidents/">Managing Incidents (Google SRE Book)</a></p></li>
+<li><p><a class="reference external" href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Pod Security Standards (Kubernetes)</a></p></li>
 <li><p><a class="reference external" href="https://dora.dev/guides/dora-metrics/">DORA's Software Delivery Metrics (DORA)</a></p></li>
 <li><p><a class="reference external" href="https://queue.acm.org/detail.cfm?id=3454124">The SPACE of Developer Productivity (ACM Queue)</a></p></li>
 </ul>
@@ -641,6 +995,7 @@
 <li><a class="reference internal" href="#cnpa-continuous-delivery">Continuous Delivery and Platform Engineering (16%)</a></li>
 <li><a class="reference internal" href="#cnpa-observability-security">Platform Observability, Security, and Conformance (20%)</a></li>
 <li><a class="reference internal" href="#cnpa-measuring">Measuring Your Platform (8%)</a></li>
+<li><a class="reference internal" href="#cnpa-tools">Extra: Platform Tools Cheatsheet</a></li>
 <li><a class="reference internal" href="#references">References</a></li>
 </ul>
 </li>
