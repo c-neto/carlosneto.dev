@@ -2,13 +2,13 @@
 tags: observability, revision
 date: "2026-12-26"
 author: Carlos Neto
-title: "PCA Exam Revision: Prometheus Certified Associate"
+title: "PCA Revision: Prometheus Certified Associate"
 card: "My studies for PCA, including animated diagrams and exam cues"
 description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."
-og:title: "PCA Exam Revision: Prometheus Certified Associate"
+og:title: "PCA Revision: Prometheus Certified Associate"
 og:description: "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Prometheus Certified Associate (PCA) 
 
 ---
 
-# PCA Exam Revision: Prometheus Certified Associate
+# PCA Revision: Prometheus Certified Associate
 
 Revision for the Prometheus Certified Associate (PCA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
@@ -720,7 +720,7 @@ The default ports the exam asks about:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "PCA Exam Revision: Prometheus Certified Associate",
+      "headline": "PCA Revision: Prometheus Certified Associate",
       "description": "My revision notes for the Prometheus Certified Associate (PCA) exam, one section per domain, from the pull model and PromQL to exporters and Alertmanager, with exam cues for each domain.",
       "datePublished": "2026-12-26",
       "image": "https://carlosneto.dev/_static/2026/2026-12-26/pca-revision-rate-irate/step-7.webp",
@@ -742,7 +742,7 @@ The default ports the exam asks about:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "PCA Exam Revision: Prometheus Certified Associate"}
+        {"@type": "ListItem", "position": 3, "name": "PCA Revision: Prometheus Certified Associate"}
       ]
     }
   ]

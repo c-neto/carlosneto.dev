@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-22"
 author: Carlos Neto
-title: "CKAD Exam Revision: Certified Kubernetes Application Developer"
+title: "CKAD Revision: Certified Kubernetes Application Developer"
 card: "On the CKAD, speed matters. Here's the fastest way through each task."
 description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, with the theory behind each type of task and the fastest kubectl command or documentation example to solve it."
 myst:
   html_meta:
     description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, with the theory behind each type of task and the fastest kubectl command or documentation example to solve it."
-og:title: "CKAD Exam Revision: Certified Kubernetes Application Developer"
+og:title: "CKAD Revision: Certified Kubernetes Application Developer"
 og:description: "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, with the theory behind each type of task and the fastest kubectl command or documentation example to solve it."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Kubernetes Application Deve
 
 ---
 
-# CKAD Exam Revision: Certified Kubernetes Application Developer
+# CKAD Revision: Certified Kubernetes Application Developer
 
 Revision for the Certified Kubernetes Application Developer (CKAD) exam, with theory, animations, solved tasks, and exam cues.
 
@@ -1254,7 +1254,7 @@ The kinds without a `create` command, and where to copy them from:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CKAD Exam Revision: Certified Kubernetes Application Developer",
+      "headline": "CKAD Revision: Certified Kubernetes Application Developer",
       "description": "My revision notes for the Certified Kubernetes Application Developer (CKAD) exam, with the theory behind each type of task and the fastest kubectl command or documentation example to solve it.",
       "datePublished": "2026-12-22",
       "inLanguage": "en",
@@ -1276,7 +1276,7 @@ The kinds without a `create` command, and where to copy them from:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CKAD Exam Revision: Certified Kubernetes Application Developer"}
+        {"@type": "ListItem", "position": 3, "name": "CKAD Revision: Certified Kubernetes Application Developer"}
       ]
     }
   ]

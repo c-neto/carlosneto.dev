@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2027-01-10"
 author: Carlos Neto
-title: "CNPE Exam Revision: Certified Cloud Native Platform Engineer"
+title: "CNPE Revision: Certified Cloud Native Platform Engineer"
 card: "Fifteen tools, two hours. What the CNPE asks you to do with each one."
 description: "My revision notes for the Certified Cloud Native Platform Engineer (CNPE) exam, with the theory behind each type of task and how to solve it, step by step, from the documentation examples."
 myst:
   html_meta:
     description: "My revision notes for the Certified Cloud Native Platform Engineer (CNPE) exam, with the theory behind each type of task and how to solve it, step by step, from the documentation examples."
-og:title: "CNPE Exam Revision: Certified Cloud Native Platform Engineer"
+og:title: "CNPE Revision: Certified Cloud Native Platform Engineer"
 og:description: "My revision notes for the Certified Cloud Native Platform Engineer (CNPE) exam, with the theory behind each type of task and how to solve it, step by step, from the documentation examples."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Cloud Native Platform Engin
 
 ---
 
-# CNPE Exam Revision: Certified Cloud Native Platform Engineer
+# CNPE Revision: Certified Cloud Native Platform Engineer
 
 Revision for the Certified Cloud Native Platform Engineer (CNPE) exam, with theory, animations, solved tasks, and exam cues.
 
@@ -1388,12 +1388,12 @@ The [curriculum](https://github.com/cncf/curriculum/tree/main/cnpe) also lists t
 
 | Topic | Where to study it |
 | --- | --- |
-| mTLS and access between services | [ICA Exam Revision: Istio Certified Associate](/blog/2026/2026-12-27-ica-revision.md) |
-| RBAC and operators | [CKA Exam Revision: Certified Kubernetes Administrator](/blog/2026/2026-12-23-cka-revision.md) |
-| NetworkPolicy, audit logs, SBOM, and image scanning | [CKS Exam Revision: Certified Kubernetes Security Specialist](/blog/2026/2026-12-24-cks-revision.md) |
-| Alerts and PromQL | [PCA Exam Revision: Prometheus Certified Associate](/blog/2026/2026-12-26-pca-revision.md) |
-| Collector pipelines | [OTCA Exam Revision: OpenTelemetry Certified Associate](/blog/2026/2026-12-19-otca-revision.md) |
-| Deployment metrics (DORA), Flux, and Flagger | [CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate](/blog/2026/2026-12-31-cnpa-revision.md) |
+| mTLS and access between services | [ICA Revision: Istio Certified Associate](/blog/2026/2026-12-27-ica-revision.md) |
+| RBAC and operators | [CKA Revision: Certified Kubernetes Administrator](/blog/2026/2026-12-23-cka-revision.md) |
+| NetworkPolicy, audit logs, SBOM, and image scanning | [CKS Revision: Certified Kubernetes Security Specialist](/blog/2026/2026-12-24-cks-revision.md) |
+| Alerts and PromQL | [PCA Revision: Prometheus Certified Associate](/blog/2026/2026-12-26-pca-revision.md) |
+| Collector pipelines | [OTCA Revision: OpenTelemetry Certified Associate](/blog/2026/2026-12-19-otca-revision.md) |
+| Deployment metrics (DORA), Flux, and Flagger | [CNPA Revision: Certified Cloud Native Platform Engineering Associate](/blog/2026/2026-12-31-cnpa-revision.md) |
 
 ## References
 
@@ -1435,7 +1435,7 @@ The [curriculum](https://github.com/cncf/curriculum/tree/main/cnpe) also lists t
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CNPE Exam Revision: Certified Cloud Native Platform Engineer",
+      "headline": "CNPE Revision: Certified Cloud Native Platform Engineer",
       "description": "My revision notes for the Certified Cloud Native Platform Engineer (CNPE) exam, with the theory behind each type of task and how to solve it, step by step, from the documentation examples.",
       "datePublished": "2027-01-10",
       "inLanguage": "en",
@@ -1456,7 +1456,7 @@ The [curriculum](https://github.com/cncf/curriculum/tree/main/cnpe) also lists t
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CNPE Exam Revision: Certified Cloud Native Platform Engineer"}
+        {"@type": "ListItem", "position": 3, "name": "CNPE Revision: Certified Cloud Native Platform Engineer"}
       ]
     }
   ]

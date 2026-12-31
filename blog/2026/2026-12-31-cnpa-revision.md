@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-31"
 author: Carlos Neto
-title: "CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate"
+title: "CNPA Revision: Certified Cloud Native Platform Engineering Associate"
 card: "Platform engineering is more than a portal. All CNPA domains show why."
 description: "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain."
-og:title: "CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate"
+og:title: "CNPA Revision: Certified Cloud Native Platform Engineering Associate"
 og:description: "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Cloud Native Platform Engin
 
 ---
 
-# CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate
+# CNPA Revision: Certified Cloud Native Platform Engineering Associate
 
 Revision for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, with domain summaries, animations, and exam cues.
 
@@ -303,7 +303,7 @@ Platform metrics add **adoption**, such as how many teams use the golden paths, 
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate",
+      "headline": "CNPA Revision: Certified Cloud Native Platform Engineering Associate",
       "description": "My revision notes for the Certified Cloud Native Platform Engineering Associate (CNPA) exam, one section per domain, from golden paths and platform APIs to GitOps, policy as code, and DORA metrics, with exam cues for each domain.",
       "datePublished": "2026-12-31",
       "inLanguage": "en",
@@ -324,7 +324,7 @@ Platform metrics add **adoption**, such as how many teams use the golden paths, 
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate"}
+        {"@type": "ListItem", "position": 3, "name": "CNPA Revision: Certified Cloud Native Platform Engineering Associate"}
       ]
     }
   ]

@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-28"
 author: Carlos Neto
-title: "KCA Exam Revision: Kyverno Certified Associate"
+title: "KCA Revision: Kyverno Certified Associate"
 card: "All KCA domains. Reading policies is easy, writing them is where it counts."
 description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
-og:title: "KCA Exam Revision: Kyverno Certified Associate"
+og:title: "KCA Revision: Kyverno Certified Associate"
 og:description: "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Kyverno Certified Associate (KCA) exa
 
 ---
 
-# KCA Exam Revision: Kyverno Certified Associate
+# KCA Revision: Kyverno Certified Associate
 
 Revision for the Kyverno Certified Associate (KCA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
@@ -443,7 +443,7 @@ kyverno create test                                           # scaffolds a test
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "KCA Exam Revision: Kyverno Certified Associate",
+      "headline": "KCA Revision: Kyverno Certified Associate",
       "description": "My revision notes for the Kyverno Certified Associate (KCA) exam, one section per domain, from validate, mutate, and generate rules to policy reports, exceptions, and the Kyverno CLI, with exam cues for each domain.",
       "datePublished": "2026-12-28",
       "inLanguage": "en",
@@ -464,7 +464,7 @@ kyverno create test                                           # scaffolds a test
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "KCA Exam Revision: Kyverno Certified Associate"}
+        {"@type": "ListItem", "position": 3, "name": "KCA Revision: Kyverno Certified Associate"}
       ]
     }
   ]

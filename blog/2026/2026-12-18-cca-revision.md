@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-18"
 author: Carlos Neto
-title: "CCA Exam Revision: Cilium Certified Associate"
+title: "CCA Revision: Cilium Certified Associate"
 card: "All CCA domains, because knowing network policy alone won't get you through."
 description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 myst:
   html_meta:
     description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
-og:title: "CCA Exam Revision: Cilium Certified Associate"
+og:title: "CCA Revision: Cilium Certified Associate"
 og:description: "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Cilium Certified Associate (CCA) exam
 
 ---
 
-# CCA Exam Revision: Cilium Certified Associate
+# CCA Revision: Cilium Certified Associate
 
 Revision for the Cilium Certified Associate (CCA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
@@ -1191,7 +1191,7 @@ hubble observe -o json                                         # JSON, for jq
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CCA Exam Revision: Cilium Certified Associate",
+      "headline": "CCA Revision: Cilium Certified Associate",
       "description": "My revision notes for the Cilium Certified Associate (CCA) exam, one section per domain, from eBPF and architecture to BGP and Cluster Mesh, with exam cues and the questions I asked.",
       "datePublished": "2026-12-18",
       "inLanguage": "en",
@@ -1213,7 +1213,7 @@ hubble observe -o json                                         # JSON, for jq
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CCA Exam Revision: Cilium Certified Associate"}
+        {"@type": "ListItem", "position": 3, "name": "CCA Revision: Cilium Certified Associate"}
       ]
     }
   ]

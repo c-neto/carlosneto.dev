@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-27"
 author: Carlos Neto
-title: "ICA Exam Revision: Istio Certified Associate"
+title: "ICA Revision: Istio Certified Associate"
 card: "All ICA domains, from routing traffic to finding out why it isn't arriving."
 description: "My revision notes for the Istio Certified Associate (ICA) exam, with how each part of Istio works and the tasks the exam asks, solved step by step from the documentation examples."
 myst:
   html_meta:
     description: "My revision notes for the Istio Certified Associate (ICA) exam, with how each part of Istio works and the tasks the exam asks, solved step by step from the documentation examples."
-og:title: "ICA Exam Revision: Istio Certified Associate"
+og:title: "ICA Revision: Istio Certified Associate"
 og:description: "My revision notes for the Istio Certified Associate (ICA) exam, with how each part of Istio works and the tasks the exam asks, solved step by step from the documentation examples."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Istio Certified Associate (ICA) exam,
 
 ---
 
-# ICA Exam Revision: Istio Certified Associate
+# ICA Revision: Istio Certified Associate
 
 Revision for the Istio Certified Associate (ICA) exam, with theory, animations, solved tasks, and exam cues.
 
@@ -1398,7 +1398,7 @@ The default ports the exam asks about:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "ICA Exam Revision: Istio Certified Associate",
+      "headline": "ICA Revision: Istio Certified Associate",
       "description": "My revision notes for the Istio Certified Associate (ICA) exam, with how each part of Istio works and the tasks the exam asks, solved step by step from the documentation examples.",
       "datePublished": "2026-12-27",
       "inLanguage": "en",
@@ -1420,7 +1420,7 @@ The default ports the exam asks about:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "ICA Exam Revision: Istio Certified Associate"}
+        {"@type": "ListItem", "position": 3, "name": "ICA Revision: Istio Certified Associate"}
       ]
     }
   ]
