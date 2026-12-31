@@ -54,13 +54,13 @@ A **golden path** is an opinionated, supported way to do a common task, such as 
 
 The [Platform Engineering Maturity Model](https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/) rates five aspects across four levels. It is a tool to find the next step, and a higher level isn't a goal for every organization.
 
-| Aspect | Provisional → Operational → Scalable → Optimizing |
-| --- | --- |
-| Investment | Voluntary or temporary → dedicated team → as product → enabled ecosystem |
-| Adoption | Erratic → extrinsic push → intrinsic pull → participatory |
-| Interfaces | Custom processes → standard tooling → self-service → integrated services |
-| Operations | By request → centrally tracked → centrally enabled → managed services |
-| Measurement | Ad hoc → consistent collection → insights → quantitative and qualitative |
+| Aspect | Provisional | Operational | Scalable | Optimizing |
+| --- | --- | --- | --- | --- |
+| Investment | Voluntary or temporary | Dedicated team | As product | Enabled ecosystem |
+| Adoption | Erratic | Extrinsic push | Intrinsic pull | Participatory |
+| Interfaces | Custom processes | Standard tooling | Self-service solutions | Integrated services |
+| Operations | By request | Centrally tracked | Centrally enabled | Managed services |
+| Measurement | Ad hoc | Consistent collection | Insights | Quantitative and qualitative |
 
 [Declarative management](https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/) describes the desired state and lets a controller reach it, as `kubectl apply` does with files. Imperative management lists the steps or commands. Platforms prefer declarative resources because they can be versioned, reviewed, and reconciled again after a change.
 
