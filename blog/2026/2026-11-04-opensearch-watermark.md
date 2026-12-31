@@ -1,5 +1,5 @@
 ---
-tags: observability, opensearch, sharding
+tags: observability, opensearch
 date: "2026-11-04"
 author: Carlos Neto
 title: "OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks"

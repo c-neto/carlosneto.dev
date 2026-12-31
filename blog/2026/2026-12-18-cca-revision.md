@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cilium, ebpf, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-18"
 author: Carlos Neto
 title: "CCA Exam Revision: Cilium Certified Associate"

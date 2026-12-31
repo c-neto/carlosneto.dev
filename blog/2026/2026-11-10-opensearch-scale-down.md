@@ -1,5 +1,5 @@
 ---
-tags: observability, opensearch, kubernetes, sharding
+tags: observability, opensearch
 date: "2026-11-10"
 author: Carlos Neto
 title: Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data

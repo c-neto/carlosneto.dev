@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cncf, kubestronaut, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-24"
 author: Carlos Neto
 title: "CKS Exam Revision: Certified Kubernetes Security Specialist"

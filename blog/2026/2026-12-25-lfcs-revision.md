@@ -1,5 +1,5 @@
 ---
-tags: linux, systemd, terminal, certification, exam-revision
+tags: linux, revision
 date: "2026-12-25"
 author: Carlos Neto
 title: "LFCS Exam Revision: Linux Foundation Certified System Administrator"

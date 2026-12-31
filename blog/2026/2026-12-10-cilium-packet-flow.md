@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cilium, ebpf, cncf, certification
+tags: kubernetes, cilium
 date: "2026-12-10"
 author: Carlos Neto
 title: "Cilium: A Deep Dive into Packet Flow in Kubernetes"

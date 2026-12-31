@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cncf, kubestronaut, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-23"
 author: Carlos Neto
 title: "CKA Exam Revision: Certified Kubernetes Administrator"

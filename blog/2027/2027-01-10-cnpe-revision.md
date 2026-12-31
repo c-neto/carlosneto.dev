@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cncf, certification, exam-revision
+tags: kubernetes, revision
 date: "2027-01-10"
 author: Carlos Neto
 title: "CNPE Exam Revision: Certified Cloud Native Platform Engineer"

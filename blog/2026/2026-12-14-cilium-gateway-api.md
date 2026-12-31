@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cilium, aws, cncf, certification
+tags: kubernetes, cilium
 date: "2026-12-14"
 author: Carlos Neto
 title: "Cilium Gateway API: How an External Request Reaches a Pod"

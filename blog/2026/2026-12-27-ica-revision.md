@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, istio, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-27"
 author: Carlos Neto
 title: "ICA Exam Revision: Istio Certified Associate"

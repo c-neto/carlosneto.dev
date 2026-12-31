@@ -1,5 +1,5 @@
 ---
-tags: linux, bash, readline, terminal
+tags: linux, bash
 date: "2026-10-25"
 author: Carlos Neto
 title: "Hacking Your Bash Terminal with Custom Widgets"

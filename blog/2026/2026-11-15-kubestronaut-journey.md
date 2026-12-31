@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cncf, certification
+tags: kubernetes, certification
 date: "2026-11-15"
 author: Carlos Neto
 title: "Kubestronaut: My Honest Journey (Including Procrastination and Retake)"

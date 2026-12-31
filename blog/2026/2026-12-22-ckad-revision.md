@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cncf, kubestronaut, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-22"
 author: Carlos Neto
 title: "CKAD Exam Revision: Certified Kubernetes Application Developer"

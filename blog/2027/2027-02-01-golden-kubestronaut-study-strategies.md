@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cncf, certification
+tags: kubernetes, certification
 date: "2027-02-01"
 author: Carlos Neto
 title: "Golden Kubestronaut: How I Studied with a Personal AI Teacher"

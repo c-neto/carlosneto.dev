@@ -1,5 +1,5 @@
 ---
-tags: linux, systemd
+tags: linux
 date: "2023-11-19"
 author: Carlos Neto
 title: "Systemd Drop-in Overrides: Customize Unit Properties Without Editing the Unit File"
