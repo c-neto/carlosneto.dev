@@ -2,15 +2,16 @@
  * The References of a post as one row of chips, one per source, so that a long
  * list takes a line or two of screen. The source is the "(Project)" at the end
  * of each link title. A chip opens the links of its source below the row,
- * and a source left alone is a direct link.
+ * and a source left alone is a direct link. In a short list, every source left
+ * alone gets its own link.
  * Without JavaScript, and in the Atom feed, the plain list stays.
  */
 (() => {
   const list = document.querySelector("section#references > ul");
   const items = list ? [...list.children] : [];
-  // A short list is already small: only its type gets smaller (custom.css).
-  list?.classList.add("refs");
-  if (items.length <= 6) return;
+  if (!items.length) return;
+  list.classList.add("refs");
+  const short = items.length <= 6;
 
   const MAX_GROUPS = 5;
   const SOURCE = /\s*\(([^()]*(?:\([^()]*\)[^()]*)?)\)$/;
@@ -77,13 +78,15 @@
     anchor.className = "chip";
     anchor.href = link.href;
     anchor.title = link.textContent;
-    anchor.textContent = `${link.querySelector(".refs__source")?.textContent.replace(SOURCE, "$1") || "Other"} ↗`;
+    anchor.textContent = `${link.querySelector(".refs__source")?.textContent.replace(SOURCE, "$1") || link.textContent} ↗`;
     bar.append(anchor);
   };
 
   for (const [name, links] of groups) chip(name, links, true);
-  if (rest.length === 1 && rest[0].querySelector("a.reference")) direct(rest[0]);
+  const linked = rest.every((item) => item.querySelector("a.reference"));
+  if (linked && (short || rest.length === 1)) rest.forEach(direct);
   else if (rest.length) chip(groups.length ? "Other" : "All", rest, false);
-  if (groups.length) chip("All", items, false);
+  // "All" shows the titles, which the direct links leave out.
+  if (groups.length || (short && linked && items.length > 1)) chip("All", items, false);
   list.before(bar);
 })();
