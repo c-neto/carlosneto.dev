@@ -42,12 +42,10 @@ The convention for overrides is this path:
 
 > _`<UNIT-SERVICE-NAME>` is a placeholder._
 
-Properties in `override.conf` take precedence over the ones in `<UNIT-SERVICE-NAME>.service`. There is one catch. Settings that accept a list, such as `ExecStart=`, add to the original value instead of replacing it. For `ExecStart=`, that means a second command, which only `Type=oneshot` services accept, so any other service fails to load. To replace a list, first assign an empty value to reset it, then set the new one. The example below shows the default unit and the override side by side:
+Properties in `override.conf` take precedence over the ones in `<UNIT-SERVICE-NAME>.service`. There is one catch. Settings that accept a list, such as `ExecStart=`, add to the original value instead of replacing it. For `ExecStart=`, that means a second command, which only `Type=oneshot` services accept, so any other service fails to load. To replace a list, first assign an empty value to reset it, then set the new one. The example below shows the default unit followed by the override:
 
-::::{grid}
+__Default Properties__
 
-:::{grid-item-card}
-- __Default Properties__
 ```{code-block} ini
 :caption: /etc/systemd/system/my-script.service
 
@@ -61,10 +59,9 @@ ExecStart=/usr/local/bin/my-script.sh --prod
 [Install]
 ; collapsed parameters...
 ```
-:::
 
-:::{grid-item-card}
-- __Override Properties__
+__Override Properties__
+
 ```{code-block} ini
 :caption: /etc/systemd/system/my-script.service.d/override.conf
 
@@ -72,9 +69,6 @@ ExecStart=/usr/local/bin/my-script.sh --prod
 ExecStart=
 ExecStart=/usr/local/bin/my-script.sh --dev
 ```
-:::
-
-::::
 
 When `my-script.service` starts, it runs `my-script.sh --dev`. The empty `ExecStart=` in `override.conf` clears the command from the unit file, and the next line sets the new one.
 
@@ -95,7 +89,7 @@ This example creates a service called `my-script` and then overrides where it re
 /etc/systemd/system/my-script.service   # unit service file definition
 ```
 
-> _<i class="fa-solid fa-link"></i> The files are on my GitHub: <i class="fa-brands fa-github"></i> [c-neto/my-devops-labs/blog/2023-11-19](https://github.com/c-neto/my-devops-labs/tree/main/blog/2023-11-19/)_
+> _:link: The files are on my GitHub: :github: [c-neto/my-devops-labs/blog/2023-11-19](https://github.com/c-neto/my-devops-labs/tree/main/blog/2023-11-19/)_
 
 First, create the working directory for the script:
 
@@ -124,26 +118,18 @@ $ chmod +x /tmp/my-script/my-script.sh
 
 Next, create the two files that will provide environment variables to the service:
 
-::::{grid}
-
-:::{grid-item-card}
 ```{code-block} bash
 :caption: $ vim /tmp/my-script/env_default.env
 
 APP_NAME="My Awesome Script"
 MY_CUSTOM_ENV_VAR="Irish Blood"
 ```
-:::
 
-:::{grid-item-card}
 ```{code-block} bash
 :caption: $ vim /tmp/my-script/env_custom.env
 
 MY_CUSTOM_ENV_VAR="English Heart"
 ```
-:::
-
-::::
 
 Now create the unit file. `ExecStart=` uses the absolute path of the script, because systemd does not search `WorkingDirectory` for the executable.
 

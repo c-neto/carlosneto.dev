@@ -1,9 +1,6 @@
-
 <!DOCTYPE html>
 
-
-<html lang="en" data-content_root="../../../" data-theme="light">
-
+<html lang="en" data-content_root="../../../">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="How to drain, scale down, and resize OpenSearch data nodes on Kubernetes without losing data, including Blue/Green migrations for EC2 Instance Store." name="description" />
@@ -17,251 +14,74 @@
 <meta property="og:image:alt" content="Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data. How to drain, scale down, and resize OpenSearch data nodes on Kubernetes without losing data, including Blue/Green migrations for EC2 Instance Store" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<link rel="alternate" type="application/atom+xml" href="../../../blog/atom.xml" title="Carlos Neto" />
 
     <title>Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data &#8212; Carlos Neto&#39;s Blog</title>
-  
-  
-  
-  <script data-cfasync="false">
-    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
-    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
-  </script>
-  <!--
-    this give us a css class that will be invisible only if js is disabled
-  -->
-  <noscript>
-    <style>
-      .pst-js-only { display: none !important; }
-
-    </style>
-  </noscript>
-  
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-
-    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=7cde69a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/base.css?v=656fdc50" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=a1de61cc" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=c3082b7d" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-  
-  <!-- So that users can add custom icons -->
-  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
-
-  <script data-cfasync="false">
-    document.documentElement.dataset.mode = document.documentElement.dataset.theme = "light";
-  </script>
+    <link rel="stylesheet" type="text/css" href="../../../_static/cneto_ext.css?v=52811bbd" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/featured/featured.css?v=c6752f6d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/no-icons.css?v=815d27cf" />
     <script src="../../../_static/documentation_options.js?v=187304be"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
-    <script defer="defer" src="../../../_static/share.js?v=7397f911"></script>
-    <script defer="defer" src="../../../_static/post_filter.js?v=3e2c33f6"></script>
+    <script defer="defer" src="../../../_static/share.js?v=9db0571d"></script>
+    <script defer="defer" src="../../../_static/post_filter.js?v=f26ff874"></script>
+    <script defer="defer" src="../../../_static/search_dialog.js?v=36004b17"></script>
     <script defer="defer" src="../../../_static/code_wrap.js?v=46c463dd"></script>
     <script defer="defer" src="../../../_static/references.js?v=09069e7b"></script>
-    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
-    <script defer="defer" src="../../../_static/anim-stepper.js?v=3ac6286d"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-11-10-opensearch-scale-down';</script>
+    <script defer="defer" src="../../../_static/links.js?v=5de7c226"></script>
+    <script defer="defer" src="../../../_static/theme.js?v=dc059fb2"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7b8b8b1"></script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
     <link rel="index" title="Index" href="../../../genindex/" />
     <link rel="search" title="Search" href="../../" /> 
-  
-  
-  <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="" />
-  <script data-goatcounter="https://c-neto.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
-  <script>
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest("a[href]");
-      if (!a) return;
-      var url = new URL(a.href, location.href);
-      if (!/^https?:$/.test(url.protocol)) return;
-      var host = url.hostname.replace(/^www\./, "");
-      var internal = url.origin === location.origin || host === "carlosneto.dev";
-      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
-        && a.closest("article")
-        && !a.closest(".ablog__prev-next, .read-next")
-        && url.pathname !== location.pathname;
-      var isFeed = /\.xml$/i.test(url.pathname);
-      if (internal && !inPostText && !isFeed) {
-        a.removeAttribute("target");
-        return;
-      }
-      a.target = "_blank";
-      if (!a.relList.contains("noopener")) a.relList.add("noopener");
-    }, true);
-  </script> 
-<link
-  rel="alternate"
-  type="application/atom+xml"
-  href="../../../blog/atom.xml"
-  title="Carlos Neto"
-/>
-  
-  </head>
-  
-  
-  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
-
-  
-  
-  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
-  
-  <div id="pst-scroll-pixel-helper"></div>
-  
-  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
-    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
-
-  
-  <dialog id="pst-search-dialog">
-    
-<form class="bd-search d-flex align-items-center"
-      action="../../"
-      method="get">
-  <i class="fa-solid fa-magnifying-glass"></i>
-  <input type="search"
-         class="form-control"
-         name="q"
-         placeholder="Search this site..."
-         aria-label="Search this site..."
-         autocomplete="off"
-         autocorrect="off"
-         autocapitalize="off"
-         spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form>
-  </dialog>
-
-  <div class="pst-async-banner-revealer d-none">
-  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+  </head><body>
+<header class="site-header site-navbar">
+  <div class="site-header__inner site-width">
+    <button class="button menu-toggle" type="button" aria-label="Menu"><span>Menu</span></button>
+    <div class="site-header__start">
+      <a class="brand-link topbar-brand" href="../../../"><img src="../../../_static/profile-color-circle-small.png" alt="" width="30" height="30"><span>Carlos Neto</span></a>
+    </div>
+    <div class="site-header__items">
+      <div class="site-header__center">
+<nav aria-label="Site"><ul class="topbar-nav">
+  <li><a href="../../" aria-current="true">Blog</a></li>
+  <li><a href="../../../opensource/">OpenSource</a></li>
+</ul></nav></div>
+      <div class="site-header__end">
+        <button class="button topbar-search" type="button" title="Search" aria-label="Search" data-search-open>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
+          <span class="topbar-search__text">Search</span>
+          <span class="topbar-search__keys"><kbd class="topbar-search__mod">Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        
+<div class="topbar-actions"><a class="topbar-icon topbar-feed" href="https://carlosneto.dev/blog/atom.xml"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg><span>RSS Feed</span></a>
 </div>
-
-  
-    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
-<div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
-    <span class="fa-solid fa-bars"></span>
-  </button>
-  
-  
-  <div class="col-lg-3 navbar-header-items__start">
-    
-      <div class="navbar-item"><a class="navbar-brand topbar-brand" href="../../../">
-  <img src="../../../_static/profile-color-circle-small.png" alt="" width="30" height="30" />
-  <span>Carlos Neto</span>
-</a></div>
-    
-  </div>
-  
-  <div class="col-lg-9 navbar-header-items">
-    
-    <div class="me-auto navbar-header-items__center">
-      
-        <div class="navbar-item"><nav aria-label="Site">
-  <ul class="topbar-nav">
-    <li><a href="../../" aria-current="true">Blog</a></li>
-    <li><a href="../../../opensource/">OpenSource</a></li>
-    <li><a href="../../../analytics/">Analytics</a></li>
-  </ul>
-</nav></div>
-      
-    </div>
-    
-    
-    <div class="navbar-header-items__end">
-      
-        <div class="navbar-item navbar-persistent--container">
-          <button class="btn search-button-field search-button__button pst-js-only topbar-search" title="Search" aria-label="Search">
-  <svg class="icon icon--search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
-  <span class="search-button__default-text">Search</span>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd><kbd>K</kbd></span>
-</button>
-        </div>
-      
-      
-        <div class="navbar-item"><div class="topbar-actions">
-  <a class="topbar-icon" href="https://github.com/c-neto" title="GitHub" aria-label="GitHub"><svg class="icon icon--github" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
-  <a class="topbar-icon" href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" aria-label="LinkedIn"><svg class="icon icon--linkedin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
-  <a class="topbar-icon" href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" aria-label="Blog RSS feed"><svg class="icon icon--rss" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>
-</div></div>
-      
-    </div>
-    
-  </div>
-  
-  
-    <div class="navbar-persistent--mobile"><button class="btn search-button-field search-button__button pst-js-only topbar-search" title="Search" aria-label="Search">
-  <svg class="icon icon--search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
-  <span class="search-button__default-text">Search</span>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd><kbd>K</kbd></span>
-</button>
-    </div>
-  
-
-  
-</div>
-
-    </header>
-  
-
-  <div class="bd-container">
-    <div class="bd-container__inner bd-page-width">
-      
-      
-      
-        
-      
-      <dialog id="pst-primary-sidebar-modal"></dialog>
-      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
-        
-
-  
-  <div class="sidebar-header-items sidebar-primary__section">
-    
-    
-      <div class="sidebar-header-items__center">
-        
-          
-          
-            <div class="navbar-item"><nav aria-label="Site">
-  <ul class="topbar-nav">
-    <li><a href="../../" aria-current="true">Blog</a></li>
-    <li><a href="../../../opensource/">OpenSource</a></li>
-    <li><a href="../../../analytics/">Analytics</a></li>
-  </ul>
-</nav></div>
-          
-        
       </div>
-    
-    
-    
-      <div class="sidebar-header-items__end">
-        
-          <div class="navbar-item"><div class="topbar-actions">
-  <a class="topbar-icon" href="https://github.com/c-neto" title="GitHub" aria-label="GitHub"><svg class="icon icon--github" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
-  <a class="topbar-icon" href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" aria-label="LinkedIn"><svg class="icon icon--linkedin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
-  <a class="topbar-icon" href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" aria-label="Blog RSS feed"><svg class="icon icon--rss" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>
-</div></div>
-        
-      </div>
-    
+    </div>
   </div>
-  
-    <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item"><div class="post-filter">
+</header>
+<div class="site-container">
+  <div class="site-container__inner site-width">
+    <div class="site-sidebar">
+      <div class="mobile-only">
+<nav aria-label="Site"><ul class="topbar-nav">
+  <li><a href="../../" aria-current="true">Blog</a></li>
+  <li><a href="../../../opensource/">OpenSource</a></li>
+</ul></nav><hr></div>
+      <div class="site-sidebar__items"><div class="post-filter">
   <p class="post-filter__title">Tags</p>
   <div class="post-filter__chips" role="group" aria-label="Filter posts by tag">
-    <a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes<span class="chip__count">23</span></a>
-    <a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification<span class="chip__count">20</span></a>
-    <a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf<span class="chip__count">18</span></a>
+    <a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes<span class="chip__count">24</span></a>
+    <a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification<span class="chip__count">21</span></a>
+    <a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf<span class="chip__count">19</span></a>
     <a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability<span class="chip__count">16</span></a>
-    <a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision<span class="chip__count">13</span></a>
+    <a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision<span class="chip__count">14</span></a>
     <a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux<span class="chip__count">8</span></a>
     <a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch<span class="chip__count">8</span></a>
     <a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs<span class="chip__count">7</span></a>
@@ -296,7 +116,7 @@
   </div>
   <p class="post-filter__title">Years</p>
   <div class="post-filter__chips" role="group" aria-label="Filter posts by year">
-    <a class="chip" data-filter="year" data-value="2026" href="../">2026<span class="chip__count">33</span></a>
+    <a class="chip" data-filter="year" data-value="2026" href="../">2026<span class="chip__count">34</span></a>
     <a class="chip" data-filter="year" data-value="2025" href="../../2025/">2025<span class="chip__count">6</span></a>
     <a class="chip" data-filter="year" data-value="2024" href="../../2024/">2024<span class="chip__count">4</span></a>
     <a class="chip" data-filter="year" data-value="2023" href="../../2023/">2023<span class="chip__count">3</span></a>
@@ -305,56 +125,29 @@
 <nav class="recent-posts" aria-labelledby="recent-posts-title">
   <p class="post-filter__title" id="recent-posts-title">Recent posts</p>
   <ul>
+    <li><a href="../2026-12-31-cnpa-revision/">CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate</a> <time datetime="2026-12-31">Dec 31, 2026</time></li>
     <li><a href="../2026-12-30-cba-revision/">CBA Exam Revision: Certified Backstage Associate</a> <time datetime="2026-12-30">Dec 30, 2026</time></li>
     <li><a href="../2026-12-29-capa-revision/">CAPA Exam Revision: Certified Argo Project Associate</a> <time datetime="2026-12-29">Dec 29, 2026</time></li>
     <li><a href="../2026-12-28-kca-revision/">KCA Exam Revision: Kyverno Certified Associate</a> <time datetime="2026-12-28">Dec 28, 2026</time></li>
     <li><a href="../2026-12-27-ica-revision/">ICA Exam Revision: Istio Certified Associate</a> <time datetime="2026-12-27">Dec 27, 2026</time></li>
-    <li><a href="../2026-12-26-pca-revision/">PCA Exam Revision: Prometheus Certified Associate</a> <time datetime="2026-12-26">Dec 26, 2026</time></li>
   </ul>
-</nav></div>
-    </div>
-  
-  
-  <div class="sidebar-primary-items__end sidebar-primary__section">
-      <div class="sidebar-primary-item">
-<div id="ethical-ad-placement"
-      class="flat"
-      data-ea-publisher="readthedocs"
-      data-ea-type="readthedocs-sidebar"
-      data-ea-manual="true">
-</div></div>
-  </div>
-
-
+</nav>
       </div>
-      
-      <main id="main-content" class="bd-main" role="main">
-        
-        
-  <button class="sidebar-switch pst-js-only" type="button" aria-controls="pst-primary-sidebar" aria-expanded="false" aria-label="Show tags and recent posts" title="Show tags and recent posts">
-    <svg class="icon icon--panel-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 9l3 3-3 3"/></svg><svg class="icon icon--panel-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M17 9l-3 3 3 3"/></svg>
-  </button>
-  <script>
-    document.querySelector(".sidebar-switch").addEventListener("click", function () {
-      var open = this.getAttribute("aria-expanded") !== "true";
-      var label = (open ? "Hide" : "Show") + " tags and recent posts";
-      this.setAttribute("aria-expanded", open);
-      this.setAttribute("aria-label", label);
-      this.title = label;
-    });
-  </script>
-          <div class="bd-content">
-            <div class="bd-article-container">
-              
-              <div class="bd-header-article d-print-none"></div>
-              
-              
-              
-                
-<div id="searchbox"></div>
-                <article class="bd-article">
-                   <div class="blog-post"><section id="scaling-down-and-resizing-opensearch-data-nodes-without-losing-data">
-<h1>Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data<a class="headerlink" href="#scaling-down-and-resizing-opensearch-data-nodes-without-losing-data" title="Link to this heading">#</a></h1>
+    </div>
+    <main class="site-main">
+      <button class="sidebar-switch" type="button" aria-expanded="false" aria-label="Show tags and recent posts">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 9l3 3-3 3"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M17 9l-3 3 3 3"/></svg>
+      </button>
+      <button class="toc-switch" type="button" aria-expanded="false" aria-controls="site-toc" aria-label="Show table of contents" title="Show table of contents">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18M10 9l-3 3 3 3"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18M7 9l3 3-3 3"/></svg>
+      </button>
+      <div class="site-content">
+        <div class="article-container">
+          <article class="article-body" role="main">
+  <div class="blog-post"><section id="scaling-down-and-resizing-opensearch-data-nodes-without-losing-data">
+<h1>Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data<a class="headerlink" href="#scaling-down-and-resizing-opensearch-data-nodes-without-losing-data" title="Link to this heading">¶</a></h1>
 <blockquote class="post-header"><span><strong>Published:</strong> 2026/11/10 (<a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-10-opensearch-scale-down.md" target="_blank" rel="noopener" title="View history on GitHub">Updated: 2026/12/27</a>)</span><span class="post-header__actions"><span class="aor-menu"><button type="button" class="aor-menu__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-tldr__logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M13 4.700a2 2 0 1 0-2 0V7H7a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3h-4zM9 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM15 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM1 11.500h1.700v5H1zM21.300 11.500H23v5h-1.700z"/></svg><span>AI TL;DR</span></button><span class="aor-menu__panel" role="menu" hidden><a class="aor-menu__item" role="menuitem" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-10-opensearch-scale-down%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a><a class="aor-menu__item" role="menuitem" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-10-opensearch-scale-down%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a><a class="aor-menu__item" role="menuitem" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-10-opensearch-scale-down%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a></span></span><span class="aor-menu"><button type="button" class="aor-menu__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></svg><span>Share</span></button><span class="aor-menu__panel" role="menu" hidden><a class="aor-menu__item" role="menuitem" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-10-opensearch-scale-down%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg><span>LinkedIn</span></a><a class="aor-menu__item" role="menuitem" href="https://wa.me/?text=Scaling%20Down%20and%20Resizing%20OpenSearch%20Data%20Nodes%20Without%20Losing%20Data%20https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-10-opensearch-scale-down%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>WhatsApp</span></a><a class="aor-menu__item" role="menuitem" href="https://t.me/share/url?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-10-opensearch-scale-down%2F&amp;text=Scaling%20Down%20and%20Resizing%20OpenSearch%20Data%20Nodes%20Without%20Losing%20Data" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 496 512" fill="currentColor" aria-hidden="true"><path d="M248,8C111.033,8,0,119.033,0,256S111.033,504,248,504,496,392.967,496,256,384.967,8,248,8ZM362.952,176.66c-3.732,39.215-19.881,134.378-28.1,178.3-3.476,18.584-10.322,24.816-16.948,25.425-14.4,1.326-25.338-9.517-39.287-18.661-21.827-14.308-34.158-23.215-55.346-37.177-24.485-16.135-8.612-25,5.342-39.5,3.652-3.793,67.107-61.51,68.335-66.746.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608,69.142-14.845,10.194-26.894,9.934c-8.855-.191-25.888-5.006-38.551-9.123-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7,18.45-13.7,108.446-47.248,144.628-62.3c68.872-28.647,83.183-33.623,92.511-33.789,2.052-.034,6.639.474,9.61,2.885a10.452,10.452,0,0,1,3.53,6.716A43.765,43.765,0,0,1,362.952,176.66Z"/></svg><span>Telegram</span></a><button type="button" class="aor-menu__item aor-menu__copy" role="menuitem" data-url="https://carlosneto.dev/blog/2026/2026-11-10-opensearch-scale-down/"><svg class="aor-share__icon" viewBox="0 0 640 512" fill="currentColor" aria-hidden="true"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg><span>Copy link</span></button></span></span></span></blockquote>
 
 <p>This blog post covers the patterns and API calls I use to scale down and resize OpenSearch data nodes without losing data. The rule behind all of them is simple: the data on a node you remove has to end up somewhere else first. If you take nodes away faster than the cluster can relocate their shards, you lose data.</p>
@@ -371,7 +164,7 @@
 </ul>
 </div>
 <section id="why-removing-nodes-is-risky">
-<h2>Why Removing Nodes Is Risky<a class="headerlink" href="#why-removing-nodes-is-risky" title="Link to this heading">#</a></h2>
+<h2>Why Removing Nodes Is Risky<a class="headerlink" href="#why-removing-nodes-is-risky" title="Link to this heading">¶</a></h2>
 <p>Scaling down or resizing the data tier is one of the riskiest operations you can perform on an OpenSearch cluster. That is true whether you are shrinking the fleet to cut cost, moving to a different instance type, or replacing nodes that use ephemeral storage. Every time I do it, I treat it that way, and I have never regretted being slow about it.</p>
 <p>OpenSearch distributes data as shards across nodes (see <a class="post-chip reference internal" href="../../2025/2025-01-05-opensearch-concepts-index-and-shards/" title="What OpenSearch indices, primary shards, and replica shards are, how shard counts affect write throughput and fault tolerance, and the API calls I use to troubleshoot indices and shards."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">OpenSearch Concepts - Index and Shards</span></a>). When a node disappears abruptly, the cluster has to rebuild the missing shard copies from the ones that survive, which consumes bandwidth, CPU, and I/O. If several nodes go at once, or replica counts are too low, the last copy of a shard can disappear before recovery completes.</p>
 <p>Scaling up only adds capacity. Scaling down removes capacity that currently holds data, so every node you take out must have its shards relocated to the survivors before it goes. A resize is a scale-down and a scale-up chained together: you replace a node, or a whole node group, with a different shape, and the same rule applies.</p>
@@ -384,12 +177,12 @@
 </ul>
 <p>The safe path is always the same: control shard allocation explicitly, verify the cluster state before each step, and only then remove nodes.</p>
 <section id="use-persistent-settings">
-<h3>Use Persistent Settings<a class="headerlink" href="#use-persistent-settings" title="Link to this heading">#</a></h3>
+<h3>Use Persistent Settings<a class="headerlink" href="#use-persistent-settings" title="Link to this heading">¶</a></h3>
 <p>All the examples below use <code class="docutils literal notranslate"><span class="pre">persistent</span></code> cluster settings. <a class="reference external" href="https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-settings/">Transient settings are cleared after a full cluster restart</a>. If the cluster restarts in the middle of a migration, a transient allocation exclusion silently disappears and OpenSearch starts placing shards on the nodes you were draining. Persistent settings stay until you remove them, which also means you must remember to clear them at the end.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-10/opensearch-scale-down-risk/"><img src="/_static/2026/2026-11-10/opensearch-scale-down-risk/step-1.webp" alt="Animated diagram of why removing OpenSearch nodes is risky. Scaling up only adds capacity, and the new node joins with no shards, so no data moves out of any node. Removing two nodes abruptly can take every copy of a shard with them, and the last copy is lost. The safe path excludes a node, drains its shards to the others, and removes it only when it is empty. The cluster settings show that persistent settings survive a full cluster restart, while transient settings are cleared" loading="lazy"></figure></div></section>
 </section>
 <section id="what-to-watch-during-a-migration">
-<h2>What to Watch During a Migration<a class="headerlink" href="#what-to-watch-during-a-migration" title="Link to this heading">#</a></h2>
+<h2>What to Watch During a Migration<a class="headerlink" href="#what-to-watch-during-a-migration" title="Link to this heading">¶</a></h2>
 <p>Monitoring is essential during shard migrations, especially when increasing recovery concurrency or bandwidth limits. I use the following APIs to track shard relocation progress, identify allocation issues, and watch resource consumption across the cluster:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span><span class="c1"># All shards, sorted by state </span>
 GET /_cat/shards?v&amp;s=state
@@ -453,7 +246,7 @@ GET /_nodes/stats/transport
 <p>Keep these commands at hand throughout the migration and check them before removing each node. A migration is only complete when the intended nodes are empty, shard recoveries have finished, and the cluster is healthy again.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-10/opensearch-scale-down-monitoring/"><img src="/_static/2026/2026-11-10/opensearch-scale-down-monitoring/step-1.webp" alt="Animated diagram of what to watch while shards migrate. GET /_cat/shards sorted by state shows which shards of logs-2026.11 are still relocating, and between which opensearch-data nodes. GET /_cat/recovery with active_only shows how far each active recovery has copied. GET /_nodes/stats/fs,jvm shows filesystem and JVM heap use, and network throughput comes from infrastructure metrics. The migration is done when GET /_cluster/health, waiting for no relocating and no initializing shards, returns with the cluster green" loading="lazy"></figure></div></section>
 <section id="speeding-up-shard-relocation">
-<h2>Speeding Up Shard Relocation<a class="headerlink" href="#speeding-up-shard-relocation" title="Link to this heading">#</a></h2>
+<h2>Speeding Up Shard Relocation<a class="headerlink" href="#speeding-up-shard-relocation" title="Link to this heading">¶</a></h2>
 <p>OpenSearch applies conservative limits to shard recovery and relocation so these operations do not consume too many cluster resources. By default, a node allows <a class="reference external" href="https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/cluster-settings/">two concurrent incoming and two concurrent outgoing shard recoveries</a>, and the recovery transfer rate is limited to <code class="docutils literal notranslate"><span class="pre">40mb</span></code> per second per node. These limits keep the cluster stable during shard movements, but they can also make large migrations take much longer than necessary.</p>
 <p>Shards moved off an excluded node are relocations, so they are throttled by these recovery limits, not by the rebalancing settings. If your cluster has spare CPU, memory, disk I/O, and network capacity, you can raise them:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
@@ -480,9 +273,9 @@ GET /_nodes/stats/transport
 </div>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-10/opensearch-scale-down-recovery-limits/"><img src="/_static/2026/2026-11-10/opensearch-scale-down-recovery-limits/step-1.webp" alt="Animated diagram of the shard recovery limits while opensearch-data-4 drains. By default, a node runs two incoming and two outgoing recoveries at 40mb per second, so 2 shards are in flight. Raising cluster.routing.allocation.node_concurrent_recoveries to 10 and indices.recovery.max_bytes_per_sec to 200mb puts up to 10 shards in flight, which only works if opensearch-data-1 has spare CPU, disk I/O, and network. When the node can&#x27;t absorb the extra work, it overloads and stops responding properly. Setting both values back to null restores the defaults of 2 recoveries and 40mb" loading="lazy"></figure></div></section>
 <section id="which-downsize-pattern-to-use">
-<h2>Which Downsize Pattern to Use<a class="headerlink" href="#which-downsize-pattern-to-use" title="Link to this heading">#</a></h2>
+<h2>Which Downsize Pattern to Use<a class="headerlink" href="#which-downsize-pattern-to-use" title="Link to this heading">¶</a></h2>
 <p>The right approach depends on the operation and on whether the disk survives the node:</p>
-<div class="pst-scrollable-table-container"><table class="table">
+<table class="table docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Operation</p></th>
 <th class="head"><p>EBS/EFS</p></th>
@@ -500,20 +293,19 @@ GET /_nodes/stats/transport
 </tr>
 </tbody>
 </table>
-</div>
 <hr class="docutils" />
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-10/opensearch-scale-down-patterns/"><img src="/_static/2026/2026-11-10/opensearch-scale-down-patterns/step-1.webp" alt="Animated diagram of the downsize patterns. Removing nodes works the same on EBS, EFS, or Instance Store, with Pattern 1, which drains the nodes and then removes them. Changing the instance type on EBS can use a rolling replacement, where the new instance reattaches the same EBS volume in the same AZ and recovers only the writes made while the pod was down. On Instance Store, new instances start with empty local disks, so a resize takes Pattern 2, Blue/Green" loading="lazy"></figure></div></section>
 <section id="pattern-1-scale-down-by-draining">
-<h2>Pattern 1: Scale Down by Draining<a class="headerlink" href="#pattern-1-scale-down-by-draining" title="Link to this heading">#</a></h2>
+<h2>Pattern 1: Scale Down by Draining<a class="headerlink" href="#pattern-1-scale-down-by-draining" title="Link to this heading">¶</a></h2>
 <p>Use this when you want fewer data nodes. It works for both network-attached storage (EBS, NFS) and ephemeral storage (Instance Store), because the node is empty before it is terminated.</p>
 <p>Both patterns assume dedicated data nodes. If the nodes you are removing are also cluster-manager-eligible, removing several of them at once can break the cluster-manager quorum, so take them out of the voting configuration first.</p>
 <section id="step-1-check-capacity">
-<h3>Step 1: Check Capacity<a class="headerlink" href="#step-1-check-capacity" title="Link to this heading">#</a></h3>
+<h3>Step 1: Check Capacity<a class="headerlink" href="#step-1-check-capacity" title="Link to this heading">¶</a></h3>
 <p>Before draining, make sure the remaining nodes have enough free disk to absorb the shards you are about to relocate and still stay under the disk watermarks. Removing nodes puts the same data on fewer machines. If the remaining nodes fill past <code class="docutils literal notranslate"><span class="pre">cluster.routing.allocation.disk.watermark.high</span></code>, allocation stalls and you get stuck mid-scale-down. I explain how watermarks drive allocation in <a class="post-chip reference internal" href="../2026-11-04-opensearch-watermark/" title="How the OpenSearch default allocator balances shards by count instead of size, why that skews disk usage in clusters with many small indices, how disk watermarks correct it, and why one watermark setting for all tiers hurts."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks</span></a>.</p>
 <p>Use <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/_cat/allocation?v</span></code> to compare the disk used on the nodes you are removing with the free disk on the nodes that stay.</p>
 </section>
 <section id="step-2-disable-shard-rebalancing">
-<h3>Step 2: Disable Shard Rebalancing<a class="headerlink" href="#step-2-disable-shard-rebalancing" title="Link to this heading">#</a></h3>
+<h3>Step 2: Disable Shard Rebalancing<a class="headerlink" href="#step-2-disable-shard-rebalancing" title="Link to this heading">¶</a></h3>
 <p>Tell OpenSearch to stop moving shards around for balance:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
 <span class="p">{</span>
@@ -526,7 +318,7 @@ GET /_nodes/stats/transport
 <p>This prevents background rebalancing from competing with the drain and wasting I/O and bandwidth on movements you are about to undo. Disabling rebalancing does not stop OpenSearch from moving shards off excluded nodes, so the drain in the next step still works.</p>
 </section>
 <section id="step-3-drain-the-nodes-you-are-removing">
-<h3>Step 3: Drain the Nodes You Are Removing<a class="headerlink" href="#step-3-drain-the-nodes-you-are-removing" title="Link to this heading">#</a></h3>
+<h3>Step 3: Drain the Nodes You Are Removing<a class="headerlink" href="#step-3-drain-the-nodes-you-are-removing" title="Link to this heading">¶</a></h3>
 <p>Exclude the nodes from shard allocation before terminating them:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
 <span class="p">{</span>
@@ -554,12 +346,12 @@ GET _cluster/health
 <p>Wait until the excluded nodes have zero shards assigned and the cluster is green before proceeding.</p>
 </section>
 <section id="step-4-remove-the-drained-nodes">
-<h3>Step 4: Remove the Drained Nodes<a class="headerlink" href="#step-4-remove-the-drained-nodes" title="Link to this heading">#</a></h3>
+<h3>Step 4: Remove the Drained Nodes<a class="headerlink" href="#step-4-remove-the-drained-nodes" title="Link to this heading">¶</a></h3>
 <p>Once the nodes are empty, remove them, for example by scaling the StatefulSet down, and confirm the cluster is still green afterward.</p>
 <p>With EBS, scaling down does not delete the PersistentVolumeClaims of the removed pods by default. Their volumes keep costing money, and they reattach with stale data the next time you scale up. Delete them, or set the StatefulSet's <a class="reference external" href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#persistentvolumeclaim-retention"><code class="docutils literal notranslate"><span class="pre">persistentVolumeClaimRetentionPolicy</span></code></a> so Kubernetes removes them on scale-down.</p>
 </section>
 <section id="step-5-clear-the-exclusion-and-re-enable-rebalancing">
-<h3>Step 5: Clear the Exclusion and Re-enable Rebalancing<a class="headerlink" href="#step-5-clear-the-exclusion-and-re-enable-rebalancing" title="Link to this heading">#</a></h3>
+<h3>Step 5: Clear the Exclusion and Re-enable Rebalancing<a class="headerlink" href="#step-5-clear-the-exclusion-and-re-enable-rebalancing" title="Link to this heading">¶</a></h3>
 <p>Remove the exclusion and restore rebalancing:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
 <span class="p">{</span>
@@ -575,12 +367,12 @@ GET _cluster/health
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-10/opensearch-scale-down-drain/"><img src="/_static/2026/2026-11-10/opensearch-scale-down-drain/step-1.webp" alt="Animated diagram of scaling down the opensearch-data StatefulSet from six nodes to four. A persistent cluster setting turns rebalancing off. The exclusion of opensearch-data-4 and opensearch-data-5 makes OpenSearch relocate their primary and replica shards to the four remaining nodes, never putting two copies of the same shard on one node. Once the excluded nodes hold zero shards and the cluster is green, the StatefulSet scales to four replicas and Kubernetes removes the two empty pods with the highest ordinals. Last, both settings are set back to null" loading="lazy"></figure></div></section>
 </section>
 <section id="pattern-2-resize-with-blue-green-node-sets">
-<h2>Pattern 2: Resize with Blue/Green Node Sets<a class="headerlink" href="#pattern-2-resize-with-blue-green-node-sets" title="Link to this heading">#</a></h2>
+<h2>Pattern 2: Resize with Blue/Green Node Sets<a class="headerlink" href="#pattern-2-resize-with-blue-green-node-sets" title="Link to this heading">¶</a></h2>
 <p>Use this when you need to replace the nodes themselves, not just remove some of them. The typical case is changing the instance type of nodes whose disks do not survive replacement, such as NVMe SSDs on EC2 Instance Store. You cannot resize these nodes in place, because the new instance starts with an empty disk. The data has to move to the new node set before the old one goes away.</p>
 <p>With network-attached storage the trade-off is different. On Kubernetes, an EBS-backed StatefulSet pod can move to a node with a different instance type and its volume reattaches. A rolling replacement then only has to recover the writes that happened while the pod was down. EBS volumes are bound to one Availability Zone, so the new node must run in the same zone as the volume. Blue/Green still works for EBS, but it copies the entire dataset.</p>
 <p>The idea: run two StatefulSets in parallel (<code class="docutils literal notranslate"><span class="pre">blue</span></code> and <code class="docutils literal notranslate"><span class="pre">green</span></code>), migrate shards from one to the other, then decommission the old set. If you run the hot tier on Instance Store, the readiness probe and Karpenter settings from <a class="post-chip reference internal" href="../2026-11-08-opensearch-hot-instance-store/" title="Why local NVMe Instance Store beats EBS for an OpenSearch hot tier, why shard replicas make losing a node survivable, and six Kubernetes and Karpenter guardrails that reduce the risk of data loss."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">OpenSearch + EC2 Instance Store</span></a> apply to both StatefulSets during this process.</p>
 <section id="step-1-disable-shard-rebalancing">
-<h3>Step 1: Disable Shard Rebalancing<a class="headerlink" href="#step-1-disable-shard-rebalancing" title="Link to this heading">#</a></h3>
+<h3>Step 1: Disable Shard Rebalancing<a class="headerlink" href="#step-1-disable-shard-rebalancing" title="Link to this heading">¶</a></h3>
 <p>Same as Pattern 1, prevent automatic redistribution while you are in control:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
 <span class="p">{</span>
@@ -592,7 +384,7 @@ GET _cluster/health
 </div>
 </section>
 <section id="step-2-bring-up-the-new-node-set-green-without-data">
-<h3>Step 2: Bring Up the New Node Set (Green) Without Data<a class="headerlink" href="#step-2-bring-up-the-new-node-set-green-without-data" title="Link to this heading">#</a></h3>
+<h3>Step 2: Bring Up the New Node Set (Green) Without Data<a class="headerlink" href="#step-2-bring-up-the-new-node-set-green-without-data" title="Link to this heading">¶</a></h3>
 <p>Exclude the new nodes from shard allocation before they start, so they can boot and join the cluster without triggering a flood of shard movement. New indices, such as the next rollover, would otherwise be allocated to them right away:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
 <span class="p">{</span>
@@ -605,7 +397,7 @@ GET _cluster/health
 <p>Deploy the new node set and wait for all nodes to reach <code class="docutils literal notranslate"><span class="pre">Ready</span></code> status. The green nodes need the same node attributes as the blue ones, for example the attribute that marks them as hot tier. If your indices use <code class="docutils literal notranslate"><span class="pre">index.routing.allocation.require.*</span></code> filters and the green nodes lack the matching attribute, the shards have nowhere to go and the migration stalls.</p>
 </section>
 <section id="step-3-migrate-data-from-blue-to-green">
-<h3>Step 3: Migrate Data from Blue to Green<a class="headerlink" href="#step-3-migrate-data-from-blue-to-green" title="Link to this heading">#</a></h3>
+<h3>Step 3: Migrate Data from Blue to Green<a class="headerlink" href="#step-3-migrate-data-from-blue-to-green" title="Link to this heading">¶</a></h3>
 <p>Now flip the exclusion to the old (blue) nodes. OpenSearch begins moving shards off the blue nodes and onto the green nodes:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
 <span class="p">{</span>
@@ -632,7 +424,7 @@ GET _cluster/health
 <p>Do not proceed until all shards have moved off the blue nodes and cluster health is green.</p>
 </section>
 <section id="step-4-decommission-the-old-node-set">
-<h3>Step 4: Decommission the Old Node Set<a class="headerlink" href="#step-4-decommission-the-old-node-set" title="Link to this heading">#</a></h3>
+<h3>Step 4: Decommission the Old Node Set<a class="headerlink" href="#step-4-decommission-the-old-node-set" title="Link to this heading">¶</a></h3>
 <p>Once all data is on the green nodes, delete the old (blue) StatefulSet:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>k<span class="w"> </span>delete<span class="w"> </span>sts<span class="w"> </span>&lt;blue-statefulset-name&gt;
 </pre></div>
@@ -640,7 +432,7 @@ GET _cluster/health
 <p>This terminates every blue pod at once. That is safe for empty data-only nodes, but see the cluster-manager note in Pattern 1 if the blue nodes have other roles.</p>
 </section>
 <section id="step-5-clean-up-exclusions-and-restore-settings">
-<h3>Step 5: Clean Up Exclusions and Restore Settings<a class="headerlink" href="#step-5-clean-up-exclusions-and-restore-settings" title="Link to this heading">#</a></h3>
+<h3>Step 5: Clean Up Exclusions and Restore Settings<a class="headerlink" href="#step-5-clean-up-exclusions-and-restore-settings" title="Link to this heading">¶</a></h3>
 <p>Remove the exclusion rules so future shard assignments work normally, restore rebalancing, and reset the recovery limits if you raised them:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT /_cluster/settings
 <span class="p">{</span>
@@ -656,7 +448,7 @@ GET _cluster/health
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-10/opensearch-scale-down-blue-green/"><img src="/_static/2026/2026-11-10/opensearch-scale-down-blue-green/step-1.webp" alt="Animated diagram of a Blue/Green resize. With rebalancing off, the nodes of the blue StatefulSet hold every shard. The green StatefulSet joins already excluded, so its nodes become Ready without receiving shards, and they carry the same node attributes as blue, such as temp hot. Moving the exclusion to the blue nodes relocates every shard to green. Once GET _cat/shards and GET _cluster/health show blue empty and the cluster green, the blue StatefulSet is deleted and the settings are cleared, along with the recovery limits if they were raised" loading="lazy"></figure></div></section>
 </section>
 <section id="key-takeaways">
-<h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">#</a></h2>
+<h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Scaling down is riskier than scaling up because existing data must be relocated before nodes are removed.</p></li>
 <li><p>Draining with <code class="docutils literal notranslate"><span class="pre">exclude._name</span></code> works for any storage type. Once a node is empty, losing its disk does not matter.</p></li>
@@ -667,7 +459,7 @@ GET _cluster/health
 </ul>
 </section>
 <section id="references">
-<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-settings/">Cluster Settings API (OpenSearch)</a></p></li>
 <li><p><a class="reference external" href="https://docs.opensearch.org/latest/install-and-configure/configuring-opensearch/cluster-settings/">Cluster settings reference (OpenSearch)</a></p></li>
@@ -764,86 +556,64 @@ GET _cluster/health
     document.currentScript.after(s);
   })();
 </script>
-
 <div class="section ablog__blog_comments">
-     
-<div class="section ablog__prev-next">
+<nav class="ablog__prev-next" aria-label="Previous and next posts">
   <span class="ablog__prev">
-     
-    <a href="../2026-11-08-opensearch-hot-instance-store/">
-      
-      <i class="fa fa-arrow-circle-left"></i>
-      
-      <span>OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage</span>
+    <a href="../2026-11-08-opensearch-hot-instance-store/" rel="prev">
+      <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 448)" d="M256 -64C397 -64 512 51 512 192C512 333 397 448 256 448C115 448 0 333 0 192C0 51 115 -64 256 -64ZM135 209 215 289C224 298 240 298 249 289C258 280 258 264 249 255L210 216H360C373 216 384 205 384 192C384 179 373 168 360 168H210L249 129C258 120 258 104 249 95C240 86 224 86 215 95L135 175C126 185 126 200 135 209Z"/></svg>
+      <span><span class="sr-only">Previous: </span>OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage</span>
     </a>
-    
   </span>
-  <span class="ablog__spacer">&nbsp;</span>
   <span class="ablog__next">
-     
-    <a href="../2026-11-11-opensearch-alias-filtered-by-field/">
-      <span>Avoiding Over-Sharding in OpenSearch with Filtered Aliases per Environment</span>
-      
-      <i class="fa fa-arrow-circle-right"></i>
-      
+    <a href="../2026-11-11-opensearch-alias-filtered-by-field/" rel="next">
+      <span><span class="sr-only">Next: </span>Avoiding Over-Sharding in OpenSearch with Filtered Aliases per Environment</span>
+      <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 448)" d="M256 -64C397 -64 512 51 512 192C512 333 397 448 256 448C115 448 0 333 0 192C0 51 115 -64 256 -64ZM297 95C288 86 272 86 263 95C254 104 254 120 263 129L302 168H152C139 168 128 179 128 192C128 205 139 216 152 216H302L263 255C254 264 254 279 263 289C273 298 288 298 297 289L377 209C386 199 386 184 377 175L297 95Z"/></svg>
     </a>
-    
   </span>
-</div>
-  
-</div>
-
-                </article>
-              
-              
-              
-              
-              
-                <footer class="prev-next-footer d-print-none">
-                  
-<div class="prev-next-area">
-</div>
-                </footer>
-              
-            </div>
-            
-            
-              
-            
-          </div>
-          <footer class="bd-footer-content">
-            
-          </footer>
-        
-      </main>
-    </div>
+</nav></div>
+</article>
+        </div>
+      </div>
+      <footer class="site-footer">© Copyright 2023, Carlos Neto.</footer>
+    </main>
+    <aside class="site-toc" id="site-toc" aria-label="Table of contents">
+      <p class="site-toc__title">Table of contents</p>
+      <nav><ul>
+<li><a class="reference internal" href="#">Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data</a><ul>
+<li><a class="reference internal" href="#why-removing-nodes-is-risky">Why Removing Nodes Is Risky</a><ul>
+<li><a class="reference internal" href="#use-persistent-settings">Use Persistent Settings</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#what-to-watch-during-a-migration">What to Watch During a Migration</a></li>
+<li><a class="reference internal" href="#speeding-up-shard-relocation">Speeding Up Shard Relocation</a></li>
+<li><a class="reference internal" href="#which-downsize-pattern-to-use">Which Downsize Pattern to Use</a></li>
+<li><a class="reference internal" href="#pattern-1-scale-down-by-draining">Pattern 1: Scale Down by Draining</a><ul>
+<li><a class="reference internal" href="#step-1-check-capacity">Step 1: Check Capacity</a></li>
+<li><a class="reference internal" href="#step-2-disable-shard-rebalancing">Step 2: Disable Shard Rebalancing</a></li>
+<li><a class="reference internal" href="#step-3-drain-the-nodes-you-are-removing">Step 3: Drain the Nodes You Are Removing</a></li>
+<li><a class="reference internal" href="#step-4-remove-the-drained-nodes">Step 4: Remove the Drained Nodes</a></li>
+<li><a class="reference internal" href="#step-5-clear-the-exclusion-and-re-enable-rebalancing">Step 5: Clear the Exclusion and Re-enable Rebalancing</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pattern-2-resize-with-blue-green-node-sets">Pattern 2: Resize with Blue/Green Node Sets</a><ul>
+<li><a class="reference internal" href="#step-1-disable-shard-rebalancing">Step 1: Disable Shard Rebalancing</a></li>
+<li><a class="reference internal" href="#step-2-bring-up-the-new-node-set-green-without-data">Step 2: Bring Up the New Node Set (Green) Without Data</a></li>
+<li><a class="reference internal" href="#step-3-migrate-data-from-blue-to-green">Step 3: Migrate Data from Blue to Green</a></li>
+<li><a class="reference internal" href="#step-4-decommission-the-old-node-set">Step 4: Decommission the Old Node Set</a></li>
+<li><a class="reference internal" href="#step-5-clean-up-exclusions-and-restore-settings">Step 5: Clean Up Exclusions and Restore Settings</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#key-takeaways">Key Takeaways</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </aside>
   </div>
-  
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
-
-  <footer class="bd-footer">
-<div class="bd-footer__inner bd-page-width">
-  
-    <div class="footer-items__start">
-      
-        <div class="footer-item">
-
-  <p class="copyright">
-    
-      © Copyright 2023, Carlos Neto.
-      <br/>
-    
-  </p>
 </div>
-      
-    </div>
-  
-  
-  
-</div>
-
-  </footer>
+<dialog class="search-dialog">
+  <form action="../../"><input type="search" name="q" placeholder="Search this site..." autocomplete="off"></form>
+</dialog>
   </body>
 </html>

@@ -1,5 +1,5 @@
 /*
- * Dropdown buttons of the post header ("AI TL;DR" and "Share", scripts/share).
+ * Dropdown buttons of the post header ("AI TL;DR" and "Share", share.py).
  *
  * Each button toggles its menu. Escape or a click outside closes it. "Copy
  * link" puts the post URL on the clipboard and reads "Copied" for a moment.

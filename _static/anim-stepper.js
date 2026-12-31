@@ -1,6 +1,6 @@
 /*
  * Step-by-step player for the animated diagrams of the ``animation``
- * directive (scripts/animation/).
+ * directive (animation.py).
  *
  * Markup the directive writes:
  *   <figure class="anim-stepper" data-steps="/_static/<path>/">

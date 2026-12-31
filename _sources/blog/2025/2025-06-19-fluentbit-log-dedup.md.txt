@@ -140,7 +140,7 @@ To use the hash as the document ID in OpenSearch, point the OpenSearch output's 
 Animated diagram of a Fluent Bit record and an OpenSearch index. The modify processor copies the log line to log_id, and the content_modifier processor replaces log_id with its SHA-256 hash. With Id_Key log_id, OpenSearch looks up that ID in the shard, finds nothing, and stores the document. After a restart, the same line produces the same hash, the lookup finds the ID, and the index keeps one copy. The last frame points out that this lookup runs on every write with a client-side ID.
 ```
 
-> _A complete, working example of this configuration is in my Docker Compose lab: <i class="fab fa-github"></i> [github.com/c-neto/my-devops-labs/blog/2025-06-19](https://github.com/c-neto/my-devops-labs/blob/main/blog/2025-06-19/)_
+> _A complete, working example of this configuration is in my Docker Compose lab: :github: [github.com/c-neto/my-devops-labs/blog/2025-06-19](https://github.com/c-neto/my-devops-labs/blob/main/blog/2025-06-19/)_
 
 The Tail input in these examples reads the container log files that Kubernetes writes under `/var/log/containers/`. I explain how those files are created and rotated in [Kubernetes Logs Simplified](/blog/2025/2025-06-22-kubernetes-logs-simplified.md). Processors can also turn logs into metrics during ingestion, as I show in [Stop Extracting Metrics from OpenSearch Logs](/blog/2026/2026-11-03-stop-extracting-metrics-from-opensearch-logs.md).
 

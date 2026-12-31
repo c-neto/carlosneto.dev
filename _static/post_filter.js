@@ -8,7 +8,7 @@
  *
  * While a tag filter is on, /blog/ shows an address that has its own social
  * card: /blog/tag/<a>/ for one tag, /blog/tags/<a>+<b>/ for several (those
- * pages are written by scripts/social_card and lead back here).
+ * pages are written by social_card.py and lead back here).
  *
  * On /blog/ the list is filtered in place. On any other page (a tag page, a
  * year page, a post, the home page) the click opens /blog/ with the filter
@@ -16,8 +16,8 @@
  * tags and be from one of the chosen years. No chip ever goes away: its number
  * changes, and it fades when it would leave no posts.
  *
- * /blog/ is also the search page of the site: the Ctrl+K dialog opens
- * /blog/?q=text. There is no /search/ page (see conf.py). The query follows
+ * /blog/ is also the search page of the site: the Ctrl+K box links to
+ * /blog/?q=text for all the results. There is no /search/ page (see conf.py). The query follows
  * fzf's extended search: words must all match, "a | b" matches either one,
  * !word leaves posts out and "a phrase" matches as written. Words are looked
  * up in the title, summary, tags and text of a post, ignoring case and accents,
@@ -91,6 +91,9 @@
       return true;
     });
   }
+
+  // The search box of Ctrl+K (search_dialog.js) matches in the same way.
+  window.cnetoSearch = { plain: plain, parse: parse, loose: loose };
 
   function init() {
     var panel = document.querySelector(".post-filter, .home");
@@ -334,7 +337,7 @@
 
     if (inPlace) {
       // The address changes depth, so relative links would break: pin them first.
-      each(document.querySelectorAll('a[href]:not([href^="#"]), img[src], form[action]'), function (el) {
+      each(document.querySelectorAll('a[href]:not([href^="#"]), img[src], form[action], link[rel~="icon"]'), function (el) {
         var name = el.hasAttribute("href") ? "href" : el.hasAttribute("src") ? "src" : "action";
         el.setAttribute(name, el[name]);
       });

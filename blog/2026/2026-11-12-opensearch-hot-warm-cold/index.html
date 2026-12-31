@@ -1,9 +1,6 @@
-
 <!DOCTYPE html>
 
-
-<html lang="en" data-content_root="../../../" data-theme="light">
-
+<html lang="en" data-content_root="../../../">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta content="A hands-on implementation of OpenSearch storage tiering for log analytics, based on my experience: node attributes, an index template, and an ISM policy that move indexes from NVMe to EBS to S3." name="description" />
@@ -17,251 +14,74 @@
 <meta property="og:image:alt" content="OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide. A hands-on implementation of OpenSearch storage tiering for log analytics, based on my experience: node attributes, an index template, and an ISM policy that move indexes from NVMe to EBS to S3" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<link rel="alternate" type="application/atom+xml" href="../../../blog/atom.xml" title="Carlos Neto" />
 
     <title>OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide &#8212; Carlos Neto&#39;s Blog</title>
-  
-  
-  
-  <script data-cfasync="false">
-    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
-    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
-  </script>
-  <!--
-    this give us a css class that will be invisible only if js is disabled
-  -->
-  <noscript>
-    <style>
-      .pst-js-only { display: none !important; }
-
-    </style>
-  </noscript>
-  
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-
-    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=7cde69a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/base.css?v=656fdc50" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=a1de61cc" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=c3082b7d" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-  
-  <!-- So that users can add custom icons -->
-  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
-
-  <script data-cfasync="false">
-    document.documentElement.dataset.mode = document.documentElement.dataset.theme = "light";
-  </script>
+    <link rel="stylesheet" type="text/css" href="../../../_static/cneto_ext.css?v=52811bbd" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/featured/featured.css?v=c6752f6d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/no-icons.css?v=815d27cf" />
     <script src="../../../_static/documentation_options.js?v=187304be"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
-    <script defer="defer" src="../../../_static/share.js?v=7397f911"></script>
-    <script defer="defer" src="../../../_static/post_filter.js?v=3e2c33f6"></script>
+    <script defer="defer" src="../../../_static/share.js?v=9db0571d"></script>
+    <script defer="defer" src="../../../_static/post_filter.js?v=f26ff874"></script>
+    <script defer="defer" src="../../../_static/search_dialog.js?v=36004b17"></script>
     <script defer="defer" src="../../../_static/code_wrap.js?v=46c463dd"></script>
     <script defer="defer" src="../../../_static/references.js?v=09069e7b"></script>
-    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
-    <script defer="defer" src="../../../_static/anim-stepper.js?v=3ac6286d"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'blog/2026/2026-11-12-opensearch-hot-warm-cold';</script>
+    <script defer="defer" src="../../../_static/links.js?v=5de7c226"></script>
+    <script defer="defer" src="../../../_static/theme.js?v=dc059fb2"></script>
+    <script defer="defer" src="../../../_static/anim-stepper.js?v=e7b8b8b1"></script>
     <link rel="icon" href="../../../_static/profile-color-circle-small.png"/>
     <link rel="index" title="Index" href="../../../genindex/" />
     <link rel="search" title="Search" href="../../" /> 
-  
-  
-  <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="" />
-  <script data-goatcounter="https://c-neto.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
-  <script>
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest("a[href]");
-      if (!a) return;
-      var url = new URL(a.href, location.href);
-      if (!/^https?:$/.test(url.protocol)) return;
-      var host = url.hostname.replace(/^www\./, "");
-      var internal = url.origin === location.origin || host === "carlosneto.dev";
-      var inPostText = /^\/blog\/\d{4}\/[^/]+/.test(location.pathname)
-        && a.closest("article")
-        && !a.closest(".ablog__prev-next, .read-next")
-        && url.pathname !== location.pathname;
-      var isFeed = /\.xml$/i.test(url.pathname);
-      if (internal && !inPostText && !isFeed) {
-        a.removeAttribute("target");
-        return;
-      }
-      a.target = "_blank";
-      if (!a.relList.contains("noopener")) a.relList.add("noopener");
-    }, true);
-  </script> 
-<link
-  rel="alternate"
-  type="application/atom+xml"
-  href="../../../blog/atom.xml"
-  title="Carlos Neto"
-/>
-  
-  </head>
-  
-  
-  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
-
-  
-  
-  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
-  
-  <div id="pst-scroll-pixel-helper"></div>
-  
-  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
-    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
-
-  
-  <dialog id="pst-search-dialog">
-    
-<form class="bd-search d-flex align-items-center"
-      action="../../"
-      method="get">
-  <i class="fa-solid fa-magnifying-glass"></i>
-  <input type="search"
-         class="form-control"
-         name="q"
-         placeholder="Search this site..."
-         aria-label="Search this site..."
-         autocomplete="off"
-         autocorrect="off"
-         autocapitalize="off"
-         spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form>
-  </dialog>
-
-  <div class="pst-async-banner-revealer d-none">
-  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+  </head><body>
+<header class="site-header site-navbar">
+  <div class="site-header__inner site-width">
+    <button class="button menu-toggle" type="button" aria-label="Menu"><span>Menu</span></button>
+    <div class="site-header__start">
+      <a class="brand-link topbar-brand" href="../../../"><img src="../../../_static/profile-color-circle-small.png" alt="" width="30" height="30"><span>Carlos Neto</span></a>
+    </div>
+    <div class="site-header__items">
+      <div class="site-header__center">
+<nav aria-label="Site"><ul class="topbar-nav">
+  <li><a href="../../" aria-current="true">Blog</a></li>
+  <li><a href="../../../opensource/">OpenSource</a></li>
+</ul></nav></div>
+      <div class="site-header__end">
+        <button class="button topbar-search" type="button" title="Search" aria-label="Search" data-search-open>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
+          <span class="topbar-search__text">Search</span>
+          <span class="topbar-search__keys"><kbd class="topbar-search__mod">Ctrl</kbd><kbd>K</kbd></span>
+        </button>
+        
+<div class="topbar-actions"><a class="topbar-icon topbar-feed" href="https://carlosneto.dev/blog/atom.xml"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg><span>RSS Feed</span></a>
 </div>
-
-  
-    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
-<div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
-    <span class="fa-solid fa-bars"></span>
-  </button>
-  
-  
-  <div class="col-lg-3 navbar-header-items__start">
-    
-      <div class="navbar-item"><a class="navbar-brand topbar-brand" href="../../../">
-  <img src="../../../_static/profile-color-circle-small.png" alt="" width="30" height="30" />
-  <span>Carlos Neto</span>
-</a></div>
-    
-  </div>
-  
-  <div class="col-lg-9 navbar-header-items">
-    
-    <div class="me-auto navbar-header-items__center">
-      
-        <div class="navbar-item"><nav aria-label="Site">
-  <ul class="topbar-nav">
-    <li><a href="../../" aria-current="true">Blog</a></li>
-    <li><a href="../../../opensource/">OpenSource</a></li>
-    <li><a href="../../../analytics/">Analytics</a></li>
-  </ul>
-</nav></div>
-      
-    </div>
-    
-    
-    <div class="navbar-header-items__end">
-      
-        <div class="navbar-item navbar-persistent--container">
-          <button class="btn search-button-field search-button__button pst-js-only topbar-search" title="Search" aria-label="Search">
-  <svg class="icon icon--search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
-  <span class="search-button__default-text">Search</span>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd><kbd>K</kbd></span>
-</button>
-        </div>
-      
-      
-        <div class="navbar-item"><div class="topbar-actions">
-  <a class="topbar-icon" href="https://github.com/c-neto" title="GitHub" aria-label="GitHub"><svg class="icon icon--github" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
-  <a class="topbar-icon" href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" aria-label="LinkedIn"><svg class="icon icon--linkedin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
-  <a class="topbar-icon" href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" aria-label="Blog RSS feed"><svg class="icon icon--rss" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>
-</div></div>
-      
-    </div>
-    
-  </div>
-  
-  
-    <div class="navbar-persistent--mobile"><button class="btn search-button-field search-button__button pst-js-only topbar-search" title="Search" aria-label="Search">
-  <svg class="icon icon--search" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></svg>
-  <span class="search-button__default-text">Search</span>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd><kbd>K</kbd></span>
-</button>
-    </div>
-  
-
-  
-</div>
-
-    </header>
-  
-
-  <div class="bd-container">
-    <div class="bd-container__inner bd-page-width">
-      
-      
-      
-        
-      
-      <dialog id="pst-primary-sidebar-modal"></dialog>
-      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
-        
-
-  
-  <div class="sidebar-header-items sidebar-primary__section">
-    
-    
-      <div class="sidebar-header-items__center">
-        
-          
-          
-            <div class="navbar-item"><nav aria-label="Site">
-  <ul class="topbar-nav">
-    <li><a href="../../" aria-current="true">Blog</a></li>
-    <li><a href="../../../opensource/">OpenSource</a></li>
-    <li><a href="../../../analytics/">Analytics</a></li>
-  </ul>
-</nav></div>
-          
-        
       </div>
-    
-    
-    
-      <div class="sidebar-header-items__end">
-        
-          <div class="navbar-item"><div class="topbar-actions">
-  <a class="topbar-icon" href="https://github.com/c-neto" title="GitHub" aria-label="GitHub"><svg class="icon icon--github" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
-  <a class="topbar-icon" href="https://www.linkedin.com/in/c-neto/" title="LinkedIn" aria-label="LinkedIn"><svg class="icon icon--linkedin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
-  <a class="topbar-icon" href="https://carlosneto.dev/blog/atom.xml" title="Blog RSS feed" aria-label="Blog RSS feed"><svg class="icon icon--rss" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></a>
-</div></div>
-        
-      </div>
-    
+    </div>
   </div>
-  
-    <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item"><div class="post-filter">
+</header>
+<div class="site-container">
+  <div class="site-container__inner site-width">
+    <div class="site-sidebar">
+      <div class="mobile-only">
+<nav aria-label="Site"><ul class="topbar-nav">
+  <li><a href="../../" aria-current="true">Blog</a></li>
+  <li><a href="../../../opensource/">OpenSource</a></li>
+</ul></nav><hr></div>
+      <div class="site-sidebar__items"><div class="post-filter">
   <p class="post-filter__title">Tags</p>
   <div class="post-filter__chips" role="group" aria-label="Filter posts by tag">
-    <a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes<span class="chip__count">23</span></a>
-    <a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification<span class="chip__count">20</span></a>
-    <a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf<span class="chip__count">18</span></a>
+    <a class="chip" data-filter="tag" data-value="kubernetes" href="../../tag/kubernetes/">kubernetes<span class="chip__count">24</span></a>
+    <a class="chip" data-filter="tag" data-value="certification" href="../../tag/certification/">certification<span class="chip__count">21</span></a>
+    <a class="chip" data-filter="tag" data-value="cncf" href="../../tag/cncf/">cncf<span class="chip__count">19</span></a>
     <a class="chip" data-filter="tag" data-value="observability" href="../../tag/observability/">observability<span class="chip__count">16</span></a>
-    <a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision<span class="chip__count">13</span></a>
+    <a class="chip" data-filter="tag" data-value="exam-revision" href="../../tag/exam-revision/">exam-revision<span class="chip__count">14</span></a>
     <a class="chip" data-filter="tag" data-value="linux" href="../../tag/linux/">linux<span class="chip__count">8</span></a>
     <a class="chip" data-filter="tag" data-value="opensearch" href="../../tag/opensearch/">opensearch<span class="chip__count">8</span></a>
     <a class="chip" data-filter="tag" data-value="logs" href="../../tag/logs/">logs<span class="chip__count">7</span></a>
@@ -296,7 +116,7 @@
   </div>
   <p class="post-filter__title">Years</p>
   <div class="post-filter__chips" role="group" aria-label="Filter posts by year">
-    <a class="chip" data-filter="year" data-value="2026" href="../">2026<span class="chip__count">33</span></a>
+    <a class="chip" data-filter="year" data-value="2026" href="../">2026<span class="chip__count">34</span></a>
     <a class="chip" data-filter="year" data-value="2025" href="../../2025/">2025<span class="chip__count">6</span></a>
     <a class="chip" data-filter="year" data-value="2024" href="../../2024/">2024<span class="chip__count">4</span></a>
     <a class="chip" data-filter="year" data-value="2023" href="../../2023/">2023<span class="chip__count">3</span></a>
@@ -305,57 +125,30 @@
 <nav class="recent-posts" aria-labelledby="recent-posts-title">
   <p class="post-filter__title" id="recent-posts-title">Recent posts</p>
   <ul>
+    <li><a href="../2026-12-31-cnpa-revision/">CNPA Exam Revision: Certified Cloud Native Platform Engineering Associate</a> <time datetime="2026-12-31">Dec 31, 2026</time></li>
     <li><a href="../2026-12-30-cba-revision/">CBA Exam Revision: Certified Backstage Associate</a> <time datetime="2026-12-30">Dec 30, 2026</time></li>
     <li><a href="../2026-12-29-capa-revision/">CAPA Exam Revision: Certified Argo Project Associate</a> <time datetime="2026-12-29">Dec 29, 2026</time></li>
     <li><a href="../2026-12-28-kca-revision/">KCA Exam Revision: Kyverno Certified Associate</a> <time datetime="2026-12-28">Dec 28, 2026</time></li>
     <li><a href="../2026-12-27-ica-revision/">ICA Exam Revision: Istio Certified Associate</a> <time datetime="2026-12-27">Dec 27, 2026</time></li>
-    <li><a href="../2026-12-26-pca-revision/">PCA Exam Revision: Prometheus Certified Associate</a> <time datetime="2026-12-26">Dec 26, 2026</time></li>
   </ul>
-</nav></div>
-    </div>
-  
-  
-  <div class="sidebar-primary-items__end sidebar-primary__section">
-      <div class="sidebar-primary-item">
-<div id="ethical-ad-placement"
-      class="flat"
-      data-ea-publisher="readthedocs"
-      data-ea-type="readthedocs-sidebar"
-      data-ea-manual="true">
-</div></div>
-  </div>
-
-
+</nav>
       </div>
-      
-      <main id="main-content" class="bd-main" role="main">
-        
-        
-  <button class="sidebar-switch pst-js-only" type="button" aria-controls="pst-primary-sidebar" aria-expanded="false" aria-label="Show tags and recent posts" title="Show tags and recent posts">
-    <svg class="icon icon--panel-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 9l3 3-3 3"/></svg><svg class="icon icon--panel-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M17 9l-3 3 3 3"/></svg>
-  </button>
-  <script>
-    document.querySelector(".sidebar-switch").addEventListener("click", function () {
-      var open = this.getAttribute("aria-expanded") !== "true";
-      var label = (open ? "Hide" : "Show") + " tags and recent posts";
-      this.setAttribute("aria-expanded", open);
-      this.setAttribute("aria-label", label);
-      this.title = label;
-    });
-  </script>
-          <div class="bd-content">
-            <div class="bd-article-container">
-              
-              <div class="bd-header-article d-print-none"></div>
-              
-              
-              
-                
-<div id="searchbox"></div>
-                <article class="bd-article">
-                   <div class="blog-post"><section id="opensearch-storage-tiering-for-log-analytics-a-hands-on-guide">
-<h1>OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide<a class="headerlink" href="#opensearch-storage-tiering-for-log-analytics-a-hands-on-guide" title="Link to this heading">#</a></h1>
-<blockquote class="post-header"><span><strong>Published:</strong> 2026/11/12 (<a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-12-opensearch-hot-warm-cold.md" target="_blank" rel="noopener" title="View history on GitHub">Updated: 2026/12/27</a>)</span><span class="post-header__actions"><span class="aor-menu"><button type="button" class="aor-menu__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-tldr__logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M13 4.700a2 2 0 1 0-2 0V7H7a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3h-4zM9 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM15 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM1 11.500h1.700v5H1zM21.300 11.500H23v5h-1.700z"/></svg><span>AI TL;DR</span></button><span class="aor-menu__panel" role="menu" hidden><a class="aor-menu__item" role="menuitem" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a><a class="aor-menu__item" role="menuitem" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a><a class="aor-menu__item" role="menuitem" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a></span></span><span class="aor-menu"><button type="button" class="aor-menu__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></svg><span>Share</span></button><span class="aor-menu__panel" role="menu" hidden><a class="aor-menu__item" role="menuitem" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg><span>LinkedIn</span></a><a class="aor-menu__item" role="menuitem" href="https://wa.me/?text=OpenSearch%20Storage%20Tiering%20for%20Log%20Analytics%3A%20A%20Hands-On%20Guide%20https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>WhatsApp</span></a><a class="aor-menu__item" role="menuitem" href="https://t.me/share/url?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F&amp;text=OpenSearch%20Storage%20Tiering%20for%20Log%20Analytics%3A%20A%20Hands-On%20Guide" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 496 512" fill="currentColor" aria-hidden="true"><path d="M248,8C111.033,8,0,119.033,0,256S111.033,504,248,504,496,392.967,496,256,384.967,8,248,8ZM362.952,176.66c-3.732,39.215-19.881,134.378-28.1,178.3-3.476,18.584-10.322,24.816-16.948,25.425-14.4,1.326-25.338-9.517-39.287-18.661-21.827-14.308-34.158-23.215-55.346-37.177-24.485-16.135-8.612-25,5.342-39.5,3.652-3.793,67.107-61.51,68.335-66.746.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608,69.142-14.845,10.194-26.894,9.934c-8.855-.191-25.888-5.006-38.551-9.123-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7,18.45-13.7,108.446-47.248,144.628-62.3c68.872-28.647,83.183-33.623,92.511-33.789,2.052-.034,6.639.474,9.61,2.885a10.452,10.452,0,0,1,3.53,6.716A43.765,43.765,0,0,1,362.952,176.66Z"/></svg><span>Telegram</span></a><button type="button" class="aor-menu__item aor-menu__copy" role="menuitem" data-url="https://carlosneto.dev/blog/2026/2026-11-12-opensearch-hot-warm-cold/"><svg class="aor-share__icon" viewBox="0 0 640 512" fill="currentColor" aria-hidden="true"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg><span>Copy link</span></button></span></span></span></blockquote>
+    </div>
+    <main class="site-main">
+      <button class="sidebar-switch" type="button" aria-expanded="false" aria-label="Show tags and recent posts">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 9l3 3-3 3"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M17 9l-3 3 3 3"/></svg>
+      </button>
+      <button class="toc-switch" type="button" aria-expanded="false" aria-controls="site-toc" aria-label="Show table of contents" title="Show table of contents">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18M10 9l-3 3 3 3"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18M7 9l3 3-3 3"/></svg>
+      </button>
+      <div class="site-content">
+        <div class="article-container">
+          <article class="article-body" role="main">
+  <div class="blog-post"><section id="opensearch-storage-tiering-for-log-analytics-a-hands-on-guide">
+<h1>OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide<a class="headerlink" href="#opensearch-storage-tiering-for-log-analytics-a-hands-on-guide" title="Link to this heading">¶</a></h1>
+<blockquote class="post-header"><span><strong>Published:</strong> 2026/11/12 (<a href="https://github.com/c-neto/carlosneto.dev/commits/main/blog/2026/2026-11-12-opensearch-hot-warm-cold.md" target="_blank" rel="noopener" title="View history on GitHub">Updated: 2026/12/31</a>)</span><span class="post-header__actions"><span class="aor-menu"><button type="button" class="aor-menu__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-tldr__logo" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M13 4.700a2 2 0 1 0-2 0V7H7a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3h-4zM9 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM15 11.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM1 11.500h1.700v5H1zM21.300 11.500H23v5h-1.700z"/></svg><span>AI TL;DR</span></button><span class="aor-menu__panel" role="menu" hidden><a class="aor-menu__item" role="menuitem" href="https://chatgpt.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071.006l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071-.006l4.83 2.787a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg><span>ChatGPT</span></a><a class="aor-menu__item" role="menuitem" href="https://claude.ai/new?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.157-1.005.654-.72.878.06.225.061.89.683 1.9 1.47 2.48 1.826.364.303.145-.103.018-.072-.163-.274-1.354-2.446-1.446-2.49-.643-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.455.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.983-1.306 1.651-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.542-.28 1.84-.315.831.388.091.395-.328.807-1.967.486-2.307.462-3.436.813-.042.03.049.061 1.548.146.662.036h1.62l3.018.225.79.522.473.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.003 1.81 2.507 2.33.127.578-.32.455-.34-.049-2.204-1.657-.85-.746-1.925-1.62h-.127v.17l.443.649 2.343 3.521.122 1.08-.17.353-.607.213-.668-.122-1.372-1.925-1.415-2.167-1.14-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.631-.012-.042-.14.018-1.433 1.967-2.18 2.945-1.725 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312z"/></svg><span>Claude</span></a><a class="aor-menu__item" role="menuitem" href="https://grok.com/?q=Please+open+this+URL+with+web+search+and+read+the+full+article%3A+https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F%0A%0AAfter+reading+the+real+content+of+that+article%2C+do+the+following%3A%0A1%29+Summarize+the+5+most+important+points+and+the+conclusion.%0A2%29+After+the+summary%2C+tell+the+reader+what+key+details%2C+data+and+insights+they+are+missing+by+not+reading+the+full+article.+Be+specific+enough+to+make+them+curious.%0A3%29+Remind+them+they+can+keep+asking+follow-up+questions+about+this+article+right+here+in+this+chat.%0A4%29+Suggest+one+good+follow-up+question+they+could+ask+as+a+starter.%0A%0ABe+concise%2C+use+few+words.+It+is+a+summary.+%0A%0AWrite+your+entire+answer+in+my+native+language.+Detect+it+from+the+language+I+use+to+talk+to+you%2C+and+if+it+is+not+clear%2C+ask+me+which+language+I+prefer+before+summarizing." target="_blank" rel="noopener"><svg class="aor-tldr__logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.666-2.31-6.825.058-9.195 1.751-1.754 4.584-2.465 7.17-1.414l2.705-1.25a7.808 7.808 0 00-1.364-.834c-3.004-1.416-6.724-.898-9.195 1.576-2.372 2.375-3.059 5.956-1.598 9.017 1.09 2.289-.885 5.323-2.368 7.17.922-.414 2.276-1.111 3.335-2.263.667-.726.667-.726 1.257-2.607z"/></svg><span>Grok</span></a></span></span><span class="aor-menu"><button type="button" class="aor-menu__btn" aria-haspopup="menu" aria-expanded="false"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></svg><span>Share</span></button><span class="aor-menu__panel" role="menu" hidden><a class="aor-menu__item" role="menuitem" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg><span>LinkedIn</span></a><a class="aor-menu__item" role="menuitem" href="https://wa.me/?text=OpenSearch%20Storage%20Tiering%20for%20Log%20Analytics%3A%20A%20Hands-On%20Guide%20https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>WhatsApp</span></a><a class="aor-menu__item" role="menuitem" href="https://t.me/share/url?url=https%3A%2F%2Fcarlosneto.dev%2Fblog%2F2026%2F2026-11-12-opensearch-hot-warm-cold%2F&amp;text=OpenSearch%20Storage%20Tiering%20for%20Log%20Analytics%3A%20A%20Hands-On%20Guide" target="_blank" rel="noopener"><svg class="aor-share__icon" viewBox="0 0 496 512" fill="currentColor" aria-hidden="true"><path d="M248,8C111.033,8,0,119.033,0,256S111.033,504,248,504,496,392.967,496,256,384.967,8,248,8ZM362.952,176.66c-3.732,39.215-19.881,134.378-28.1,178.3-3.476,18.584-10.322,24.816-16.948,25.425-14.4,1.326-25.338-9.517-39.287-18.661-21.827-14.308-34.158-23.215-55.346-37.177-24.485-16.135-8.612-25,5.342-39.5,3.652-3.793,67.107-61.51,68.335-66.746.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608,69.142-14.845,10.194-26.894,9.934c-8.855-.191-25.888-5.006-38.551-9.123-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7,18.45-13.7,108.446-47.248,144.628-62.3c68.872-28.647,83.183-33.623,92.511-33.789,2.052-.034,6.639.474,9.61,2.885a10.452,10.452,0,0,1,3.53,6.716A43.765,43.765,0,0,1,362.952,176.66Z"/></svg><span>Telegram</span></a><button type="button" class="aor-menu__item aor-menu__copy" role="menuitem" data-url="https://carlosneto.dev/blog/2026/2026-11-12-opensearch-hot-warm-cold/"><svg class="aor-share__icon" viewBox="0 0 640 512" fill="currentColor" aria-hidden="true"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg><svg class="aor-share__icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg><span>Copy link</span></button></span></span></span></blockquote>
 
 <p>This blog post is a hands-on implementation of storage tiering in OpenSearch, using a log analytics scenario based on my experience. In the example, log indexes move through three tiers: hot nodes on local NVMe for the first 3 days, warm nodes on EBS until 90 days, and S3 snapshots that come back as searchable snapshots only when someone needs old data. You will configure the node attributes, index template, and Index State Management (ISM) policy that automate the flow, and see how I run the searchable tier on short-lived Kubernetes nodes and which costs and failures I ran into.</p>
 <div class="post-toc docutils container">
@@ -380,19 +173,19 @@
 </ul>
 </div>
 <section id="why-i-split-the-cluster-into-tiers">
-<h2>Why I Split the Cluster Into Tiers<a class="headerlink" href="#why-i-split-the-cluster-into-tiers" title="Link to this heading">#</a></h2>
+<h2>Why I Split the Cluster Into Tiers<a class="headerlink" href="#why-i-split-the-cluster-into-tiers" title="Link to this heading">¶</a></h2>
 <p>I built the tiering for two reasons: cost and performance. Logs have an inconvenient access pattern. The newest data is queried all the time, the oldest is almost never touched, and you still have to keep it. My hot tier runs on EC2 Instance Store (local NVMe), the approach I described in <a class="post-chip reference internal" href="../2026-11-08-opensearch-hot-instance-store/" title="Why local NVMe Instance Store beats EBS for an OpenSearch hot tier, why shard replicas make losing a node survivable, and six Kubernetes and Karpenter guardrails that reduce the risk of data loss."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage</span></a>. Local NVMe gave the best performance for data up to 3 days old. After that, queries become rare enough that cheaper EBS disks on warm nodes handle them well.</p>
 <p>Long-term retention was harder, because for years OpenSearch had no good answer for it. I wanted searchable snapshots before the feature existed, and in the meantime I kept an in-house solution of Python and shell scripts that duplicated every log into OpenSearch and into S3 as a raw long-term copy. It was horrible to maintain. Even then, I took snapshots of every index, betting on the <a class="reference external" href="https://github.com/opensearch-project/OpenSearch/issues/2900">Searchable Remote Index RFC</a> that was open in the project.</p>
 <p>Searchable snapshots shipped as experimental in OpenSearch 2.4 and became <a class="reference external" href="https://opensearch.org/blog/searchable-snapshots/">generally available in 2.7</a>, in May 2023. I was possibly one of the first to run them in production, and that is where I learned how they work in practice. Some of what I learned was missing from the documentation, so I contributed it: <a class="reference external" href="https://github.com/opensearch-project/documentation-website/pull/4597">PR #4597</a> documented the <code class="docutils literal notranslate"><span class="pre">search</span></code> node role on the cluster setup page and fixed the searchable snapshot example, and <a class="reference external" href="https://github.com/opensearch-project/documentation-website/pull/12892">PR #12892</a> documented that <code class="docutils literal notranslate"><span class="pre">node.search.cache.size</span></code> accepts a percentage.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-why-tiers/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-why-tiers/step-1.webp" alt="Animated diagram of why the cluster is split into tiers. Bars for log indexes from day 0 to day 365 show that new logs are queried all the time and old logs almost never, although they still have to be kept. The first 3 days sit on the hot tier with local NVMe on Instance Store, data up to day 90 on the warm tier with EBS, and older data in S3, searchable on demand. Before, in-house Python and shell scripts wrote every log to OpenSearch and to S3 as a raw copy and were horrible to maintain. After, every index has a snapshot in S3 that comes back as a searchable snapshot, generally available since OpenSearch 2.7" loading="lazy"></figure></div></section>
 <section id="tiers-are-node-attributes-you-define">
-<h2>Tiers Are Node Attributes You Define<a class="headerlink" href="#tiers-are-node-attributes-you-define" title="Link to this heading">#</a></h2>
+<h2>Tiers Are Node Attributes You Define<a class="headerlink" href="#tiers-are-node-attributes-you-define" title="Link to this heading">¶</a></h2>
 <p>Apart from the <code class="docutils literal notranslate"><span class="pre">warm</span></code> node role used by searchable snapshots, OpenSearch does not know what a hot or warm tier is. Hot, warm, and cold are a naming convention for a setup with three storage layers. Whoever runs the cluster decides how many layers it has, what hardware each one uses, and what to call them. Two layers is a valid design, and so is five.</p>
 <p>Tiering in OpenSearch rests on node attributes. Each data node carries a custom attribute that you choose, such as <code class="docutils literal notranslate"><span class="pre">node.attr.temp:</span> <span class="pre">hot</span></code>, and each index carries an allocation filter that requires a value of that attribute. OpenSearch places the index's shards only on nodes whose attribute matches the filter. To move an index to another tier, you change the filter, and OpenSearch relocates the shards to the nodes that match. The index template and the ISM policy in the rest of this post exist to set that filter and change it at the right time.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-attributes/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-attributes/step-1.webp" alt="Animated diagram of four OpenSearch data nodes. data-hot-1 and data-hot-2 carry node.attr.temp hot, and data-warm-1 and data-warm-2 carry node.attr.temp warm. The index my-logs-000001 gets the setting index.routing.allocation.require.temp hot, so its primaries and replicas land only on the two hot nodes, and the warm nodes don&#x27;t match. When the filter changes to warm, OpenSearch relocates every shard to the warm nodes" loading="lazy"></figure></div></section>
 <section id="three-tiers-for-log-analytics">
-<h2>Three Tiers for Log Analytics<a class="headerlink" href="#three-tiers-for-log-analytics" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="table">
+<h2>Three Tiers for Log Analytics<a class="headerlink" href="#three-tiers-for-log-analytics" title="Link to this heading">¶</a></h2>
+<table class="table docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Tier</p></th>
 <th class="head"><p>Hardware profile</p></th>
@@ -418,12 +211,11 @@
 </tr>
 </tbody>
 </table>
-</div>
 <p>The table describes a common OpenSearch scenario, log analytics, which is the one I have experience with. The retention values are an example from that scenario, not a rule. In any setup the hot tier should hold a much shorter window than the other tiers, and the exact values depend on how your data is queried.</p>
 <p>Data flows in one direction. Fresh logs land on hot nodes, roll over and move to warm nodes after a few days, get snapshotted to S3, and are eventually deleted from the cluster. The snapshot stays in S3, and when someone needs that data again it comes back as a searchable snapshot, pulled into compute only while it is being queried.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-flow/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-flow/step-1.webp" alt="Animated diagram of the three tiers for log analytics. The write index my-logs-000001 starts on the hot nodes, which have local NVMe and temp hot. ISM rolls it over at 3 days or 50 GB, my-logs-000002 becomes the new write index, and an allocation change to temp warm moves the old index to the warm EBS nodes, with 1 replica, until day 90. In the warm state ISM snapshots the index to logs-s3-repository, and at day 90 it deletes the index from the cluster. When someone needs the data again, a restore with storage_type remote_snapshot brings it back as a searchable snapshot on searchable-1, a node with the warm role from a Karpenter NodePool that runs on demand" loading="lazy"></figure></div></section>
 <section id="prerequisites-label-your-nodes">
-<h2>Prerequisites: Label Your Nodes<a class="headerlink" href="#prerequisites-label-your-nodes" title="Link to this heading">#</a></h2>
+<h2>Prerequisites: Label Your Nodes<a class="headerlink" href="#prerequisites-label-your-nodes" title="Link to this heading">¶</a></h2>
 <p>From here on, the post builds the log analytics example step by step, with indexes named <code class="docutils literal notranslate"><span class="pre">my-logs-*</span></code>. Tag each data node with a custom attribute, conventionally <code class="docutils literal notranslate"><span class="pre">temp</span></code>, so OpenSearch knows which nodes are hot and which are warm. Set it in each node's <code class="docutils literal notranslate"><span class="pre">opensearch.yml</span></code>, or through the environment if you run in containers:</p>
 <div class="highlight-yml notranslate"><div class="highlight"><pre><span></span><span class="c1"># On every hot data node</span>
 <span class="nt">node.attr.temp</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hot</span>
@@ -442,12 +234,12 @@
 </pre></div>
 </div>
 <blockquote>
-<div><p><i class="fa-solid fa-circle-info"></i> <strong>About the naming overlap:</strong></p>
+<div><p><span class="emoji emoji--icon" role="img" aria-label="info"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><!-- circle-info, Font Awesome Free, CC BY 4.0 --><path transform="matrix(1 0 0 -1 0 448)" d="M256 -64C397 -64 512 51 512 192C512 333 397 448 256 448C115 448 0 333 0 192C0 51 115 -64 256 -64ZM224 288C224 306 238 320 256 320C274 320 288 306 288 288C288 270 274 256 256 256C238 256 224 270 224 288ZM216 224H264C277 224 288 213 288 200V112H296C309 112 320 101 320 88C320 75 309 64 296 64H216C203 64 192 75 192 88C192 101 203 112 216 112H240V176H216C203 176 192 187 192 200C192 213 203 224 216 224Z"/></svg></span> <strong>About the naming overlap:</strong></p>
 <p>The <code class="docutils literal notranslate"><span class="pre">warm</span></code> node role is the OpenSearch feature behind searchable snapshots. In OpenSearch 2.x it was called <code class="docutils literal notranslate"><span class="pre">search</span></code>, and the rename was a <a class="reference external" href="https://docs.opensearch.org/3.0/breaking-changes/">breaking change in 3.0</a>: the <code class="docutils literal notranslate"><span class="pre">search</span></code> role now means something else (nodes for search-only shards), so update node roles before upgrading. None of this is related to the custom <code class="docutils literal notranslate"><span class="pre">node.attr.temp:</span> <span class="pre">warm</span></code> attribute used for the EBS warm tier. In most deployments these are separate node groups.</p>
 </div></blockquote>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-labels/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-labels/step-1.webp" alt="Animated diagram of node labels in opensearch.yml. data-hot-1 and data-hot-2 get node.attr.temp hot, and data-warm-1 and data-warm-2 get node.attr.temp warm. A second attribute, node.attr.zone, records each node&#x27;s availability zone, us-east-1a or us-east-1b. searchable-1 gets the warm node role and keeps part of its disk as a cache for data read from S3, set by node.search.cache.size, which defaults to 80% on a node with only the warm role. That role is unrelated to the custom node.attr.temp warm attribute on the EBS nodes, and OpenSearch 2.x called it search until 3.0 renamed it" loading="lazy"></figure></div></section>
 <section id="step-1-set-up-shard-allocation-awareness">
-<h2>Step 1: Set Up Shard Allocation Awareness<a class="headerlink" href="#step-1-set-up-shard-allocation-awareness" title="Link to this heading">#</a></h2>
+<h2>Step 1: Set Up Shard Allocation Awareness<a class="headerlink" href="#step-1-set-up-shard-allocation-awareness" title="Link to this heading">¶</a></h2>
 <p>Before moving data around, make sure a shard's copies are spread across availability zones. This is independent of tiering, but you do not want a primary and its replica in the same zone. Once every node has <code class="docutils literal notranslate"><span class="pre">node.attr.zone</span></code> set, tell OpenSearch to use it:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT _cluster/settings
 <span class="p">{</span>
@@ -460,7 +252,7 @@
 <p>With this in place, OpenSearch places the copies of each shard in different zones, so losing one zone does not lose data, as long as the index has at least one replica.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-awareness/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-awareness/step-1.webp" alt="Animated diagram of shard allocation awareness across us-east-1a and us-east-1b, with two hot nodes in each zone. Without awareness, both copies of shard 0 land in us-east-1a and both copies of shard 1 in us-east-1b. With cluster.routing.allocation.awareness.attributes set to zone, OpenSearch moves the replicas so every shard has a copy in each zone. When us-east-1a goes down, the cluster turns yellow, the replica of shard 0 in us-east-1b becomes the primary, and a copy of both shards survives. An index with zero replicas would have no copy outside the failed zone" loading="lazy"></figure></div></section>
 <section id="step-2-pin-new-indexes-to-the-hot-tier">
-<h2>Step 2: Pin New Indexes to the Hot Tier<a class="headerlink" href="#step-2-pin-new-indexes-to-the-hot-tier" title="Link to this heading">#</a></h2>
+<h2>Step 2: Pin New Indexes to the Hot Tier<a class="headerlink" href="#step-2-pin-new-indexes-to-the-hot-tier" title="Link to this heading">¶</a></h2>
 <p>Every new index should land on hot nodes. A <strong>shard allocation filter</strong> is an index setting that restricts which nodes can hold the index's shards, based on node attributes. You don't set it per index by hand. You put it in an index template, so every index matching the pattern inherits it:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT _index_template/my-logs-template
 <span class="p">{</span>
@@ -477,7 +269,7 @@
 <p>The <code class="docutils literal notranslate"><span class="pre">require</span></code> filter means shards can only be placed on nodes whose <code class="docutils literal notranslate"><span class="pre">temp</span></code> attribute equals <code class="docutils literal notranslate"><span class="pre">hot</span></code>. It is one of several allocation deciders that OpenSearch checks before placing a shard, alongside disk watermarks, which I covered in <a class="post-chip reference internal" href="../2026-11-04-opensearch-watermark/" title="How the OpenSearch default allocator balances shards by count instead of size, why that skews disk usage in clusters with many small indices, how disk watermarks correct it, and why one watermark setting for all tiers hurts."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks</span></a>. That post also explains why global watermarks are a problem in a tiered cluster like this one. The <code class="docutils literal notranslate"><span class="pre">rollover_alias</span></code> setting tells ISM which alias to roll over, which Step 6 uses.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-template/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-template/step-1.webp" alt="Animated diagram of pinning new indexes to the hot tier. The index template my-logs-template matches my-logs-* and sets index.routing.allocation.require.temp to hot and the rollover alias to my-logs. The new index my-logs-000001 matches the pattern and inherits both settings. Its primaries and replicas land on data-hot-1 and data-hot-2, which pass the filter and the disk watermarks, and the allocation filter rejects data-warm-1 and data-warm-2 because their temp is warm" loading="lazy"></figure></div></section>
 <section id="step-3-understand-the-ism-state-machine">
-<h2>Step 3: Understand the ISM State Machine<a class="headerlink" href="#step-3-understand-the-ism-state-machine" title="Link to this heading">#</a></h2>
+<h2>Step 3: Understand the ISM State Machine<a class="headerlink" href="#step-3-understand-the-ism-state-machine" title="Link to this heading">¶</a></h2>
 <p><strong>Index State Management (ISM)</strong> is the OpenSearch plugin that automates operations on indexes as they age, and it is the engine behind automatic tiering. An ISM policy is a small state machine with three building blocks:</p>
 <ul class="simple">
 <li><p><strong>State</strong>: a status the index can be in, such as <code class="docutils literal notranslate"><span class="pre">hot</span></code>, <code class="docutils literal notranslate"><span class="pre">warm</span></code>, or <code class="docutils literal notranslate"><span class="pre">delete</span></code>. An index is in exactly one state at a time.</p></li>
@@ -487,7 +279,7 @@
 <p>Once a policy is attached, ISM runs a background job for each managed index, every 5 minutes by default (<a class="reference external" href="https://docs.opensearch.org/latest/im-plugin/ism/settings/">ISM settings</a>). The job runs the current state's actions, evaluates the transition conditions, and moves the index forward when they are met.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-ism/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-ism/step-1.webp" alt="Animated diagram of an ISM policy with the states hot, warm, and delete. my-logs-000001 is in exactly one state at a time, and in hot the rollover action runs. The transition to warm has no condition, and entering warm runs replica_count, allocation, and snapshot in the order they are declared. A job checks the transition every 5 minutes by default, set by plugins.index_state_management.job_interval. When min_index_age 90d is met, the index moves to the delete state" loading="lazy"></figure></div></section>
 <section id="step-4-register-the-s3-snapshot-repository">
-<h2>Step 4: Register the S3 Snapshot Repository<a class="headerlink" href="#step-4-register-the-s3-snapshot-repository" title="Link to this heading">#</a></h2>
+<h2>Step 4: Register the S3 Snapshot Repository<a class="headerlink" href="#step-4-register-the-s3-snapshot-repository" title="Link to this heading">¶</a></h2>
 <p>Before an index is deleted from the cluster, the policy copies it to S3 with a snapshot, so the repository has to exist before the policy runs. Register it once:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT _snapshot/logs-s3-repository
 <span class="p">{</span>
@@ -501,7 +293,7 @@
 </div>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-repository/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-repository/step-1.webp" alt="Animated diagram of the S3 snapshot repository. PUT _snapshot/logs-s3-repository registers the S3 bucket my-opensearch-snapshots with the base path logs, once, before the policy runs. In the warm state, the snapshot action copies my-logs-000001 into the repository as my-logs-000001-2026.11.15-14:05:12.345. At day 90 the policy deletes the index from the cluster, and the snapshot stays untouched in S3, ready to restore" loading="lazy"></figure></div></section>
 <section id="step-5-write-the-tiering-policy">
-<h2>Step 5: Write the Tiering Policy<a class="headerlink" href="#step-5-write-the-tiering-policy" title="Link to this heading">#</a></h2>
+<h2>Step 5: Write the Tiering Policy<a class="headerlink" href="#step-5-write-the-tiering-policy" title="Link to this heading">¶</a></h2>
 <p>Here is the complete hot to warm to delete policy, with the snapshot to S3 in the <code class="docutils literal notranslate"><span class="pre">warm</span></code> state:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT _plugins/_ism/policies/logs_tiering_policy
 <span class="p">{</span>
@@ -576,7 +368,7 @@
 <p>The <code class="docutils literal notranslate"><span class="pre">ism_template</span></code> block attaches the policy to every new index that matches <code class="docutils literal notranslate"><span class="pre">my-logs-*</span></code>, so you never attach it by hand. It only applies to indexes created after the policy exists, which is why the policy comes before the first index.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-policy/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-policy/step-1.webp" alt="Animated diagram of logs_tiering_policy, with each part marked in yellow as it runs. In hot, rollover with min_index_age 3d and min_primary_shard_size 50gb fires when the index reaches 3 days first, and my-logs-000002 becomes the write index. In warm, replica_count sets 1 replica, allocation requires temp warm and moves the primary and the replica to data-warm-1 and data-warm-2, and snapshot copies the index to logs-s3-repository. At min_index_age 90d the delete state removes the shards from the cluster, and the snapshot in S3 isn&#x27;t touched. The ism_template for my-logs-* attaches the policy only to indexes created after it, so an index created earlier stays unmanaged" loading="lazy"></figure></div></section>
 <section id="step-6-bootstrap-the-first-index-and-the-write-alias">
-<h2>Step 6: Bootstrap the First Index and the Write Alias<a class="headerlink" href="#step-6-bootstrap-the-first-index-and-the-write-alias" title="Link to this heading">#</a></h2>
+<h2>Step 6: Bootstrap the First Index and the Write Alias<a class="headerlink" href="#step-6-bootstrap-the-first-index-and-the-write-alias" title="Link to this heading">¶</a></h2>
 <p>The <code class="docutils literal notranslate"><span class="pre">rollover</span></code> action needs a write alias that it can move from the current index to the next one. Create the first index with that alias:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>PUT my-logs-000001
 <span class="p">{</span>
@@ -596,7 +388,7 @@ GET _plugins/_ism/explain/my-logs-000001
 </div>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-bootstrap/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-bootstrap/step-1.webp" alt="Animated diagram of bootstrapping the first index. PUT my-logs-000001 creates the index with my-logs as its write alias, and the index inherits the hot allocation filter and the rollover alias from my-logs-template, and logs_tiering_policy from the ism_template. GET _cat/shards shows its primary on data-hot-1 and its replica on data-hot-2, and the ISM explain API shows the attached policy. The application writes to the my-logs alias, never to a specific index. At rollover, OpenSearch creates my-logs-000002 with the same template and policy and moves the write alias to it, and ISM starts moving my-logs-000001 to warm" loading="lazy"></figure></div></section>
 <section id="step-7-restore-old-data-as-a-searchable-snapshot">
-<h2>Step 7: Restore Old Data as a Searchable Snapshot<a class="headerlink" href="#step-7-restore-old-data-as-a-searchable-snapshot" title="Link to this heading">#</a></h2>
+<h2>Step 7: Restore Old Data as a Searchable Snapshot<a class="headerlink" href="#step-7-restore-old-data-as-a-searchable-snapshot" title="Link to this heading">¶</a></h2>
 <p>The policy deletes each index from the cluster at 90 days, but its snapshot stays in S3. Often you must keep old data longer, for compliance or for the occasional investigation, without paying for warm nodes to hold it. A <strong>searchable snapshot</strong> is an index restored from a snapshot repository while its data stays in remote storage, such as S3. Compute is attached only when someone queries it.</p>
 <p>ISM appends a timestamp to the snapshot name, so the snapshot for <code class="docutils literal notranslate"><span class="pre">my-logs-000001</span></code> is named something like <code class="docutils literal notranslate"><span class="pre">my-logs-000001-2026.11.15-14:05:12.345</span></code>. List the repository to find the exact name before restoring:</p>
 <div class="highlight-opensearch notranslate"><div class="highlight"><pre><span></span>GET _cat/snapshots/logs-s3-repository?v
@@ -617,17 +409,17 @@ GET _plugins/_ism/explain/my-logs-000001
 <p>I restore searchable snapshots with zero replicas. The snapshot was taken in the <code class="docutils literal notranslate"><span class="pre">warm</span></code> state with 1 replica, and without <code class="docutils literal notranslate"><span class="pre">index_settings</span></code> the restored index keeps that value. A replica would only duplicate a cache, because the data is already safe in S3. The trade-off is availability: if the node holding the shard goes down, the index is unavailable and the cluster turns red until the node comes back. When it rejoins, OpenSearch allocates the shard again from the snapshot in S3. For an index that someone queries during an occasional investigation, I accept that.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-searchable/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-searchable/step-1.webp" alt="Animated diagram of restoring a searchable snapshot. GET _cat/snapshots/logs-s3-repository lists the snapshot names, which carry a timestamp added by ISM, such as my-logs-000001-2026.11.15-14:05:12.345. A restore with storage_type remote_snapshot and 0 replicas loads my-logs-000001 on searchable-1, a node with the warm role, while the data stays in S3, unlike a normal restore that copies the whole index to local disk first. A search downloads only the segments it touches into the local cache. When the node goes down, the cluster turns red and the index is unavailable. When the node rejoins, OpenSearch allocates the shard again from S3 and the cluster is green" loading="lazy"></figure></div></section>
 <section id="how-i-run-the-searchable-tier-on-kubernetes">
-<h2>How I Run the Searchable Tier on Kubernetes<a class="headerlink" href="#how-i-run-the-searchable-tier-on-kubernetes" title="Link to this heading">#</a></h2>
+<h2>How I Run the Searchable Tier on Kubernetes<a class="headerlink" href="#how-i-run-the-searchable-tier-on-kubernetes" title="Link to this heading">¶</a></h2>
 <p>I don't keep <code class="docutils literal notranslate"><span class="pre">warm</span></code>-role nodes running all the time. When a process needed logs that had already been rotated to S3, I created a Karpenter NodePool only for searchable snapshots, brought up an OpenSearch node with the <code class="docutils literal notranslate"><span class="pre">warm</span></code> role on it, restored the snapshots, and removed the NodePool once the work was done. I paid for that compute only while someone was looking at old data.</p>
 <p>That node used Instance Store, not EBS. The local disk on a <code class="docutils literal notranslate"><span class="pre">warm</span></code> node only holds the cache of data read from S3, and S3 is what guarantees durability. Paying for EBS durability on a disk that only holds a cache made no sense to me. If the node disappears, the cache goes with it, and the data is still in S3.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-kubernetes/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-kubernetes/step-1.webp" alt="Animated diagram of the searchable tier on Kubernetes. The hot nodes and the warm EBS nodes run all the time. When a process needs logs that are already in S3, a Karpenter NodePool only for searchable snapshots launches an EC2 instance, an OpenSearch node with the warm role starts on it, and a restore with storage_type remote_snapshot brings back my-logs-000001 and my-logs-000002. The node uses Instance Store, because its disk only holds a cache and S3 keeps the durable copy. Removing the NodePool makes Karpenter terminate the instance, so the compute for the searchable tier costs money only while the work runs" loading="lazy"></figure></div></section>
 <section id="test-searchable-snapshots-on-every-upgrade">
-<h2>Test Searchable Snapshots on Every Upgrade<a class="headerlink" href="#test-searchable-snapshots-on-every-upgrade" title="Link to this heading">#</a></h2>
+<h2>Test Searchable Snapshots on Every Upgrade<a class="headerlink" href="#test-searchable-snapshots-on-every-upgrade" title="Link to this heading">¶</a></h2>
 <p>The worst problem I had with this setup came from an OpenSearch upgrade. After one version bump, the restore behavior of searchable snapshots changed and restores started failing with errors. It turned out to be a bug in that version, and a later release fixed it.</p>
 <p>Searchable snapshots are the tier you touch least, which makes them easy to forget in an upgrade checklist. If they matter to you, add a test to every OpenSearch upgrade: restore a known snapshot with <code class="docutils literal notranslate"><span class="pre">storage_type:</span> <span class="pre">remote_snapshot</span></code> and run a query against it before you call the upgrade done.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-upgrade-test/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-upgrade-test/step-1.webp" alt="Animated diagram of an OpenSearch upgrade that broke searchable snapshots. On version N, a restore with remote_snapshot works. After the bump to version N+1, the restore fails with errors because of a bug in that version, and a later release fixes it. The upgrade checklist then includes restoring a known snapshot with storage_type remote_snapshot and running a query against it before calling the upgrade done, because the tier touched least is the easiest to forget" loading="lazy"></figure></div></section>
 <section id="operational-tips">
-<h2>Operational Tips<a class="headerlink" href="#operational-tips" title="Link to this heading">#</a></h2>
+<h2>Operational Tips<a class="headerlink" href="#operational-tips" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><strong>Watch the transitions.</strong> <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">_plugins/_ism/explain/&lt;index&gt;</span></code> shows the state of each managed index and why it has not transitioned yet.</p></li>
 <li><p><strong>Monitor shard movement.</strong> While indexes move from hot to warm, <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">_cat/shards?v&amp;s=state</span></code> shows <code class="docutils literal notranslate"><span class="pre">RELOCATING</span></code> shards. Large migrations consume I/O and network, so schedule big retention changes off-peak. The same relocation mechanics apply when you remove nodes, as in <a class="post-chip reference internal" href="../2026-11-10-opensearch-scale-down/" title="How to drain, scale down, and resize OpenSearch data nodes on Kubernetes without losing data, including Blue/Green migrations for EC2 Instance Store."><img class="post-chip-avatar" src="/_static/profile-color-circle-small.png" alt="Carlos Neto" width="18" height="18" loading="lazy"><span class="std std-doc">Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data</span></a>.</p></li>
@@ -637,12 +429,12 @@ GET _plugins/_ism/explain/my-logs-000001
 </ul>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-tips/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-tips/step-1.webp" alt="Animated diagram of five operational tips. GET _plugins/_ism/explain/my-logs-000001 shows the policy, the current state warm, the current action, and an info message that explains why the index is still waiting. GET _cat/shards sorted by state shows the shards of my-logs-000001 relocating from the hot to the warm nodes, so big retention changes belong off-peak. A busy index reaches the 50gb primary shard size first and a quiet one reaches the 3d age first, so rollover needs both conditions. On hot, when an instance disappears with its local disk, the replica on data-hot-2 is promoted and no data is lost. While the cluster is red the ISM job pauses, and it runs again once GET _cluster/health shows green" loading="lazy"></figure></div></section>
 <section id="what-i-would-do-differently">
-<h2>What I Would Do Differently<a class="headerlink" href="#what-i-would-do-differently" title="Link to this heading">#</a></h2>
+<h2>What I Would Do Differently<a class="headerlink" href="#what-i-would-do-differently" title="Link to this heading">¶</a></h2>
 <p>If I built this again, I would start by trying to simplify as much as possible and asking whether I really need several storage layers. Each tier adds complexity, and each one consumes CPU, memory, and above all network. Every index that moves from hot to warm is copied across the network, replicas are copied again, and snapshots are uploaded to S3. On AWS that traffic shows up on the bill. In my experience, replication and data migration between tiers can increase AWS costs considerably, enough that a three-tier design is worth justifying with your own access patterns before you build it.</p>
 <p>When the access pattern does justify it, as it did for me, tiering works well. New data stays fast on NVMe, older data gets cheap on EBS, and the oldest data costs only S3 storage until someone needs it. The searchable tier also replaced the in-house scripts I used to maintain with a restore call.</p>
 <div class="animation"><figure class="anim-stepper" data-steps="/_static/2026/2026-11-12/opensearch-hot-warm-cold-network-cost/"><img src="/_static/2026/2026-11-12/opensearch-hot-warm-cold-network-cost/step-1.webp" alt="Animated diagram of the network cost of tiering. Moving an index from hot to warm copies its primary across the network and its replica again, and the snapshot to S3 is a third copy. On AWS, the network traffic for replication, migration between tiers, and snapshot uploads shows up on the bill. One tier means the least network and operations, two tiers is a valid design, and three tiers are worth it only when access patterns justify them" loading="lazy"></figure></div></section>
 <section id="key-takeaways">
-<h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">#</a></h2>
+<h2>Key Takeaways<a class="headerlink" href="#key-takeaways" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Hot, warm, and cold are a convention. The cluster admin defines how many storage layers exist, and each layer is a value of a custom node attribute (<code class="docutils literal notranslate"><span class="pre">node.attr.temp</span></code>) that shard allocation filters require.</p></li>
 <li><p>An index template pins new indexes to hot nodes and sets the rollover alias. The ISM policy moves them to warm by replacing that filter.</p></li>
@@ -655,7 +447,7 @@ GET _plugins/_ism/explain/my-logs-000001
 </ul>
 </section>
 <section id="references">
-<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://docs.opensearch.org/latest/im-plugin/ism/index/">Index State Management (OpenSearch)</a></p></li>
 <li><p><a class="reference external" href="https://docs.opensearch.org/latest/im-plugin/ism/policies/">ISM policies (OpenSearch)</a></p></li>
@@ -756,86 +548,56 @@ GET _plugins/_ism/explain/my-logs-000001
     document.currentScript.after(s);
   })();
 </script>
-
 <div class="section ablog__blog_comments">
-     
-<div class="section ablog__prev-next">
+<nav class="ablog__prev-next" aria-label="Previous and next posts">
   <span class="ablog__prev">
-     
-    <a href="../2026-11-11-opensearch-alias-filtered-by-field/">
-      
-      <i class="fa fa-arrow-circle-left"></i>
-      
-      <span>Avoiding Over-Sharding in OpenSearch with Filtered Aliases per Environment</span>
+    <a href="../2026-11-11-opensearch-alias-filtered-by-field/" rel="prev">
+      <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 448)" d="M256 -64C397 -64 512 51 512 192C512 333 397 448 256 448C115 448 0 333 0 192C0 51 115 -64 256 -64ZM135 209 215 289C224 298 240 298 249 289C258 280 258 264 249 255L210 216H360C373 216 384 205 384 192C384 179 373 168 360 168H210L249 129C258 120 258 104 249 95C240 86 224 86 215 95L135 175C126 185 126 200 135 209Z"/></svg>
+      <span><span class="sr-only">Previous: </span>Avoiding Over-Sharding in OpenSearch with Filtered Aliases per Environment</span>
     </a>
-    
   </span>
-  <span class="ablog__spacer">&nbsp;</span>
   <span class="ablog__next">
-     
-    <a href="../2026-11-15-kubestronaut-journey/">
-      <span>Kubestronaut: My Honest Journey (Including Procrastination and Retake)</span>
-      
-      <i class="fa fa-arrow-circle-right"></i>
-      
+    <a href="../2026-11-15-kubestronaut-journey/" rel="next">
+      <span><span class="sr-only">Next: </span>Kubestronaut: My Honest Journey (Including Procrastination and Retake)</span>
+      <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 448)" d="M256 -64C397 -64 512 51 512 192C512 333 397 448 256 448C115 448 0 333 0 192C0 51 115 -64 256 -64ZM297 95C288 86 272 86 263 95C254 104 254 120 263 129L302 168H152C139 168 128 179 128 192C128 205 139 216 152 216H302L263 255C254 264 254 279 263 289C273 298 288 298 297 289L377 209C386 199 386 184 377 175L297 95Z"/></svg>
     </a>
-    
   </span>
-</div>
-  
-</div>
-
-                </article>
-              
-              
-              
-              
-              
-                <footer class="prev-next-footer d-print-none">
-                  
-<div class="prev-next-area">
-</div>
-                </footer>
-              
-            </div>
-            
-            
-              
-            
-          </div>
-          <footer class="bd-footer-content">
-            
-          </footer>
-        
-      </main>
-    </div>
+</nav></div>
+</article>
+        </div>
+      </div>
+      <footer class="site-footer">© Copyright 2023, Carlos Neto.</footer>
+    </main>
+    <aside class="site-toc" id="site-toc" aria-label="Table of contents">
+      <p class="site-toc__title">Table of contents</p>
+      <nav><ul>
+<li><a class="reference internal" href="#">OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide</a><ul>
+<li><a class="reference internal" href="#why-i-split-the-cluster-into-tiers">Why I Split the Cluster Into Tiers</a></li>
+<li><a class="reference internal" href="#tiers-are-node-attributes-you-define">Tiers Are Node Attributes You Define</a></li>
+<li><a class="reference internal" href="#three-tiers-for-log-analytics">Three Tiers for Log Analytics</a></li>
+<li><a class="reference internal" href="#prerequisites-label-your-nodes">Prerequisites: Label Your Nodes</a></li>
+<li><a class="reference internal" href="#step-1-set-up-shard-allocation-awareness">Step 1: Set Up Shard Allocation Awareness</a></li>
+<li><a class="reference internal" href="#step-2-pin-new-indexes-to-the-hot-tier">Step 2: Pin New Indexes to the Hot Tier</a></li>
+<li><a class="reference internal" href="#step-3-understand-the-ism-state-machine">Step 3: Understand the ISM State Machine</a></li>
+<li><a class="reference internal" href="#step-4-register-the-s3-snapshot-repository">Step 4: Register the S3 Snapshot Repository</a></li>
+<li><a class="reference internal" href="#step-5-write-the-tiering-policy">Step 5: Write the Tiering Policy</a></li>
+<li><a class="reference internal" href="#step-6-bootstrap-the-first-index-and-the-write-alias">Step 6: Bootstrap the First Index and the Write Alias</a></li>
+<li><a class="reference internal" href="#step-7-restore-old-data-as-a-searchable-snapshot">Step 7: Restore Old Data as a Searchable Snapshot</a></li>
+<li><a class="reference internal" href="#how-i-run-the-searchable-tier-on-kubernetes">How I Run the Searchable Tier on Kubernetes</a></li>
+<li><a class="reference internal" href="#test-searchable-snapshots-on-every-upgrade">Test Searchable Snapshots on Every Upgrade</a></li>
+<li><a class="reference internal" href="#operational-tips">Operational Tips</a></li>
+<li><a class="reference internal" href="#what-i-would-do-differently">What I Would Do Differently</a></li>
+<li><a class="reference internal" href="#key-takeaways">Key Takeaways</a></li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+    </aside>
   </div>
-  
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
-
-  <footer class="bd-footer">
-<div class="bd-footer__inner bd-page-width">
-  
-    <div class="footer-items__start">
-      
-        <div class="footer-item">
-
-  <p class="copyright">
-    
-      © Copyright 2023, Carlos Neto.
-      <br/>
-    
-  </p>
 </div>
-      
-    </div>
-  
-  
-  
-</div>
-
-  </footer>
+<dialog class="search-dialog">
+  <form action="../../"><input type="search" name="q" placeholder="Search this site..." autocomplete="off"></form>
+</dialog>
   </body>
 </html>
