@@ -1,7 +1,7 @@
 """Jinja filters for the post lists (/blog/, tag pages, year pages, home).
 
-``post_description`` is the text under a post's title: the ``description`` of
-its frontmatter, or the first paragraph of its excerpt when it has none.
+``post_description`` is the text under a post's title, the first paragraph of the
+post in full, or the ``description`` of its frontmatter when there is none.
 ``post_teaser`` is the short ``card`` line, used by the most relevant posts of the home.
 ``by_count`` sorts the collections of an ABlog catalog, such as the tags, by
 number of posts and then by name. ``by_year`` groups posts as (year, posts),
@@ -11,15 +11,14 @@ by ``templates/cneto_ext``
 """
 from itertools import groupby
 
+from docutils import nodes
 from sphinx.application import Sphinx
 
 
 def description(app: Sphinx, post) -> str:
-    meta = app.env.metadata.get(post.docname, {})
-    if meta.get("description"):
-        return str(meta["description"])
-    texts = (node.astext() for node in post.excerpt)
-    return next((t for t in texts if not t.startswith("Publication Date:")), "")
+    paragraphs = (p.astext() for node in post.excerpt for p in node.findall(nodes.paragraph))
+    first = next((t for t in paragraphs if not t.startswith("Publication Date:")), "")
+    return " ".join(first.split()) or str(app.env.metadata.get(post.docname, {}).get("description", ""))
 
 
 def add_filters(app: Sphinx):
@@ -32,7 +31,7 @@ def add_filters(app: Sphinx):
 
     def post_teaser(post) -> str:
         meta = app.env.metadata.get(post.docname, {})
-        return str(meta.get("card") or "") or post_description(post)
+        return str(meta.get("card") or meta.get("description") or "") or post_description(post)
 
     def by_count(catalog) -> list:
         return sorted((c for c in catalog if len(c)), key=lambda c: (-len(c), str(c).lower()))
