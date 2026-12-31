@@ -19,12 +19,12 @@ Start with one broad subject tag, exactly one of these values. It is the label o
 Do not create a new subject tag without the author's approval. When a post fits two subjects, start with the one that matches its main subject. The other one can follow as a regular tag.
 
 - Write tags in lowercase kebab-case, based on the official name of the tool (`fluent-bit`, `opentelemetry`).
-- After the subject tag, use 1 to 4 tags. Put the main technology first.
+- A post has at most 2 tags, the subject tag and, when it helps, one more for the main technology.
 - Reuse the vocabulary below. Add a new tag only when it will group at least two posts. Keep narrow concepts in the text, not in tags.
-  - Tools: `opensearch`, `logstash`, `fluent-bit`, `opentelemetry`, `prometheus`, `helm`, `aws`, `gcp`, `azure`, `dynaconf`, `bash`, `zsh`, `readline`, `starship`, `fzf`, `vim`, `systemd`
-  - Subjects: `logs`, `metrics`, `sharding`, `terminal`, `certification`, `exam-revision` (every exam revision post, next to `certification`), `cncf` (posts whose main subject is a CNCF project or certification, before `certification`)
+  - Tools: `opensearch`, `logstash`, `fluent-bit`, `opentelemetry`, `helm`, `cilium`, `bash`, `zsh`
+  - Subjects: `revision` (every exam revision post), `certification` (other posts about certifications and taking exams)
 
-Format: `tags: observability, opensearch, sharding, logs` (a comma-separated string).
+Format: `tags: observability, opensearch` (a comma-separated string).
 
 ### Frontmatter template
 
@@ -32,7 +32,7 @@ Every post starts with this frontmatter, then the publish date line and the H1. 
 
 ```markdown
 ---
-tags: observability, opensearch, sharding, logs
+tags: observability, opensearch
 date: "YYYY-MM-DD"
 author: Carlos Neto
 title: "<Post title, identical to the H1>"

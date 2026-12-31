@@ -18,7 +18,7 @@ Before writing, ask the author whether they took the exam yet, whether they only
 
 The post follows [blog-layout.md](./blog-layout.md) for the frontmatter, the References, the footer, and the JSON-LD, with these differences.
 
-0. The tags end with `certification, exam-revision`, after the exam's main technology.
+0. The tags are the subject tag and `revision`.
 
 1. The title follows `<EXAM> Exam Revision: <Full Exam Name>`.
 2. The introduction is the usual single sentence, short enough for two lines. It names the exam and lists what the post has. For example, "Revision for the Cilium Certified Associate (CCA) exam, with domain summaries, animations, exam cues, and study Q&A."
