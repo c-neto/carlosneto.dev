@@ -1,5 +1,5 @@
 ---
-tags: observability, opensearch, prometheus, fluent-bit, metrics
+tags: observability, fluent-bit
 date: "2026-11-03"
 author: Carlos Neto
 title: Stop Extracting Metrics from OpenSearch Logs

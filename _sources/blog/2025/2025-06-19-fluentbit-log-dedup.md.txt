@@ -1,5 +1,5 @@
 ---
-tags: observability, fluent-bit, logs, cncf
+tags: observability, fluent-bit
 date: "2025-06-19"
 author: Carlos Neto
 title: "Fluent Bit: Generating Log IDs with SHA-256 Hashes for Log Deduplication"

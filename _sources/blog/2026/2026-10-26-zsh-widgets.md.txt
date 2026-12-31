@@ -1,5 +1,5 @@
 ---
-tags: linux, zsh, terminal
+tags: linux, zsh
 date: "2026-10-28"
 author: Carlos Neto
 title: "Hacking Your Zsh Terminal with Custom Widgets"

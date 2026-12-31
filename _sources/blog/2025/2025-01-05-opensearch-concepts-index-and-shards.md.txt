@@ -1,5 +1,5 @@
 ---
-tags: observability, opensearch, sharding
+tags: observability, opensearch
 date: "2025-01-05"
 author: Carlos Neto
 title: "OpenSearch Concepts: Index and Shards"

@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, helm, cncf
+tags: kubernetes, helm
 date: "2025-02-25"
 author: Carlos Neto
 title: "Helm Charts: Development Practices from a Programmer's Perspective"

@@ -1,5 +1,5 @@
 ---
-tags: observability, kubernetes, fluent-bit, logs, cncf
+tags: observability, kubernetes
 date: "2025-06-22"
 author: Carlos Neto
 title: "Kubernetes Logs Simplified: Everything You Need to Know About Pod Logging"

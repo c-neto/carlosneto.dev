@@ -1,5 +1,5 @@
 ---
-tags: observability, logstash, opensearch, logs
+tags: observability, logstash
 date: "2024-06-08"
 author: Carlos Neto
 title: "Logstash Sniffing: Improving Log Ingestion in OpenSearch Scalable Clusters"

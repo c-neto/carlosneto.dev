@@ -1,5 +1,5 @@
 ---
-tags: observability, logstash, logs
+tags: observability, logstash
 date: "2025-02-16"
 author: Carlos Neto
 title: "Logstash DB Enrichment: Tips and Traps"

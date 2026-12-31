@@ -1,5 +1,5 @@
 ---
-tags: cloud, aws, gcp, azure
+tags: cloud
 date: "2023-10-21"
 author: Carlos Neto
 title: "What is the Cloud and why does everyone keep talking about it?"

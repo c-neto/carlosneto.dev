@@ -1,5 +1,5 @@
 ---
-tags: linux, zsh, starship, terminal
+tags: linux, zsh
 date: "2024-02-08"
 author: Carlos Neto
 title: "ZSH + Starship: A Productivity Masterpiece"

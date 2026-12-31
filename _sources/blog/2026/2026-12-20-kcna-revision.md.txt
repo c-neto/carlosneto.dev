@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, cncf, kubestronaut, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-20"
 author: Carlos Neto
 title: "KCNA Exam Revision: Kubernetes and Cloud Native Associate"

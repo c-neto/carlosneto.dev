@@ -1,5 +1,5 @@
 ---
-tags: observability, opentelemetry, python, prometheus, cncf
+tags: observability, opentelemetry
 date: "2026-11-18"
 author: Carlos Neto
 title: "Vendor Lock-Out: A Hands-On OpenTelemetry Example"

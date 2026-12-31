@@ -1,5 +1,5 @@
 ---
-tags: observability, opensearch, sharding, logs
+tags: observability, opensearch
 date: "2026-11-11"
 author: Carlos Neto
 title: "Avoiding Over-Sharding in OpenSearch with Filtered Aliases per Environment"

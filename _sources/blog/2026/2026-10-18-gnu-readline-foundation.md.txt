@@ -1,5 +1,5 @@
 ---
-tags: linux, bash, readline, terminal
+tags: linux, bash
 date: "2026-10-18"
 author: Carlos Neto
 title: "GNU Readline: The Magic Behind Terminal Autocomplete"

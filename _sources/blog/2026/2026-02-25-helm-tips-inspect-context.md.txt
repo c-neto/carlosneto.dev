@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, helm, cncf
+tags: kubernetes, helm
 date: "2026-02-25"
 author: Carlos Neto
 title: "Helm Tips: Inspect Your Chart Context with JSON"

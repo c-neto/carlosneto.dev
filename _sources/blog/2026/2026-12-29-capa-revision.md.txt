@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, argo, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-29"
 author: Carlos Neto
 title: "CAPA Exam Revision: Certified Argo Project Associate"

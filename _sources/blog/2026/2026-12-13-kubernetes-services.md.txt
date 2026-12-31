@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, aws, cncf, certification, cilium
+tags: kubernetes
 date: "2026-12-13"
 author: Carlos Neto
 title: "Back to Basics: How Kubernetes Services Work"

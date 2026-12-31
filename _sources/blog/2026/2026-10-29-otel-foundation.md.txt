@@ -1,5 +1,5 @@
 ---
-tags: observability, opentelemetry, prometheus, fluent-bit, cncf
+tags: observability, opentelemetry
 date: "2026-10-29"
 author: Carlos Neto
 title: "OpenTelemetry: A Framework for Decoupling Your Observability"

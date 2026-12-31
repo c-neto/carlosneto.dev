@@ -1,5 +1,5 @@
 ---
-tags: observability, logstash, logs
+tags: observability, logstash
 date: "2023-11-12"
 author: Carlos Neto
 title: "Logstash Modular Pipelines: Reusing Inputs, Filters, and Outputs Without Duplication"

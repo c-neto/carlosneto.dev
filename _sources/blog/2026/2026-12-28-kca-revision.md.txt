@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, kyverno, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-28"
 author: Carlos Neto
 title: "KCA Exam Revision: Kyverno Certified Associate"

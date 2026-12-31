@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, backstage, cncf, certification, exam-revision
+tags: kubernetes, revision
 date: "2026-12-30"
 author: Carlos Neto
 title: "CBA Exam Revision: Certified Backstage Associate"

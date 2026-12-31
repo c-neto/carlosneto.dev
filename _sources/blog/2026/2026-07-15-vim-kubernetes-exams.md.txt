@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, certification, vim
+tags: kubernetes, certification
 date: "2026-07-15"
 author: Carlos Neto
 title: "Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)"

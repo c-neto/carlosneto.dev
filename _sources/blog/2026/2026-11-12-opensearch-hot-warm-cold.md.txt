@@ -1,5 +1,5 @@
 ---
-tags: observability, opensearch, aws, logs
+tags: observability, opensearch
 date: "2026-11-12"
 author: Carlos Neto
 title: "OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide"

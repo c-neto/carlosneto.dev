@@ -1,5 +1,5 @@
 ---
-tags: observability, opensearch, aws, kubernetes
+tags: observability, opensearch
 date: "2026-11-08"
 author: Carlos Neto
 title: "OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage"

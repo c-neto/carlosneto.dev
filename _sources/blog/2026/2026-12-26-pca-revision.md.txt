@@ -1,5 +1,5 @@
 ---
-tags: observability, prometheus, metrics, certification, exam-revision
+tags: observability, revision
 date: "2026-12-26"
 author: Carlos Neto
 title: "PCA Exam Revision: Prometheus Certified Associate"

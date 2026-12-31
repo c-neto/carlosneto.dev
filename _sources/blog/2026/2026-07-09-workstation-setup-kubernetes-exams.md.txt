@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, certification, terminal
+tags: kubernetes, certification
 date: "2026-07-09"
 author: Carlos Neto
 title: "Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)"

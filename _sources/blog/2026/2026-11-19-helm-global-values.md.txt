@@ -1,5 +1,5 @@
 ---
-tags: kubernetes, helm, cncf
+tags: kubernetes, helm
 date: "2026-11-19"
 author: Carlos Neto
 title: "Helm Global Values: The Right Way to Share Values in an Umbrella Chart"
