@@ -18,7 +18,7 @@ og:description: "How to split Logstash pipelines into input, filter, and output 
 
 # Logstash Modular Pipelines: Reusing Inputs, Filters, and Outputs Without Duplication
 
-This blog post covers a Logstash pipeline structure that removes duplicated code. Each `input`, `filter`, and `output` lives in its own file, and every application's pipeline is composed from those modules with a glob pattern and an environment variable. It includes an example configuration, a Docker Compose lab to try it, and my opinion on when the structure is worth it.
+A modular Logstash pipeline structure that removes duplicated code, with an example configuration and a Docker Compose lab.
 
 ## How a Logstash Pipeline Is Structured
 

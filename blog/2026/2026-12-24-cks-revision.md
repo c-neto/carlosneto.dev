@@ -18,7 +18,7 @@ og:description: "My revision notes for the Certified Kubernetes Security Special
 
 # CKS Exam Revision: Certified Kubernetes Security Specialist
 
-This blog post covers my revision for the Certified Kubernetes Security Specialist (CKS) exam, organized by domain, with the theory that each task depends on, an animated diagram of it, the tasks the exam asks solved with the fastest command or documentation example, and a cheat sheet of exam cues for each domain.
+Revision for the Certified Kubernetes Security Specialist (CKS) exam, with theory, animations, solved tasks, and exam cues.
 
 > _This post assumes the aliases and Vim techniques described in [Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-15-vim-kubernetes-exams.md) and [Workstation Setup for Kubernetes Exams (CKA, CKAD & CKS)](/blog/2026/2026-07-09-workstation-setup-kubernetes-exams.md)._
 

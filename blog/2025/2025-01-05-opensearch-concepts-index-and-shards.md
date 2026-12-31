@@ -18,7 +18,7 @@ og:description: "What OpenSearch indices, primary shards, and replica shards are
 
 # OpenSearch Concepts: Index and Shards
 
-This blog post explains two of the most basic concepts in OpenSearch administration: indices and shards. It covers what primary and replica shards are, how their counts affect performance and fault tolerance, and the API calls I use most to inspect indices and shards while troubleshooting.
+OpenSearch indices and shards, how shard counts affect performance and fault tolerance, and the API calls I use.
 
 ## Understanding Indices and Shards
 

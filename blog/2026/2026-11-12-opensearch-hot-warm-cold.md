@@ -18,7 +18,7 @@ og:description: "A hands-on implementation of OpenSearch storage tiering for log
 
 # OpenSearch Storage Tiering for Log Analytics: A Hands-On Guide
 
-This blog post is a hands-on implementation of storage tiering in OpenSearch, using a log analytics scenario based on my experience. In the example, log indexes move through three tiers: hot nodes on local NVMe for the first 3 days, warm nodes on EBS until 90 days, and S3 snapshots that come back as searchable snapshots only when someone needs old data. You will configure the node attributes, index template, and Index State Management (ISM) policy that automate the flow, and see how I run the searchable tier on short-lived Kubernetes nodes and which costs and failures I ran into.
+Log storage tiering in OpenSearch, from local NVMe to EBS and S3 searchable snapshots, automated with an ISM policy.
 
 ## Why I Split the Cluster Into Tiers
 

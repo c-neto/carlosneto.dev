@@ -18,7 +18,7 @@ og:description: "A plain-language explanation of cloud computing: what it is, th
 
 # What is the Cloud and why does everyone keep talking about it?
 
-This blog post explains what the Cloud is without technical jargon: the problem it solved, why it changed how software is built, when running your own servers still makes sense, and the costs that sales pitches tend to leave out. If you've ever heard someone say "it's on the cloud" and weren't quite sure what that meant, this post is for you.
+What the Cloud is without jargon, the problem it solved, when your own servers still make sense, and the costs sales pitches leave out.
 
 I decided to write it after watching the same scene one too many times. A cloud vendor would walk into a meeting, give a slick pitch, and my bosses would walk out convinced that the Cloud would fix every problem we had. It won't. The Cloud is a powerful tool, but it's **not a silver bullet**, and in some cases it's the worse choice, especially financially.
 

@@ -18,7 +18,7 @@ og:description: "What OpenTelemetry is and the problem it solves, without the ja
 
 # OpenTelemetry: A Framework for Decoupling Your Observability
 
-This post is my take on what OpenTelemetry is and the problem it solves, explained directly and in my own words.
+What OpenTelemetry is and the problem it solves, explained directly and in my own words.
 
 ## Not Another Tool, Just a Standard
 

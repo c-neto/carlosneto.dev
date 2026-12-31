@@ -18,7 +18,7 @@ og:description: "How to turn Bash functions into keyboard shortcuts with bind -x
 
 # Hacking Your Bash Terminal with Custom Widgets
 
-This blog post explains how to create custom Bash widgets: Bash functions bound to keyboard shortcuts through the GNU Readline library. It continues [GNU Readline: The Magic Behind Terminal Autocomplete](/blog/2026/2026-10-18-gnu-readline-foundation.md), and ends with a widget that reruns the current command every two seconds.
+Custom Bash widgets with [GNU Readline](/blog/2026/2026-10-18-gnu-readline-foundation.md), ending with one that reruns the current command every two seconds.
 
 ## Understand the Basics
 

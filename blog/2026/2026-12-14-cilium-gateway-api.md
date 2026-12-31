@@ -18,7 +18,7 @@ og:description: "How a packet travels from a client on the internet to an applic
 
 # Cilium Gateway API: How an External Request Reaches a Pod
 
-This blog post covers how Cilium's Gateway API implementation handles internet-facing connections to a Kubernetes cluster, with configuration files and animated diagrams that follow the request from the client through each cluster component until it reaches the application pod.
+How Cilium's Gateway API handles internet traffic, with configuration files and animated diagrams from the client to the pod.
 
 ## Cilium Handles External Requests Without Dedicated Proxy Pods
 

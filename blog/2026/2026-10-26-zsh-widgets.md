@@ -18,7 +18,7 @@ og:description: "How to turn Zsh functions into keyboard shortcuts with zle -N a
 
 # Hacking Your Zsh Terminal with Custom Widgets
 
-This blog post explains how to create custom Zsh widgets: shell functions bound to keyboard shortcuts through the Zsh Line Editor (ZLE). It's the Zsh version of [Hacking Your Bash Terminal with Custom Widgets](/blog/2026/2026-10-25-gnu-readline-widgets.md), and it ends with the same widget that reruns the current command every two seconds.
+Custom Zsh widgets, the ZLE version of my [Bash widgets post](/blog/2026/2026-10-25-gnu-readline-widgets.md), ending with one that reruns a command every two seconds.
 
 ## Understand the Basics
 

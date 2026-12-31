@@ -18,7 +18,7 @@ og:description: "The study strategy I used on the way to Golden Kubestronaut, an
 
 # Golden Kubestronaut: How I Studied with a Personal AI Teacher
 
-This blog post covers the study strategy I used for the certifications on my way to Golden Kubestronaut, a personal AI teacher built on the KodeKloud Notes MCP server, with examples from the CCA and OTCA and why it helps much more on theoretical exams than on hands-on ones.
+Study strategy for Golden Kubestronaut and a personal AI teacher built on the KodeKloud Notes MCP server.
 
 ## Long Video Courses Made My Study Passive
 

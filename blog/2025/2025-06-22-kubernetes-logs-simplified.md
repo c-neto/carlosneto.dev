@@ -18,7 +18,7 @@ og:description: "Where Kubernetes stores container logs, how kubectl logs and lo
 
 # Kubernetes Logs Simplified: Everything You Need to Know About Pod Logging
 
-This blog post explains where Kubernetes stores container logs and how `$ kubectl logs` and log shippers read them. It also covers the CRI log line format, how log rotation works, and how to ship pod logs to an external system with a DaemonSet. Kubernetes logging can look complex, but knowing these details makes troubleshooting much easier.
+Where Kubernetes stores container logs, how `$ kubectl logs` reads them, how rotation works, and shipping them with a DaemonSet.
 
 ## How Kubernetes Stores Container Logs
 

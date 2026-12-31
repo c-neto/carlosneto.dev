@@ -18,7 +18,7 @@ og:description: "What GNU Readline is, how it powers line editing, history, and 
 
 # GNU Readline: The Magic Behind Terminal Autocomplete
 
-This blog post explains what GNU Readline is and how it powers the line editing, history navigation, and auto-completion you use every day in the terminal. It also shows the configuration I reach for the most: making the Up and Down arrows search your command history by prefix. It's a small change that saved me a lot of keystrokes.
+What GNU Readline is and how to make the Up and Down arrows search your command history by prefix.
 
 For a long time I thought certain terminal features were tied to the specific Linux distribution I was running. The more I used the terminal, the more curious I got about how it worked under the hood. Why would pressing Tab autocomplete a command on one machine and do nothing on another? Why did the Up arrow behave differently depending on where I was?
 

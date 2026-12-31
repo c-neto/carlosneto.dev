@@ -18,7 +18,7 @@ og:description: "My revision notes for the OpenTelemetry Certified Associate (OT
 
 # OTCA Exam Revision: OpenTelemetry Certified Associate
 
-This blog post covers my revision for the OpenTelemetry Certified Associate (OTCA) exam, then a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
+Revision for the OpenTelemetry Certified Associate (OTCA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
 (otca-fundamentals)=
 ## Fundamentals of Observability (18%)

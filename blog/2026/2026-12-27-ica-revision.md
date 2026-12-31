@@ -18,7 +18,7 @@ og:description: "My revision notes for the Istio Certified Associate (ICA) exam,
 
 # ICA Exam Revision: Istio Certified Associate
 
-This blog post covers my revision for the Istio Certified Associate (ICA) exam, organized by domain, with how each part of Istio works, an animated diagram of it, the tasks the exam asks solved step by step from the documentation examples, and a cheat sheet of exam cues for each domain.
+Revision for the Istio Certified Associate (ICA) exam, with theory, animations, solved tasks, and exam cues.
 
 (ica-installation)=
 ## Installation, Upgrade and Configuration (20%)

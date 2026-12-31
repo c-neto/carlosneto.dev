@@ -18,7 +18,7 @@ og:description: "The minimal vimrc and the small set of Vim commands I use to ed
 
 # Vim for Kubernetes Certification Exams (CKA, CKAD & CKS)
 
-This blog post covers the minimal Vim configuration and the editing techniques I use in the Linux Foundation Kubernetes certification exams. You don't need to master Vim. A small set of commands is enough to edit YAML manifests much faster under exam conditions.
+The few Vim settings and commands that are enough to edit YAML fast in the Linux Foundation Kubernetes exams.
 
 ## Vim: Less Mouse, More Efficiency
 
