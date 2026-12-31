@@ -195,9 +195,9 @@ Each section should naturally lead to the next one.
 
 ## Write stronger introductions
 
-The introduction is a single paragraph with a single sentence, placed between the H1 and the first H2. It starts with "This blog post covers" and says what the post covers and what the reader ends up with (the final result, example, or conclusion). It is the preview in link-sharing thumbnails, so it only tells the reader what the post contains. Do not add a second introductory paragraph. Background, context, and motivation belong in the first section.
+The introduction is a single paragraph with a single sentence, placed between the H1 and the first H2. It says what the reader will find in the post and starts directly with the subject, without a lead-in such as "This blog post covers". It must fit in two lines of the post list, about 140 characters of visible text. It is the preview on the home page, on `/blog/`, and in link-sharing thumbnails, so it only tells the reader what the post contains. Do not add a second introductory paragraph. Background, context, and motivation belong in the first section.
 
-Example: "This blog post covers how Helm's `global` key passes values from a parent chart to its subcharts, ending with an umbrella chart that sets one image tag for two modules in a single place."
+Example: "Helm Global Values, with an umbrella chart that shares one image tag between two modules, compared with YAML anchors."
 
 Avoid generic openings such as "In today's fast-paced technological landscape."
 
@@ -257,7 +257,7 @@ Always:
 
 - Write all site content in English, whatever language the author uses in the chat or the draft.
 - Keep the author's first-person experience in the body.
-- Open every post with a single one-sentence paragraph that starts with "This blog post covers" and states what the post covers and its final result, followed by the first H2 (see directive 10). The build inserts the table of contents, so don't write it (see blog-layout.md).
+- Open every post with a single one-sentence paragraph that says what is in the post, starts directly with the subject, and fits in two lines, followed by the first H2 (see "Write stronger introductions"). The build inserts the table of contents, so don't write it (see blog-layout.md).
 - Name each H2 after the conclusion of its section, except `## Key Takeaways` and `## References` (see "Name sections by their conclusion").
 
 Never:

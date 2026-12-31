@@ -50,7 +50,7 @@ og:description: "<Same text as description>"
 
 # <Post title, identical to the title field>
 
-This blog post covers <what the post covers and its final result>.
+<What is in the post, in one sentence that fits in two lines.>
 ```
 
 | Field | Rule | Used by |
@@ -167,7 +167,7 @@ It is a bold "Table of Contents:" line and a list that links every H2 of the pos
 ### Post Rules
 
 - Write every post, and all content created for the site, in English, regardless of the language the author uses in the chat or in the draft.
-- The introduction is a single paragraph with a single sentence, between the H1 and the first H2. It starts with "This blog post covers" and says what the post covers and what the reader ends up with (the final result, example, or conclusion). It is the preview shown in link-sharing thumbnails, search results, and social media. Do not add a second introductory paragraph. Background and context belong in the first section. Example: "This blog post covers how Helm's `global` key passes values from a parent chart to its subcharts, ending with an umbrella chart that sets one image tag for two modules in a single place."
+- The introduction is a single paragraph with a single sentence, between the H1 and the first H2. It starts directly with the subject, without "This blog post covers", says what the reader will find in the post, and fits in two lines of the post list, about 140 characters of visible text. It is the preview shown on the home page, on `/blog/`, in link-sharing thumbnails, search results, and social media. Do not add a second introductory paragraph. Background and context belong in the first section. Example: "Helm Global Values, with an umbrella chart that shares one image tag between two modules, compared with YAML anchors."
 - Write in first person where the author's experience is involved. The post should read as someone who did this work, not as documentation.
 - The last section before References is `## Key Takeaways`, with bullet points summarizing the main points, not a generic conclusion.
 - Read [blog-layout.md](./blog-layout.md) for the frontmatter template, the end-of-post order, the JSON-LD block, and the code block rules. They are required for every post.

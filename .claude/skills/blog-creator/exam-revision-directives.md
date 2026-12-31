@@ -21,7 +21,7 @@ The post follows [blog-layout.md](./blog-layout.md) for the frontmatter, the Ref
 0. The tags end with `certification, exam-revision`, after the exam's main technology.
 
 1. The title follows `<EXAM> Exam Revision: <Full Exam Name>`.
-2. The introduction is the usual single sentence. It says this is the author's revision for the exam, with a short summary of every domain, its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers from the author's study. For example, "This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied."
+2. The introduction is the usual single sentence, short enough for two lines. It names the exam and lists what the post has. For example, "Revision for the Cilium Certified Associate (CCA) exam, with domain summaries, animations, exam cues, and study Q&A."
 3. The table of contents that the build inserts after the introduction (see [blog-layout.md](./blog-layout.md)). It lists every H2 with its full heading text, so the Extra sections come last because they are the last H2s. Do not write the list by hand.
 4. One H2 per exam domain, each with an anchor (`(cca-ebpf)=`) and the domain's exam weight before the colon, so the generated table of contents shows the weights too.
 5. The Extra cheatsheet sections.
@@ -107,7 +107,7 @@ The [CNPE Revision](/blog/2027/2027-01-10-cnpe-revision.md) is the reference imp
 
 ### Layout
 
-1. The introduction sentence says the post covers the author's revision, organized by domain, with the theory that each task depends on, an animated diagram of it, the tasks the exam asks solved with the fastest command or documentation example, and a cheat sheet of exam cues for each domain. It doesn't mention key takeaways.
+1. The introduction sentence names the exam and lists what the post has, in two lines, such as "Revision for the Certified Kubernetes Administrator (CKA) exam, with theory, animations, solved tasks, and exam cues." It doesn't mention key takeaways.
 2. Right after it goes one quote line with the posts it depends on. The build places the table of contents after it. Don't expand the line into a paragraph of recommendations. Keep this text in every Kubernetes exam.
 
    ```markdown
