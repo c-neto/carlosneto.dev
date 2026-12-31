@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-23"
 author: Carlos Neto
-title: "CKA Exam Revision: Certified Kubernetes Administrator"
+title: "CKA Revision: Certified Kubernetes Administrator"
 card: "Knowing how to fix it isn't enough on the CKA. You need to fix it fast."
 description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane."
 myst:
   html_meta:
     description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane."
-og:title: "CKA Exam Revision: Certified Kubernetes Administrator"
+og:title: "CKA Revision: Certified Kubernetes Administrator"
 og:description: "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Kubernetes Administrator (C
 
 ---
 
-# CKA Exam Revision: Certified Kubernetes Administrator
+# CKA Revision: Certified Kubernetes Administrator
 
 Revision for the Certified Kubernetes Administrator (CKA) exam, with theory, animations, solved tasks, and exam cues.
 
@@ -1145,7 +1145,7 @@ openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -text
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CKA Exam Revision: Certified Kubernetes Administrator",
+      "headline": "CKA Revision: Certified Kubernetes Administrator",
       "description": "My revision notes for the Certified Kubernetes Administrator (CKA) exam, with the theory behind each type of task and the fastest kubectl, kubeadm, and node commands to solve it, from etcd backups to fixing a broken control plane.",
       "datePublished": "2026-12-23",
       "inLanguage": "en",
@@ -1167,7 +1167,7 @@ openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -text
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CKA Exam Revision: Certified Kubernetes Administrator"}
+        {"@type": "ListItem", "position": 3, "name": "CKA Revision: Certified Kubernetes Administrator"}
       ]
     }
   ]

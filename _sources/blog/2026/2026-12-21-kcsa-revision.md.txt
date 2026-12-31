@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-21"
 author: Carlos Neto
-title: "KCSA Exam Revision: Kubernetes and Cloud Native Security Associate"
+title: "KCSA Revision: Kubernetes and Cloud Native Security Associate"
 card: "All KCSA domains, to learn how a cluster gets attacked before someone shows you."
 description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
-og:title: "KCSA Exam Revision: Kubernetes and Cloud Native Security Associate"
+og:title: "KCSA Revision: Kubernetes and Cloud Native Security Associate"
 og:description: "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Kubernetes and Cloud Native Security 
 
 ---
 
-# KCSA Exam Revision: Kubernetes and Cloud Native Security Associate
+# KCSA Revision: Kubernetes and Cloud Native Security Associate
 
 Revision for the Kubernetes and Cloud Native Security Associate (KCSA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
@@ -411,7 +411,7 @@ The component ports the exam asks about:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "KCSA Exam Revision: Kubernetes and Cloud Native Security Associate",
+      "headline": "KCSA Revision: Kubernetes and Cloud Native Security Associate",
       "description": "My revision notes for the Kubernetes and Cloud Native Security Associate (KCSA) exam, one section per domain, from the 4Cs to compliance frameworks, with exam cues for each domain.",
       "datePublished": "2026-12-21",
       "inLanguage": "en",
@@ -432,7 +432,7 @@ The component ports the exam asks about:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "KCSA Exam Revision: Kubernetes and Cloud Native Security Associate"}
+        {"@type": "ListItem", "position": 3, "name": "KCSA Revision: Kubernetes and Cloud Native Security Associate"}
       ]
     }
   ]

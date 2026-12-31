@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-24"
 author: Carlos Neto
-title: "CKS Exam Revision: Certified Kubernetes Security Specialist"
+title: "CKS Revision: Certified Kubernetes Security Specialist"
 card: "Securing a cluster is only half of it. The CKS also asks you to check your work."
 description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, with the theory behind each type of task and the fastest command or documentation example to solve it, from kube-bench and AppArmor to Trivy and Falco."
 myst:
   html_meta:
     description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, with the theory behind each type of task and the fastest command or documentation example to solve it, from kube-bench and AppArmor to Trivy and Falco."
-og:title: "CKS Exam Revision: Certified Kubernetes Security Specialist"
+og:title: "CKS Revision: Certified Kubernetes Security Specialist"
 og:description: "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, with the theory behind each type of task and the fastest command or documentation example to solve it, from kube-bench and AppArmor to Trivy and Falco."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Kubernetes Security Special
 
 ---
 
-# CKS Exam Revision: Certified Kubernetes Security Specialist
+# CKS Revision: Certified Kubernetes Security Specialist
 
 Revision for the Certified Kubernetes Security Specialist (CKS) exam, with theory, animations, solved tasks, and exam cues.
 
@@ -1376,7 +1376,7 @@ k get --raw /api/v1/nodes/<node>/proxy/configz
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CKS Exam Revision: Certified Kubernetes Security Specialist",
+      "headline": "CKS Revision: Certified Kubernetes Security Specialist",
       "description": "My revision notes for the Certified Kubernetes Security Specialist (CKS) exam, with the theory behind each type of task and the fastest command or documentation example to solve it, from kube-bench and AppArmor to Trivy and Falco.",
       "datePublished": "2026-12-24",
       "inLanguage": "en",
@@ -1398,7 +1398,7 @@ k get --raw /api/v1/nodes/<node>/proxy/configz
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CKS Exam Revision: Certified Kubernetes Security Specialist"}
+        {"@type": "ListItem", "position": 3, "name": "CKS Revision: Certified Kubernetes Security Specialist"}
       ]
     }
   ]

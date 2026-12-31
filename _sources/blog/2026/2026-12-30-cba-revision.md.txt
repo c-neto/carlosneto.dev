@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-30"
 author: Carlos Neto
-title: "CBA Exam Revision: Certified Backstage Associate"
+title: "CBA Revision: Certified Backstage Associate"
 card: "Using Backstage isn't the same as building on it. The CBA knows the difference."
 description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."
-og:title: "CBA Exam Revision: Certified Backstage Associate"
+og:title: "CBA Revision: Certified Backstage Associate"
 og:description: "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Backstage Associate (CBA) e
 
 ---
 
-# CBA Exam Revision: Certified Backstage Associate
+# CBA Revision: Certified Backstage Associate
 
 Revision for the Certified Backstage Associate (CBA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
@@ -350,7 +350,7 @@ spec:
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CBA Exam Revision: Certified Backstage Associate",
+      "headline": "CBA Revision: Certified Backstage Associate",
       "description": "My revision notes for the Certified Backstage Associate (CBA) exam, one section per domain, from app-config and the Yarn workflow to the software catalog, plugins, templates, and TechDocs, with exam cues for each domain.",
       "datePublished": "2026-12-30",
       "inLanguage": "en",
@@ -371,7 +371,7 @@ spec:
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CBA Exam Revision: Certified Backstage Associate"}
+        {"@type": "ListItem", "position": 3, "name": "CBA Revision: Certified Backstage Associate"}
       ]
     }
   ]

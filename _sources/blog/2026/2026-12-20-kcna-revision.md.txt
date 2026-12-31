@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-20"
 author: Carlos Neto
-title: "KCNA Exam Revision: Kubernetes and Cloud Native Associate"
+title: "KCNA Revision: Kubernetes and Cloud Native Associate"
 card: "Lost in the cloud native landscape? Start your KCNA study here."
 description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
-og:title: "KCNA Exam Revision: Kubernetes and Cloud Native Associate"
+og:title: "KCNA Revision: Kubernetes and Cloud Native Associate"
 og:description: "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Kubernetes and Cloud Native Associate
 
 ---
 
-# KCNA Exam Revision: Kubernetes and Cloud Native Associate
+# KCNA Revision: Kubernetes and Cloud Native Associate
 
 Revision for the Kubernetes and Cloud Native Associate (KCNA) exam, with study sources, domain summaries, animations, and exam cues.
 
@@ -420,7 +420,7 @@ k auth can-i list pods --as=system:serviceaccount:shop:web  # checks RBAC
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "KCNA Exam Revision: Kubernetes and Cloud Native Associate",
+      "headline": "KCNA Revision: Kubernetes and Cloud Native Associate",
       "description": "My revision notes for the Kubernetes and Cloud Native Associate (KCNA) exam, one section per domain, from cluster architecture to GitOps, with exam cues for each domain.",
       "datePublished": "2026-12-20",
       "inLanguage": "en",
@@ -442,7 +442,7 @@ k auth can-i list pods --as=system:serviceaccount:shop:web  # checks RBAC
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "KCNA Exam Revision: Kubernetes and Cloud Native Associate"}
+        {"@type": "ListItem", "position": 3, "name": "KCNA Revision: Kubernetes and Cloud Native Associate"}
       ]
     }
   ]

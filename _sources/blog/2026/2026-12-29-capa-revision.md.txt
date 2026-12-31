@@ -2,13 +2,13 @@
 tags: kubernetes, revision
 date: "2026-12-29"
 author: Carlos Neto
-title: "CAPA Exam Revision: Certified Argo Project Associate"
+title: "CAPA Revision: Certified Argo Project Associate"
 card: "Knowing Argo CD is not knowing Argo. All four projects are on the CAPA."
 description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
 myst:
   html_meta:
     description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
-og:title: "CAPA Exam Revision: Certified Argo Project Associate"
+og:title: "CAPA Revision: Certified Argo Project Associate"
 og:description: "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain."
 ---
 
@@ -16,7 +16,7 @@ og:description: "My revision notes for the Certified Argo Project Associate (CAP
 
 ---
 
-# CAPA Exam Revision: Certified Argo Project Associate
+# CAPA Revision: Certified Argo Project Associate
 
 Revision for the Certified Argo Project Associate (CAPA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
@@ -445,7 +445,7 @@ argo cron list                                                # CronWorkflows
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": "CAPA Exam Revision: Certified Argo Project Associate",
+      "headline": "CAPA Revision: Certified Argo Project Associate",
       "description": "My revision notes for the Certified Argo Project Associate (CAPA) exam, one section per Argo project, from Argo CD sync waves and Rollouts canaries to Workflows DAGs and Events sensors, with exam cues for each domain.",
       "datePublished": "2026-12-29",
       "inLanguage": "en",
@@ -466,7 +466,7 @@ argo cron list                                                # CronWorkflows
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://carlosneto.dev/"},
         {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://carlosneto.dev/blog/"},
-        {"@type": "ListItem", "position": 3, "name": "CAPA Exam Revision: Certified Argo Project Associate"}
+        {"@type": "ListItem", "position": 3, "name": "CAPA Revision: Certified Argo Project Associate"}
       ]
     }
   ]
