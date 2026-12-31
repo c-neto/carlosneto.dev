@@ -18,7 +18,7 @@ og:description: How to drain, scale down, and resize OpenSearch data nodes on Ku
 
 # Scaling Down and Resizing OpenSearch Data Nodes Without Losing Data
 
-This blog post covers the patterns and API calls I use to scale down and resize OpenSearch data nodes without losing data. The rule behind all of them is simple: the data on a node you remove has to end up somewhere else first. If you take nodes away faster than the cluster can relocate their shards, you lose data.
+The patterns and API calls I use to scale down and resize OpenSearch data nodes without losing data.
 
 ## Why Removing Nodes Is Risky
 

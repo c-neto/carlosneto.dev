@@ -18,7 +18,7 @@ og:description: "Helm has no real debugger, so dump the whole chart context (Val
 
 # Helm Tips: Inspect Your Chart Context with JSON
 
-This blog post shows a simple way to debug Helm charts: dump the entire chart context as JSON and look at exactly what your templates can access. It helps most when `$ helm template` fails with a message that doesn't point to the real problem, such as a typo in a `.Values` path.
+Debugging Helm charts by dumping the whole chart context as JSON, to see exactly what your templates can access.
 
 Debugging Helm charts is frustrating at first, especially if you come from programming languages with debuggers and IDE auto-completion. A template that reads a wrong `.Values` key, because of a typo or a wrong nesting level, often fails with an error far from the root cause.
 

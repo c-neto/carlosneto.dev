@@ -18,7 +18,7 @@ og:description: "My revision notes for the Cilium Certified Associate (CCA) exam
 
 # CCA Exam Revision: Cilium Certified Associate
 
-This blog post covers my revision for the Cilium Certified Associate (CCA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
+Revision for the Cilium Certified Associate (CCA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
 (cca-ebpf)=
 ## eBPF (10%)

@@ -18,7 +18,7 @@ og:description: "How the OpenSearch default allocator balances shards by count i
 
 # OpenSearch Shard Allocation: Balanced by Count, Rebalanced by Watermarks
 
-This blog post explains how OpenSearch distributes shards across data nodes. It covers how the default allocator works, why it can leave disk usage uneven in clusters with many small indices, and how disk watermarks correct that. It also covers other allocation mechanisms and a limitation I run into often: watermarks are one cluster-wide setting, even in clusters with different storage tiers.
+How OpenSearch allocates shards, why disk usage can get uneven with many small indices, and how disk watermarks correct it.
 
 ## Why Shard Balance Matters
 

@@ -18,7 +18,7 @@ og:description: "How to customize a systemd service with an override.conf drop-i
 
 # Systemd Drop-in Overrides: Customize Unit Properties Without Editing the Unit File
 
-This blog post covers a cleaner way to customize a systemd service. Instead of editing the unit file, you put your changes in an `override.conf` drop-in file that systemd merges on top of the original. It explains why direct edits cause problems, how overrides work, and walks through a hands-on example.
+How to customize a systemd service with an `override.conf` drop-in file instead of editing the unit file, with a hands-on example.
 
 ## Why Editing the Unit File Directly Causes Problems
 

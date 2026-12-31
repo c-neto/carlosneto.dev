@@ -18,7 +18,7 @@ og:description: "How to group Python objects by several attributes with itertool
 
 # groupby + attrgetter: The Pythonic Way to Group Objects
 
-This blog post shows how to group objects by several attributes. It uses two standard library tools, [itertools.groupby](https://docs.python.org/3/library/itertools.html#itertools.groupby) and [operator.attrgetter](https://docs.python.org/3/library/operator.html#operator.attrgetter), instead of building a dictionary of lists by hand. It also covers the one detail that trips most people up: `groupby` only groups items that are next to each other.
+Grouping objects by several attributes with [itertools.groupby](https://docs.python.org/3/library/itertools.html#itertools.groupby) and [operator.attrgetter](https://docs.python.org/3/library/operator.html#operator.attrgetter), and why the items must be adjacent.
 
 ## The Example Data
 

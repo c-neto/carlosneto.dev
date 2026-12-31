@@ -18,7 +18,7 @@ og:description: "Why local NVMe Instance Store beats EBS for an OpenSearch hot t
 
 # OpenSearch + EC2 Instance Store: A Disruptive Approach to Hot Tier Storage
 
-This blog post covers running the OpenSearch hot data tier on EC2 Instance Store (local NVMe) instead of EBS. It explains why local disks perform better for this workload, and how to manage the risk of data loss with OpenSearch replication, Kubernetes, and Karpenter.
+Running the OpenSearch hot tier on EC2 Instance Store instead of EBS, and handling the data loss risk with replication and Karpenter.
 
 ## Instance Store: Less Durability, More Performance
 

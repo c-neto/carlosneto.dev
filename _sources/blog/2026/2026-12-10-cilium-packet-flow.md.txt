@@ -18,7 +18,7 @@ og:description: "What I learned studying for the Cilium CCA exam about how a pac
 
 # Cilium: A Deep Dive into Packet Flow in Kubernetes
 
-This blog post covers the life cycle of a packet in a Kubernetes cluster with Cilium, from one pod to another across nodes and back, as a brain dump of my studies, written in my own words to consolidate what I understood.
+The life cycle of a packet between pods on different nodes with Cilium, written in my own words to consolidate my studies.
 
 ## The Scenario
 

@@ -18,7 +18,7 @@ og:description: "How the global key in Helm values works, why it only matters wi
 
 # Helm Global Values: The Right Way to Share Values in an Umbrella Chart
 
-I wrote this blog post to share an idiomatic way to use values defined in a parent chart across its subcharts using Helm Global Values. This approach changed how I structure my charts, making them more flexible and easier to configure without losing the semantics of each subchart. The post covers a straightforward explanation and a hands-on example using an umbrella chart that defines a single image tag shared by two modules in one place. It also explains the advantages of Global Values over YAML anchors.
+Helm Global Values, with an umbrella chart that shares one image tag between two modules, compared with YAML anchors.
 
 ## Global Values Reach Every Subchart
 

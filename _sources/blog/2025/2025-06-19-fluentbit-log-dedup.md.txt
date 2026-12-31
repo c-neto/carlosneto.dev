@@ -18,7 +18,7 @@ og:description: "Why Fluent Bit can deliver the same log more than once, why ded
 
 # Fluent Bit: Generating Log IDs with SHA-256 Hashes for Log Deduplication
 
-This blog post explains why Fluent Bit can deliver the same log more than once, and why deduplication needs a unique ID derived from the log content. It then shows how to generate a SHA-256 hash of each log line with only native Fluent Bit features, without external scripts or plugins.
+Why Fluent Bit can deliver the same log more than once, and how to deduplicate it with a SHA-256 ID using only native features.
 
 ## Why Fluent Bit Delivers Duplicate Logs
 

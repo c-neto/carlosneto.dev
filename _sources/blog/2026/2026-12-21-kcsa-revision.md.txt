@@ -18,7 +18,7 @@ og:description: "My revision notes for the Kubernetes and Cloud Native Security 
 
 # KCSA Exam Revision: Kubernetes and Cloud Native Security Associate
 
-This blog post covers my revision for the Kubernetes and Cloud Native Security Associate (KCSA) exam, with a short summary of every exam domain plus its key takeaways, examples, an animated diagram, a cheat sheet of exam cues, and the questions and answers that came up while I studied.
+Revision for the Kubernetes and Cloud Native Security Associate (KCSA) exam, with domain summaries, animations, exam cues, and study Q&A.
 
 (kcsa-overview)=
 ## Overview of Cloud Native Security (14%)

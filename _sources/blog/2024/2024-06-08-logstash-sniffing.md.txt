@@ -18,7 +18,7 @@ og:description: "Why Logstash behind a load balancer keeps sending logs to a sin
 
 # Logstash Sniffing: Improving Log Ingestion in OpenSearch Scalable Clusters
 
-This blog post covers a common problem when Logstash ships logs to an OpenSearch cluster with autoscaling ingest nodes behind a load balancer: one node takes all the traffic while the others sit idle. It shows how the output plugin's sniffing options fix that by discovering the nodes from the OpenSearch API.
+How sniffing stops Logstash from sending all its traffic to a single OpenSearch ingest node behind a load balancer.
 
 ## The Problem: One Ingest Node Takes All the Traffic
 
