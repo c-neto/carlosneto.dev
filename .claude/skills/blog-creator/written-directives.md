@@ -266,6 +266,7 @@ Never:
 - Add bullet lists to the body of a post.
 - Use first person in Key Takeaways.
 - Use a colon in the middle of a sentence (see directive 12).
+- Write the right arrow character (U+2192), in prose, tables, headings, code comments, or animation text. Say it in words, or give each step its own table column.
 - Change the author's position.
 - Remove important technical qualifications.
 - Introduce unsupported claims.
